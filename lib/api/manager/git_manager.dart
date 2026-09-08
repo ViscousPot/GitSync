@@ -106,6 +106,8 @@ class GitManager {
 
   static final List<String> resyncStrings = ["uncommitted changes exist in index", "unstaged changes exist in workdir"];
 
+  static const _networkRetryDelay = Duration(seconds: 1);
+
   static final _networkStallPatterns = ["network stall detected", "transfer speed was below", "timed out", "network is unreachable"];
   static bool isNetworkStallError(String message) => _networkStallPatterns.any((p) => message.toLowerCase().contains(p.toLowerCase()));
 
@@ -160,6 +162,7 @@ class GitManager {
   }) async {
     final fnName = type.name;
     var actionCalled = false;
+    var networkRetried = false;
     (Object, StackTrace)? pendingNetworkError;
 
     Future<T?> action() async {
@@ -171,18 +174,21 @@ class GitManager {
         } catch (e, stackTrace) {
           final errorMsg = e is AnyhowException ? e.message : e.toString();
 
+          String? networkError;
           if (isNetworkStallError(errorMsg)) {
-            Logger.gmLog(type: type, "Network stall detected");
-            pendingNetworkError = (e, stackTrace);
-            return null;
+            networkError = "Network stall detected";
+          } else if (isDnsErrorOnKnownHost(errorMsg) || (isNetworkUnavailableError(errorMsg) && !await hasNetworkConnection())) {
+            networkError = "Network unavailable";
           }
-          if (isDnsErrorOnKnownHost(errorMsg)) {
-            Logger.gmLog(type: type, "Network unavailable");
-            pendingNetworkError = (e, stackTrace);
-            return null;
-          }
-          if (isNetworkUnavailableError(errorMsg) && !await hasNetworkConnection()) {
-            Logger.gmLog(type: type, "Network unavailable");
+
+          if (networkError != null) {
+            if (!networkRetried) {
+              networkRetried = true;
+              Logger.gmLog(type: type, "$networkError, retrying once");
+              await Future.delayed(_networkRetryDelay);
+              return await internalFn(dirPath);
+            }
+            Logger.gmLog(type: type, networkError);
             pendingNetworkError = (e, stackTrace);
             return null;
           }
