@@ -573,6 +573,9 @@ class _CloneRepoMain extends ConsumerState<CloneRepoMain> with WidgetsBindingObs
                                         controller: cloneUrlController,
                                         focusNode: _urlFocusNode,
                                         maxLines: 1,
+                                        keyboardType: TextInputType.url,
+                                        autocorrect: false,
+                                        enableSuggestions: false,
                                         style: TextStyle(
                                           color: context.colours.primaryLight,
                                           decoration: TextDecoration.none,
