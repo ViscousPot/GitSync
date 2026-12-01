@@ -1,0 +1,2479 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppLocalizationsVi extends AppLocalizations {
+  AppLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get dismiss => 'Bỏ qua';
+
+  @override
+  String get dontShowAgain => 'Không hiển thị lại';
+
+  @override
+  String get skip => 'Bỏ qua';
+
+  @override
+  String get done => 'Xong';
+
+  @override
+  String get confirm => 'Xác nhận';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get select => 'Chọn';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get learnMore => 'Tìm hiểu thêm';
+
+  @override
+  String get loadingElipsis => 'Đang tải…';
+
+  @override
+  String get previous => 'Trước';
+
+  @override
+  String get next => 'Tiếp theo';
+
+  @override
+  String get finish => 'Hoàn tất';
+
+  @override
+  String get rename => 'Đổi tên';
+
+  @override
+  String get renameDescription => 'Đổi tên tệp hoặc thư mục đã chọn';
+
+  @override
+  String get selectAllDescription => 'Chọn tất cả tệp và thư mục đang hiển thị';
+
+  @override
+  String get deselectAllDescription => 'Bỏ chọn tất cả tệp và thư mục đã chọn';
+
+  @override
+  String get add => 'Thêm';
+
+  @override
+  String get delete => 'Xóa';
+
+  @override
+  String get optionalLabel => '(tùy chọn)';
+
+  @override
+  String get ios => 'iOS';
+
+  @override
+  String get android => 'Android';
+
+  @override
+  String get syncStarting => 'Đang phát hiện thay đổi…';
+
+  @override
+  String get syncStartPull => 'Đang đồng bộ thay đổi…';
+
+  @override
+  String get syncStartPush => 'Đang đồng bộ thay đổi cục bộ…';
+
+  @override
+  String get syncNotRequired => 'Không cần đồng bộ!';
+
+  @override
+  String get syncComplete => 'Đã đồng bộ kho lưu trữ!';
+
+  @override
+  String get syncInProgress => 'Đang đồng bộ';
+
+  @override
+  String get syncScheduled => 'Đã lên lịch đồng bộ';
+
+  @override
+  String get detectingChanges => 'Đang phát hiện thay đổi…';
+
+  @override
+  String get thisActionCannotBeUndone => 'Hành động này không thể hoàn tác.';
+
+  @override
+  String get cloneProgressLabel => 'tiến trình sao chép kho';
+
+  @override
+  String get forcePushProgressLabel => 'tiến trình đẩy bắt buộc';
+
+  @override
+  String get forcePullProgressLabel => 'tiến trình kéo bắt buộc';
+
+  @override
+  String get moreSyncOptionsLabel => 'thêm tùy chọn đồng bộ';
+
+  @override
+  String get repositorySettingsLabel => 'cài đặt kho lưu trữ';
+
+  @override
+  String get addBranchLabel => 'thêm nhánh';
+
+  @override
+  String get deselectDirLabel => 'bỏ chọn thư mục';
+
+  @override
+  String get selectDirLabel => 'chọn thư mục';
+
+  @override
+  String get syncMessagesLabel => 'tắt/bật thông báo đồng bộ';
+
+  @override
+  String get backLabel => 'quay lại';
+
+  @override
+  String get authDropdownLabel => 'danh sách xác thực';
+
+  @override
+  String get premiumDialogTitle => 'Mở khóa Premium';
+
+  @override
+  String get restorePurchase => 'Khôi phục giao dịch mua';
+
+  @override
+  String get premiumStoreOnlyBanner => 'Chỉ dành cho bản trên cửa hàng — Tải từ App Store hoặc Play Store';
+
+  @override
+  String get premiumMultiRepoTitle => 'Quản lý nhiều kho lưu trữ';
+
+  @override
+  String get premiumMultiRepoSubtitle => 'Một ứng dụng. Mọi kho lưu trữ của bạn.\nMỗi kho có thông tin xác thực và cài đặt riêng.';
+
+  @override
+  String get premiumUnlimitedContainers => 'Không giới hạn kho chứa';
+
+  @override
+  String get premiumIndependentAuth => 'Xác thực độc lập cho từng kho';
+
+  @override
+  String get premiumAutoAddSubmodules => 'Tự động thêm mô-đun con';
+
+  @override
+  String get premiumEnhancedSyncSubtitle => 'Tự động đồng bộ nền trên iOS.\nNhanh nhất mỗi phút một lần.';
+
+  @override
+  String get premiumSyncPerMinute => 'Đồng bộ thường xuyên tới mỗi phút';
+
+  @override
+  String get premiumServerTriggered => 'Thông báo đẩy từ máy chủ';
+
+  @override
+  String get premiumWorksAppClosed => 'Hoạt động ngay cả khi ứng dụng đã đóng';
+
+  @override
+  String get premiumReliableDelivery => 'Thực thi ổn định, đúng lịch trình';
+
+  @override
+  String get premiumGitLfsTitle => 'Git LFS';
+
+  @override
+  String get premiumGitLfsSubtitle => 'Hỗ trợ đầy đủ Git Large File Storage.\nĐồng bộ dễ dàng các kho chứa tệp nhị phân lớn.';
+
+  @override
+  String get premiumFullLfsSupport => 'Hỗ trợ đầy đủ Git LFS';
+
+  @override
+  String get premiumTrackLargeFiles => 'Theo dõi tệp nhị phân dung lượng lớn';
+
+  @override
+  String get premiumAutoLfsPullPush => 'Tự động kéo/đẩy LFS';
+
+  @override
+  String get premiumGitFiltersTitle => 'Bộ lọc Git';
+
+  @override
+  String get premiumGitFiltersSubtitle => 'Hỗ trợ các bộ lọc Git gồm git-lfs,\ngit-crypt và nhiều bộ lọc khác sắp ra mắt.';
+
+  @override
+  String get premiumGitLfsFilter => 'Bộ lọc git-lfs';
+
+  @override
+  String get premiumGitCryptFilter => 'Bộ lọc git-crypt';
+
+  @override
+  String get premiumMoreFiltersSoon => 'Sắp hỗ trợ thêm bộ lọc';
+
+  @override
+  String get premiumGitHooksTitle => 'Tác vụ móc nối Git';
+
+  @override
+  String get premiumGitHooksSubtitle => 'Tự động chạy các tác vụ kiểm tra trước khi ghi nhận\ntrước mỗi lần đồng bộ.';
+
+  @override
+  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
+
+  @override
+  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
+
+  @override
+  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
+
+  @override
+  String get premiumHookMixedLineEnding => 'mixed-line-ending';
+
+  @override
+  String get premiumHookDetectPrivateKey => 'detect-private-key';
+
+  @override
+  String get premiumIndieDevTitle => 'Phát triển bởi một lập trình viên độc lập';
+
+  @override
+  String get premiumIndieDevSubtitle =>
+      'GitSync là một dự án độc lập, không phải công ty. Mua gói Premium giúp duy trì thời gian phát triển ứng dụng.';
+
+  @override
+  String get switchToClientMode => 'Chuyển sang Chế độ ứng dụng Git…';
+
+  @override
+  String get switchToSyncMode => 'Chuyển sang Chế độ đồng bộ…';
+
+  @override
+  String get defaultTo => 'Mặc định dùng';
+
+  @override
+  String get clientMode => 'Chế độ ứng dụng Git';
+
+  @override
+  String get clientModeDescription => 'Giao diện Git mở rộng\n(Nâng cao)';
+
+  @override
+  String get syncMode => 'Chế độ đồng bộ';
+
+  @override
+  String get syncModeDescription => 'Đồng bộ tự động\n(Thân thiện người mới)';
+
+  @override
+  String get syncNow => 'Đồng bộ thay đổi';
+
+  @override
+  String get syncAllChanges => 'Đồng bộ mọi thay đổi';
+
+  @override
+  String get stageAndCommit => 'Đưa vào vùng chờ & Ghi nhận';
+
+  @override
+  String get downloadChanges => 'Tải xuống thay đổi';
+
+  @override
+  String get uploadChanges => 'Tải lên thay đổi';
+
+  @override
+  String get downloadAndOverwrite => 'Tải xuống + Ghi đè';
+
+  @override
+  String get uploadAndOverwrite => 'Tải lên + Ghi đè';
+
+  @override
+  String get fetchRemote => 'Tìm nạp %s';
+
+  @override
+  String get pullChanges => 'Kéo thay đổi';
+
+  @override
+  String get pushChanges => 'Đẩy thay đổi';
+
+  @override
+  String get updateSubmodules => 'Cập nhật mô-đun con';
+
+  @override
+  String get forcePush => 'Đẩy bắt buộc';
+
+  @override
+  String get forcePushing => 'Đang đẩy bắt buộc…';
+
+  @override
+  String get confirmForcePush => 'Xác nhận đẩy bắt buộc';
+
+  @override
+  String get confirmForcePushMsg => 'Bạn có chắc muốn đẩy bắt buộc các thay đổi này không? Mọi xung đột hợp nhất đang diễn ra sẽ bị hủy bỏ.';
+
+  @override
+  String get forcePull => 'Kéo bắt buộc';
+
+  @override
+  String get forcePulling => 'Đang kéo bắt buộc…';
+
+  @override
+  String get confirmForcePull => 'Xác nhận kéo bắt buộc';
+
+  @override
+  String get confirmForcePullMsg => 'Bạn có chắc muốn kéo bắt buộc các thay đổi này không? Mọi xung đột hợp nhất đang diễn ra sẽ bị bỏ qua.';
+
+  @override
+  String get localHistoryOverwriteWarning => 'Hành động này sẽ ghi đè lịch sử cục bộ và không thể hoàn tác.';
+
+  @override
+  String get forcePushPullMessage => 'Vui lòng không đóng hoặc thoát ứng dụng cho đến khi quá trình hoàn tất.';
+
+  @override
+  String get manualSync => 'Đồng bộ thủ công';
+
+  @override
+  String get manualSyncMsg => 'Chọn các tệp bạn muốn đồng bộ';
+
+  @override
+  String get commit => 'Ghi nhận';
+
+  @override
+  String get unstage => 'Bỏ khỏi vùng chờ';
+
+  @override
+  String get stage => 'Đưa vào vùng chờ';
+
+  @override
+  String get selectAll => 'Chọn tất cả';
+
+  @override
+  String get deselectAll => 'Bỏ chọn tất cả';
+
+  @override
+  String get noUncommittedChanges => 'Không có thay đổi nào chưa ghi nhận';
+
+  @override
+  String get discardChanges => 'Hủy thay đổi';
+
+  @override
+  String get discardChangesTitle => 'Hủy thay đổi?';
+
+  @override
+  String get discardChangesMsg => 'Bạn có chắc muốn hủy toàn bộ thay đổi đối với \"%s\" không?';
+
+  @override
+  String get mergeConflictItemMessage => 'Có xung đột hợp nhất! Chạm để giải quyết';
+
+  @override
+  String get mergeConflict => 'Xung đột hợp nhất';
+
+  @override
+  String get mergeDialogMessage => 'Sử dụng trình chỉnh sửa để giải quyết các xung đột hợp nhất';
+
+  @override
+  String get commitMessage => 'Thông điệp ghi nhận';
+
+  @override
+  String get abortMerge => 'Hủy hợp nhất';
+
+  @override
+  String get resolveLater => 'Giải quyết sau';
+
+  @override
+  String get keepChanges => 'Giữ thay đổi';
+
+  @override
+  String get current => 'Hiện tại';
+
+  @override
+  String get both => 'Cả hai';
+
+  @override
+  String get remote => 'Kho từ xa';
+
+  @override
+  String get incoming => 'Bản đến';
+
+  @override
+  String get merge => 'Hợp nhất';
+
+  @override
+  String get resolve => 'Giải quyết';
+
+  @override
+  String get merging => 'Đang hợp nhất…';
+
+  @override
+  String get resolving => 'Đang giải quyết…';
+
+  @override
+  String get clearSelection => 'Xóa lựa chọn';
+
+  @override
+  String get keepSelected => 'Giữ mục đã chọn';
+
+  @override
+  String get resolveAll => 'Giải quyết tất cả';
+
+  @override
+  String get allCurrent => 'Tất cả bản hiện tại';
+
+  @override
+  String get allIncoming => 'Tất cả bản đến';
+
+  @override
+  String get iosClearDataTitle => 'Đây có phải là cài đặt mới không?';
+
+  @override
+  String get iosClearDataMsg =>
+      'Chúng tôi phát hiện đây có thể là lần cài đặt lại, nhưng cũng có thể là cảnh báo nhầm. Trên iOS, Chuỗi khóa (Keychain) không bị xóa khi bạn gỡ và cài lại ứng dụng, vì vậy một số dữ liệu vẫn có thể còn được lưu an toàn.\n\nNếu đây không phải cài đặt mới hoặc bạn không muốn đặt lại, bạn có thể yên tâm bỏ qua bước này.';
+
+  @override
+  String get clearDataConfirmTitle => 'Xác nhận đặt lại dữ liệu ứng dụng';
+
+  @override
+  String get clearDataConfirmMsg =>
+      'Thao tác này sẽ xóa vĩnh viễn toàn bộ dữ liệu ứng dụng, bao gồm cả các mục trong Keychain. Bạn có chắc muốn tiếp tục không?';
+
+  @override
+  String get iosClearDataAction => 'Xóa toàn bộ dữ liệu';
+
+  @override
+  String get legacyAppUserDialogTitle => 'Chào mừng đến với Phiên bản mới!';
+
+  @override
+  String get legacyAppUserDialogMessagePart1 => 'Chúng tôi đã xây dựng lại ứng dụng từ đầu để đạt hiệu năng tốt hơn và sẵn sàng phát triển lâu dài.';
+
+  @override
+  String get legacyAppUserDialogMessagePart2 =>
+      'Rất tiếc là cài đặt cũ không thể chuyển sang được, nên bạn sẽ cần thiết lập lại từ đầu.\n\nMọi tính năng yêu thích của bạn vẫn còn đầy đủ. Hỗ trợ nhiều kho lưu trữ nay thuộc gói nâng cấp nhỏ trả một lần nhằm hỗ trợ quá trình phát triển liên tục.';
+
+  @override
+  String get legacyAppUserDialogMessagePart3 => 'Cảm ơn bạn đã đồng hành cùng chúng tôi :)';
+
+  @override
+  String get setUp => 'Thiết lập';
+
+  @override
+  String get welcomeSetupPrompt => 'Bạn có muốn đi qua phần thiết lập nhanh để bắt đầu không?';
+
+  @override
+  String get welcomePositive => 'Bắt đầu ngay';
+
+  @override
+  String get welcomeNegative => 'Tôi đã quen dùng';
+
+  @override
+  String get notificationDialogTitle => 'Bật thông báo';
+
+  @override
+  String get allFilesAccessDialogTitle => 'Bật \"Quyền truy cập tất cả tệp\"';
+
+  @override
+  String get authorDetailsPromptTitle => 'Cần thông tin tác giả';
+
+  @override
+  String get authorDetailsPromptMessage =>
+      'Bạn chưa nhập tên tác giả hoặc email. Vui lòng cập nhật trong phần cài đặt kho lưu trữ trước khi đồng bộ.';
+
+  @override
+  String get authorDetailsShowcasePrompt => 'Điền thông tin tác giả của bạn';
+
+  @override
+  String get goToSettings => 'Đi tới Cài đặt';
+
+  @override
+  String get onboardingSyncSettingsTitle => 'Cài đặt đồng bộ';
+
+  @override
+  String get onboardingSyncSettingsSubtitle => 'Chọn cách giữ các kho lưu trữ của bạn luôn đồng bộ.';
+
+  @override
+  String get onboardingAppSyncFeatureOpen => 'Kích hoạt đồng bộ khi mở ứng dụng';
+
+  @override
+  String get onboardingAppSyncFeatureClose => 'Kích hoạt đồng bộ khi đóng ứng dụng';
+
+  @override
+  String get onboardingAppSyncFeatureSelect => 'Chọn những ứng dụng cần theo dõi';
+
+  @override
+  String get onboardingScheduledSyncFeatureFreq => 'Đặt tần suất đồng bộ mong muốn';
+
+  @override
+  String get onboardingScheduledSyncFeatureCustom => 'Chọn khoảng thời gian tùy chỉnh trên Android';
+
+  @override
+  String get onboardingScheduledSyncFeatureBg => 'Hoạt động trong nền';
+
+  @override
+  String get onboardingQuickSyncFeatureTile => 'Đồng bộ qua ô Cài đặt nhanh';
+
+  @override
+  String get onboardingQuickSyncFeatureShortcut => 'Đồng bộ qua lối tắt ứng dụng';
+
+  @override
+  String get onboardingQuickSyncFeatureWidget => 'Đồng bộ qua tiện ích màn hình chính';
+
+  @override
+  String get onboardingOtherSyncFeatureAndroid => 'Tín hiệu hệ thống Android (Intent)';
+
+  @override
+  String get onboardingOtherSyncFeatureIos => 'Lệnh tự động iOS (Intent)';
+
+  @override
+  String get onboardingOtherSyncDescription => 'Khám phá thêm các phương thức đồng bộ cho nền tảng của bạn';
+
+  @override
+  String get onboardingTapToConfigure => 'Chạm để cấu hình';
+
+  @override
+  String get showcaseGlobalSettingsTitle => 'Cài đặt chung';
+
+  @override
+  String get showcaseGlobalSettingsSubtitle => 'Các tùy chọn và công cụ áp dụng cho toàn ứng dụng.';
+
+  @override
+  String get showcaseGlobalSettingsFeatureTheme => 'Điều chỉnh giao diện, ngôn ngữ và tùy chọn hiển thị';
+
+  @override
+  String get showcaseGlobalSettingsFeatureBackup => 'Sao lưu hoặc khôi phục cấu hình của bạn';
+
+  @override
+  String get showcaseGlobalSettingsFeatureSetup => 'Chạy lại hướng dẫn thiết lập hoặc tham quan giao diện';
+
+  @override
+  String get showcaseSyncProgressTitle => 'Trạng thái đồng bộ';
+
+  @override
+  String get showcaseSyncProgressSubtitle => 'Nắm bắt mọi diễn biến chỉ trong nháy mắt.';
+
+  @override
+  String get showcaseSyncProgressFeatureWatch => 'Theo dõi các tác vụ đồng bộ đang chạy theo thời gian thực';
+
+  @override
+  String get showcaseSyncProgressFeatureConfirm => 'Xác nhận khi quá trình đồng bộ hoàn tất thành công';
+
+  @override
+  String get showcaseSyncProgressFeatureErrors => 'Chạm để xem lỗi hoặc mở trình xem nhật ký';
+
+  @override
+  String get showcaseAddMoreTitle => 'Kho chứa của bạn';
+
+  @override
+  String get showcaseAddMoreSubtitle => 'Quản lý nhiều kho lưu trữ tại một nơi.';
+
+  @override
+  String get showcaseAddMoreFeatureSwitch => 'Chuyển đổi tức thì giữa các kho chứa';
+
+  @override
+  String get showcaseAddMoreFeatureManage => 'Đổi tên hoặc xóa kho chứa khi cần';
+
+  @override
+  String get showcaseAddMoreFeaturePremium => 'Thêm nhiều kho chứa hơn với gói Premium';
+
+  @override
+  String get showcaseControlTitle => 'Điều khiển đồng bộ';
+
+  @override
+  String get showcaseControlSubtitle => 'Các công cụ đồng bộ và ghi nhận trực tiếp của bạn.';
+
+  @override
+  String get showcaseControlFeatureSync => 'Kích hoạt đồng bộ thủ công chỉ với một chạm';
+
+  @override
+  String get showcaseControlFeatureHistory => 'Xem lịch sử các bản ghi nhận gần đây';
+
+  @override
+  String get showcaseControlFeatureConflicts => 'Giải quyết xung đột hợp nhất khi phát sinh';
+
+  @override
+  String get showcaseControlFeatureMore => 'Truy cập đẩy bắt buộc, kéo bắt buộc và nhiều tính năng khác';
+
+  @override
+  String get showcaseAutoSyncTitle => 'Đồng bộ tự động';
+
+  @override
+  String get showcaseAutoSyncSubtitle => 'Giữ kho lưu trữ của bạn tự động đồng bộ.';
+
+  @override
+  String get showcaseAutoSyncFeatureApp => 'Đồng bộ khi mở hoặc đóng các ứng dụng đã chọn';
+
+  @override
+  String get showcaseAutoSyncFeatureSchedule => 'Lên lịch đồng bộ nền định kỳ';
+
+  @override
+  String get showcaseAutoSyncFeatureQuick => 'Đồng bộ qua ô cài đặt nhanh, lối tắt hoặc tiện ích';
+
+  @override
+  String get showcaseAutoSyncFeaturePremium => 'Mở khóa tần suất đồng bộ nâng cao với Premium';
+
+  @override
+  String get showcaseSetupGuideTitle => 'Thiết lập & Hướng dẫn';
+
+  @override
+  String get showcaseSetupGuideSubtitle => 'Xem lại hướng dẫn bất cứ lúc nào.';
+
+  @override
+  String get showcaseSetupGuideFeatureSetup => 'Chạy lại hướng dẫn thiết lập từ đầu';
+
+  @override
+  String get showcaseSetupGuideFeatureTour => 'Xem nhanh các điểm nổi bật trên giao diện';
+
+  @override
+  String get showcaseRepoTitle => 'Kho lưu trữ của bạn';
+
+  @override
+  String get showcaseRepoSubtitle => 'Trung tâm điều khiển để quản lý kho lưu trữ này.';
+
+  @override
+  String get showcaseRepoFeatureAuth => 'Xác thực với nhà cung cấp Git của bạn';
+
+  @override
+  String get showcaseRepoFeatureDir => 'Đổi hoặc chọn thư mục cục bộ của bạn';
+
+  @override
+  String get showcaseRepoFeatureBrowse => 'Duyệt và chỉnh sửa tệp trực tiếp';
+
+  @override
+  String get showcaseRepoFeatureRemote => 'Xem hoặc thay đổi địa chỉ URL kho từ xa';
+
+  @override
+  String get onboardingClientMode => 'Chế độ ứng dụng Git';
+
+  @override
+  String get onboardingClientModeDescription => 'Đầy đủ mọi tính năng của một ứng dụng Git chuyên dụng';
+
+  @override
+  String get onboardingClientFeatureBranch => 'Quản lý nhánh';
+
+  @override
+  String get onboardingClientFeatureCommit => 'Ghi nhận & đẩy thủ công';
+
+  @override
+  String get onboardingClientFeatureDiff => 'Trình xem khác biệt';
+
+  @override
+  String get onboardingSyncMode => 'Chế độ đồng bộ';
+
+  @override
+  String get onboardingSyncModeDescription => 'Tự động đồng bộ tệp trong nền';
+
+  @override
+  String get onboardingSyncFeatureAutoCommit => 'Tự động ghi nhận & đẩy';
+
+  @override
+  String get onboardingSyncFeatureBackground => 'Chạy ngầm trong nền';
+
+  @override
+  String get onboardingSyncFeatureConflict => 'Giải quyết xung đột dễ dàng';
+
+  @override
+  String get onboardingFileExplorer => 'Trình duyệt tệp';
+
+  @override
+  String get onboardingBrowseFeatureHidden => 'Xem tệp ẩn';
+
+  @override
+  String get onboardingBrowseFeatureLog => 'Xem nhật ký Git';
+
+  @override
+  String get onboardingBrowseFeatureIgnore => 'Ngừng theo dõi và bỏ qua tệp';
+
+  @override
+  String get onboardingCodeEditor => 'Trình soạn thảo mã';
+
+  @override
+  String get onboardingEditFeatureSyntax => 'Tô sáng cú pháp';
+
+  @override
+  String get onboardingEditFeatureAutosave => 'Tự động lưu';
+
+  @override
+  String get onboardingEditFeatureExperimental => 'Tính năng thử nghiệm';
+
+  @override
+  String get onboardingNotificationDescription => 'Thông báo giúp bạn cập nhật về:';
+
+  @override
+  String get onboardingNotificationFeatureSync => 'Cập nhật trạng thái đồng bộ';
+
+  @override
+  String get onboardingNotificationFeatureConflict => 'Cảnh báo xung đột hợp nhất';
+
+  @override
+  String get onboardingNotificationFeatureBug => 'Thông báo báo cáo lỗi';
+
+  @override
+  String get onboardingNotificationDefault => 'Tất cả thông báo đều tắt theo mặc định.';
+
+  @override
+  String get onboardingFileAccessDescription => 'Cần quyền truy cập tệp để:';
+
+  @override
+  String get onboardingFileAccessFeatureSync => 'Đồng bộ kho lưu trữ của bạn';
+
+  @override
+  String get onboardingFileAccessFeatureReadWrite => 'Đọc và ghi tệp';
+
+  @override
+  String get onboardingFileAccessFeatureDirectory => 'Truy cập thư mục bạn đã chọn';
+
+  @override
+  String get onboardingPremiumFeatures => 'Tính năng Premium';
+
+  @override
+  String get onboardingWelcomeTitle => 'Đồng bộ tệp thật nhẹ nhàng';
+
+  @override
+  String get onboardingWelcomeDescWorks => 'Vận hành\n';
+
+  @override
+  String get onboardingWelcomeDescBackground => 'âm thầm trong nền,\n';
+
+  @override
+  String get onboardingWelcomeDescYourWork => 'công việc của bạn\n';
+
+  @override
+  String get onboardingWelcomeDescFocus => 'luôn là trọng tâm';
+
+  @override
+  String get onboardingChooseYourFocus => 'Chọn trọng tâm của bạn';
+
+  @override
+  String get onboardingChangeLaterInSettings => 'Bạn có thể thay đổi lại sau trong phần cài đặt';
+
+  @override
+  String get onboardingBrowseEditTitle => 'Duyệt & Chỉnh sửa';
+
+  @override
+  String get onboardingBrowseEditSubtitle => 'Công cụ tích hợp sẵn cho các tệp của bạn';
+
+  @override
+  String get onboardingAlmostThereTitle => 'Sắp xong rồi!';
+
+  @override
+  String get onboardingAlmostThereSubtitle => 'Các bước tiếp theo:';
+
+  @override
+  String get onboardingStepAuthenticate => 'Xác thực với nhà cung cấp Git của bạn';
+
+  @override
+  String get onboardingStepClone => 'Sao chép một kho lưu trữ về thiết bị';
+
+  @override
+  String get onboardingStepSyncSettings => 'Cấu hình cài đặt đồng bộ của bạn';
+
+  @override
+  String get onboardingStepWiki => 'Xem tài liệu Wiki nếu bạn cần trợ giúp';
+
+  @override
+  String get onboardingStepAllSet => 'Thế là bạn đã sẵn sàng sử dụng!';
+
+  @override
+  String get onboardingAuthTitle => 'Xác thực';
+
+  @override
+  String get onboardingAuthSubtitle => 'Xác thực với nhà cung cấp Git bạn muốn dùng';
+
+  @override
+  String get onboardingLaunchWiki => 'Mở tài liệu Wiki';
+
+  @override
+  String get onboardingHowYouFoundUsTitle => 'Bạn biết đến GitSync qua đâu?';
+
+  @override
+  String get onboardingHowYouFoundUsSubtitle => 'Giúp chúng tôi hiểu người dùng tìm đến ứng dụng từ nguồn nào (có thể chọn nhiều mục)';
+
+  @override
+  String get sourceReddit => 'Reddit';
+
+  @override
+  String get sourceYoutube => 'YouTube';
+
+  @override
+  String get sourceDiscord => 'Discord';
+
+  @override
+  String get sourceMedium => 'Medium';
+
+  @override
+  String get sourceGoogle => 'Tìm kiếm Google';
+
+  @override
+  String get sourceGithubFdroid => 'GitHub / F-Droid';
+
+  @override
+  String get sourceStore => 'Play Store / App Store';
+
+  @override
+  String get sourceWordOfMouth => 'Được người quen giới thiệu';
+
+  @override
+  String get sourceAdvertisements => 'Quảng cáo';
+
+  @override
+  String get sourceObsidian => 'Tiện ích Obsidian Git';
+
+  @override
+  String get sourceAiSearch => 'Tìm kiếm bằng AI (ChatGPT, Claude, Grok)';
+
+  @override
+  String get sourceOther => 'Khác';
+
+  @override
+  String get sourceOtherHint => 'Cho chúng tôi biết từ đâu';
+
+  @override
+  String get currentBranch => 'Nhánh hiện tại';
+
+  @override
+  String get detachedHead => 'Đầu nhánh tách rời (HEAD)';
+
+  @override
+  String get unbornBranch => 'Nhánh chưa khởi tạo';
+
+  @override
+  String get commitsNotFound => 'Không tìm thấy bản ghi nhận nào…';
+
+  @override
+  String get filesNotFound => 'Không tìm thấy tệp nào…';
+
+  @override
+  String get repoNotFound => 'Không tìm thấy kho lưu trữ nào…';
+
+  @override
+  String get committed => 'đã ghi nhận';
+
+  @override
+  String get additions => '%s ++';
+
+  @override
+  String get deletions => '%s --';
+
+  @override
+  String get modifyRemoteUrl => 'Sửa URL kho từ xa';
+
+  @override
+  String get modify => 'Chỉnh sửa';
+
+  @override
+  String get remoteUrl => 'URL kho từ xa';
+
+  @override
+  String get setRemoteUrl => 'Đặt URL kho từ xa';
+
+  @override
+  String get launchInBrowser => 'Mở trong trình duyệt';
+
+  @override
+  String get auth => 'XÁC THỰC';
+
+  @override
+  String get openFileExplorer => 'Duyệt & Chỉnh sửa';
+
+  @override
+  String get syncSettings => 'Cài đặt đồng bộ';
+
+  @override
+  String get enableApplicationObserver => 'Cài đặt đồng bộ theo ứng dụng';
+
+  @override
+  String get appSyncDescription => 'Tự động đồng bộ khi ứng dụng bạn chọn được mở hoặc đóng';
+
+  @override
+  String get appSyncIosDescription => 'Tự động đồng bộ khi GitSync được mở hoặc đóng';
+
+  @override
+  String get iosAppSyncDocsLinkText => 'Đồng bộ khi mở/đóng các ứng dụng khác';
+
+  @override
+  String get accessibilityServiceDisclosureTitle => 'Thông báo Dịch vụ Trợ năng';
+
+  @override
+  String get accessibilityServiceDisclosureMessage =>
+      'Để nâng cao trải nghiệm của bạn,\nGitSync sử dụng Dịch vụ Trợ năng của Android để phát hiện khi ứng dụng được mở hoặc đóng.\n\nĐiều này giúp chúng tôi cung cấp tính năng phù hợp mà không lưu trữ hay chia sẻ bất kỳ dữ liệu nào.\n\nVUI LÒNG BẬT GITSYNC Ở MÀN HÌNH TIẾP THEO';
+
+  @override
+  String get search => 'Tìm kiếm';
+
+  @override
+  String get searchEllipsis => 'Tìm kiếm…';
+
+  @override
+  String get applicationNotSet => 'Chọn ứng dụng';
+
+  @override
+  String get selectApplication => 'Chọn ứng dụng';
+
+  @override
+  String get multipleApplicationSelected => 'Đã chọn (%s)';
+
+  @override
+  String get saveApplication => 'Lưu';
+
+  @override
+  String get syncOnAppClosed => 'Đồng bộ khi đóng ứng dụng';
+
+  @override
+  String get syncOnAppOpened => 'Đồng bộ khi mở ứng dụng';
+
+  @override
+  String get iosSyncOnAppClosed => 'Đồng bộ khi đóng GitSync';
+
+  @override
+  String get iosSyncOnAppOpened => 'Đồng bộ khi mở GitSync';
+
+  @override
+  String get scheduledSyncSettings => 'Cài đặt đồng bộ theo lịch';
+
+  @override
+  String get scheduledSyncDescription => 'Tự động đồng bộ định kỳ trong nền';
+
+  @override
+  String get tabHome => 'Trang chủ';
+
+  @override
+  String get iosDefaultSyncRate => 'khi iOS cho phép';
+
+  @override
+  String get every => 'mỗi';
+
+  @override
+  String get scheduledSync => 'Đồng bộ theo lịch';
+
+  @override
+  String get custom => 'Tùy chỉnh';
+
+  @override
+  String get interval15min => '15 phút';
+
+  @override
+  String get interval30min => '30 phút';
+
+  @override
+  String get interval1hour => '1 giờ';
+
+  @override
+  String get interval6hours => '6 giờ';
+
+  @override
+  String get interval12hours => '12 giờ';
+
+  @override
+  String get interval1day => '1 ngày';
+
+  @override
+  String get interval1week => '1 tuần';
+
+  @override
+  String get minutes => 'phút';
+
+  @override
+  String get hours => 'giờ';
+
+  @override
+  String get days => 'ngày';
+
+  @override
+  String get weeks => 'tuần';
+
+  @override
+  String get enhancedScheduledSync => 'Đồng bộ theo lịch nâng cao';
+
+  @override
+  String get quickSyncSettings => 'Cài đặt đồng bộ nhanh';
+
+  @override
+  String get quickSyncDescription => 'Đồng bộ bằng ô cài đặt nhanh, lối tắt hoặc tiện ích có thể tùy chỉnh';
+
+  @override
+  String get otherSyncSettings => 'Cài đặt đồng bộ khác';
+
+  @override
+  String get useForTileSync => 'Dùng cho ô Đồng bộ ';
+
+  @override
+  String get useForTileManualSync => 'Dùng cho ô Đồng bộ thủ công';
+
+  @override
+  String get useForShortcutSync => 'Dùng cho lối tắt Đồng bộ';
+
+  @override
+  String get useForShortcutManualSync => 'Dùng cho lối tắt Đồng bộ thủ công';
+
+  @override
+  String get useForWidgetSync => 'Dùng cho tiện ích Đồng bộ';
+
+  @override
+  String get useForWidgetManualSync => 'Dùng cho tiện ích Đồng bộ thủ công';
+
+  @override
+  String get remoteAuthMismatchTitle => 'Xác thực không tương thích với kho từ xa này';
+
+  @override
+  String get remoteAuthMismatchUsesSsh => 'Kho từ xa này dùng SSH. Chạm để chuyển';
+
+  @override
+  String get remoteAuthMismatchUsesHttps => 'Kho từ xa này dùng HTTPS hoặc OAuth. Chạm để chuyển';
+
+  @override
+  String get selectYourGitProviderAndAuthenticate => 'Chọn nhà cung cấp Git và tiến hành xác thực';
+
+  @override
+  String get oauthProviders => 'Nhà cung cấp OAuth';
+
+  @override
+  String get gitProtocols => 'Giao thức Git';
+
+  @override
+  String get oauthNoAffiliation => 'Xác thực qua bên thứ ba;\nkhông ngụ ý liên kết hay chứng thực chính thức.';
+
+  @override
+  String get replacesExistingAuth => 'Thay thế xác thực\nhiện tại của kho chứa';
+
+  @override
+  String get oauth => 'OAuth';
+
+  @override
+  String get copyFromContainer => 'Sao chép từ kho chứa';
+
+  @override
+  String get or => 'hoặc';
+
+  @override
+  String get enterPAT => 'Nhập mã truy cập cá nhân (PAT)';
+
+  @override
+  String get usePAT => 'Dùng PAT';
+
+  @override
+  String get oauthAllRepos => 'OAuth (Tất cả kho)';
+
+  @override
+  String get oauthScoped => 'OAuth (Phạm vi giới hạn)';
+
+  @override
+  String get ensureTokenScope => 'Đảm bảo mã truy cập của bạn có quyền \"repo\" để sử dụng đầy đủ tính năng.';
+
+  @override
+  String get user => 'người dùng';
+
+  @override
+  String get exampleUser => 'NguyenVanA12';
+
+  @override
+  String get token => 'mã truy cập';
+
+  @override
+  String get exampleToken => 'ghp_1234abcd5678efgh';
+
+  @override
+  String get login => 'đăng nhập';
+
+  @override
+  String get pubKey => 'khóa công khai';
+
+  @override
+  String get privKey => 'khóa riêng tư';
+
+  @override
+  String get passphrase => 'Cụm mật khẩu';
+
+  @override
+  String get privateKey => 'Khóa riêng tư';
+
+  @override
+  String get sshPubKeyExample => 'ssh-ed25519 AABBCCDDEEFF112233445566';
+
+  @override
+  String get sshPrivKeyExample => '-----BEGIN OPENSSH PRIVATE KEY----- AABBCCDDEEFF112233445566';
+
+  @override
+  String get generateKeys => 'tạo cặp khóa';
+
+  @override
+  String get confirmKeySaved => 'xác nhận đã lưu khóa công khai';
+
+  @override
+  String get copiedText => 'Đã sao chép văn bản!';
+
+  @override
+  String get confirmPrivKeyCopy => 'Xác nhận sao chép khóa riêng tư';
+
+  @override
+  String get confirmPrivKeyCopyMsg =>
+      'Bạn có chắc muốn sao chép khóa riêng tư vào bộ nhớ tạm không? \n\nBất kỳ ai có được khóa này đều có thể kiểm soát tài khoản của bạn. Hãy đảm bảo chỉ dán ở nơi an toàn và xóa bộ nhớ tạm sau khi dùng.';
+
+  @override
+  String get understood => 'Đã hiểu';
+
+  @override
+  String get importPrivateKey => 'Nhập khóa riêng tư';
+
+  @override
+  String get importPrivateKeyMsg =>
+      'Dán khóa riêng tư của bạn vào bên dưới để dùng tài khoản sẵn có. \n\nHãy đảm bảo bạn đang dán khóa trong môi trường an toàn, vì bất kỳ ai có khóa này đều có thể kiểm soát tài khoản của bạn.';
+
+  @override
+  String get importKey => 'nhập khóa';
+
+  @override
+  String get cloneRepo => 'Sao chép kho từ xa';
+
+  @override
+  String get clone => 'sao chép kho';
+
+  @override
+  String get chooseHowToClone => 'Chọn cách sao chép kho lưu trữ:';
+
+  @override
+  String get directCloningMsg => 'Sao chép trực tiếp: Sao chép kho lưu trữ thẳng vào thư mục đã chọn';
+
+  @override
+  String get nestedCloningMsg => 'Sao chép lồng thư mục: Tạo một thư mục mới mang tên kho lưu trữ bên trong thư mục đã chọn';
+
+  @override
+  String get directClone => 'Sao chép trực tiếp';
+
+  @override
+  String get nestedClone => 'Sao chép lồng thư mục';
+
+  @override
+  String get gitRepoUrlHint => 'https://git.abc/xyz.git';
+
+  @override
+  String get invalidRepositoryUrlTitle => 'URL kho lưu trữ không hợp lệ!';
+
+  @override
+  String get invalidRepositoryUrlMessage => 'URL kho lưu trữ không hợp lệ!';
+
+  @override
+  String get cloneAnyway => 'Vẫn sao chép';
+
+  @override
+  String get iHaveALocalRepository => 'Tôi đã có kho lưu trữ cục bộ';
+
+  @override
+  String get cloningRepository => 'Đang sao chép kho lưu trữ…';
+
+  @override
+  String get cloneMessagePart1 => 'KHÔNG THOÁT KHỎI MÀN HÌNH NÀY';
+
+  @override
+  String get cloneMessagePart2 => 'Quá trình này có thể mất một lúc tùy vào dung lượng kho của bạn\n';
+
+  @override
+  String get selectCloneDirectory => 'Chọn thư mục để sao chép vào';
+
+  @override
+  String get confirmCloneOverwriteTitle => 'Thư mục không trống';
+
+  @override
+  String get confirmCloneOverwriteMsg => 'Thư mục bạn chọn đã chứa sẵn tệp. Sao chép kho vào đây sẽ ghi đè toàn bộ nội dung bên trong.';
+
+  @override
+  String get confirmCloneOverwriteWarning => 'Hành động này không thể đảo ngược.';
+
+  @override
+  String get confirmCloneOverwriteAction => 'Ghi đè';
+
+  @override
+  String get repoSearchLimits => 'Giới hạn tìm kiếm kho lưu trữ';
+
+  @override
+  String get repoSearchLimitsDescription =>
+      'Tính năng tìm kiếm chỉ kiểm tra 100 kho lưu trữ đầu tiên do API trả về, nên đôi khi có thể bỏ sót kho bạn cần. \n\nNếu kho lưu trữ bạn muốn không xuất hiện trong kết quả tìm kiếm, hãy sao chép trực tiếp bằng đường dẫn HTTPS hoặc SSH của kho.';
+
+  @override
+  String get advancedOptions => 'Tùy chọn nâng cao';
+
+  @override
+  String get shallowClone => 'Sao chép nông (Độ sâu)';
+
+  @override
+  String get bareClone => 'Sao chép kho trần (Bare)';
+
+  @override
+  String get cloneDepthPlaceholder => 'đầy đủ';
+
+  @override
+  String get repositorySettings => 'Cài đặt kho lưu trữ';
+
+  @override
+  String get settings => 'Cài đặt';
+
+  @override
+  String get signedCommitsLabel => 'Ghi nhận có chữ ký';
+
+  @override
+  String get signedCommitsDescription => 'ký số các bản ghi nhận để xác minh danh tính của bạn';
+
+  @override
+  String get importCommitKey => 'Nhập khóa';
+
+  @override
+  String get commitKeyImported => 'Đã nhập khóa';
+
+  @override
+  String get useSshKey => 'Dùng khóa XÁC THỰC để ký bản ghi nhận';
+
+  @override
+  String get syncMessageLabel => 'Thông điệp đồng bộ';
+
+  @override
+  String get defaultSyncMessageLabel => 'Thông điệp đồng bộ mặc định';
+
+  @override
+  String get syncMessageDescription => 'dùng %s cho ngày và giờ';
+
+  @override
+  String get syncMessageTimeFormatLabel => 'Định dạng thời gian thông điệp đồng bộ';
+
+  @override
+  String get defaultSyncMessageTimeFormatLabel => 'Định dạng thời gian mặc định cho thông điệp đồng bộ';
+
+  @override
+  String get syncMessageTimeFormatDescription => 'sử dụng cú pháp định dạng ngày giờ tiêu chuẩn';
+
+  @override
+  String get remoteLabel => 'kho từ xa mặc định';
+
+  @override
+  String get defaultRemote => 'origin';
+
+  @override
+  String get authorNameLabel => 'tên tác giả';
+
+  @override
+  String get defaultAuthorNameLabel => 'tên tác giả mặc định';
+
+  @override
+  String get authorNameDescription => 'dùng để nhận diện bạn trong lịch sử ghi nhận';
+
+  @override
+  String get authorName => 'NguyenVanA12';
+
+  @override
+  String get authorEmailLabel => 'email tác giả';
+
+  @override
+  String get defaultAuthorEmailLabel => 'email tác giả mặc định';
+
+  @override
+  String get authorEmailDescription => 'đính kèm vào các bản ghi nhận để ghi nhận quyền tác giả';
+
+  @override
+  String get authorEmail => 'nguyenvana@example.com';
+
+  @override
+  String get postFooterLabel => 'chân trang bài đăng';
+
+  @override
+  String get postFooterDescription => 'tự động thêm vào cuối vấn đề, bình luận và yêu cầu kéo do bạn tạo';
+
+  @override
+  String get postFooterDialogInfo =>
+      'Văn bản này sẽ tự động được thêm vào cuối các vấn đề, bình luận và yêu cầu kéo mà bạn tạo. Bạn có thể thay đổi hoặc xóa trong cài đặt kho lưu trữ.\n\nGiá trị mặc định cho các kho mới có thể đặt trong Cài đặt chung ở mục Mặc định kho lưu trữ.';
+
+  @override
+  String get gitIgnore => '.gitignore';
+
+  @override
+  String get gitIgnoreDescription => 'liệt kê tệp hoặc thư mục cần bỏ qua trên mọi thiết bị';
+
+  @override
+  String get gitIgnoreHint => '.trash/\n./…';
+
+  @override
+  String get gitInfoExclude => '.git/info/exclude';
+
+  @override
+  String get gitInfoExcludeDescription => 'liệt kê tệp hoặc thư mục cần bỏ qua trên thiết bị này';
+
+  @override
+  String get gitInfoExcludeHint => '.trash/\n./…';
+
+  @override
+  String get disableSsl => 'Tắt SSL';
+
+  @override
+  String get disableSslDescription => 'Tắt kết nối bảo mật cho các kho lưu trữ HTTP';
+
+  @override
+  String get disableSslPromptTitle => 'Tắt SSL?';
+
+  @override
+  String get disableSslPromptMsg =>
+      'Địa chỉ bạn sao chép bắt đầu bằng \"http\" (không bảo mật). Tắt SSL sẽ khớp với URL nhưng làm giảm mức độ bảo mật.';
+
+  @override
+  String get optimisedSync => 'Đồng bộ tối ưu';
+
+  @override
+  String get optimisedSyncDescription => 'Tự động tối giản thông minh các thao tác đồng bộ tổng thể';
+
+  @override
+  String get proceedAnyway => 'Vẫn tiếp tục?';
+
+  @override
+  String get moreOptions => 'Tùy chọn khác';
+
+  @override
+  String get untrackAll => 'Ngừng theo dõi tất cả';
+
+  @override
+  String get globalSettings => 'Cài đặt chung';
+
+  @override
+  String get darkMode => 'Chế độ\ntối';
+
+  @override
+  String get lightMode => 'Chế độ\nsáng';
+
+  @override
+  String get system => 'Hệ thống';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get browseEditDir => 'Duyệt & Chỉnh sửa thư mục';
+
+  @override
+  String get enableLineWrap => 'Bật tự xuống dòng trong trình chỉnh sửa';
+
+  @override
+  String get excludeFromRecents => 'Ẩn khỏi ứng dụng gần đây';
+
+  @override
+  String get backupRestoreTitle => 'Khôi phục cấu hình mã hóa';
+
+  @override
+  String get encryptedBackup => 'Sao lưu mã hóa';
+
+  @override
+  String get encryptedRestore => 'Khôi phục mã hóa';
+
+  @override
+  String get backup => 'Sao lưu';
+
+  @override
+  String get restore => 'Khôi phục';
+
+  @override
+  String get selectBackupLocation => 'Chọn vị trí lưu tệp sao lưu';
+
+  @override
+  String get backupFileTemplate => 'backup_%s.gsbak';
+
+  @override
+  String get enterPassword => 'Nhập mật khẩu %s';
+
+  @override
+  String get invalidPassword => 'Mật khẩu không hợp lệ';
+
+  @override
+  String get community => 'Cộng đồng';
+
+  @override
+  String get guides => 'Hướng dẫn';
+
+  @override
+  String get documentation => 'Hướng dẫn & Wiki';
+
+  @override
+  String get viewDocumentation => 'Xem Hướng dẫn & Wiki';
+
+  @override
+  String get requestAFeature => 'Đề xuất tính năng';
+
+  @override
+  String get sponsorCheckFailedTitle => 'Kiểm tra tài trợ thất bại';
+
+  @override
+  String get sponsorCheckFailedMessage => 'Không thể kết nối GitHub để kiểm tra trạng thái tài trợ của bạn. Hãy kiểm tra kết nối mạng và thử lại.';
+
+  @override
+  String get sponsorCheckRejectedMessage => 'GitHub đã từ chối tài khoản được liên kết. Vui lòng đăng nhập lại.';
+
+  @override
+  String get sponsorNotFoundTitle => 'Không tìm thấy gói tài trợ';
+
+  @override
+  String get sponsorNotFoundMessage =>
+      'Tài khoản GitHub này không có trong danh sách nhà tài trợ. Gói tài trợ mới có thể mất tối đa một ngày để kích hoạt trong ứng dụng.';
+
+  @override
+  String get becomeASponsor => 'Trở thành nhà tài trợ';
+
+  @override
+  String get contributeTitle => 'Ủng hộ dự án';
+
+  @override
+  String get improveTranslations => 'Cải thiện bản dịch';
+
+  @override
+  String get joinTheDiscussion => 'Tham gia Discord';
+
+  @override
+  String get noLogFilesFound => 'Không tìm thấy tệp nhật ký nào!';
+
+  @override
+  String get guidedSetup => 'Thiết lập có hướng dẫn';
+
+  @override
+  String get uiGuide => 'Hướng dẫn giao diện';
+
+  @override
+  String get viewPrivacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get viewEula => 'Điều khoản sử dụng (EULA)';
+
+  @override
+  String get shareLogs => 'Chia sẻ nhật ký';
+
+  @override
+  String get logsEmailSubjectTemplate => 'Nhật ký GitSync (%s)';
+
+  @override
+  String get logsEmailRecipient => 'bugsviscouspotential@gmail.com';
+
+  @override
+  String get repositoryDefaults => 'Mặc định kho lưu trữ';
+
+  @override
+  String get miscellaneous => 'Khác';
+
+  @override
+  String get dangerZone => 'Vùng nguy hiểm';
+
+  @override
+  String get file => 'Tệp';
+
+  @override
+  String get folder => 'Thư mục';
+
+  @override
+  String get directory => 'Thư mục';
+
+  @override
+  String get confirmFileDirDeleteTitle => 'Xác nhận xóa';
+
+  @override
+  String get confirmFileDirDeleteMsg => 'Bạn có chắc muốn xóa %s \"%s\" %s không?';
+
+  @override
+  String get deleteMultipleSuffix => 'cùng %s mục khác và toàn bộ nội dung bên trong';
+
+  @override
+  String get deleteSingularSuffix => 'và nội dung bên trong';
+
+  @override
+  String get createAFile => 'Tạo tệp';
+
+  @override
+  String get fileName => 'Tên tệp';
+
+  @override
+  String get createADir => 'Tạo thư mục';
+
+  @override
+  String get dirName => 'Tên thư mục';
+
+  @override
+  String get renameFileDir => 'Đổi tên %s';
+
+  @override
+  String get fileTooLarge => 'Tệp lớn hơn %s dòng';
+
+  @override
+  String get readOnly => 'Chỉ đọc';
+
+  @override
+  String get cut => 'Cắt';
+
+  @override
+  String get copy => 'Sao chép';
+
+  @override
+  String get paste => 'Dán';
+
+  @override
+  String get experimental => 'Thử nghiệm';
+
+  @override
+  String get experimentalMsg => 'Tự chịu rủi ro khi sử dụng';
+
+  @override
+  String get codeEditorLimits => 'Giới hạn của trình soạn thảo mã';
+
+  @override
+  String get codeEditorLimitsDescription =>
+      'Trình soạn thảo mã cung cấp khả năng chỉnh sửa cơ bản, đủ dùng nhưng chưa được kiểm thử toàn diện cho mọi trường hợp đặc biệt hay sử dụng cường độ cao. \n\nNếu bạn gặp lỗi hoặc muốn góp ý tính năng, tôi luôn hoan nghênh phản hồi! Vui lòng dùng mục Báo lỗi hoặc Đề xuất tính năng trong Cài đặt chung hoặc bên dưới.';
+
+  @override
+  String get openFile => 'Mở tệp';
+
+  @override
+  String get openFileDescription => 'Xem trước/chỉnh sửa nội dung tệp';
+
+  @override
+  String get viewGitLog => 'xem nhật ký Git';
+
+  @override
+  String get viewGitLogDescription => 'Xem toàn bộ lịch sử nhật ký Git';
+
+  @override
+  String get openInTextastic => 'Mở bằng Textastic';
+
+  @override
+  String get openInTextasticDescription => 'Mở tệp trong ứng dụng Textastic';
+
+  @override
+  String get ignoreUntrack => '.gitignore + Ngừng theo dõi';
+
+  @override
+  String get ignoreUntrackDescription => 'Thêm tệp vào .gitignore và ngừng theo dõi';
+
+  @override
+  String get excludeUntrack => '.git/info/exclude + Ngừng theo dõi';
+
+  @override
+  String get excludeUntrackDescription => 'Thêm tệp vào tệp loại trừ cục bộ và ngừng theo dõi';
+
+  @override
+  String get ignoreOnly => 'Chỉ thêm vào .gitignore';
+
+  @override
+  String get ignoreOnlyDescription => 'Chỉ thêm tệp vào .gitignore';
+
+  @override
+  String get excludeOnly => 'Chỉ thêm vào .git/info/exclude';
+
+  @override
+  String get excludeOnlyDescription => 'Chỉ thêm tệp vào tệp loại trừ cục bộ';
+
+  @override
+  String get untrack => 'Ngừng theo dõi tệp';
+
+  @override
+  String get untrackDescription => 'Ngừng theo dõi các tệp đã chỉ định';
+
+  @override
+  String get selected => 'đã chọn';
+
+  @override
+  String get ignoreAndUntrack => 'Bỏ qua & Ngừng theo dõi';
+
+  @override
+  String get open => 'Mở';
+
+  @override
+  String get fileDiff => 'Khác biệt tệp';
+
+  @override
+  String get openEditFile => 'Mở/Sửa tệp';
+
+  @override
+  String get filesChanged => 'tệp đã thay đổi';
+
+  @override
+  String get commits => 'bản ghi nhận';
+
+  @override
+  String get defaultContainerName => 'bí danh';
+
+  @override
+  String get renameRepository => 'Đổi tên kho chứa';
+
+  @override
+  String get renameRepositoryMsg => 'Nhập bí danh mới cho kho chứa này';
+
+  @override
+  String get addMore => 'Thêm mới';
+
+  @override
+  String get addRepository => 'Thêm kho chứa';
+
+  @override
+  String get addRepositoryMsg => 'Đặt một bí danh duy nhất cho kho chứa mới của bạn để dễ nhận diện sau này.';
+
+  @override
+  String get confirmRepositoryDelete => 'Xác nhận xóa kho chứa';
+
+  @override
+  String get confirmRepositoryDeleteMsg => 'Bạn có chắc muốn xóa kho chứa \"%s\" không?';
+
+  @override
+  String get deleteRepoDirectoryCheckbox => 'Đồng thời xóa thư mục của kho lưu trữ và toàn bộ nội dung bên trong';
+
+  @override
+  String get confirmRepositoryDeleteTitle => 'Xác nhận xóa kho chứa';
+
+  @override
+  String get confirmRepositoryDeleteMessage => 'Bạn có chắc muốn xóa kho lưu trữ \"%s\" và toàn bộ nội dung bên trong không?';
+
+  @override
+  String get submodulesFoundTitle => 'Phát hiện mô-đun con';
+
+  @override
+  String get submodulesFoundMessage =>
+      'Kho lưu trữ bạn vừa thêm có chứa mô-đun con. Bạn có muốn tự động thêm chúng thành các kho lưu trữ riêng trong ứng dụng không?\n\nĐây là tính năng Premium.';
+
+  @override
+  String get submodulesFoundAction => 'Thêm mô-đun con';
+
+  @override
+  String get addRemote => 'Thêm kho từ xa';
+
+  @override
+  String get deleteRemote => 'Xóa kho từ xa';
+
+  @override
+  String get renameRemote => 'Đổi tên kho từ xa';
+
+  @override
+  String get remoteName => 'Tên kho từ xa';
+
+  @override
+  String get confirmDeleteRemote => 'Bạn có chắc muốn xóa kho từ xa \"%s\" không?';
+
+  @override
+  String get orEnterManually => 'hoặc nhập thủ công';
+
+  @override
+  String get createOnProvider => 'Tạo trên %s';
+
+  @override
+  String get confirmBranchCheckoutTitle => 'Chuyển nhánh?';
+
+  @override
+  String get confirmBranchCheckoutMsgPart1 => 'Bạn có chắc muốn chuyển sang nhánh ';
+
+  @override
+  String get confirmBranchCheckoutMsgPart2 => ' không?';
+
+  @override
+  String get unsavedChangesMayBeLost => 'Các thay đổi chưa lưu có thể bị mất.';
+
+  @override
+  String get checkout => 'Chuyển sang';
+
+  @override
+  String get create => 'Tạo';
+
+  @override
+  String get createBranch => 'Tạo nhánh mới';
+
+  @override
+  String get createBranchName => 'Tên nhánh';
+
+  @override
+  String get createBranchBasedOn => 'Dựa trên';
+
+  @override
+  String get renameBranch => 'Đổi tên nhánh';
+
+  @override
+  String get deleteBranch => 'Xóa nhánh?';
+
+  @override
+  String get confirmDeleteBranchMsg => 'Bạn có chắc muốn xóa nhánh \"%s\" không?';
+
+  @override
+  String get menuAmendCommit => 'Sửa bản ghi nhận';
+
+  @override
+  String get menuAmendCommitDesc => 'Chỉnh sửa thông điệp hoặc nội dung của bản ghi nhận gần nhất';
+
+  @override
+  String get menuUndoCommit => 'Hoàn tác bản ghi nhận';
+
+  @override
+  String get menuUndoCommitDesc => 'Hoàn tác bản ghi nhận này nhưng giữ các thay đổi trong vùng chờ';
+
+  @override
+  String get menuResetToCommit => 'Đặt lại về bản ghi nhận';
+
+  @override
+  String get menuResetToCommitDesc => 'Loại bỏ tất cả các bản ghi nhận sau bản này';
+
+  @override
+  String get menuCheckoutCommit => 'Chuyển tới bản ghi nhận';
+
+  @override
+  String get menuCheckoutCommitDesc => 'Chuyển tới bản ghi nhận này (đầu nhánh tách rời)';
+
+  @override
+  String get menuRevertCommit => 'Đảo ngược thay đổi bản ghi nhận';
+
+  @override
+  String get menuRevertCommitDesc => 'Tạo một bản ghi nhận mới để hoàn nguyên các thay đổi này';
+
+  @override
+  String get menuCreateBranch => 'Tạo nhánh từ bản ghi nhận';
+
+  @override
+  String get menuCreateBranchDesc => 'Tạo một nhánh mới bắt đầu từ bản ghi nhận này';
+
+  @override
+  String get menuCreateTag => 'Tạo thẻ';
+
+  @override
+  String get menuCreateTagDesc => 'Tạo một thẻ gắn vào bản ghi nhận này';
+
+  @override
+  String get menuCherryPick => 'Chọn lọc bản ghi nhận';
+
+  @override
+  String get menuCherryPickDesc => 'Áp dụng bản ghi nhận này lên nhánh hiện tại';
+
+  @override
+  String get menuSelectCommits => 'Chọn nhiều bản ghi nhận';
+
+  @override
+  String get menuSelectCommitsDesc => 'Chọn nhiều bản ghi nhận để thực hiện thao tác hàng loạt';
+
+  @override
+  String get menuCopySha => 'Sao chép mã SHA';
+
+  @override
+  String get menuCopyShaDesc => 'Sao chép đầy đủ mã băm của bản ghi nhận vào bộ nhớ tạm';
+
+  @override
+  String get menuCopyTag => 'Sao chép thẻ';
+
+  @override
+  String get menuCopyTagDesc => 'Sao chép tên thẻ vào bộ nhớ tạm';
+
+  @override
+  String get menuViewOnProvider => 'Xem trên %s';
+
+  @override
+  String get menuViewOnProviderDesc => 'Mở bản ghi nhận này trong trình duyệt';
+
+  @override
+  String get createBranchFromCommit => 'Tạo nhánh từ bản ghi nhận';
+
+  @override
+  String get createBranchFromCommitMsg => 'Tạo một nhánh mới bắt đầu từ bản ghi nhận %s.';
+
+  @override
+  String get checkoutCommit => 'Chuyển tới bản ghi nhận';
+
+  @override
+  String get checkoutCommitMsg => 'Thao tác này sẽ đưa bạn vào trạng thái đầu nhánh tách rời tại bản ghi nhận';
+
+  @override
+  String get checkoutCommitDetachedWarning => 'Bạn sẽ không nằm trên nhánh nào. Hãy tạo một nhánh mới để giữ lại các thay đổi của mình.';
+
+  @override
+  String get createTagOnCommit => 'Tạo thẻ';
+
+  @override
+  String get createTagOnCommitMsg => 'Tạo một thẻ trên bản ghi nhận %s.';
+
+  @override
+  String get tagName => 'Tên thẻ';
+
+  @override
+  String get revertCommit => 'Đảo ngược bản ghi nhận';
+
+  @override
+  String get revertCommitMsg => 'Đảo ngược các thay đổi từ bản ghi nhận';
+
+  @override
+  String get revertCommitWarning => 'Thao tác này sẽ tạo một bản ghi nhận mới để hoàn nguyên các thay đổi.';
+
+  @override
+  String get revert => 'Đảo ngược';
+
+  @override
+  String get amendCommit => 'Sửa bản ghi nhận';
+
+  @override
+  String get amendCommitMsg => 'Chỉnh sửa thông điệp cho bản ghi nhận';
+
+  @override
+  String get amendCommitWarning => 'Thao tác này sẽ viết lại bản ghi nhận. Có thể cần đẩy bắt buộc nếu bản ghi nhận này đã được đẩy lên kho từ xa.';
+
+  @override
+  String get amend => 'Sửa lại';
+
+  @override
+  String get undoCommit => 'Hoàn tác bản ghi nhận';
+
+  @override
+  String get undoCommitMsg => 'Hoàn tác bản ghi nhận';
+
+  @override
+  String get undoCommitWarning => 'Bản ghi nhận sẽ bị gỡ bỏ nhưng các thay đổi của bạn vẫn nằm trong vùng chờ.';
+
+  @override
+  String get undo => 'Hoàn tác';
+
+  @override
+  String get resetToCommit => 'Đặt lại về bản ghi nhận';
+
+  @override
+  String get resetToCommitMsg => 'Đặt lại về bản ghi nhận';
+
+  @override
+  String get resetToCommitWarning =>
+      'Tất cả các bản ghi nhận sau bản này sẽ bị mất vĩnh viễn và các thay đổi trong thư mục làm việc sẽ bị hủy. Không thể hoàn tác thao tác này.';
+
+  @override
+  String get reset => 'Đặt lại';
+
+  @override
+  String get cherryPickCommit => 'Chọn lọc bản ghi nhận';
+
+  @override
+  String get cherryPickCommitMsg => 'Áp dụng các thay đổi từ bản ghi nhận';
+
+  @override
+  String get cherryPickCommitWarning => 'Thao tác này có thể gây xung đột hợp nhất nếu các thay đổi chồng chéo với nhánh đích.';
+
+  @override
+  String get cherryPickTargetBranch => 'Nhánh đích';
+
+  @override
+  String get cherryPick => 'Chọn lọc';
+
+  @override
+  String get cherryPickCommits => 'Chọn lọc các bản ghi nhận';
+
+  @override
+  String get cherryPickCommitsMsg => 'Áp dụng thay đổi từ %s bản ghi nhận lên';
+
+  @override
+  String get cherryPickCommitsWarning => 'Các bản ghi nhận sẽ được áp dụng theo thứ tự thời gian. Xung đột có thể xảy ra ở từng bước.';
+
+  @override
+  String get squashCommits => 'Gộp bản ghi nhận';
+
+  @override
+  String get squashCommitsMsg => 'Gộp %s bản ghi nhận thành một bản ghi nhận duy nhất';
+
+  @override
+  String get squashCommitsWarning => 'Thao tác này sẽ viết lại lịch sử ghi nhận. Nếu các bản này đã được đẩy lên, bạn sẽ cần đẩy bắt buộc.';
+
+  @override
+  String get squash => 'Gộp';
+
+  @override
+  String get squashCommitMessage => 'Thông điệp sau khi gộp';
+
+  @override
+  String get selectCommits => 'Chọn bản ghi nhận';
+
+  @override
+  String get selectedCount => 'Đã chọn %s';
+
+  @override
+  String get squashRequiresConsecutive => 'Thao tác gộp yêu cầu chọn các bản ghi nhận liên tiếp tính từ bản mới nhất';
+
+  @override
+  String get issues => 'Vấn đề';
+
+  @override
+  String get issueFilterOpen => 'Đang mở';
+
+  @override
+  String get issueFilterClosed => 'Đã đóng';
+
+  @override
+  String get issueFilterAll => 'Tất cả';
+
+  @override
+  String get issuesNotFound => 'Không tìm thấy vấn đề nào…';
+
+  @override
+  String get filterAuthor => 'Tác giả';
+
+  @override
+  String get filterLabels => 'Nhãn';
+
+  @override
+  String get filterAssignee => 'Người phụ trách';
+
+  @override
+  String get filterMilestone => 'Cột mốc';
+
+  @override
+  String get filterProject => 'Dự án';
+
+  @override
+  String get filterNone => 'Không có';
+
+  @override
+  String get filterMilestonesEmpty => 'Không tìm thấy cột mốc nào';
+
+  @override
+  String get filterProjectsEmpty => 'Không tìm thấy dự án nào';
+
+  @override
+  String get sortNewest => 'Mới nhất';
+
+  @override
+  String get sortOldest => 'Cũ nhất';
+
+  @override
+  String get sortMostCommented => 'Nhiều bình luận nhất';
+
+  @override
+  String get sortRecentlyUpdated => 'Cập nhật gần đây';
+
+  @override
+  String get filterSidebar => 'Bộ lọc';
+
+  @override
+  String get filterReviewer => 'Người duyệt';
+
+  @override
+  String get pullRequests => 'Yêu cầu kéo';
+
+  @override
+  String get pullRequestsNotFound => 'Không tìm thấy yêu cầu kéo nào…';
+
+  @override
+  String get tags => 'Thẻ';
+
+  @override
+  String get tagsNotFound => 'Không tìm thấy thẻ nào…';
+
+  @override
+  String get releases => 'Bản phát hành';
+
+  @override
+  String get releasesNotFound => 'Không tìm thấy bản phát hành nào…';
+
+  @override
+  String get preRelease => 'TIỀN PHÁT HÀNH';
+
+  @override
+  String get draft => 'BẢN NHÁP';
+
+  @override
+  String get releaseAssets => 'Tệp đính kèm';
+
+  @override
+  String get noAssets => 'Không có tệp đính kèm';
+
+  @override
+  String get actions => 'Quy trình tự động';
+
+  @override
+  String get actionsNotFound => 'Không tìm thấy quy trình nào…';
+
+  @override
+  String get actionFilterAll => 'Tất cả';
+
+  @override
+  String get actionFilterSuccess => 'Thành công';
+
+  @override
+  String get actionFilterFailed => 'Thất bại';
+
+  @override
+  String get fetchFailed => 'Không thể tải…';
+
+  @override
+  String get retry => 'Thử lại';
+
+  @override
+  String get mergeRequests => 'Yêu cầu hợp nhất';
+
+  @override
+  String get jobs => 'Tác vụ';
+
+  @override
+  String get comment => 'Bình luận';
+
+  @override
+  String get downloading => 'Đang tải xuống…';
+
+  @override
+  String get downloadFailed => 'Tải xuống thất bại';
+
+  @override
+  String savedTo(Object name) {
+    return 'Đã lưu vào $name';
+  }
+
+  @override
+  String get saveArchive => 'Lưu gói lưu trữ';
+
+  @override
+  String get saveAsset => 'Lưu tệp đính kèm';
+
+  @override
+  String get useOffline => 'Dùng ngoại tuyến';
+
+  @override
+  String get attemptAutoFix => 'Thử tự động sửa?';
+
+  @override
+  String get troubleshooting => 'Khắc phục sự cố';
+
+  @override
+  String get youreOffline => 'Bạn đang ngoại tuyến.';
+
+  @override
+  String get someFeaturesMayNotWork => 'Một số tính năng có thể không hoạt động.';
+
+  @override
+  String get unsupportedGitAttributes => 'Kho này sử dụng bộ lọc Git, chỉ có trên phiên bản cửa hàng.';
+
+  @override
+  String get tapToOpenPlayStore => 'Chạm để cập nhật.';
+
+  @override
+  String get ongoingMergeConflict => 'Đang có xung đột hợp nhất';
+
+  @override
+  String get networkStallRetry => 'Mạng yếu — sẽ thử lại ngay';
+
+  @override
+  String get networkUnavailableRetry => 'Không có mạng!\nGitSync sẽ thử lại khi có kết nối';
+
+  @override
+  String get networkStallManual => 'Mạng yếu — vui lòng thử lại';
+
+  @override
+  String get networkUnavailableManual => 'Không có mạng — vui lòng thử lại';
+
+  @override
+  String get networkRetryComplete => 'Đã hoàn tất tác vụ trong hàng đợi';
+
+  @override
+  String get failedToResolveAddressMessage => 'Không thể kết nối tới máy chủ. Hãy kiểm tra kết nối internet hoặc xác minh lại URL kho lưu trữ.';
+
+  @override
+  String get pullFailed => 'Kéo thay đổi thất bại! Vui lòng kiểm tra các thay đổi chưa ghi nhận và thử lại.';
+
+  @override
+  String get reportABug => 'Báo lỗi';
+
+  @override
+  String get errorOccurredTitle => 'Đã xảy ra lỗi!';
+
+  @override
+  String get errorOccurredMessagePart1 => 'Nếu lỗi này gây ra sự cố, hãy tạo nhanh báo cáo lỗi bằng nút bên dưới.';
+
+  @override
+  String get errorOccurredMessagePart2 => 'Nếu không, bạn có thể nhấn giữ để sao chép vào bộ nhớ tạm hoặc bỏ qua để tiếp tục.';
+
+  @override
+  String get cloneFailed => 'Sao chép kho lưu trữ thất bại!';
+
+  @override
+  String get mergingExceptionMessage => 'ĐANG HỢP NHẤT';
+
+  @override
+  String get fieldCannotBeEmpty => 'Trường này không được để trống';
+
+  @override
+  String get androidLimitedFilepathCharacters =>
+      'Sự cố này do giới hạn đặt tên tệp của Android. Vui lòng đổi tên các tệp bị ảnh hưởng trên thiết bị khác rồi đồng bộ lại.\n\nCác ký tự không được hỗ trợ: \" * / : < > ? \\ |';
+
+  @override
+  String get emptyNameOrEmail =>
+      'Cấu hình Git của bạn đang thiếu tên tác giả hoặc địa chỉ email. Vui lòng cập nhật tên và email tác giả trong phần cài đặt.';
+
+  @override
+  String get errorReadingZlibStream =>
+      'Đây là sự cố đã biết trên một số thiết bị nhất định và có thể khắc phục bằng phiên bản cũ cuối cùng của ứng dụng. Vui lòng tải bản đó để tiếp tục truy cập, dù một số tính năng có thể bị hạn chế';
+
+  @override
+  String get gitObsidianFoundTitle => 'Cảnh báo Obsidian Git';
+
+  @override
+  String get gitObsidianFoundMessage =>
+      'Kho lưu trữ này dường như chứa một kho ghi chú Obsidian đang bật tiện ích Obsidian Git.\n\nVui lòng tắt tiện ích đó trên thiết bị này để tránh xung đột! Bạn có thể xem hướng dẫn chi tiết trong tài liệu đính kèm.';
+
+  @override
+  String get gitObsidianFoundAction => 'Xem tài liệu';
+
+  @override
+  String get githubIssueOauthTitle => 'Kết nối GitHub để báo cáo tự động';
+
+  @override
+  String get githubIssueOauthMsg =>
+      'Bạn cần kết nối tài khoản GitHub để gửi báo cáo lỗi và theo dõi tiến độ xử lý.\nBạn có thể đặt lại kết nối này bất cứ lúc nào trong Cài đặt chung.';
+
+  @override
+  String get includeLogs => 'Đính kèm tệp nhật ký';
+
+  @override
+  String get issueReportTitleTitle => 'Tiêu đề';
+
+  @override
+  String get issueReportTitleDesc => 'Vài từ tóm tắt sự cố';
+
+  @override
+  String get issueReportDescTitle => 'Mô tả';
+
+  @override
+  String get issueReportDescDesc => 'Giải thích chi tiết điều đang xảy ra';
+
+  @override
+  String get issueReportMinimalReproTitle => 'Các bước tái hiện';
+
+  @override
+  String get issueReportMinimalReproDesc => 'Mô tả các bước bạn đã thực hiện dẫn đến lỗi';
+
+  @override
+  String get includeLogFiles => 'Đính kèm tệp nhật ký';
+
+  @override
+  String get includeLogFilesDescription =>
+      'Chúng tôi rất khuyến khích đính kèm tệp nhật ký vào báo cáo lỗi vì điều này giúp xác định nguyên nhân gốc nhanh hơn nhiều. \nNếu bạn chọn tắt \"Đính kèm tệp nhật ký\", vui lòng sao chép và dán các đoạn nhật ký liên quan vào báo cáo để chúng tôi có thể tái hiện lỗi. Bạn có thể xem trước nhật ký bằng biểu tượng con mắt để chắc chắn không có dữ liệu nhạy cảm. \n\nViệc đính kèm nhật ký là tùy chọn, không bắt buộc.';
+
+  @override
+  String get report => 'Báo cáo';
+
+  @override
+  String get issueReportSuccessTitle => 'Đã gửi báo cáo sự cố thành công';
+
+  @override
+  String get issueReportSuccessMsg =>
+      'Báo cáo của bạn đã được gửi đi. Hãy đánh dấu trang này để theo dõi tiến độ và phản hồi tin nhắn. \n\nVui lòng tránh tạo các báo cáo trùng lặp vì điều đó khiến việc xử lý khó khăn hơn. \n\nCác báo cáo không có hoạt động trong 7 ngày sẽ tự động đóng.';
+
+  @override
+  String get trackIssue => 'Theo dõi sự cố & Phản hồi tin nhắn';
+
+  @override
+  String get issueDuplicateTitle => 'Đã được báo cáo trước đó';
+
+  @override
+  String get issueDuplicateMsg =>
+      'Lỗi này đã được báo cáo và đang được theo dõi trong một sự cố đang mở. \n\nHãy mở sự cố đó để theo dõi tiến độ, hoặc gửi báo cáo của bạn dưới dạng tin nhắn tại đó để đến được với chúng tôi mà không tạo trùng lặp.';
+
+  @override
+  String get viewIssue => 'Xem sự cố';
+
+  @override
+  String get sendMessage => 'Gửi dưới dạng tin nhắn';
+
+  @override
+  String get issueCommentSuccessTitle => 'Đã gửi tin nhắn';
+
+  @override
+  String get issueCommentSuccessMsg =>
+      'Báo cáo của bạn đã được thêm vào sự cố hiện có. Hãy đánh dấu trang này để theo dõi tiến độ và phản hồi tin nhắn. \n\nCác sự cố không có hoạt động trong 7 ngày sẽ tự động đóng.';
+
+  @override
+  String get issueCommentFailedMsg => 'Không thể gửi tin nhắn của bạn. Vui lòng kiểm tra kết nối mạng và thử lại.';
+
+  @override
+  String get issueReportFailedMsg => 'Không thể gửi báo cáo của bạn. Vui lòng kiểm tra kết nối mạng và thử lại.';
+
+  @override
+  String get createNewRepository => 'Tạo kho lưu trữ mới';
+
+  @override
+  String get noGitRepoFoundMsg => 'Không tìm thấy kho Git nào trong thư mục đã chọn. Bạn có muốn tạo một kho mới tại đây không?';
+
+  @override
+  String get remoteSetupLaterMsg => 'Thao tác này sẽ tạo một kho lưu trữ cục bộ.\nHãy xác thực và thêm kho từ xa để bật đồng bộ.';
+
+  @override
+  String get localOnlyNoRemote => 'Chỉ cục bộ — thêm kho từ xa để đồng bộ';
+
+  @override
+  String get noRemoteConfigured => 'Chưa cấu hình kho từ xa';
+
+  @override
+  String get createRemoteRepo => 'Tạo kho lưu trữ từ xa';
+
+  @override
+  String get repoName => 'Tên kho lưu trữ';
+
+  @override
+  String get repoPublic => 'Công khai';
+
+  @override
+  String get repoPrivate => 'Riêng tư';
+
+  @override
+  String get creatingRemoteRepo => 'Đang tạo kho lưu trữ từ xa...';
+
+  @override
+  String get remoteRepoCreated => 'Đã tạo kho lưu trữ từ xa và liên kết làm origin';
+
+  @override
+  String get remoteRepoCreateFailed => 'Tạo kho lưu trữ từ xa thất bại';
+
+  @override
+  String get noRemoteDetectedMsg => 'Kho lưu trữ này chưa cấu hình kho từ xa. Bạn có muốn tạo mới không?';
+
+  @override
+  String get createAndLinkRemote => 'Tạo & Liên kết kho từ xa';
+
+  @override
+  String get createLocalOnly => 'Chỉ tạo cục bộ';
+
+  @override
+  String get initMainBranch => 'Khởi tạo nhánh main';
+
+  @override
+  String get continueLabel => 'Tiếp tục';
+
+  @override
+  String get githubScopedLoginTitle => 'Bước 1: Đăng nhập GitHub';
+
+  @override
+  String get githubScopedLoginMsg =>
+      'Bạn sẽ được chuyển hướng sang GitHub để đăng nhập.\n\nHãy đăng nhập bằng tài khoản có quyền truy cập vào kho lưu trữ của bạn, sau đó cấp quyền cho GitSync.';
+
+  @override
+  String get githubScopedRepoTitle => 'Bước 2: Chọn kho lưu trữ';
+
+  @override
+  String get githubScopedRepoMsg =>
+      'Chọn những kho lưu trữ mà GitSync được phép truy cập.\n\nKhi hoàn tất, hãy đóng trình duyệt để quay lại ứng dụng.';
+
+  @override
+  String get issueDescription => 'Mô tả';
+
+  @override
+  String get issueNoDescription => 'Chưa có mô tả';
+
+  @override
+  String get issueComments => 'Bình luận';
+
+  @override
+  String get issueNoComments => 'Chưa có bình luận nào';
+
+  @override
+  String get issueAddComment => 'Thêm bình luận…';
+
+  @override
+  String get issueSubmitComment => 'Gửi';
+
+  @override
+  String get issueCloseIssue => 'Đóng vấn đề';
+
+  @override
+  String get issueReopenIssue => 'Mở lại vấn đề';
+
+  @override
+  String get issueAddReaction => 'Thêm biểu cảm';
+
+  @override
+  String get issueWriteDisabled => 'Bạn không có quyền ghi';
+
+  @override
+  String get issueStateUpdated => 'Đã cập nhật trạng thái vấn đề';
+
+  @override
+  String get issueCommentAdded => 'Đã thêm bình luận';
+
+  @override
+  String get issueCommentFailed => 'Thêm bình luận thất bại';
+
+  @override
+  String get issueStateUpdateFailed => 'Cập nhật trạng thái vấn đề thất bại';
+
+  @override
+  String get issueReactionFailed => 'Cập nhật biểu cảm thất bại';
+
+  @override
+  String get issuePreview => 'Xem trước';
+
+  @override
+  String get issueWrite => 'Viết';
+
+  @override
+  String get issueEditSuccess => 'Đã cập nhật vấn đề';
+
+  @override
+  String get issueEditFailed => 'Cập nhật vấn đề thất bại';
+
+  @override
+  String get createIssue => 'Tạo vấn đề';
+
+  @override
+  String get createIssueTitle => 'Tiêu đề';
+
+  @override
+  String get createIssueTitleHint => 'Tiêu đề vấn đề';
+
+  @override
+  String get createIssueBody => 'Mô tả';
+
+  @override
+  String get createIssueBodyHint => 'Mô tả vấn đề…';
+
+  @override
+  String get createIssueSubmit => 'Gửi vấn đề';
+
+  @override
+  String get createIssueSuccess => 'Tạo vấn đề thành công';
+
+  @override
+  String get createIssueFailed => 'Tạo vấn đề thất bại';
+
+  @override
+  String get createIssueBlankIssue => 'Vấn đề trống';
+
+  @override
+  String get createIssueSelectTemplate => 'Chọn một mẫu';
+
+  @override
+  String get createIssueRequired => 'Bắt buộc';
+
+  @override
+  String get createPr => 'Tạo yêu cầu kéo';
+
+  @override
+  String get createPrTitle => 'Tiêu đề';
+
+  @override
+  String get createPrTitleHint => 'Tiêu đề yêu cầu kéo';
+
+  @override
+  String get createPrBody => 'Mô tả';
+
+  @override
+  String get createPrBodyHint => 'Mô tả các thay đổi của bạn…';
+
+  @override
+  String get createPrSubmit => 'Tạo yêu cầu kéo';
+
+  @override
+  String get createPrSuccess => 'Đã tạo yêu cầu kéo';
+
+  @override
+  String get createPrFailed => 'Tạo yêu cầu kéo thất bại';
+
+  @override
+  String get createPrBaseBranch => 'Nhánh gốc';
+
+  @override
+  String get createPrHeadBranch => 'Nhánh so sánh';
+
+  @override
+  String get createPrSelectBranch => 'Chọn nhánh';
+
+  @override
+  String get prDescription => 'Mô tả';
+
+  @override
+  String get prNoDescription => 'Chưa có mô tả';
+
+  @override
+  String get prActivity => 'Hoạt động';
+
+  @override
+  String get prNoActivity => 'Chưa có hoạt động nào';
+
+  @override
+  String get prCommits => 'Bản ghi nhận';
+
+  @override
+  String get prCommitsNotFound => 'Không tìm thấy bản ghi nhận nào';
+
+  @override
+  String get prChecks => 'Kiểm tra';
+
+  @override
+  String get prChecksNotFound => 'Không tìm thấy bước kiểm tra nào';
+
+  @override
+  String get prAllChecksPassed => 'Tất cả kiểm tra đều đạt';
+
+  @override
+  String prChecksFailed(Object count) {
+    return '$count kiểm tra thất bại';
+  }
+
+  @override
+  String get prChecksPending => 'Đang chờ kiểm tra';
+
+  @override
+  String get prFilesChanged => 'Tệp đã thay đổi';
+
+  @override
+  String get prFilesChangedNotFound => 'Không tìm thấy tệp nào thay đổi';
+
+  @override
+  String get prConversation => 'Thảo luận';
+
+  @override
+  String get prApproved => 'Đã phê duyệt';
+
+  @override
+  String get prChangesRequested => 'Yêu cầu chỉnh sửa';
+
+  @override
+  String get prCommented => 'Đã bình luận';
+
+  @override
+  String get prNotFound => 'Không tìm thấy yêu cầu kéo';
+
+  @override
+  String get prCommentAdded => 'Đã thêm bình luận';
+
+  @override
+  String get prCommentFailed => 'Thêm bình luận thất bại';
+
+  @override
+  String get prReactionFailed => 'Cập nhật biểu cảm thất bại';
+
+  @override
+  String get prMentionedInPr => 'đã nhắc đến mục này trong yêu cầu kéo';
+
+  @override
+  String get prMentionedInIssue => 'đã nhắc đến mục này trong vấn đề';
+
+  @override
+  String prForcePushed(Object after, Object before) {
+    return 'đã đẩy bắt buộc từ $before sang $after';
+  }
+
+  @override
+  String get recentCommits => 'Bản ghi nhận gần đây';
+
+  @override
+  String get branchManagement => 'Quản lý nhánh';
+
+  @override
+  String get providerTools => 'Công cụ nhà cung cấp';
+
+  @override
+  String get tabChat => 'Trò chuyện';
+
+  @override
+  String get tabFiles => 'Tệp';
+
+  @override
+  String get chatComingSoon => 'Tính năng trò chuyện sắp ra mắt';
+
+  @override
+  String get chatComingSoonSubtitle => 'Tương tác với các tệp của bạn bằng Claude Code';
+
+  @override
+  String get noRepoSetup => 'Hãy thiết lập một kho lưu trữ trước';
+
+  @override
+  String get enableAiFeatures => 'Bật tính năng AI';
+
+  @override
+  String get hideAiFeatures => 'Ẩn tính năng AI';
+
+  @override
+  String get hideAiFeaturesConfirmTitle => 'Ẩn tính năng AI?';
+
+  @override
+  String get hideAiFeaturesConfirmMsg =>
+      'Thao tác này sẽ ẩn thẻ AI và toàn bộ nút AI trong ứng dụng. Bạn có thể bật lại tính năng AI bất cứ lúc nào trong Cài đặt chung.';
+
+  @override
+  String get aiSetupTitle => 'Thiết lập AI';
+
+  @override
+  String get aiSetupMsg => 'Hãy cấu hình một nhà cung cấp AI để sử dụng tính năng này. Đi tới cài đặt AI?';
+
+  @override
+  String get aiAlwaysAllowSession => 'Luôn cho phép trong phiên này';
+
+  @override
+  String get aiAllowAllEdits => 'Cho phép mọi chỉnh sửa trong phiên này';
+
+  @override
+  String get aiRateLimited => 'Đã chạm giới hạn tốc độ. Cuộc trò chuyện của bạn đã được lưu. Hãy đợi một lát rồi gửi lại để tiếp tục.';
+
+  @override
+  String get aiStopGeneratingMsg => 'Thao tác này sẽ hủy phản hồi hiện tại. Phần nội dung đã tạo sẽ được giữ lại.';
+}

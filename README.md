@@ -166,6 +166,7 @@ Currently supported languages:
 - Japanese (`app_ja.arb`)
 - Russian (`app_ru.arb`)
 - Spanish (`app_es.arb`)
+- Vietnamese (`app_vi.arb`)
 
 If you'd like to know what's still untranslated for a given locale, see [`untranslated.txt`](untranslated.txt). Even small improvements to wording or grammar are welcome.
 
