@@ -39,11 +39,12 @@ jobs:
           toolchain: 1.88.0
 
       - name: Create Secrets file
+        env:
+          APP_SECRETS: ${{ secrets.SECRETS }}
         run: |
-          echo "Creating file with interpolated secrets"
-          cat <<EOF > ./lib/constant/secrets.dart
-          ${{ secrets.SECRETS }}
-          EOF
+          umask 077
+          mkdir -p ./lib/constant
+          printf '%s' "$APP_SECRETS" > ./lib/constant/secrets.dart
 
       - name: Setup Flutter SDK
         uses: flutter-actions/setup-flutter@v4
