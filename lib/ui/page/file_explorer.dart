@@ -88,6 +88,9 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: spaceMD),
             child: ListView.builder(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + (widget.embedded ? spaceXXL + spaceMD : 0),
+              ),
               itemCount: entities.length,
               itemBuilder: (context, index) {
                 final isHidden = FileManager.basename(entities[index]) == "" || FileManager.basename(entities[index]).startsWith('.');

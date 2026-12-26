@@ -8,6 +8,7 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/remote_selector_button.dart';
+import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
@@ -1860,6 +1861,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       children: [
         Scaffold(
           backgroundColor: context.colours.primaryDark,
+          extendBody: true,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             foregroundColor: Colors.transparent,
@@ -2201,7 +2203,17 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                           },
                           child: child!,
                         ),
-                        child: AiFeaturesPage(),
+                        child: Builder(
+                          builder: (context) {
+                            final media = MediaQuery.of(context);
+                            return MediaQuery(
+                              data: media.copyWith(
+                                padding: media.padding.copyWith(bottom: media.padding.bottom + spaceXXL + spaceMD),
+                              ),
+                              child: AiFeaturesPage(),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   _KeepAlivePage(
@@ -2249,7 +2261,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                     padding: EdgeInsets.only(
                                       left: spaceMD,
                                       right: spaceMD,
-                                      bottom: orientation == Orientation.portrait ? 0 : spaceSM,
+                                      bottom: orientation == Orientation.portrait
+                                          ? MediaQuery.paddingOf(context).bottom + spaceXXL + spaceMD
+                                          : spaceSM,
                                     ),
                                     child: Flex(
                                       direction: orientation == Orientation.portrait ? Axis.vertical : Axis.horizontal,
@@ -3910,64 +3924,30 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                   final aiEnabled = ref.watch(aiFeaturesEnabledProvider).valueOrNull ?? true;
                   return ValueListenableBuilder(
                     valueListenable: _tabIndex,
-                    builder: (context, currentTabIndex, _) => Theme(
-                      data: Theme.of(context).copyWith(
-                        navigationBarTheme: NavigationBarThemeData(
-                          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                            if (states.contains(WidgetState.selected)) {
-                              return TextStyle(color: context.colours.tertiaryInfo, fontSize: textXS, fontWeight: FontWeight.bold);
-                            }
-                            return TextStyle(color: context.colours.secondaryLight, fontSize: textXS);
-                          }),
-                        ),
-                      ),
-                      child: NavigationBar(
-                        selectedIndex: currentTabIndex.clamp(0, aiEnabled ? 2 : 1),
-                        onDestinationSelected: (i) {
-                          if (aiEnabled) {
-                            if (i == 1 && _tabIndex.value == 1) {
-                              _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
-                            } else if (i == 2 && _tabIndex.value == 2) {
-                              _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
-                            } else {
-                              _tabIndex.value = i;
-                              _pageController.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-                            }
+                    builder: (context, currentTabIndex, _) => UiNavBar(
+                      selected: currentTabIndex.clamp(0, aiEnabled ? 2 : 1),
+                      showChat: aiEnabled,
+                      onSelected: (i) {
+                        if (aiEnabled) {
+                          if (i == 1 && _tabIndex.value == 1) {
+                            _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+                          } else if (i == 2 && _tabIndex.value == 2) {
+                            _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
                           } else {
-                            if (i == 0 && _tabIndex.value == 0) {
-                              _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
-                            } else if (i == 1 && _tabIndex.value == 1) {
-                              _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
-                            } else {
-                              _tabIndex.value = i;
-                              _pageController.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-                            }
+                            _tabIndex.value = i;
+                            _pageController.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
                           }
-                        },
-                        backgroundColor: context.colours.secondaryDark,
-                        indicatorColor: context.colours.tertiaryDark,
-                        surfaceTintColor: Colors.transparent,
-                        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                        height: 64,
-                        destinations: [
-                          if (aiEnabled)
-                            NavigationDestination(
-                              icon: FaIcon(FontAwesomeIcons.wandMagicSparkles, color: context.colours.secondaryLight, size: textLG),
-                              selectedIcon: FaIcon(FontAwesomeIcons.wandMagicSparkles, color: context.colours.tertiaryInfo, size: textLG),
-                              label: context.t.tabChat,
-                            ),
-                          NavigationDestination(
-                            icon: FaIcon(FontAwesomeIcons.codeBranch, color: context.colours.secondaryLight, size: textLG),
-                            selectedIcon: FaIcon(FontAwesomeIcons.codeBranch, color: context.colours.tertiaryInfo, size: textLG),
-                            label: context.t.tabHome,
-                          ),
-                          NavigationDestination(
-                            icon: FaIcon(FontAwesomeIcons.solidFolderOpen, color: context.colours.secondaryLight, size: textLG),
-                            selectedIcon: FaIcon(FontAwesomeIcons.solidFolderOpen, color: context.colours.tertiaryInfo, size: textLG),
-                            label: context.t.tabFiles,
-                          ),
-                        ],
-                      ),
+                        } else {
+                          if (i == 0 && _tabIndex.value == 0) {
+                            _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+                          } else if (i == 1 && _tabIndex.value == 1) {
+                            _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+                          } else {
+                            _tabIndex.value = i;
+                            _pageController.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                          }
+                        }
+                      },
                     ),
                   );
                 },
