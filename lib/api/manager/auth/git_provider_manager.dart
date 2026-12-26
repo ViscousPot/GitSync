@@ -47,6 +47,12 @@ class GitProviderManager {
   String? get clientSecret => null;
   List<String>? get scopes => null;
 
+  bool get supportsSshSigningKeyUpload => false;
+
+  Future<void> uploadSshSigningKey(String accessToken, String title, String publicKey) async {
+    throw UnsupportedError("SSH signing key upload is not supported for this provider");
+  }
+
   OAuth2Client get oauthClient => GitHubOAuth2Client(redirectUri: 'gitsync://auth', customUriScheme: 'gitsync');
 
   Future<String?> getToken(String token, Future<void> Function(String p1, DateTime? p2, String p3) setAccessRefreshToken) async {

@@ -418,7 +418,7 @@
     "confirmPrivKeyCopyMsg": "Are you sure you want to copy your private key to the clipboard? \n\nAnyone with access to this key can control your account. Ensure you paste it only in secure locations and clear your clipboard afterward.",
     "understood": "Understood",
     "importPrivateKey": "Import Private Key",
-    "importPrivateKeyMsg": "Paste your private key below to use an existing account. \n\nMake sure you are pasting the key in a secure environment, as anyone with access to this key can control your account.",
+    "importPrivateKeyMsg": "Paste your private key below to use an existing account.",
     "importKey": "import",
 
 
@@ -999,6 +999,29 @@
     "syncMessageHelper": "Use %s for the date and time",
     "syncMessageTimeFormatHelper": "Uses standard datetime formatting syntax",
     "defaultAuthorTitle": "Default author",
-    "defaultSyncMessageTitle": "Default sync message"
+    "defaultSyncMessageTitle": "Default sync message",
+    "commitSigningTitle": "Commit signing",
+    "commitSigningSheetSubtitle": "Sign commits to verify your identity",
+    "keyImportedDescription": "Commits are signed with this key",
+    "authKeySigningDescription": "Using your SSH auth key for commit signing",
+    "noKeyImported": "No key imported",
+    "authKeyInUse": "Auth key in use",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "importMode": "Import",
+    "generateMode": "Generate",
+    "generateSigningKey": "Generate & upload",
+    "replaceKey": "Replace key",
+    "signingKeyGeneratedUploaded": "Signing key generated and uploaded",
+    "signingKeyUploadUnavailable": "Choose an OAuth sign-in to upload a signing key",
+    "signingKeyUploadFailed": "Could not upload the signing key",
+    "permissionsRequiredTitle": "Additional permissions required",
+    "permissionsRequiredDescription": "This sign-in was created with an older version of GitSync. Reauthorize it to grant the permissions this feature needs.",
+    "requiredPermissionsLabel": "Required permissions",
+    "reauthorize": "Reauthorize",
+    "generateKeyDescription": "Generate a new Ed25519 SSH key on this device and add it to %s for commit signing",
+    "generateKeyPassphraseHint": "Leave empty for no passphrase",
+    "authKeyToggleSubtitle": "Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)",
+    "commitSigningKeyTypes": "OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys."
 
 }

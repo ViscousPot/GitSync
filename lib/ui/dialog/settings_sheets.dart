@@ -1,9 +1,21 @@
+import 'package:GitSync/api/logger.dart';
+import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
+import 'package:GitSync/api/manager/git_manager.dart';
+import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/type/auth_profile.dart';
+import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/dialog/reauth_scope_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:sprintf/sprintf.dart';
 
 Future<(String, String)?> showAuthorSettingsSheet(
   BuildContext context, {
@@ -169,4 +181,325 @@ class _SyncMessageSettingsSheetState extends State<_SyncMessageSettingsSheet> {
       ],
     ),
   );
+}
+
+Future<void> showCommitSigningSheet(BuildContext context, {required VoidCallback onChanged}) =>
+    showUiSheet<void>(context, builder: (_) => CommitSigningSheet(onChanged: onChanged));
+
+class CommitSigningSheet extends ConsumerStatefulWidget {
+  const CommitSigningSheet({super.key, required this.onChanged});
+
+  final VoidCallback onChanged;
+
+  @override
+  ConsumerState<CommitSigningSheet> createState() => _CommitSigningSheetState();
+}
+
+class _CommitSigningSheetState extends ConsumerState<CommitSigningSheet> {
+  final _importPassphraseController = TextEditingController();
+  final _keyController = TextEditingController();
+  final _generatePassphraseController = TextEditingController();
+
+  bool _loading = true;
+  bool _busy = false;
+  String? _signingKey;
+  AuthProfile? _profile;
+  GitProvider? _provider;
+  int _mode = 0;
+  String? _pendingPrivateKey;
+  String? _pendingPublicKey;
+  String _pendingPassphrase = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _importPassphraseController.dispose();
+    _keyController.dispose();
+    _generatePassphraseController.dispose();
+    _pendingPrivateKey = null;
+    _pendingPublicKey = null;
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final key = await uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
+    final profile = await uiSettingsManager.getActiveAuthProfile();
+    final provider = profile?.provider ?? await uiSettingsManager.getGitProvider();
+    if (!mounted) return;
+    setState(() {
+      _signingKey = key;
+      _profile = profile;
+      _provider = provider;
+      _loading = false;
+    });
+  }
+
+  bool get _usingAuthKey => _provider == GitProvider.SSH && _signingKey == "";
+
+  bool get _hasCustomKey => _signingKey != null && _signingKey!.isNotEmpty;
+
+  bool get _enabled => _usingAuthKey || _hasCustomKey;
+
+  bool get _supportsUpload => _profile != null && _profile!.provider.isOAuthProvider;
+
+  Future<void> _saveKey(String key, String passphrase) async {
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningKey, key);
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningPassphrase, passphrase);
+    if (mounted) setState(() => _signingKey = key);
+    widget.onChanged();
+  }
+
+  Future<void> _removeKey() async {
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningKey, null);
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningPassphrase, null);
+    _pendingPrivateKey = null;
+    _pendingPublicKey = null;
+    _pendingPassphrase = "";
+    if (mounted) {
+      setState(() {
+        _signingKey = null;
+        _keyController.clear();
+        _importPassphraseController.clear();
+      });
+    }
+    widget.onChanged();
+  }
+
+  Future<void> _setUseAuthKey(bool value) async {
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningKey, value ? "" : null);
+    await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningPassphrase, null);
+    if (mounted) setState(() => _signingKey = value ? "" : null);
+    widget.onChanged();
+  }
+
+  Future<void> _importKey() async {
+    if (_busy) return;
+    final key = _keyController.text;
+    if (key.trim().isEmpty) return;
+    final passphrase = _importPassphraseController.text;
+    setState(() => _busy = true);
+    try {
+      await _saveKey(key, passphrase);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _generateAndUpload() async {
+    if (_busy) return;
+    final t = context.t;
+    final messengerContext = context;
+    setState(() => _busy = true);
+    try {
+      final profile = _profile ?? await uiSettingsManager.getActiveAuthProfile();
+      if (profile == null || !profile.provider.isOAuthProvider) {
+        throw Exception(t.signingKeyUploadUnavailable);
+      }
+      final manager = GitProviderManager.getGitProviderManager(profile.provider, profile.scopedOauth);
+      if (manager == null || !manager.supportsSshSigningKeyUpload) {
+        throw Exception(t.signingKeyUploadUnavailable);
+      }
+
+      final passphrase = _generatePassphraseController.text;
+      var privateKey = _pendingPrivateKey;
+      var publicKey = _pendingPublicKey;
+      if (privateKey == null || publicKey == null || _pendingPassphrase != passphrase) {
+        final keyPair = await runGitOperation<(String, String)?>(
+          LogType.GenerateKeyPair,
+          (event) => event == null || event["result"] == null ? null : (event["result"][0] as String, event["result"][1] as String),
+          {"passphrase": passphrase},
+        );
+        if (keyPair == null) throw Exception(t.signingKeyUploadFailed);
+        privateKey = keyPair.$1;
+        publicKey = keyPair.$2;
+        _pendingPrivateKey = privateKey;
+        _pendingPublicKey = publicKey;
+        _pendingPassphrase = passphrase;
+      }
+      final privateKeyToSave = privateKey;
+      final publicKeyToUpload = publicKey;
+
+      final title = "GitSync ${DateTime.now().toLocal().toString().split(" ").first}";
+      await runWithOAuthScopes<void>(
+        messengerContext,
+        profile: profile,
+        action: (token) async {
+          await manager.uploadSshSigningKey(token, title, publicKeyToUpload.trim());
+        },
+      );
+
+      await _saveKey(privateKeyToSave, passphrase);
+      _pendingPrivateKey = null;
+      _pendingPublicKey = null;
+      _pendingPassphrase = "";
+      if (!mounted) return;
+      Fluttertoast.showToast(msg: t.signingKeyGeneratedUploaded, toastLength: Toast.LENGTH_SHORT, gravity: null);
+      Navigator.of(context).pop();
+    } on OAuthScopeCancelledException {
+      return;
+    } catch (e) {
+      Fluttertoast.showToast(msg: e.toString().replaceFirst("Exception: ", ""), toastLength: Toast.LENGTH_LONG, gravity: null);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _importedCard(BuildContext context) => Container(
+    padding: EdgeInsets.only(left: spaceSM, right: spaceXXS, top: spaceXXS, bottom: spaceXXS),
+    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+    child: Row(
+      children: [
+        FaIcon(FontAwesomeIcons.key, color: context.colours.primaryPositive, size: textMD),
+        SizedBox(width: spaceSM),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                (_usingAuthKey ? context.t.authKeyInUse : context.t.commitKeyImported).toUpperCase(),
+                style: TextStyle(color: context.colours.primaryPositive, fontSize: textSM, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                _usingAuthKey ? context.t.authKeySigningDescription : context.t.keyImportedDescription,
+                style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: context.t.delete,
+          onPressed: _busy ? null : _removeKey,
+          style: ButtonStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.all(spaceXS)),
+            minimumSize: WidgetStatePropertyAll(Size.zero),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: FaIcon(FontAwesomeIcons.trash, size: textSM, color: context.colours.tertiaryNegative),
+        ),
+      ],
+    ),
+  );
+
+  Widget _importPanel(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        context.t.importPrivateKeyMsg,
+        style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+      ),
+      SizedBox(height: spaceXS),
+      Text(
+        context.t.commitSigningKeyTypes,
+        style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+      ),
+      SizedBox(height: spaceMD),
+      UiSettingsTextField(
+        controller: _importPassphraseController,
+        label: context.t.passphrase,
+        hint: context.t.optionalLabel.toUpperCase(),
+        obscure: true,
+      ),
+      SizedBox(height: spaceSM),
+      UiSettingsTextField(
+        controller: _keyController,
+        label: context.t.privateKey,
+        hint: context.t.sshPrivKeyExample,
+        monospace: true,
+        minLines: 4,
+        maxLines: 8,
+        enabled: !_busy,
+        onChanged: (_) => setState(() {}),
+      ),
+      SizedBox(height: spaceMD),
+      uiSheetActions(
+        context,
+        enabled: _keyController.text.trim().isNotEmpty && !_busy,
+        onSave: _importKey,
+        saveLabel: _enabled ? context.t.replaceKey : context.t.importCommitKey,
+      ),
+    ],
+  );
+
+  Widget _generatePanel(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        sprintf(context.t.generateKeyDescription, [(_profile?.label ?? _provider?.name ?? "").toString()]),
+        style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+      ),
+      SizedBox(height: spaceMD),
+      UiSettingsTextField(
+        controller: _generatePassphraseController,
+        label: context.t.passphrase,
+        hint: context.t.generateKeyPassphraseHint,
+        obscure: true,
+        enabled: !_busy,
+        onChanged: (_) {
+          _pendingPrivateKey = null;
+          _pendingPublicKey = null;
+        },
+      ),
+      SizedBox(height: spaceMD),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          uiSheetActionButton(context, context.t.cancel, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+          SizedBox(width: spaceXS),
+          uiSheetActionButton(context, context.t.generateSigningKey, primary: true, enabled: !_busy, onPressed: _generateAndUpload),
+        ],
+      ),
+      if (_busy) ...[SizedBox(height: spaceSM), Center(child: CircularProgressIndicator(color: context.colours.primaryLight))],
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final status = UiPill(
+      _enabled ? context.t.statusOn : context.t.statusOff,
+      color: _enabled ? context.colours.secondaryPositive.withAlpha(90) : null,
+      textColor: _enabled ? context.colours.tertiaryPositive : context.colours.secondaryLight,
+    );
+    return UiSheetFrame(
+      title: context.t.commitSigningTitle,
+      subtitle: context.t.commitSigningSheetSubtitle,
+      titleTrailing: _loading ? null : status,
+      child: _loading
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: spaceXL),
+              child: Center(child: CircularProgressIndicator(color: context.colours.primaryLight)),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_enabled) ...[_importedCard(context), SizedBox(height: spaceMD)],
+                if (_provider == GitProvider.SSH) ...[
+                  UiSettingsRow(
+                    icon: FontAwesomeIcons.key,
+                    title: context.t.useSshKey,
+                    subtitle: context.t.authKeyToggleSubtitle,
+                    onTap: _busy ? null : () => _setUseAuthKey(!_usingAuthKey),
+                    trailing: UiSettingsSwitch(value: _usingAuthKey, onChanged: _busy ? (_) {} : _setUseAuthKey),
+                  ),
+                  SizedBox(height: spaceMD),
+                ],
+                if (_supportsUpload) ...[
+                  UiSegmentedControl(
+                    options: [
+                      UiSegmentedOption(label: context.t.importMode, selected: _mode == 0, onTap: _busy ? () {} : () => setState(() => _mode = 0)),
+                      UiSegmentedOption(label: context.t.generateMode, selected: _mode == 1, onTap: _busy ? () {} : () => setState(() => _mode = 1)),
+                    ],
+                  ),
+                  SizedBox(height: spaceMD),
+                ],
+                if (_mode == 1 && _supportsUpload) _generatePanel(context) else _importPanel(context),
+              ],
+            ),
+    );
+  }
 }

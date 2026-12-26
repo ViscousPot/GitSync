@@ -14,9 +14,7 @@ import '../../../constant/strings.dart';
 import '../../../global.dart';
 import '../../../ui/component/item_setting.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
-import 'package:GitSync/ui/component/provider_builder.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
-import 'package:GitSync/ui/dialog/import_priv_key.dart' as ImportPrivKeyDialog;
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,6 +38,7 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
   bool ignoreChanged = false;
   final _landscapeScrollControllerLeft = ScrollController();
   final _landscapeScrollControllerRight = ScrollController();
+  late Future<String?> _commitSigningKeyFuture;
 
   Future<String> readGitignore = runGitOperation<String>(LogType.ReadGitIgnore, (event) => event?["result"] ?? "");
   Future<String> readGitInfoExclude = runGitOperation<String>(LogType.ReadGitInfoExclude, (event) => event?["result"] ?? "");
@@ -75,6 +74,8 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
       _borderVisible = _pulseController.value > 0.5;
       if (mounted) setState(() {});
     });
+
+    _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
 
     if (widget.showcaseAuthorDetails) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -149,6 +150,22 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     if (mounted) setState(() {});
   }
 
+  Future<void> _openCommitSigningSheet() async {
+    await showCommitSigningSheet(
+      context,
+      onChanged: () {
+        if (!mounted) return;
+        setState(() {
+          _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
+        });
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
+    });
+  }
+
   Widget _authorRow(BuildContext context, String name, String email) {
     final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
     return Showcase(
@@ -173,6 +190,24 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     title: context.t.syncMessageLabel,
     subtitle: message.trim().isEmpty ? context.t.syncMessageSheetSubtitle : message,
     onTap: _openSyncMessageSheet,
+  );
+
+  Widget _commitSigningRow(BuildContext context) => FutureBuilder<String?>(
+    future: _commitSigningKeyFuture,
+    builder: (context, snapshot) {
+      final key = snapshot.data;
+      final provider = ref.watch(gitProviderProvider).valueOrNull;
+      final usingAuthKey = provider == GitProvider.SSH && key == "";
+      final imported = (key != null && key.isNotEmpty) || usingAuthKey;
+      return UiSettingsRow(
+        icon: FontAwesomeIcons.key,
+        title: context.t.commitSigningTitle,
+        subtitle: imported ? (usingAuthKey ? context.t.authKeyInUse : context.t.commitKeyImported) : context.t.noKeyImported,
+        status: imported ? context.t.statusOn : context.t.statusOff,
+        iconColour: imported ? context.colours.tertiaryPositive : null,
+        onTap: _openCommitSigningSheet,
+      );
+    },
   );
 
   @override
@@ -253,182 +288,11 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                         ))([
                     SizedBox(height: spaceXXS),
                     SyncClientModeToggle(),
-                    ProviderBuilder<(String, String)?>(
-                      provider: gitDirPathProvider,
-                      builder: (context, gitDirPathAsync) => gitDirPathAsync.valueOrNull == null
-                          ? SizedBox.shrink()
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                SizedBox(height: spaceMD + spaceSM),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                                  child: Text(
-                                    context.t.signedCommitsLabel.toUpperCase(),
-                                    style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                                  child: Text(
-                                    context.t.signedCommitsDescription,
-                                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                SizedBox(height: spaceSM),
-                                FutureBuilder(
-                                  future: uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey),
-                                  builder: (context, gitCommitSigningKeySnapshot) => Container(
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                    child: ProviderBuilder<GitProvider>(
-                                      provider: gitProviderProvider,
-                                      builder: (context, snapshot) => Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          snapshot.valueOrNull == GitProvider.SSH && gitCommitSigningKeySnapshot.data == ""
-                                              ? SizedBox.shrink()
-                                              : Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: TextButton.icon(
-                                                        onPressed: () async {
-                                                          await ImportPrivKeyDialog.showDialog(context, ((String, String) sshCredentials) async {
-                                                            await uiSettingsManager.setStringNullable(
-                                                              StorageKey.setman_gitCommitSigningKey,
-                                                              sshCredentials.$2,
-                                                            );
-                                                            await uiSettingsManager.setStringNullable(
-                                                              StorageKey.setman_gitCommitSigningPassphrase,
-                                                              sshCredentials.$1,
-                                                            );
-                                                            if (mounted) setState(() {});
-                                                          });
-                                                        },
-                                                        style: ButtonStyle(
-                                                          alignment: Alignment.centerLeft,
-                                                          backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                                          padding: WidgetStatePropertyAll(
-                                                            EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                                                          ),
-                                                          shape: WidgetStatePropertyAll(
-                                                            RoundedRectangleBorder(
-                                                              borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                              side: BorderSide.none,
-                                                            ),
-                                                          ),
-                                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                          minimumSize: WidgetStatePropertyAll(Size.zero),
-                                                        ),
-                                                        icon: FaIcon(
-                                                          FontAwesomeIcons.key,
-                                                          color: gitCommitSigningKeySnapshot.data?.isNotEmpty == true
-                                                              ? context.colours.primaryPositive
-                                                              : context.colours.primaryLight,
-                                                        ),
-                                                        label: Padding(
-                                                          padding: EdgeInsets.only(left: spaceXS),
-                                                          child: Text(
-                                                            (gitCommitSigningKeySnapshot.data?.isNotEmpty == true
-                                                                    ? context.t.commitKeyImported
-                                                                    : context.t.importCommitKey)
-                                                                .toUpperCase(),
-                                                            style: TextStyle(
-                                                              color: gitCommitSigningKeySnapshot.data?.isNotEmpty == true
-                                                                  ? context.colours.primaryPositive
-                                                                  : context.colours.primaryLight,
-                                                              fontSize: textMD,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    gitCommitSigningKeySnapshot.data?.isNotEmpty == true
-                                                        ? IconButton(
-                                                            padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                                                            style: ButtonStyle(
-                                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                              shape: WidgetStatePropertyAll(
-                                                                RoundedRectangleBorder(
-                                                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                  side: BorderSide.none,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            constraints: BoxConstraints(),
-                                                            onPressed: () async {
-                                                              await uiSettingsManager.setStringNullable(
-                                                                StorageKey.setman_gitCommitSigningPassphrase,
-                                                                null,
-                                                              );
-                                                              await uiSettingsManager.setStringNullable(StorageKey.setman_gitCommitSigningKey, null);
-                                                              if (mounted) setState(() {});
-                                                            },
-                                                            icon: FaIcon(
-                                                              FontAwesomeIcons.trash,
-                                                              color: context.colours.tertiaryNegative,
-                                                              size: textMD,
-                                                            ),
-                                                          )
-                                                        : SizedBox.shrink(),
-                                                  ],
-                                                ),
-                                          snapshot.valueOrNull == GitProvider.SSH &&
-                                                  (gitCommitSigningKeySnapshot.data == null || gitCommitSigningKeySnapshot.data == "")
-                                              ? TextButton.icon(
-                                                  onPressed: () async {
-                                                    await uiSettingsManager.setStringNullable(
-                                                      StorageKey.setman_gitCommitSigningKey,
-                                                      gitCommitSigningKeySnapshot.data == null ? "" : null,
-                                                    );
-                                                    if (mounted) setState(() {});
-                                                  },
-                                                  style: ButtonStyle(
-                                                    alignment: Alignment.centerLeft,
-                                                    backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                                    shape: WidgetStatePropertyAll(
-                                                      RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                                    ),
-                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                    minimumSize: WidgetStatePropertyAll(Size.zero),
-                                                  ),
-                                                  iconAlignment: IconAlignment.end,
-                                                  icon: FaIcon(
-                                                    gitCommitSigningKeySnapshot.data != null
-                                                        ? FontAwesomeIcons.solidSquareCheck
-                                                        : FontAwesomeIcons.squareCheck,
-                                                    color: context.colours.primaryPositive,
-                                                    size: textLG,
-                                                  ),
-                                                  label: SizedBox(
-                                                    width: double.infinity,
-                                                    child: Text(
-                                                      context.t.useSshKey.toUpperCase(),
-                                                      style: TextStyle(
-                                                        color: context.colours.primaryLight,
-                                                        fontSize: textMD,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                )
-                                              : SizedBox.shrink(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                    SizedBox(height: spaceMD),
                     UiSectionLabel(context.t.commitSectionTitle),
                     _authorRow(context, authorName, authorEmail),
                     _syncMessageRow(context, syncMessage),
+                    _commitSigningRow(context),
+                    if (orientation == Orientation.landscape) SizedBox(height: spaceLG),
                     SizedBox(height: spaceMD),
                     ItemSetting(
                       setFn: (value) => ref.read(postFooterProvider.notifier).set(value),
@@ -439,7 +303,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                       maxLines: null,
                       minLines: null,
                     ),
-                    if (orientation == Orientation.landscape) SizedBox(height: spaceLG),
                   ]),
 
                   SizedBox(height: spaceLG, width: spaceLG),

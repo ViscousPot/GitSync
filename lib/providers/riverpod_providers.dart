@@ -352,6 +352,14 @@ class AuthProfilesNotifier extends AsyncNotifier<List<AuthProfile>> {
     _invalidateAuthState();
   }
 
+  Future<AuthProfile?> reauthorizeProfile(AuthProfile profile, {List<String>? requiredScopes}) async {
+    final updated = await AuthProfileManager.reauthorizeProfile(profile, requiredScopes: requiredScopes);
+    if (updated == null) return null;
+    await refreshProfiles();
+    _invalidateAuthState();
+    return updated;
+  }
+
   Future<void> deleteProfile(String id) async {
     await AuthProfileManager.deleteProfile(id);
     await refreshProfiles();

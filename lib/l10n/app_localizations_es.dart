@@ -2659,4 +2659,74 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get defaultSyncMessageTitle => 'Default sync message';
+
+  @override
+  String get commitSigningTitle => 'Commit signing';
+
+  @override
+  String get commitSigningSheetSubtitle => 'Sign commits to verify your identity';
+
+  @override
+  String get keyImportedDescription => 'Commits are signed with this key';
+
+  @override
+  String get authKeySigningDescription => 'Using your SSH auth key for commit signing';
+
+  @override
+  String get noKeyImported => 'No key imported';
+
+  @override
+  String get authKeyInUse => 'Auth key in use';
+
+  @override
+  String get statusOn => 'On';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String get importMode => 'Import';
+
+  @override
+  String get generateMode => 'Generate';
+
+  @override
+  String get generateSigningKey => 'Generate & upload';
+
+  @override
+  String get replaceKey => 'Replace key';
+
+  @override
+  String get signingKeyGeneratedUploaded => 'Signing key generated and uploaded';
+
+  @override
+  String get signingKeyUploadUnavailable => 'Choose an OAuth sign-in to upload a signing key';
+
+  @override
+  String get signingKeyUploadFailed => 'Could not upload the signing key';
+
+  @override
+  String get permissionsRequiredTitle => 'Additional permissions required';
+
+  @override
+  String get permissionsRequiredDescription =>
+      'This sign-in was created with an older version of GitSync. Reauthorize it to grant the permissions this feature needs.';
+
+  @override
+  String get requiredPermissionsLabel => 'Required permissions';
+
+  @override
+  String get reauthorize => 'Reauthorize';
+
+  @override
+  String get generateKeyDescription => 'Generate a new Ed25519 SSH key on this device and add it to %s for commit signing';
+
+  @override
+  String get generateKeyPassphraseHint => 'Leave empty for no passphrase';
+
+  @override
+  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)';
+
+  @override
+  String get commitSigningKeyTypes => 'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.';
 }

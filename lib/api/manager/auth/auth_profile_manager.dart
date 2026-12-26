@@ -1,5 +1,6 @@
 import 'package:GitSync/api/manager/auth/auth_profile_store.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
+import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/type/auth_profile.dart';
@@ -36,6 +37,24 @@ class AuthProfileManager {
     sshPassphrase: passphrase,
     sshPrivateKey: privateKey,
   );
+
+  static Future<AuthProfile?> reauthorizeProfile(AuthProfile profile, {List<String>? requiredScopes}) async {
+    if (!profile.provider.isOAuthProvider) return null;
+    final manager = GitProviderManager.getGitProviderManager(profile.provider, profile.scopedOauth);
+    if (manager == null) return null;
+    final baseScopes = manager.scopes;
+    final scopes = baseScopes == null ? null : <String>{...baseScopes, ...?requiredScopes}.toList();
+    final result = await manager.launchOAuthFlow(scopes);
+    if (result == null) return null;
+    final updated = profile.copyWith(
+      account: result.$1.isNotEmpty ? result.$1 : (result.$2.isNotEmpty ? result.$2 : profile.account),
+      username: result.$1,
+      email: result.$2,
+      token: result.$3,
+    );
+    await AuthProfileStore.saveProfile(updated);
+    return updated;
+  }
 
   static Future<void> ensureMigrated() async {
     final repoNames = await repoManager.getStringList(StorageKey.repoman_repoNames);

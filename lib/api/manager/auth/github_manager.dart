@@ -15,6 +15,7 @@ import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
 
 import '../../manager/auth/git_provider_manager.dart';
+import '../../manager/auth/oauth_scope_exception.dart';
 import '../../../constant/secrets.dart';
 import 'package:oauth2_client/github_oauth2_client.dart';
 import 'package:oauth2_client/oauth2_client.dart';
@@ -31,8 +32,36 @@ class GithubManager extends GitProviderManager {
   @override
   get clientSecret => gitHubClientSecret;
   @override
-  get scopes => ["read:user", "user:email", "repo", "workflow", "read:org"];
+  get scopes => ["read:user", "user:email", "repo", "workflow", "read:org", "write:ssh_signing_key"];
   bool get supportsTokenRefresh => false;
+
+  @override
+  bool get supportsSshSigningKeyUpload => true;
+
+  @override
+  Future<void> uploadSshSigningKey(String accessToken, String title, String publicKey) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/user/ssh_signing_keys"),
+        headers: {"Accept": "application/vnd.github+json", "Authorization": "token $accessToken", "Content-Type": "application/json"},
+        body: json.encode({"title": title, "key": publicKey}),
+      );
+      if (response.statusCode == 201) return;
+      final body = utf8.decode(response.bodyBytes);
+      if (response.statusCode == 422 && body.toLowerCase().contains("already")) return;
+      if (response.statusCode == 403 || response.statusCode == 404) {
+        final accepted = response.headers["x-accepted-oauth-scopes"] ?? response.headers["X-Accepted-OAuth-Scopes"];
+        final requiredScopes = accepted == null ? null : accepted.split(",").map((scope) => scope.trim()).where((scope) => scope.isNotEmpty).toList();
+        throw OAuthScopeException(requiredScopes: requiredScopes, message: _parseErrorMessage(body));
+      }
+      throw Exception(_parseErrorMessage(body));
+    } on OAuthScopeException {
+      rethrow;
+    } catch (e, st) {
+      Logger.logError(LogType.Global, e, st);
+      throw Exception(e.toString());
+    }
+  }
 
   OAuth2Client get oauthClient => GitHubOAuth2Client(redirectUri: 'gitsync://auth', customUriScheme: 'gitsync');
 

@@ -13,6 +13,7 @@ import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
 
 import '../../manager/auth/git_provider_manager.dart';
+import '../../manager/auth/oauth_scope_exception.dart';
 import '../../../constant/secrets.dart';
 import 'package:oauth2_client/oauth2_client.dart';
 
@@ -30,6 +31,45 @@ class GitlabManager extends GitProviderManager {
   get clientId => gitlabClientId;
   @override
   get scopes => ["read_user", "api", "write_repository"];
+
+  @override
+  bool get supportsSshSigningKeyUpload => true;
+
+  static String _parseKeyError(String responseBody) {
+    try {
+      final data = json.decode(responseBody);
+      final message = data["message"] ?? data["error"];
+      if (message is String && message.isNotEmpty) return message;
+      if (message is Map) return message.values.expand((value) => value is List ? value : [value]).join("; ");
+    } catch (_) {}
+    return responseBody;
+  }
+
+  @override
+  Future<void> uploadSshSigningKey(String accessToken, String title, String publicKey) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://$_domain/api/v4/user/keys"),
+        headers: {"Authorization": "Bearer $accessToken", "Content-Type": "application/json"},
+        body: json.encode({"title": title, "key": publicKey, "usage_type": "signing"}),
+      );
+      if (response.statusCode == 201) return;
+      final body = utf8.decode(response.bodyBytes);
+      if ((response.statusCode == 400 || response.statusCode == 409) && body.toLowerCase().contains("already")) return;
+      if (response.statusCode == 403) {
+        final challenge = response.headers["www-authenticate"] ?? response.headers["WWW-Authenticate"];
+        final match = challenge == null ? null : RegExp(r'scope="([^"]+)"').firstMatch(challenge);
+        final requiredScopes = match == null ? null : match.group(1)!.split(RegExp(r"\s+")).where((scope) => scope.isNotEmpty).toList();
+        throw OAuthScopeException(requiredScopes: requiredScopes, message: _parseKeyError(body));
+      }
+      throw Exception(_parseKeyError(body));
+    } on OAuthScopeException {
+      rethrow;
+    } catch (e, st) {
+      Logger.logError(LogType.Global, e, st);
+      throw Exception(e.toString());
+    }
+  }
 
   OAuth2Client get oauthClient => OAuth2Client(
     authorizeUrl: 'https://gitlab.com/oauth/authorize',

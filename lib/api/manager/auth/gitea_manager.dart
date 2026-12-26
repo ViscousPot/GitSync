@@ -12,6 +12,7 @@ import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
 
 import '../../manager/auth/git_provider_manager.dart';
+import '../../manager/auth/oauth_scope_exception.dart';
 import '../../../constant/secrets.dart';
 import 'package:oauth2_client/oauth2_client.dart';
 
@@ -35,6 +36,46 @@ class GiteaManager extends GitProviderManager {
   get clientId => giteaClientId;
   @override
   get scopes => null;
+
+  @override
+  bool get supportsSshSigningKeyUpload => true;
+
+  static String _parseKeyError(String responseBody) {
+    try {
+      final data = json.decode(responseBody);
+      final message = data["message"] ?? data["error"];
+      if (message is String && message.isNotEmpty) return message;
+      final errors = data["errors"];
+      if (errors is List) return errors.map((error) => "$error").join("; ");
+    } catch (_) {}
+    return responseBody;
+  }
+
+  @override
+  Future<void> uploadSshSigningKey(String accessToken, String title, String publicKey) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://$domain/api/v1/user/keys"),
+        headers: {"Accept": "application/json", "Authorization": "token $accessToken", "Content-Type": "application/json"},
+        body: json.encode({"title": title, "key": publicKey}),
+      );
+      if (response.statusCode == 201) return;
+      final body = utf8.decode(response.bodyBytes);
+      if (response.statusCode == 422 && body.toLowerCase().contains("already")) return;
+      if (response.statusCode == 403) {
+        final message = _parseKeyError(body);
+        final match = RegExp(r"required=\[([^\]]*)\]").firstMatch(message);
+        final requiredScopes = match == null ? null : match.group(1)!.split(RegExp(r"[\s,]+")).where((scope) => scope.isNotEmpty).toList();
+        throw OAuthScopeException(requiredScopes: requiredScopes == null || requiredScopes.isEmpty ? null : requiredScopes, message: message);
+      }
+      throw Exception(_parseKeyError(body));
+    } on OAuthScopeException {
+      rethrow;
+    } catch (e, st) {
+      Logger.logError(LogType.Global, e, st);
+      throw Exception(e.toString());
+    }
+  }
 
   OAuth2Client get oauthClient => OAuth2Client(
     authorizeUrl: 'https://$domain/login/oauth/authorize',

@@ -2281,7 +2281,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPrivateKeyMsg.
   ///
   /// In en, this message translates to:
-  /// **'Paste your private key below to use an existing account. \n\nMake sure you are pasting the key in a secure environment, as anyone with access to this key can control your account.'**
+  /// **'Paste your private key below to use an existing account.'**
   String get importPrivateKeyMsg;
 
   /// No description provided for @importKey.
@@ -5355,6 +5355,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default sync message'**
   String get defaultSyncMessageTitle;
+
+  /// No description provided for @commitSigningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit signing'**
+  String get commitSigningTitle;
+
+  /// No description provided for @commitSigningSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign commits to verify your identity'**
+  String get commitSigningSheetSubtitle;
+
+  /// No description provided for @keyImportedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Commits are signed with this key'**
+  String get keyImportedDescription;
+
+  /// No description provided for @authKeySigningDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your SSH auth key for commit signing'**
+  String get authKeySigningDescription;
+
+  /// No description provided for @noKeyImported.
+  ///
+  /// In en, this message translates to:
+  /// **'No key imported'**
+  String get noKeyImported;
+
+  /// No description provided for @authKeyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth key in use'**
+  String get authKeyInUse;
+
+  /// No description provided for @statusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get statusOn;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get statusOff;
+
+  /// No description provided for @importMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importMode;
+
+  /// No description provided for @generateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get generateMode;
+
+  /// No description provided for @generateSigningKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate & upload'**
+  String get generateSigningKey;
+
+  /// No description provided for @replaceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace key'**
+  String get replaceKey;
+
+  /// No description provided for @signingKeyGeneratedUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing key generated and uploaded'**
+  String get signingKeyGeneratedUploaded;
+
+  /// No description provided for @signingKeyUploadUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an OAuth sign-in to upload a signing key'**
+  String get signingKeyUploadUnavailable;
+
+  /// No description provided for @signingKeyUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the signing key'**
+  String get signingKeyUploadFailed;
+
+  /// No description provided for @permissionsRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional permissions required'**
+  String get permissionsRequiredTitle;
+
+  /// No description provided for @permissionsRequiredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in was created with an older version of GitSync. Reauthorize it to grant the permissions this feature needs.'**
+  String get permissionsRequiredDescription;
+
+  /// No description provided for @requiredPermissionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Required permissions'**
+  String get requiredPermissionsLabel;
+
+  /// No description provided for @reauthorize.
+  ///
+  /// In en, this message translates to:
+  /// **'Reauthorize'**
+  String get reauthorize;
+
+  /// No description provided for @generateKeyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a new Ed25519 SSH key on this device and add it to %s for commit signing'**
+  String get generateKeyDescription;
+
+  /// No description provided for @generateKeyPassphraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no passphrase'**
+  String get generateKeyPassphraseHint;
+
+  /// No description provided for @authKeyToggleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)'**
+  String get authKeyToggleSubtitle;
+
+  /// No description provided for @commitSigningKeyTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.'**
+  String get commitSigningKeyTypes;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
