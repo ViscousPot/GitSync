@@ -17,14 +17,10 @@ import 'package:sprintf/sprintf.dart';
 Future<AuthProfile?> showAuthProfilePicker(BuildContext context, {String? selectedProfileId}) =>
     showUiSheet<AuthProfile>(context, builder: (_) => AuthProfilesSheet(selectedProfileId: selectedProfileId));
 
-Future<void> showAuthProfilesManager(BuildContext context) =>
-    showUiSheet<void>(context, builder: (_) => const AuthProfilesSheet(manage: true));
-
 class AuthProfilesSheet extends ConsumerWidget {
-  const AuthProfilesSheet({super.key, this.selectedProfileId, this.manage = false});
+  const AuthProfilesSheet({super.key, this.selectedProfileId});
 
   final String? selectedProfileId;
-  final bool manage;
 
   String _usageLabel(BuildContext context, AuthProfile profile, Map<String, List<String>> usage) {
     final used = usage[profile.id] ?? const <String>[];
@@ -52,10 +48,6 @@ class AuthProfilesSheet extends ConsumerWidget {
     if (draft == null || !context.mounted) return;
     final profile = await ref.read(authProfilesProvider.notifier).addOrReuse(draft);
     if (!context.mounted) return;
-    if (manage) {
-      Fluttertoast.showToast(msg: sprintf(context.t.addedSignIn, [profile.label]), toastLength: Toast.LENGTH_SHORT, gravity: null);
-      return;
-    }
     Navigator.of(context).pop(profile);
   }
 
@@ -63,7 +55,6 @@ class AuthProfilesSheet extends ConsumerWidget {
     final draft = await showAuthSheet(
       context,
       initialProvider: profile.provider,
-      initialScopedOauth: profile.scopedOauth,
       title: context.t.signInAgain,
       subtitle: profile.label,
     );
@@ -77,7 +68,6 @@ class AuthProfilesSheet extends ConsumerWidget {
       scopedOauth: draft.scopedOauth,
       sshPrivateKey: draft.sshPrivateKey,
       sshPassphrase: draft.sshPassphrase,
-      host: draft.host,
     );
     await ref.read(authProfilesProvider.notifier).updateProfile(updated);
     if (!context.mounted) return;
@@ -135,7 +125,7 @@ class AuthProfilesSheet extends ConsumerWidget {
   );
 
   Widget _profileRow(BuildContext context, WidgetRef ref, AuthProfile profile, Map<String, List<String>> usage) {
-    final selected = !manage && profile.id == selectedProfileId;
+    final selected = profile.id == selectedProfileId;
     return Padding(
       padding: EdgeInsets.only(bottom: spaceXS),
       child: Material(
@@ -143,7 +133,7 @@ class AuthProfilesSheet extends ConsumerWidget {
         borderRadius: BorderRadius.all(cornerRadiusMD),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: manage ? null : () => Navigator.of(context).pop(profile),
+          onTap: () => Navigator.of(context).pop(profile),
           child: Padding(
             padding: EdgeInsets.only(left: spaceSM, top: spaceXS, bottom: spaceXS),
             child: Row(
@@ -230,10 +220,10 @@ class AuthProfilesSheet extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: spaceMD),
-              Text(manage ? context.t.signIns : context.t.authScreenTitle, textAlign: TextAlign.center, style: uiDialogTitleStyle(context)),
+              Text(context.t.authScreenTitle, textAlign: TextAlign.center, style: uiDialogTitleStyle(context)),
               SizedBox(height: spaceXXS),
               Text(
-                manage ? context.t.savedSignInsShared : context.t.chooseSignInForRepo,
+                context.t.chooseSignInForRepo,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
               ),

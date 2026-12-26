@@ -14,7 +14,6 @@ class AuthProfile {
     this.sshPrivateKey = '',
     this.sshPassphrase = '',
     this.name,
-    this.host = '',
   });
 
   final String id;
@@ -27,16 +26,6 @@ class AuthProfile {
   final String sshPrivateKey;
   final String sshPassphrase;
   final String? name;
-  final String host;
-
-  String get method => switch (provider) {
-    GitProvider.GITHUB => scopedOauth ? 'GitHub App' : 'GitHub OAuth',
-    GitProvider.GITLAB => 'GitLab OAuth',
-    GitProvider.GITEA => 'Gitea OAuth',
-    GitProvider.CODEBERG => 'Codeberg OAuth',
-    GitProvider.HTTPS => 'HTTPS',
-    GitProvider.SSH => 'SSH key',
-  };
 
   String get methodLabel => switch (provider) {
     GitProvider.GITHUB => 'GitHub',
@@ -51,10 +40,6 @@ class AuthProfile {
 
   String get label => (name != null && name!.trim().isNotEmpty) ? name!.trim() : defaultName;
 
-  bool get isSignedIn => provider == GitProvider.SSH ? sshPrivateKey.trim().isNotEmpty : token.trim().isNotEmpty;
-
-  bool get isOAuth => provider.isOAuthProvider;
-
   AuthProfile copyWith({
     String? id,
     GitProvider? provider,
@@ -66,7 +51,6 @@ class AuthProfile {
     String? sshPrivateKey,
     String? sshPassphrase,
     Object? name = _unset,
-    String? host,
   }) => AuthProfile(
     id: id ?? this.id,
     provider: provider ?? this.provider,
@@ -78,7 +62,6 @@ class AuthProfile {
     sshPrivateKey: sshPrivateKey ?? this.sshPrivateKey,
     sshPassphrase: sshPassphrase ?? this.sshPassphrase,
     name: identical(name, _unset) ? this.name : name as String?,
-    host: host ?? this.host,
   );
 
   Map<String, dynamic> toJson() => {
@@ -92,7 +75,6 @@ class AuthProfile {
     'sshPrivateKey': sshPrivateKey,
     'sshPassphrase': sshPassphrase,
     'name': name,
-    'host': host,
   };
 
   static AuthProfile fromJson(Map<String, dynamic> json) => AuthProfile(
@@ -106,6 +88,5 @@ class AuthProfile {
     sshPrivateKey: '${json['sshPrivateKey'] ?? ''}',
     sshPassphrase: '${json['sshPassphrase'] ?? ''}',
     name: json['name'] is String ? json['name'] as String : null,
-    host: '${json['host'] ?? ''}',
   );
 }

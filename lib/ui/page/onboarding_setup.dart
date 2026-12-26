@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:GitSync/api/helper.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
@@ -10,6 +11,7 @@ import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/auth_profile.dart';
 import 'package:GitSync/ui/component/https_auth_form.dart';
 import 'package:GitSync/ui/component/ssh_auth_form.dart';
 import 'package:flutter/material.dart';
@@ -272,9 +274,25 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
     _showCloneRepoPage();
   }
 
-  Future<void> _completeOAuthAuth((String, String, String) credentials, GitProvider provider) async {
-    await uiSettingsManager.setGitHttpAuthCredentials(credentials.$1, credentials.$2, credentials.$3);
-    ref.read(gitProviderProvider.notifier).set(provider);
+  Future<void> _completeOnboardingAuth(AuthProfile draft, {String? authorName, String? authorEmail}) async {
+    final notifier = ref.read(authProfilesProvider.notifier);
+    final profile = await notifier.addOrReuse(draft);
+    await notifier.assignToCurrentRepo(
+      profile,
+      allRemotes: true,
+      remoteNames: const [],
+      activeRemote: await uiSettingsManager.getRemote(),
+    );
+    if (authorName != null) await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, authorName.trim());
+    if (authorEmail != null) await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, authorEmail.trim());
+  }
+
+  Future<void> _completeOAuthAuth((String, String, String) credentials, GitProvider provider, {bool scopedOauth = false}) async {
+    await _completeOnboardingAuth(
+      AuthProfileManager.oauthProfile(provider, credentials, scopedOauth: scopedOauth),
+      authorName: credentials.$1,
+      authorEmail: credentials.$2,
+    );
     // If a repo dir is already set and has no remotes, offer remote creation
     final dirPath = (await uiSettingsManager.getGitDirPath())?.$1;
     if (dirPath != null) {
@@ -2867,8 +2885,6 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                           onPressed: () async {
                                             _authLoading.value = true;
                                             try {
-                                              ref.read(githubScopedOauthProvider.notifier).set(false);
-
                                               final gitProviderManager = GithubManager();
 
                                               final result = await gitProviderManager.launchOAuthFlow();
@@ -2908,8 +2924,6 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                           onPressed: () async {
                                             _authLoading.value = true;
                                             try {
-                                              ref.read(githubScopedOauthProvider.notifier).set(true);
-
                                               final gitProviderManager = GithubAppManager();
 
                                               if (!await github_scoped_guide.showLoginGuide(context)) return;
@@ -2934,7 +2948,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                                 );
                                               }
 
-                                              await _completeOAuthAuth(result, GitProvider.GITHUB);
+                                              await _completeOAuthAuth(result, GitProvider.GITHUB, scopedOauth: true);
                                             } finally {
                                               _authLoading.value = false;
                                             }
@@ -3142,8 +3156,11 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                       onAuthenticated: (username, token) async {
                                         _authLoading.value = true;
                                         try {
-                                          await uiSettingsManager.setGitHttpAuthCredentials(username, "", token);
-                                          ref.read(gitProviderProvider.notifier).set(GitProvider.HTTPS);
+                                          await _completeOnboardingAuth(
+                                            AuthProfileManager.httpsProfile(username, token),
+                                            authorName: username,
+                                            authorEmail: "",
+                                          );
                                           await _afterAuth();
                                         } finally {
                                           _authLoading.value = false;
@@ -3161,8 +3178,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                       onAuthenticated: (passphrase, privateKey) async {
                                         _authLoading.value = true;
                                         try {
-                                          uiSettingsManager.setGitSshAuthCredentials(passphrase, privateKey);
-                                          ref.read(gitProviderProvider.notifier).set(GitProvider.SSH);
+                                          await _completeOnboardingAuth(AuthProfileManager.sshProfile(passphrase, privateKey));
                                           await _afterAuth();
                                         } finally {
                                           _authLoading.value = false;
@@ -3171,46 +3187,6 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                     ),
                                   ],
                                 ),
-                          // AnimatedSwitcher(
-                          //   duration: animMedium,
-                          //   switchInCurve: Curves.easeOut,
-                          //   switchOutCurve: Curves.easeIn,
-                          //   transitionBuilder: (child, animation) {
-                          //     return FadeTransition(opacity: animation, child: child);
-                          //   },
-                          //   child: expanded == null
-                          //       ?
-                          //       : expanded == GitProvider.HTTPS
-                          //       ? Column(
-                          //           key: ValueKey('https-form'),
-                          //           crossAxisAlignment: CrossAxisAlignment.start,
-                          //           children: [
-                          //             _protocolHeader(FontAwesomeIcons.lock, "HTTPS"),
-                          //             HttpsAuthForm(
-                          //               onAuthenticated: (username, token) async {
-                          //                 await uiSettingsManager.setGitHttpAuthCredentials(username, "", token);
-                          //                 await uiSettingsManager.setStringNullable(StorageKey.setman_gitProvider, GitProvider.HTTPS.name);
-                          //                 await repoManager.setOnboardingStep(3);
-                          //               },
-                          //             ),
-                          //           ],
-                          //         )
-                          //       : Column(
-                          //           key: ValueKey('ssh-form'),
-                          //           crossAxisAlignment: CrossAxisAlignment.start,
-                          //           children: [
-                          //             _protocolHeader(FontAwesomeIcons.terminal, "SSH"),
-                          //             SshAuthForm(
-                          //               parentContext: context,
-                          //               onAuthenticated: (passphrase, privateKey) async {
-                          //                 uiSettingsManager.setGitSshAuthCredentials(passphrase, privateKey);
-                          //                 await uiSettingsManager.setStringNullable(StorageKey.setman_gitProvider, GitProvider.SSH.name);
-                          //                 await repoManager.setOnboardingStep(3);
-                          //               },
-                          //             ),
-                          //           ],
-                          //         ),
-                          // ),
                         ],
                       ),
                     ),

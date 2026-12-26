@@ -11,13 +11,11 @@ class AuthProfileStore {
 
   static String newId() => '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
 
-  static String defaultHost(GitProvider provider, {bool scopedOauth = false}) => switch (provider) {
-    GitProvider.GITHUB => 'github.com',
+  static String defaultHost(GitProvider provider) => switch (provider) {
     GitProvider.GITLAB => 'gitlab.com',
     GitProvider.GITEA => 'gitea.com',
     GitProvider.CODEBERG => 'codeberg.org',
-    GitProvider.HTTPS => '',
-    GitProvider.SSH => '',
+    _ => '',
   };
 
   static Future<List<AuthProfile>> load() async {

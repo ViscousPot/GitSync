@@ -380,7 +380,6 @@ class AuthProfilesNotifier extends AsyncNotifier<List<AuthProfile>> {
     ref.invalidate(gitProviderProvider);
     ref.invalidate(githubScopedOauthProvider);
     ref.invalidate(isAuthenticatedProvider);
-    ref.invalidate(authProfileUsageProvider);
   }
 }
 
@@ -666,12 +665,12 @@ class ClientModeEnabledNotifier extends SettingNotifier<bool> {
 
 final clientModeEnabledProvider = AsyncNotifierProvider<ClientModeEnabledNotifier, bool>(ClientModeEnabledNotifier.new);
 
-class GitProviderNotifier extends SettingNotifier<GitProvider> {
+class GitProviderNotifier extends AsyncNotifier<GitProvider> {
   @override
-  Future<GitProvider> read(SettingsManager manager) => manager.getGitProvider();
-
-  @override
-  Future<void> write(SettingsManager manager, GitProvider value) => manager.setStringNullable(StorageKey.setman_gitProvider, value.name);
+  Future<GitProvider> build() async {
+    final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+    return await manager.getGitProvider();
+  }
 }
 
 final gitProviderProvider = AsyncNotifierProvider<GitProviderNotifier, GitProvider>(GitProviderNotifier.new);
@@ -736,12 +735,12 @@ class SyncMessageNotifier extends SettingNotifier<String> {
 
 final syncMessageProvider = AsyncNotifierProvider<SyncMessageNotifier, String>(SyncMessageNotifier.new);
 
-class GithubScopedOauthNotifier extends SettingNotifier<bool> {
+class GithubScopedOauthNotifier extends AsyncNotifier<bool> {
   @override
-  Future<bool> read(SettingsManager manager) => manager.getBool(StorageKey.setman_githubScopedOauth);
-
-  @override
-  Future<void> write(SettingsManager manager, bool value) => manager.setBool(StorageKey.setman_githubScopedOauth, value);
+  Future<bool> build() async {
+    final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+    return await manager.getBool(StorageKey.setman_githubScopedOauth);
+  }
 }
 
 final githubScopedOauthProvider = AsyncNotifierProvider<GithubScopedOauthNotifier, bool>(GithubScopedOauthNotifier.new);

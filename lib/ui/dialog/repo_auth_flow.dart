@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<bool> pickRepoAuth(BuildContext context, WidgetRef ref) async {
-  await AuthProfileManager.ensureMigrated(force: true);
+  await AuthProfileManager.ensureMigrated();
   final profiles = await ref.refresh(authProfilesProvider.future);
   if (!context.mounted) return false;
 

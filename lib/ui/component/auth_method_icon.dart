@@ -44,11 +44,7 @@ String authProfileDetail(BuildContext context, AuthProfile profile) {
   if (profile.provider == GitProvider.GITHUB) {
     return profile.scopedOauth ? context.t.authDetailSelectedRepos : context.t.authDetailAllRepos;
   }
-  if (profile.provider == GitProvider.SSH) {
-    return profile.host.isNotEmpty ? profile.host : context.t.authDetailAnySsh;
-  }
-  if (profile.provider == GitProvider.HTTPS) {
-    return profile.host.isNotEmpty ? profile.host : context.t.authDetailHttps;
-  }
-  return profile.host.isNotEmpty ? profile.host : AuthProfileStore.defaultHost(profile.provider);
+  if (profile.provider == GitProvider.SSH) return context.t.authDetailAnySsh;
+  if (profile.provider == GitProvider.HTTPS) return context.t.authDetailHttps;
+  return AuthProfileStore.defaultHost(profile.provider);
 }

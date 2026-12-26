@@ -1,7 +1,7 @@
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/api/manager/auth/github_app_manager.dart';
 import 'package:GitSync/api/manager/auth/github_manager.dart';
-import 'package:GitSync/api/manager/auth/auth_profile_store.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
@@ -21,24 +21,17 @@ import 'package:url_launcher/url_launcher.dart';
 Future<AuthProfile?> showAuthSheet(
   BuildContext context, {
   GitProvider initialProvider = GitProvider.GITHUB,
-  bool initialScopedOauth = false,
   String? title,
   String? subtitle,
 }) => showUiSheet<AuthProfile>(
   context,
-  builder: (_) => AuthSheet(
-    initialProvider: initialProvider,
-    initialScopedOauth: initialScopedOauth,
-    title: title,
-    subtitle: subtitle,
-  ),
+  builder: (_) => AuthSheet(initialProvider: initialProvider, title: title, subtitle: subtitle),
 );
 
 class AuthSheet extends StatefulWidget {
-  const AuthSheet({super.key, this.initialProvider = GitProvider.GITHUB, this.initialScopedOauth = false, this.title, this.subtitle});
+  const AuthSheet({super.key, this.initialProvider = GitProvider.GITHUB, this.title, this.subtitle});
 
   final GitProvider initialProvider;
-  final bool initialScopedOauth;
   final String? title;
   final String? subtitle;
 
@@ -116,23 +109,6 @@ class _AuthSheetState extends State<AuthSheet> {
     ),
   );
 
-  AuthProfile _oauthProfile(GitProvider provider, (String, String, String) result, {bool scoped = false}) {
-    final username = result.$1.trim();
-    final email = result.$2.trim();
-    final token = result.$3.trim();
-    final account = username.isNotEmpty ? username : (email.isNotEmpty ? email : provider.name.toLowerCase());
-    return AuthProfile(
-      id: AuthProfileStore.newId(),
-      provider: provider,
-      account: account,
-      username: username,
-      email: email,
-      token: token,
-      scopedOauth: scoped,
-      host: AuthProfileStore.defaultHost(provider, scopedOauth: scoped),
-    );
-  }
-
   Future<void> _launchOAuth(GitProvider provider, {bool scoped = false}) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -152,7 +128,7 @@ class _AuthSheetState extends State<AuthSheet> {
           await launchUrl(Uri.parse(sprintf(githubInstallationsLink, [installations[0]["id"]])), mode: LaunchMode.inAppBrowserView);
         }
         if (!mounted) return;
-        Navigator.of(context).pop(_oauthProfile(provider, result, scoped: true));
+        Navigator.of(context).pop(AuthProfileManager.oauthProfile(provider, result, scopedOauth: true));
         return;
       }
 
@@ -160,7 +136,7 @@ class _AuthSheetState extends State<AuthSheet> {
       final result = await manager?.launchOAuthFlow();
       if (result == null) return;
       if (!mounted) return;
-      Navigator.of(context).pop(_oauthProfile(provider, result));
+      Navigator.of(context).pop(AuthProfileManager.oauthProfile(provider, result));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -243,15 +219,7 @@ class _AuthSheetState extends State<AuthSheet> {
         enabled: _canLoginHttps,
         onPressed: () {
           final username = _httpsUsername.text.trim();
-          Navigator.of(context).pop(
-            AuthProfile(
-              id: AuthProfileStore.newId(),
-              provider: GitProvider.HTTPS,
-              account: username,
-              username: username,
-              token: _httpsToken.text.trim(),
-            ),
-          );
+          Navigator.of(context).pop(AuthProfileManager.httpsProfile(username, _httpsToken.text.trim()));
         },
       ),
     ],
@@ -261,15 +229,7 @@ class _AuthSheetState extends State<AuthSheet> {
     parentContext: context,
     onAuthenticated: (passphrase, privateKey) async {
       if (!mounted) return;
-      Navigator.of(context).pop(
-        AuthProfile(
-          id: AuthProfileStore.newId(),
-          provider: GitProvider.SSH,
-          account: 'id_ed25519',
-          sshPassphrase: passphrase,
-          sshPrivateKey: privateKey,
-        ),
-      );
+      Navigator.of(context).pop(AuthProfileManager.sshProfile(passphrase, privateKey));
     },
   );
 
