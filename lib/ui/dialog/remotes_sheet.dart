@@ -219,11 +219,14 @@ class RemotesSheet extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  child: Text(
-                                    remote.url,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                                  child: Padding(
+                                    padding: EdgeInsets.only(top: spaceXXXXS + 1),
+                                    child: Text(
+                                      remote.url,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                                    ),
                                   ),
                                 ),
                                 SizedBox(width: spaceXS),
