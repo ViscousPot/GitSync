@@ -169,6 +169,21 @@ jobs:
           msg: ${{ steps.sign_app.outputs.signedFiles }}
           separator: ":"
 
+      - name: Publish Previous Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          PREVIOUS_DRAFT=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isDraft,createdAt \
+            --jq "[.[] | select(.isDraft and .tagName != \"$TAG\")] | sort_by(.createdAt) | last | .tagName // empty")
+          if [ -z "$PREVIOUS_DRAFT" ]; then
+            echo "::notice::No previous draft to publish"
+            exit 0
+          fi
+          gh release edit "$PREVIOUS_DRAFT" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          echo "::notice::Published $PREVIOUS_DRAFT"
+          git fetch --tags --force origin
+
       - name: Build Changelog
         id: changelog
         uses: ardalanamini/auto-changelog@v4
