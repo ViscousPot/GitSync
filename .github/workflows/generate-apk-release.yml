@@ -2,13 +2,60 @@ name: Release OSS (APK)
 
 on:
   push:
-    tags:
-      - v*
+    branches:
+      - main
+    paths:
+      - pubspec.yaml
 
   workflow_dispatch:
 
+concurrency:
+  group: release-oss
+  cancel-in-progress: false
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      release: ${{ steps.version.outputs.release }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Resolve Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' pubspec.yaml)
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read version from pubspec.yaml"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          if gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+            echo "::notice::Release $TAG already exists, skipping"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::notice::Tag $TAG already exists, skipping"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: version
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
 
     permissions:
@@ -127,6 +174,7 @@ jobs:
         uses: ardalanamini/auto-changelog@v4
         with:
           preferred-api: Git
+          release-name: ${{ needs.version.outputs.tag }}
           mention-authors: false
           mention-new-contributors: false
           include-compare-link: false
@@ -171,7 +219,9 @@ jobs:
           artifacts: "${{ steps.signed_file_path_0.outputs.value }},${{ steps.signed_file_path_1.outputs.value }},${{ steps.signed_file_path_2.outputs.value }}"
           body: ${{ steps.changelog.outputs.changelog }}
           draft: true
+          tag: ${{ needs.version.outputs.tag }}
+          commit: ${{ github.sha }}
           generateReleaseNotes: true
           generateReleaseNotesPreviousTag: ${{ steps.previous_tag.outputs.previous_tag }}
-          name: Release ${{ github.ref_name }}
+          name: Release ${{ needs.version.outputs.tag }}
           token: ${{ secrets.GITHUB_TOKEN }}
