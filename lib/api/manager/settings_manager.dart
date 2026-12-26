@@ -253,7 +253,8 @@ class SettingsManager extends Storage {
 
     if (key != null) {
       if (key.isEmpty) {
-        return await getGitSshAuthCredentials();
+        final credentials = await getGitSshAuthCredentials();
+        return credentials.$2.isEmpty ? null : credentials;
       }
       return (passphrase ?? "", key);
     }
