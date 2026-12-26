@@ -507,7 +507,7 @@ void onServiceStart(ServiceInstance service) async {
 
   _onGitOp(service, LogType.SetRemoteUrl, (event) async {
     if (event == null) return null;
-    await GitManager.setRemoteUrl(event["newRemoteUrl"], remoteName: event["remoteName"] as String?);
+    await GitManager.setRemoteUrl(event["newRemoteUrl"], remoteName: event["remoteName"] as String);
     return null;
   });
 

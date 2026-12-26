@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:GitSync/api/ai_completion_service.dart';
 import 'package:GitSync/api/ai_tools.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
+import 'package:GitSync/api/manager/settings_manager.dart';
+import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/global.dart';
 
 Future<String?> _repoPath(ToolContext? context) async => context?.repoPath ?? (await uiSettingsManager.getGitDirPath())?.$1;
@@ -923,7 +925,8 @@ class GitSetRemoteUrlTool extends AiTool {
   Future<String> execute(Map<String, dynamic> input, ToolContext? context) async {
     final url = optString(input, 'url');
     if (url == null) return err('Missing required parameter: url');
-    await GitManager.setRemoteUrl(url, repoIndex: context?.repoIndex);
+    final manager = await SettingsManager.scoped(context?.repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex));
+    await GitManager.setRemoteUrl(url, remoteName: await manager.getRemote(), repoIndex: context?.repoIndex);
     return ok('Remote URL set to $url');
   }
 }

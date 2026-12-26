@@ -874,12 +874,11 @@ class GitManager {
     return parsed;
   }
 
-  static Future<void> setRemoteUrl(String newRemoteUrl, {String? remoteName, int? repoIndex}) async {
-    final setman = await _resolveSettingsManager(repoIndex);
+  static Future<void> setRemoteUrl(String newRemoteUrl, {required String remoteName, int? repoIndex}) async {
     return await _runWithLock(GitManagerRs.voidRunWithLock, await _resolveRepoIndex(repoIndex), LogType.SetRemoteUrl, (dirPath) async {
       await GitManagerRs.setRemoteUrl(
         pathString: dirPath,
-        remoteName: remoteName ?? await setman.getRemote(),
+        remoteName: remoteName,
         newRemoteUrl: newRemoteUrl,
         log: _logWrapper,
       );
