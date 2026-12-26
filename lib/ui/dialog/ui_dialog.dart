@@ -22,6 +22,7 @@ Widget uiDialogTextField(
   required String label,
   required String hint,
   bool autofocus = false,
+  bool obscure = false,
   ValueChanged<String>? onChanged,
 }) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,6 +33,9 @@ Widget uiDialogTextField(
       contextMenuBuilder: globalContextMenuBuilder,
       controller: controller,
       autofocus: autofocus,
+      obscureText: obscure,
+      enableSuggestions: !obscure,
+      autocorrect: !obscure,
       maxLines: 1,
       onChanged: onChanged,
       style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500),
@@ -70,6 +74,38 @@ Widget uiDialogActionButton(
     style: TextStyle(color: textColour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
   ),
 );
+
+Widget uiWideActionButton(
+  BuildContext context,
+  String label, {
+  FaIconData? icon,
+  bool enabled = true,
+  bool secondary = false,
+  VoidCallback? onPressed,
+}) {
+  final fg = !enabled ? context.colours.tertiaryLight : (secondary ? context.colours.primaryLight : context.colours.tertiaryDark);
+  final bg = !enabled ? context.colours.tertiaryDark : (secondary ? context.colours.tertiaryDark : context.colours.primaryPositive);
+  final style = ButtonStyle(
+    alignment: Alignment.center,
+    backgroundColor: WidgetStatePropertyAll(bg),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
+    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+  );
+  final child = Text(
+    label.toUpperCase(),
+    style: TextStyle(color: fg, fontSize: textSM, fontWeight: FontWeight.bold),
+  );
+  if (icon == null) return SizedBox(width: double.infinity, child: TextButton(onPressed: enabled ? onPressed : null, style: style, child: child));
+  return SizedBox(
+    width: double.infinity,
+    child: TextButton.icon(
+      onPressed: enabled ? onPressed : null,
+      style: style,
+      icon: FaIcon(icon, size: textMD, color: fg),
+      label: child,
+    ),
+  );
+}
 
 Widget uiDialogWideActionButton(
   BuildContext context,

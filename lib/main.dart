@@ -3,16 +3,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
-import 'package:GitSync/api/manager/auth/github_app_manager.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/remote_selector_button.dart';
+import 'package:GitSync/ui/component/repo_auth_button.dart';
+import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/ui/dialog/create_branch.dart' as CreateBranchDialog;
 import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
@@ -55,7 +56,6 @@ import '../gitsync_service.dart';
 import '../src/rust/api/git_manager.dart' as GitManagerRs;
 import '../src/rust/frb_generated.dart';
 import '../type/git_provider.dart';
-import '../ui/dialog/auth.dart' as AuthDialog;
 import '../ui/dialog/author_details_prompt.dart' as AuthorDetailsPromptDialog;
 import '../ui/dialog/add_container.dart' as AddContainerDialog;
 import '../ui/dialog/remove_container.dart' as RemoveContainerDialog;
@@ -118,6 +118,7 @@ Future<void> main() async {
       });
       initLogger("${(await getTemporaryDirectory()).path}/logs", maxFileCount: 50, maxFileLength: 1 * 1024 * 1024);
       await uiSettingsManager.reinit();
+      await AuthProfileManager.ensureMigrated();
       initAsync(() async => await premiumManager.init());
       final container = ProviderContainer();
 
@@ -1682,46 +1683,41 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     } catch (e) {}
   }
 
-  Future<void> showAuthDialog([Function(BaseAlertDialog dialog, {bool cancelable})? showDialog]) async {
-    if (AuthDialog.authDialogKey.currentContext != null) {
-      Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-    }
-
-    return AuthDialog.showDialog(context, () async {
-      await reloadAll();
-      // After auth, offer remote creation if current repo has no remotes
-      final gitDirPath = await uiSettingsManager.getGitDirPath();
-      if (gitDirPath?.$1 != null) {
-        final remotes = await GitManager.listRemotes(null, 3);
-        if (remotes.isEmpty) {
-          final provider = await uiSettingsManager.getGitProvider();
-          if (provider.isOAuthProvider) {
-            await offerCreateRemoteForExistingRepo(context, gitDirPath!.$1);
-            await reloadAll();
-          }
+  Future<void> _onAuthChanged() async {
+    await reloadAll();
+    if (!mounted) return;
+    final gitDirPath = await uiSettingsManager.getGitDirPath();
+    if (gitDirPath?.$1 != null) {
+      final remotes = await GitManager.listRemotes(null, 3);
+      if (remotes.isEmpty) {
+        final provider = await uiSettingsManager.getGitProvider();
+        if (provider.isOAuthProvider && mounted) {
+          await offerCreateRemoteForExistingRepo(context, gitDirPath!.$1);
+          await reloadAll();
         }
       }
-      if ((await uiSettingsManager.getAuthorEmail()).isEmpty || (await uiSettingsManager.getAuthorName()).isEmpty) {
-        await AuthorDetailsPromptDialog.showDialog(
-          context,
-          () async {
-            await _openSettingsMain(showcaseAuthorDetails: true);
-            if (gitDirPath?.$1 == null) {
-              await showCloneRepoPage();
-            }
-          },
-          () async {
-            if (gitDirPath?.$1 == null) {
-              await showCloneRepoPage();
-            }
-          },
-        );
-        return;
-      }
-      if (gitDirPath?.$1 == null) {
-        await showCloneRepoPage();
-      }
-    });
+    }
+    if (!mounted) return;
+    if ((await uiSettingsManager.getAuthorEmail()).isEmpty || (await uiSettingsManager.getAuthorName()).isEmpty) {
+      await AuthorDetailsPromptDialog.showDialog(
+        context,
+        () async {
+          await _openSettingsMain(showcaseAuthorDetails: true);
+          if (gitDirPath?.$1 == null) {
+            await showCloneRepoPage();
+          }
+        },
+        () async {
+          if (gitDirPath?.$1 == null) {
+            await showCloneRepoPage();
+          }
+        },
+      );
+      return;
+    }
+    if (gitDirPath?.$1 == null) {
+      await showCloneRepoPage();
+    }
   }
 
   Future<void> showCloneRepoPage() async {
@@ -3415,132 +3411,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                     ),
                                                                   ),
                                                                   SizedBox(width: spaceSM),
-                                                                  Container(
-                                                                    decoration: BoxDecoration(
-                                                                      borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                      color: context.colours.secondaryDark,
-                                                                    ),
-                                                                    child: Row(
-                                                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                                      children: [
-                                                                        AnimatedBuilder(
-                                                                          animation: _pulseAnimation,
-                                                                          builder: (context, child) => TextButton.icon(
-                                                                            onPressed: () async {
-                                                                              await showAuthDialog();
-                                                                            },
-                                                                            style: ButtonStyle(
-                                                                              alignment: Alignment.centerLeft,
-                                                                              backgroundColor: WidgetStatePropertyAll(Colors.transparent),
-                                                                              padding: WidgetStatePropertyAll(
-                                                                                EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD),
-                                                                              ),
-                                                                              shape: WidgetStatePropertyAll(
-                                                                                RoundedRectangleBorder(
-                                                                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                                  side: isAuthenticatedAsync.valueOrNull != true
-                                                                                      ? BorderSide(
-                                                                                          color: context.colours.tertiaryNegative.withAlpha(
-                                                                                            gitDirPath?.$2 == null
-                                                                                                ? _pulseAnimation.value.toInt()
-                                                                                                : 120,
-                                                                                          ),
-                                                                                          width: 2,
-                                                                                          strokeAlign: BorderSide.strokeAlignInside,
-                                                                                        )
-                                                                                      : BorderSide.none,
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                            icon: FaIcon(
-                                                                              isAuthenticatedAsync.valueOrNull == true
-                                                                                  ? FontAwesomeIcons.solidCircleCheck
-                                                                                  : FontAwesomeIcons.solidCircleXmark,
-                                                                              color: isAuthenticatedAsync.valueOrNull == true
-                                                                                  ? context.colours.primaryPositive
-                                                                                  : context.colours.primaryNegative,
-                                                                              size: textLG,
-                                                                            ),
-                                                                            label: Padding(
-                                                                              padding: EdgeInsets.only(left: spaceXS),
-                                                                              child: Text(
-                                                                                context.t.auth.toUpperCase(),
-                                                                                style: TextStyle(
-                                                                                  color: context.colours.primaryLight,
-                                                                                  fontSize: textMD,
-                                                                                  fontWeight: FontWeight.bold,
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ),
-
-                                                                        Consumer(
-                                                                          builder: (context, ref, _) =>
-                                                                              !(ref.watch(gitProviderProvider).valueOrNull == GitProvider.GITHUB &&
-                                                                                  (ref.watch(githubScopedOauthProvider).valueOrNull ?? false))
-                                                                              ? SizedBox.shrink()
-                                                                              : IconButton(
-                                                                                  padding: EdgeInsets.symmetric(
-                                                                                    horizontal: spaceMD,
-                                                                                    vertical: spaceMD,
-                                                                                  ),
-                                                                                  style: ButtonStyle(
-                                                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                                                    backgroundColor: WidgetStatePropertyAll(
-                                                                                      context.colours.tertiaryDark,
-                                                                                    ),
-                                                                                    shape: WidgetStatePropertyAll(
-                                                                                      RoundedRectangleBorder(
-                                                                                        borderRadius: BorderRadiusGeometry.only(
-                                                                                          topRight: cornerRadiusMD,
-                                                                                          bottomRight: cornerRadiusMD,
-                                                                                          bottomLeft: Radius.zero,
-                                                                                          topLeft: Radius.zero,
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                  ),
-                                                                                  constraints: BoxConstraints(),
-                                                                                  onPressed: () async {
-                                                                                    final gitProviderManager = GithubAppManager();
-
-                                                                                    final usernameToken = await uiSettingsManager
-                                                                                        .getGitHttpAuthCredentials();
-
-                                                                                    final token = await gitProviderManager.getToken(
-                                                                                      usernameToken.$2,
-                                                                                      (_, _, _) async {},
-                                                                                    );
-
-                                                                                    if (token == null) return;
-
-                                                                                    final githubAppInstallations = await gitProviderManager
-                                                                                        .getGitHubAppInstallations(token);
-                                                                                    if (githubAppInstallations.isEmpty) {
-                                                                                      await launchUrl(
-                                                                                        Uri.parse(githubAppsLink),
-                                                                                        mode: LaunchMode.inAppBrowserView,
-                                                                                      );
-                                                                                    } else {
-                                                                                      await launchUrl(
-                                                                                        Uri.parse(
-                                                                                          "https://github.com/settings/installations/${githubAppInstallations[0]["id"]}",
-                                                                                        ),
-                                                                                        mode: LaunchMode.inAppBrowserView,
-                                                                                      );
-                                                                                    }
-                                                                                  },
-                                                                                  icon: FaIcon(
-                                                                                    FontAwesomeIcons.sliders,
-                                                                                    size: textLG,
-                                                                                    color: context.colours.secondaryLight,
-                                                                                  ),
-                                                                                ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
+                                                                  RepoAuthButton(onAuthChanged: _onAuthChanged),
                                                                 ],
                                                               ),
                                                             ),
@@ -3737,7 +3608,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                         child: Material(
                                                           color: Colors.transparent,
                                                           child: InkWell(
-                                                            onTap: () async => await showAuthDialog(),
+                                                            onTap: () async {
+                                                              final changed = await pickRepoAuth(context, ref);
+                                                              if (changed && context.mounted) await _onAuthChanged();
+                                                            },
                                                             borderRadius: BorderRadius.all(cornerRadiusMD),
                                                             child: Container(
                                                               decoration: BoxDecoration(

@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:GitSync/api/helper.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_store.dart';
+import 'package:GitSync/type/auth_profile.dart';
 import 'package:GitSync/api/manager/auth/codeberg_manager.dart';
 import 'package:GitSync/api/manager/auth/gitea_manager.dart';
 import 'package:GitSync/api/manager/auth/github_app_manager.dart';
@@ -127,7 +130,78 @@ class SettingsManager extends Storage {
     });
   }
 
+  Future<Map<String, String>> getRemoteAuthProfiles() async {
+    final raw = await getString(StorageKey.setman_remoteAuthProfiles);
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return {for (final entry in decoded.entries) '${entry.key}': '${entry.value}'};
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  Future<void> setRemoteAuthProfiles(Map<String, String> map) async {
+    await setString(StorageKey.setman_remoteAuthProfiles, jsonEncode(map));
+  }
+
+  Future<String?> getActiveAuthProfileId() async {
+    final map = await getRemoteAuthProfiles();
+    if (map.isEmpty) return null;
+    final remote = await getRemote();
+    return map[remote] ?? map['*'];
+  }
+
+  Future<AuthProfile?> getActiveAuthProfile() async {
+    final id = await getActiveAuthProfileId();
+    if (id == null) return null;
+    return AuthProfileStore.findById(id);
+  }
+
+  Future<void> renameRemoteAuthProfile(String oldName, String newName) async {
+    final map = await getRemoteAuthProfiles();
+    final id = map.remove(oldName);
+    if (id == null) return;
+    map[newName] = id;
+    await setRemoteAuthProfiles(map);
+  }
+
+  Future<void> removeRemoteAuthProfile(String name) async {
+    final map = await getRemoteAuthProfiles();
+    if (map.remove(name) == null) return;
+    await setRemoteAuthProfiles(map);
+  }
+
+  Future<void> clearLegacyAuthCredentials({GitProvider? provider}) async {
+    await setString(StorageKey.setman_gitAuthUsername, '');
+    await setString(StorageKey.setman_gitAuthToken, '');
+    await setString(StorageKey.setman_gitSshKey, '');
+    await setString(StorageKey.setman_gitSshPassphrase, '');
+    await setBool(StorageKey.setman_githubScopedOauth, false);
+    await setStringNullable(StorageKey.setman_gitProvider, provider?.name);
+  }
+
+  @override
+  Future<String?> getStringNullable(StorageKey<String?> key, [bool defaulting = false]) async {
+    if (key == StorageKey.setman_gitProvider) {
+      final profile = await getActiveAuthProfile();
+      if (profile != null) return profile.provider.name;
+    }
+    return super.getStringNullable(key, defaulting);
+  }
+
+  @override
+  Future<bool> getBool(StorageKey<bool> key, [bool defaulting = false]) async {
+    if (key == StorageKey.setman_githubScopedOauth) {
+      final profile = await getActiveAuthProfile();
+      if (profile != null) return profile.scopedOauth;
+    }
+    return super.getBool(key, defaulting);
+  }
+
   Future<GitProvider> getGitProvider() async {
+    final profile = await getActiveAuthProfile();
+    if (profile != null) return profile.provider;
     final gitProviderName = await getStringNullable(StorageKey.setman_gitProvider);
     return GitProvider.values.firstWhere((p) => p.name == gitProviderName, orElse: () => GitProvider.GITHUB);
   }
@@ -140,6 +214,34 @@ class SettingsManager extends Storage {
   }
 
   Future<(String, String)> getGitHttpAuthCredentials() async {
+    final profile = await getActiveAuthProfile();
+    if (profile != null) {
+      if (profile.provider == GitProvider.SSH) return ('', '');
+      var currentProfile = profile;
+      Future<void> setAccessRefreshToken(String accessToken, DateTime? expirationDate, String refreshToken) async {
+        currentProfile = currentProfile.copyWith(token: buildAccessRefreshToken(accessToken, expirationDate, refreshToken));
+        await AuthProfileStore.saveProfile(currentProfile);
+      }
+
+      final token = currentProfile.token;
+      String? oauthToken;
+      switch (currentProfile.provider) {
+        case GitProvider.GITHUB:
+          oauthToken = currentProfile.scopedOauth
+              ? await GithubAppManager().getToken(token, setAccessRefreshToken)
+              : await GithubManager().getToken(token, setAccessRefreshToken);
+        case GitProvider.GITEA:
+          oauthToken = await GiteaManager().getToken(token, setAccessRefreshToken);
+        case GitProvider.CODEBERG:
+          oauthToken = await CodebergManager().getToken(token, setAccessRefreshToken);
+        case GitProvider.GITLAB:
+          oauthToken = await GitlabManager().getToken(token, setAccessRefreshToken);
+        default:
+          oauthToken = null;
+      }
+      return (currentProfile.username, oauthToken ?? token);
+    }
+
     final username = await getString(StorageKey.setman_gitAuthUsername);
     final token = await getString(StorageKey.setman_gitAuthToken);
 
@@ -149,7 +251,7 @@ class SettingsManager extends Storage {
 
     String? oauthToken;
 
-    bool githubAppOauth = await getBool(StorageKey.setman_githubScopedOauth);
+    bool githubAppOauth = await super.getBool(StorageKey.setman_githubScopedOauth);
 
     switch (await getGitProvider()) {
       case GitProvider.GITHUB:
@@ -174,8 +276,14 @@ class SettingsManager extends Storage {
     await setString(StorageKey.setman_gitSshPassphrase, passphrase);
   }
 
-  Future<(String, String)> getGitSshAuthCredentials() async =>
-      (await getString(StorageKey.setman_gitSshPassphrase), await getString(StorageKey.setman_gitSshKey));
+  Future<(String, String)> getGitSshAuthCredentials() async {
+    final profile = await getActiveAuthProfile();
+    if (profile != null) {
+      if (profile.provider == GitProvider.SSH) return (profile.sshPassphrase, profile.sshPrivateKey);
+      return ('', '');
+    }
+    return (await getString(StorageKey.setman_gitSshPassphrase), await getString(StorageKey.setman_gitSshKey));
+  }
 
   Future<(String, String)?> getGitCommitSigningCredentials() async {
     final passphrase = await getStringNullable(StorageKey.setman_gitCommitSigningPassphrase);

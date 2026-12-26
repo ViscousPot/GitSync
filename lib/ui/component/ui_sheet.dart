@@ -10,7 +10,7 @@ double uiSheetMaxWidth(BuildContext context) =>
 
 Future<T?> showUiSheet<T>(BuildContext context, {required WidgetBuilder builder}) => showModalBottomSheet<T>(
   context: context,
-  useRootNavigator: false,
+  useRootNavigator: true,
   isScrollControlled: true,
   backgroundColor: context.colours.primaryDark,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: cornerRadiusLG)),

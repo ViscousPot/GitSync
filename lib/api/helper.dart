@@ -498,6 +498,7 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
     final currentGitCommitSigningPassphrase = await uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningPassphrase);
     final currentGitCommitSigningKey = await uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
     final currentRemote = await uiSettingsManager.getRemote();
+    final currentRemoteAuthProfiles = await uiSettingsManager.getRemoteAuthProfiles();
     final currentSyncMessageEnabled = await uiSettingsManager.getBool(StorageKey.setman_syncMessageEnabled);
     final currentGitProvider = await uiSettingsManager.getStringNullable(StorageKey.setman_gitProvider);
     final currentLastSyncMethod = await uiSettingsManager.getString(StorageKey.setman_lastSyncMethod);
@@ -523,6 +524,7 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
       await tempSettingsManager.setStringNullable(StorageKey.setman_syncMessageTimeFormat, currentSyncMessageTimeFormat);
       await tempSettingsManager.setStringNullable(StorageKey.setman_remote, currentRemote);
       await tempSettingsManager.setBool(StorageKey.setman_syncMessageEnabled, currentSyncMessageEnabled);
+      await tempSettingsManager.setRemoteAuthProfiles(currentRemoteAuthProfiles);
       await tempSettingsManager.setStringNullable(StorageKey.setman_gitProvider, currentGitProvider);
       await tempSettingsManager.setString(StorageKey.setman_gitAuthUsername, currentAuthUsername);
       await tempSettingsManager.setString(StorageKey.setman_gitAuthToken, currentAuthToken);

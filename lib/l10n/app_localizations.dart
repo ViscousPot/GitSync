@@ -5143,6 +5143,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening in browser'**
   String get openingInBrowser;
+
+  /// No description provided for @authScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth'**
+  String get authScreenTitle;
+
+  /// No description provided for @signIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins'**
+  String get signIns;
+
+  /// No description provided for @addSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sign-in'**
+  String get addSignIn;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @signedInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in again'**
+  String get signedInAgain;
+
+  /// No description provided for @signedInAgainUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in again · updated for %s repositories'**
+  String get signedInAgainUpdated;
+
+  /// No description provided for @chooseSignInForRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a sign-in for this repository, or add a new one.'**
+  String get chooseSignInForRepo;
+
+  /// No description provided for @savedSignInsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device. Repositories using the same sign-in share it.'**
+  String get savedSignInsShared;
+
+  /// No description provided for @noSavedSignIns.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved sign-ins yet.'**
+  String get noSavedSignIns;
+
+  /// No description provided for @notUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used'**
+  String get notUsed;
+
+  /// No description provided for @addedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added %s'**
+  String get addedSignIn;
+
+  /// No description provided for @renamedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to %s'**
+  String get renamedSignIn;
+
+  /// No description provided for @deletedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted %s'**
+  String get deletedSignIn;
+
+  /// No description provided for @renameSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename sign-in'**
+  String get renameSignIn;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// No description provided for @renameSignInHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Only changes how it appears in GitSync.'**
+  String get renameSignInHelper;
+
+  /// No description provided for @deleteSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sign-in'**
+  String get deleteSignIn;
+
+  /// No description provided for @deleteSignInDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"%s\" from this device?'**
+  String get deleteSignInDescription;
+
+  /// No description provided for @deleteSignInUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'No repositories use it.'**
+  String get deleteSignInUnused;
+
+  /// No description provided for @deleteSignInUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'%s uses it and will need to sign in again before syncing.'**
+  String get deleteSignInUsed;
+
+  /// No description provided for @deleteSignInUsedPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'%s use it and will need to sign in again before syncing.'**
+  String get deleteSignInUsedPlural;
+
+  /// No description provided for @useForAllRemotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for all remotes?'**
+  String get useForAllRemotesTitle;
+
+  /// No description provided for @useForAllRemotesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use %s for every remote in this repository, or only %s?'**
+  String get useForAllRemotesDescription;
+
+  /// No description provided for @onlyRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only %s'**
+  String get onlyRemote;
+
+  /// No description provided for @allRemotes.
+  ///
+  /// In en, this message translates to:
+  /// **'All remotes'**
+  String get allRemotes;
+
+  /// No description provided for @authDetailAllRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'All repos'**
+  String get authDetailAllRepos;
+
+  /// No description provided for @authDetailSelectedRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected repos'**
+  String get authDetailSelectedRepos;
+
+  /// No description provided for @authDetailAnySsh.
+  ///
+  /// In en, this message translates to:
+  /// **'Any SSH remote'**
+  String get authDetailAnySsh;
+
+  /// No description provided for @authDetailHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS remote'**
+  String get authDetailHttps;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

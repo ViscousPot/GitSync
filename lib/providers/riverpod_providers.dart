@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
+import 'package:GitSync/api/manager/auth/auth_profile_store.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
@@ -8,6 +10,7 @@ import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
+import 'package:GitSync/type/auth_profile.dart';
 import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/type/remote_entry.dart';
 import 'package:GitSync/type/showcase_feature.dart';
@@ -282,6 +285,10 @@ class RemotesNotifier extends AsyncNotifier<List<RemoteEntry>> {
       await runGitOperation(LogType.RenameRemote, (event) => event, {"oldName": name, "newName": newName});
       final entries = await _readEntries();
       final renamed = entries.any((entry) => entry.name == newName) && !entries.any((entry) => entry.name == name);
+      if (renamed) {
+        final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+        await manager.renameRemoteAuthProfile(name, newName);
+      }
       await _syncRelated(entries, activeName: renamed && wasActive ? newName : previousActive);
       return renamed;
     } catch (_) {
@@ -305,6 +312,8 @@ class RemotesNotifier extends AsyncNotifier<List<RemoteEntry>> {
       final entries = await _readEntries();
       final deleted = !entries.any((entry) => entry.name == name);
       if (deleted) {
+        final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+        await manager.removeRemoteAuthProfile(name);
         final activeAfter = wasActive && entries.isNotEmpty ? entries.first.name : previousActive;
         await _syncRelated(entries, activeName: activeAfter);
       } else {
@@ -319,6 +328,68 @@ class RemotesNotifier extends AsyncNotifier<List<RemoteEntry>> {
 }
 
 final remotesProvider = AsyncNotifierProvider<RemotesNotifier, List<RemoteEntry>>(RemotesNotifier.new);
+
+class AuthProfilesNotifier extends AsyncNotifier<List<AuthProfile>> {
+  @override
+  Future<List<AuthProfile>> build() async {
+    await AuthProfileManager.ensureMigrated();
+    return AuthProfileStore.load();
+  }
+
+  Future<void> refreshProfiles() async {
+    state = AsyncData(await AuthProfileStore.load());
+  }
+
+  Future<AuthProfile> addOrReuse(AuthProfile draft) async {
+    final profile = await AuthProfileStore.addOrReuse(draft);
+    await refreshProfiles();
+    return profile;
+  }
+
+  Future<void> updateProfile(AuthProfile profile) async {
+    await AuthProfileStore.saveProfile(profile);
+    await refreshProfiles();
+    _invalidateAuthState();
+  }
+
+  Future<void> deleteProfile(String id) async {
+    await AuthProfileManager.deleteProfile(id);
+    await refreshProfiles();
+    _invalidateAuthState();
+  }
+
+  Future<void> assignToCurrentRepo(
+    AuthProfile profile, {
+    required bool allRemotes,
+    required List<String> remoteNames,
+    required String activeRemote,
+  }) async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final manager = await SettingsManager.scoped(index);
+    await AuthProfileManager.assignToRepo(
+      manager,
+      profile,
+      allRemotes: allRemotes,
+      activeRemote: activeRemote,
+      remoteNames: remoteNames,
+    );
+    _invalidateAuthState();
+  }
+
+  void _invalidateAuthState() {
+    ref.invalidate(gitProviderProvider);
+    ref.invalidate(githubScopedOauthProvider);
+    ref.invalidate(isAuthenticatedProvider);
+    ref.invalidate(authProfileUsageProvider);
+  }
+}
+
+final authProfilesProvider = AsyncNotifierProvider<AuthProfilesNotifier, List<AuthProfile>>(AuthProfilesNotifier.new);
+
+final authProfileUsageProvider = FutureProvider<Map<String, List<String>>>((ref) async {
+  await ref.watch(authProfilesProvider.future);
+  return AuthProfileManager.usageByProfile();
+});
 
 class BranchNamesNotifier extends CachedGitNotifier<Map<String, String>> {
   @override

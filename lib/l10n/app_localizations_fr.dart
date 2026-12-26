@@ -2561,4 +2561,91 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openingInBrowser => 'Opening in browser';
+
+  @override
+  String get authScreenTitle => 'Auth';
+
+  @override
+  String get signIns => 'Sign-ins';
+
+  @override
+  String get addSignIn => 'Add sign-in';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get signedInAgain => 'Signed in again';
+
+  @override
+  String get signedInAgainUpdated => 'Signed in again · updated for %s repositories';
+
+  @override
+  String get chooseSignInForRepo => 'Choose a sign-in for this repository, or add a new one.';
+
+  @override
+  String get savedSignInsShared => 'Saved on this device. Repositories using the same sign-in share it.';
+
+  @override
+  String get noSavedSignIns => 'No saved sign-ins yet.';
+
+  @override
+  String get notUsed => 'Not used';
+
+  @override
+  String get addedSignIn => 'Added %s';
+
+  @override
+  String get renamedSignIn => 'Renamed to %s';
+
+  @override
+  String get deletedSignIn => 'Deleted %s';
+
+  @override
+  String get renameSignIn => 'Rename sign-in';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get renameSignInHelper => 'Only changes how it appears in GitSync.';
+
+  @override
+  String get deleteSignIn => 'Delete sign-in';
+
+  @override
+  String get deleteSignInDescription => 'Delete \"%s\" from this device?';
+
+  @override
+  String get deleteSignInUnused => 'No repositories use it.';
+
+  @override
+  String get deleteSignInUsed => '%s uses it and will need to sign in again before syncing.';
+
+  @override
+  String get deleteSignInUsedPlural => '%s use it and will need to sign in again before syncing.';
+
+  @override
+  String get useForAllRemotesTitle => 'Use for all remotes?';
+
+  @override
+  String get useForAllRemotesDescription => 'Use %s for every remote in this repository, or only %s?';
+
+  @override
+  String get onlyRemote => 'Only %s';
+
+  @override
+  String get allRemotes => 'All remotes';
+
+  @override
+  String get authDetailAllRepos => 'All repos';
+
+  @override
+  String get authDetailSelectedRepos => 'Selected repos';
+
+  @override
+  String get authDetailAnySsh => 'Any SSH remote';
+
+  @override
+  String get authDetailHttps => 'HTTPS remote';
 }
