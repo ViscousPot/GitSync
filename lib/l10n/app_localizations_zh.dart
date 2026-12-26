@@ -2518,16 +2518,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addRemoteDescription => 'Add another remote to push to or pull from.';
 
   @override
-  String get addedAndSelectedRemote => 'Added and selected %s';
+  String get addedAndSelectedRemote => 'Added and selected \"%s\"';
 
   @override
-  String get updatedRemoteUrl => 'Updated %s URL';
+  String get updatedRemoteUrl => 'Updated \"%s\" URL';
 
   @override
-  String get renamedTo => 'Renamed to %s';
+  String get renamedTo => 'Renamed to \"%s\"';
 
   @override
-  String get removedRemote => 'Removed %s';
+  String get removedRemote => 'Removed \"%s\"';
 
   @override
   String get urlCopied => 'URL copied';

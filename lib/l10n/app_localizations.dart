@@ -5111,25 +5111,25 @@ abstract class AppLocalizations {
   /// No description provided for @addedAndSelectedRemote.
   ///
   /// In en, this message translates to:
-  /// **'Added and selected %s'**
+  /// **'Added and selected \"%s\"'**
   String get addedAndSelectedRemote;
 
   /// No description provided for @updatedRemoteUrl.
   ///
   /// In en, this message translates to:
-  /// **'Updated %s URL'**
+  /// **'Updated \"%s\" URL'**
   String get updatedRemoteUrl;
 
   /// No description provided for @renamedTo.
   ///
   /// In en, this message translates to:
-  /// **'Renamed to %s'**
+  /// **'Renamed to \"%s\"'**
   String get renamedTo;
 
   /// No description provided for @removedRemote.
   ///
   /// In en, this message translates to:
-  /// **'Removed %s'**
+  /// **'Removed \"%s\"'**
   String get removedRemote;
 
   /// No description provided for @urlCopied.

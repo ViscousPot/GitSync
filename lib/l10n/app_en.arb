@@ -955,10 +955,10 @@
     "remoteNameHint": "upstream",
     "remoteUrlHint": "https://github.com/…",
     "addRemoteDescription": "Add another remote to push to or pull from.",
-    "addedAndSelectedRemote": "Added and selected %s",
-    "updatedRemoteUrl": "Updated %s URL",
-    "renamedTo": "Renamed to %s",
-    "removedRemote": "Removed %s",
+    "addedAndSelectedRemote": "Added and selected \"%s\"",
+    "updatedRemoteUrl": "Updated \"%s\" URL",
+    "renamedTo": "Renamed to \"%s\"",
+    "removedRemote": "Removed \"%s\"",
     "urlCopied": "URL copied",
     "openingInBrowser": "Opening in browser"
 }
