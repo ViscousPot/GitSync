@@ -56,6 +56,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   bool atTop = true;
   bool _blockTouches = false;
   late final _uiSetupGuideKey = GlobalKey();
+  String _defaultSyncMessageValue = defaultSyncMessage;
   String _defaultAuthorNameValue = "";
   String _defaultAuthorEmailValue = "";
 
@@ -63,10 +64,12 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
       [_defaultAuthorNameValue.trim(), _defaultAuthorEmailValue.trim()].where((value) => value.isNotEmpty).join(" · ");
 
   Future<void> _loadRepositoryDefaults() async {
+    final syncMessageValue = await repoManager.getString(StorageKey.repoman_defaultSyncMessage);
     final authorNameValue = await repoManager.getString(StorageKey.repoman_defaultAuthorName);
     final authorEmailValue = await repoManager.getString(StorageKey.repoman_defaultAuthorEmail);
     if (!mounted) return;
     setState(() {
+      _defaultSyncMessageValue = syncMessageValue;
       _defaultAuthorNameValue = authorNameValue;
       _defaultAuthorEmailValue = authorEmailValue;
     });
@@ -92,6 +95,28 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
       setState(() {
         _defaultAuthorNameValue = result.$1;
         _defaultAuthorEmailValue = result.$2;
+      });
+  }
+
+  Future<void> _openDefaultSyncMessageSheet() async {
+    final message = await repoManager.getString(StorageKey.repoman_defaultSyncMessage);
+    final timeFormat = await repoManager.getString(StorageKey.repoman_defaultSyncMessageTimeFormat);
+    if (!mounted) return;
+    final result = await showSyncMessageSettingsSheet(
+      context,
+      title: context.t.defaultSyncMessageTitle,
+      subtitle: context.t.syncMessageSheetSubtitle,
+      initialMessage: message,
+      initialTimeFormat: timeFormat,
+      messageLabel: context.t.defaultSyncMessageLabel,
+      timeFormatLabel: context.t.defaultSyncMessageTimeFormatLabel,
+    );
+    if (result == null || !mounted) return;
+    await repoManager.setString(StorageKey.repoman_defaultSyncMessage, result.$1);
+    await repoManager.setString(StorageKey.repoman_defaultSyncMessageTimeFormat, result.$2);
+    if (mounted)
+      setState(() {
+        _defaultSyncMessageValue = result.$1;
       });
   }
 
@@ -936,24 +961,12 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                     SizedBox(height: spaceMD),
                     SyncClientModeToggle(global: true),
                     SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => repoManager.setString(StorageKey.repoman_defaultSyncMessage, value),
-                      getFn: () => repoManager.getString(StorageKey.repoman_defaultSyncMessage),
-                      title: context.t.defaultSyncMessageLabel,
-                      description: context.t.syncMessageDescription,
-                      hint: defaultSyncMessage,
-                      maxLines: null,
-                      minLines: null,
+                    UiSettingsRow(
+                      icon: FontAwesomeIcons.solidMessage,
+                      title: context.t.defaultSyncMessageTitle,
+                      subtitle: _defaultSyncMessageValue.trim().isEmpty ? context.t.syncMessageSheetSubtitle : _defaultSyncMessageValue,
+                      onTap: _openDefaultSyncMessageSheet,
                     ),
-                    SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => repoManager.setString(StorageKey.repoman_defaultSyncMessageTimeFormat, value),
-                      getFn: () => repoManager.getString(StorageKey.repoman_defaultSyncMessageTimeFormat),
-                      title: context.t.defaultSyncMessageTimeFormatLabel,
-                      description: context.t.syncMessageTimeFormatDescription,
-                      hint: defaultSyncMessageTimeFormat,
-                    ),
-                    SizedBox(height: spaceMD),
                     UiSettingsRow(
                       icon: FontAwesomeIcons.solidUser,
                       title: context.t.defaultAuthorTitle,

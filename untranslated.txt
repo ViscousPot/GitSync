@@ -91,7 +91,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "de": [
@@ -186,7 +191,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "es": [
@@ -281,7 +291,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "fr": [
@@ -376,7 +391,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "ja": [
@@ -470,7 +490,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "pt": [
@@ -565,7 +590,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "ru": [
@@ -660,7 +690,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "vi": [
@@ -720,7 +755,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "zh": [
@@ -815,7 +855,12 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ],
 
   "zh_Hant": [
@@ -910,6 +955,11 @@
     "commitSectionTitle",
     "authorTitle",
     "authorSheetSubtitle",
-    "defaultAuthorTitle"
+    "syncMessageTitle",
+    "syncMessageSheetSubtitle",
+    "syncMessageHelper",
+    "syncMessageTimeFormatHelper",
+    "defaultAuthorTitle",
+    "defaultSyncMessageTitle"
   ]
 }

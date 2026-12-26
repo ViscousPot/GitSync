@@ -5320,11 +5320,41 @@ abstract class AppLocalizations {
   /// **'Used to identify you in commit history'**
   String get authorSheetSubtitle;
 
+  /// No description provided for @syncMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync message'**
+  String get syncMessageTitle;
+
+  /// No description provided for @syncMessageSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit message used when GitSync syncs changes'**
+  String get syncMessageSheetSubtitle;
+
+  /// No description provided for @syncMessageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Use %s for the date and time'**
+  String get syncMessageHelper;
+
+  /// No description provided for @syncMessageTimeFormatHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses standard datetime formatting syntax'**
+  String get syncMessageTimeFormatHelper;
+
   /// No description provided for @defaultAuthorTitle.
   ///
   /// In en, this message translates to:
   /// **'Default author'**
   String get defaultAuthorTitle;
+
+  /// No description provided for @defaultSyncMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sync message'**
+  String get defaultSyncMessageTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

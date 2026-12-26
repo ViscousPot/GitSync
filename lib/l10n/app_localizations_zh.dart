@@ -2623,7 +2623,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorSheetSubtitle => 'Used to identify you in commit history';
 
   @override
+  String get syncMessageTitle => 'Sync message';
+
+  @override
+  String get syncMessageSheetSubtitle => 'Commit message used when GitSync syncs changes';
+
+  @override
+  String get syncMessageHelper => 'Use %s for the date and time';
+
+  @override
+  String get syncMessageTimeFormatHelper => 'Uses standard datetime formatting syntax';
+
+  @override
   String get defaultAuthorTitle => 'Default author';
+
+  @override
+  String get defaultSyncMessageTitle => 'Default sync message';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

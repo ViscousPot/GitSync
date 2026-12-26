@@ -130,6 +130,25 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     if (mounted) setState(() {});
   }
 
+  Future<void> _openSyncMessageSheet() async {
+    final message = await ref.read(syncMessageProvider.future).catchError((_) => "");
+    final timeFormat = await uiSettingsManager.getSyncMessageTimeFormat();
+    if (!mounted) return;
+    final result = await showSyncMessageSettingsSheet(
+      context,
+      title: context.t.syncMessageTitle,
+      subtitle: context.t.syncMessageSheetSubtitle,
+      initialMessage: message,
+      initialTimeFormat: timeFormat,
+      messageLabel: context.t.syncMessageLabel,
+      timeFormatLabel: context.t.syncMessageTimeFormatLabel,
+    );
+    if (result == null || !mounted) return;
+    await ref.read(syncMessageProvider.notifier).set(result.$1);
+    await uiSettingsManager.setStringNullable(StorageKey.setman_syncMessageTimeFormat, result.$2);
+    if (mounted) setState(() {});
+  }
+
   Widget _authorRow(BuildContext context, String name, String email) {
     final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
     return Showcase(
@@ -149,10 +168,18 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     );
   }
 
+  Widget _syncMessageRow(BuildContext context, String message) => UiSettingsRow(
+    icon: FontAwesomeIcons.solidMessage,
+    title: context.t.syncMessageLabel,
+    subtitle: message.trim().isEmpty ? context.t.syncMessageSheetSubtitle : message,
+    onTap: _openSyncMessageSheet,
+  );
+
   @override
   Widget build(BuildContext context) {
     final authorName = ref.watch(authorNameProvider).valueOrNull ?? "";
     final authorEmail = ref.watch(authorEmailProvider).valueOrNull ?? "";
+    final syncMessage = ref.watch(syncMessageProvider).valueOrNull ?? "";
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
@@ -399,26 +426,9 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                             ),
                     ),
                     SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => ref.read(syncMessageProvider.notifier).set(value),
-                      getFn: () => ref.read(syncMessageProvider.future).catchError((_) => ""),
-                      title: context.t.syncMessageLabel,
-                      description: context.t.syncMessageDescription,
-                      hint: defaultSyncMessage,
-                      maxLines: null,
-                      minLines: null,
-                    ),
-                    SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => uiSettingsManager.setStringNullable(StorageKey.setman_syncMessageTimeFormat, value),
-                      getFn: () => uiSettingsManager.getSyncMessageTimeFormat(),
-                      title: context.t.syncMessageTimeFormatLabel,
-                      description: context.t.syncMessageTimeFormatDescription,
-                      hint: defaultSyncMessageTimeFormat,
-                    ),
-                    SizedBox(height: spaceMD),
                     UiSectionLabel(context.t.commitSectionTitle),
                     _authorRow(context, authorName, authorEmail),
+                    _syncMessageRow(context, syncMessage),
                     SizedBox(height: spaceMD),
                     ItemSetting(
                       setFn: (value) => ref.read(postFooterProvider.notifier).set(value),

@@ -994,6 +994,11 @@
     "commitSectionTitle": "Commits",
     "authorTitle": "Author",
     "authorSheetSubtitle": "Used to identify you in commit history",
-    "defaultAuthorTitle": "Default author"
+    "syncMessageTitle": "Sync message",
+    "syncMessageSheetSubtitle": "Commit message used when GitSync syncs changes",
+    "syncMessageHelper": "Use %s for the date and time",
+    "syncMessageTimeFormatHelper": "Uses standard datetime formatting syntax",
+    "defaultAuthorTitle": "Default author",
+    "defaultSyncMessageTitle": "Default sync message"
 
 }
