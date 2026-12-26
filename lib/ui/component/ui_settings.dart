@@ -101,6 +101,41 @@ class UiSettingsRow extends StatelessWidget {
   );
 }
 
+class UiSettingsSwitch extends StatelessWidget {
+  const UiSettingsSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    toggled: value,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onChanged(!value),
+      child: SizedBox(
+        width: 40,
+        height: 24,
+        child: AnimatedContainer(
+          duration: animFast,
+          padding: EdgeInsets.all(spaceXXXXS),
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          decoration: BoxDecoration(
+            color: value ? context.colours.secondaryPositive : context.colours.tertiaryLight,
+            borderRadius: BorderRadius.all(cornerRadiusMax),
+          ),
+          child: AnimatedContainer(
+            duration: animFast,
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(color: value ? context.colours.primaryPositive : context.colours.tertiaryDark, shape: BoxShape.circle),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class UiSettingsTextField extends StatefulWidget {
   const UiSettingsTextField({
     super.key,
@@ -235,3 +270,55 @@ Widget uiSheetActions(BuildContext context, {required bool enabled, required Voi
     uiSheetActionButton(context, saveLabel ?? context.t.save, primary: true, enabled: enabled, onPressed: onSave),
   ],
 );
+
+class UiSegmentedOption {
+  const UiSegmentedOption({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+}
+
+class UiSegmentedControl extends StatelessWidget {
+  const UiSegmentedControl({super.key, required this.options});
+
+  final List<UiSegmentedOption> options;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < options.length; i++) ...[
+        if (i > 0) SizedBox(width: spaceXXXS),
+        Expanded(
+          child: TextButton(
+            onPressed: options[i].onTap,
+            style: ButtonStyle(
+              minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
+              backgroundColor: WidgetStatePropertyAll(options[i].selected ? context.colours.tertiaryInfo : context.colours.tertiaryDark),
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.only(
+                    topLeft: i == 0 ? cornerRadiusMD : Radius.zero,
+                    bottomLeft: i == 0 ? cornerRadiusMD : Radius.zero,
+                    topRight: i == options.length - 1 ? cornerRadiusMD : Radius.zero,
+                    bottomRight: i == options.length - 1 ? cornerRadiusMD : Radius.zero,
+                  ),
+                ),
+              ),
+            ),
+            child: Text(
+              options[i].label.toUpperCase(),
+              style: TextStyle(
+                color: options[i].selected ? context.colours.primaryDark : context.colours.primaryLight,
+                fontSize: textSM,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
