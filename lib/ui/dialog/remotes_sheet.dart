@@ -4,7 +4,8 @@ import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/component/remote_icon.dart';
+import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
@@ -35,6 +36,7 @@ class RemotesSheet extends StatefulWidget {
 class _RemotesSheetState extends State<RemotesSheet> {
   List<(String, String, String)> _remotes = [];
   String? _activeName;
+  GitProvider? _provider;
   bool _loading = true;
 
   @override
@@ -45,11 +47,13 @@ class _RemotesSheetState extends State<RemotesSheet> {
 
   Future<void> _load() async {
     final active = await uiSettingsManager.getRemote();
+    final provider = await uiSettingsManager.getGitProvider();
     final entries = await GitManager.getRemoteEntries(widget.dirPath);
     if (!mounted) return;
     setState(() {
       _remotes = entries;
       _activeName = active;
+      _provider = provider;
       _loading = false;
     });
   }
@@ -207,6 +211,7 @@ class _RemotesSheetState extends State<RemotesSheet> {
                         child: remoteIcon(
                           context,
                           url,
+                          fallbackProvider: _provider,
                           size: textLG,
                           color: active ? context.colours.primaryLight : context.colours.secondaryLight,
                         ),

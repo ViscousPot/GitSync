@@ -4,7 +4,6 @@ import 'dart:math' as math;
 
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
-import 'package:GitSync/constant/icons.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
@@ -24,6 +23,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:GitSync/api/manager/auth/github_manager.dart';
 import 'package:GitSync/api/manager/auth/github_app_manager.dart';
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
+import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/ui/component/auto_sync_settings.dart';
 import 'package:GitSync/ui/component/scheduled_sync_settings.dart';
@@ -2848,7 +2848,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                               RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
                                             ),
                                           ),
-                                          icon: FaIcon(codeberg_logo, size: textSM, color: context.colours.codebergBlue),
+                                          icon: gitProviderIcon(context, GitProvider.CODEBERG, size: textSM),
                                           label: Text(
                                             "CODEBERG",
                                             style: TextStyle(
@@ -2889,11 +2889,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                               RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
                                             ),
                                           ),
-                                          icon: FaIcon(
-                                            Platform.isIOS ? FontAwesomeIcons.gitAlt : FontAwesomeIcons.github,
-                                            color: context.colours.primaryLight,
-                                            size: textSM,
-                                          ),
+                                          icon: gitProviderIcon(context, GitProvider.GITHUB, size: textSM),
                                           label: Text(
                                             "GITHUB (ALL REPOS)",
                                             style: TextStyle(
@@ -2952,11 +2948,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                               RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
                                             ),
                                           ),
-                                          icon: FaIcon(
-                                            Platform.isIOS ? FontAwesomeIcons.gitAlt : FontAwesomeIcons.github,
-                                            color: context.colours.primaryLight,
-                                            size: textSM,
-                                          ),
+                                          icon: gitProviderIcon(context, GitProvider.GITHUB, size: textSM),
                                           label: Text(
                                             "GITHUB (SCOPED)",
                                             style: TextStyle(
@@ -2993,11 +2985,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                               RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
                                             ),
                                           ),
-                                          icon: FaIcon(
-                                            Platform.isIOS ? FontAwesomeIcons.gitAlt : gitlab_logo,
-                                            color: Platform.isIOS ? context.colours.primaryLight : context.colours.gitlabOrange,
-                                            size: textSM,
-                                          ),
+                                          icon: gitProviderIcon(context, GitProvider.GITLAB, size: textSM),
                                           label: Text(
                                             "GITLAB",
                                             style: TextStyle(
@@ -3034,11 +3022,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
                                               RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
                                             ),
                                           ),
-                                          icon: FaIcon(
-                                            Platform.isIOS ? FontAwesomeIcons.gitAlt : gitea_logo,
-                                            color: Platform.isIOS ? context.colours.primaryLight : context.colours.giteaGreen,
-                                            size: textSM,
-                                          ),
+                                          icon: gitProviderIcon(context, GitProvider.GITEA, size: textSM),
                                           label: Text(
                                             "GITEA",
                                             style: TextStyle(

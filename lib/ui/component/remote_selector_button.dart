@@ -1,7 +1,7 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
-import 'package:GitSync/ui/component/remote_icon.dart';
+import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/dialog/remotes_sheet.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +18,7 @@ class RemoteSelectorButton extends ConsumerWidget {
     final gitDirPath = ref.watch(gitDirPathProvider).valueOrNull;
     final remoteUrlLink = ref.watch(remoteUrlLinkProvider).valueOrNull;
     final currentRemoteName = ref.watch(remoteNameProvider).valueOrNull;
+    final provider = ref.watch(gitProviderProvider).valueOrNull;
 
     final dirPath = gitDirPath?.$2;
     final hasDir = dirPath != null;
@@ -37,7 +38,7 @@ class RemoteSelectorButton extends ConsumerWidget {
       value: value,
       ellipsizeStart: remoteUrl != null,
       leading: remoteUrl != null
-          ? remoteIcon(context, remoteUrl, size: textLG)
+          ? remoteIcon(context, remoteUrl, fallbackProvider: provider, size: textLG)
           : FaIcon(
               hasDir ? FontAwesomeIcons.linkSlash : FontAwesomeIcons.codeBranch,
               size: textLG,

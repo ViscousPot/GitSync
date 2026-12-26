@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/manager/auth/github_app_manager.dart';
 import 'package:GitSync/constant/strings.dart';
-import 'package:GitSync/global.dart';
 import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/issue_detail.dart';
 import 'package:GitSync/type/issue_template.dart';
@@ -13,35 +10,20 @@ import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/release.dart';
 import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
+import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:flutter/widgets.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/api/manager/auth/gitlab_manager.dart';
 import 'package:oauth2_client/github_oauth2_client.dart';
 import 'package:oauth2_client/oauth2_client.dart';
 import '../../manager/auth/codeberg_manager.dart';
 import '../../manager/auth/gitea_manager.dart';
 import '../../manager/auth/github_manager.dart';
-import '../../../constant/dimens.dart';
-import '../../../constant/icons.dart';
 import '../../../type/git_provider.dart';
 
 class GitProviderManager {
   // ignore: non_constant_identifier_names
   static Map<GitProvider, Widget> GitProviderIconsMap(BuildContext context) => {
-    GitProvider.CODEBERG: Platform.isIOS
-        ? FaIcon(FontAwesomeIcons.gitAlt, size: textLG, color: context.colours.primaryLight)
-        : FaIcon(codeberg_logo, size: textMD, color: context.colours.codebergBlue),
-    GitProvider.GITHUB: Platform.isIOS
-        ? FaIcon(FontAwesomeIcons.gitAlt, size: textLG, color: context.colours.primaryLight)
-        : FaIcon(FontAwesomeIcons.github, size: textMD, color: context.colours.primaryLight),
-    GitProvider.GITEA: Platform.isIOS
-        ? FaIcon(FontAwesomeIcons.gitAlt, size: textLG, color: context.colours.primaryLight)
-        : FaIcon(gitea_logo, size: textMD, color: context.colours.giteaGreen),
-    GitProvider.GITLAB: Platform.isIOS
-        ? FaIcon(FontAwesomeIcons.gitAlt, size: textLG, color: context.colours.primaryLight)
-        : FaIcon(gitlab_logo, size: textMD, color: context.colours.gitlabOrange),
-    GitProvider.HTTPS: FaIcon(FontAwesomeIcons.lock, size: textMD, color: context.colours.primaryLight),
-    GitProvider.SSH: FaIcon(FontAwesomeIcons.terminal, size: textMD, color: context.colours.primaryLight),
+    for (final provider in GitProvider.values) provider: gitProviderIcon(context, provider),
   };
 
   static GitProviderManager? getGitProviderManager(GitProvider provider, bool githubAppOauth) {
