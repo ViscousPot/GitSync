@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   version:
+    if: github.repository == 'ViscousPot/GitSync'
     runs-on: ubuntu-latest
 
     permissions:
