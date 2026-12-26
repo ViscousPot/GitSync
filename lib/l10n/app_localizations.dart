@@ -4981,6 +4981,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This will cancel the current response. Any partial output will be kept.'**
   String get aiStopGeneratingMsg;
+
+  /// No description provided for @remotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remotes'**
+  String get remotes;
+
+  /// No description provided for @remoteCountOne.
+  ///
+  /// In en, this message translates to:
+  /// **'%s remote'**
+  String get remoteCountOne;
+
+  /// No description provided for @remoteCountMany.
+  ///
+  /// In en, this message translates to:
+  /// **'%s remotes'**
+  String get remoteCountMany;
+
+  /// No description provided for @remoteSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a remote to use it for sync. Use the menu to edit or remove it.'**
+  String get remoteSheetSubtitle;
+
+  /// No description provided for @remoteActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote actions'**
+  String get remoteActions;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @editUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit URL'**
+  String get editUrl;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @copyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get copyUrl;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @removeRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove remote'**
+  String get removeRemote;
+
+  /// No description provided for @removeRemoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"%s\" from this repository?'**
+  String get removeRemoteDescription;
+
+  /// No description provided for @removeRemoteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This only removes the remote from your local repository. Nothing is deleted on the remote host.'**
+  String get removeRemoteNote;
+
+  /// No description provided for @editRemoteUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit remote URL'**
+  String get editRemoteUrl;
+
+  /// No description provided for @setRemoteUrlDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the URL for \"%s\".'**
+  String get setRemoteUrlDescription;
+
+  /// No description provided for @renameRemoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new name for \"%s\".'**
+  String get renameRemoteDescription;
+
+  /// No description provided for @remoteNameExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A remote named \"%s\" already exists.'**
+  String get remoteNameExists;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @remoteNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'upstream'**
+  String get remoteNameHint;
+
+  /// No description provided for @remoteUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://github.com/…'**
+  String get remoteUrlHint;
+
+  /// No description provided for @addRemoteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another remote to push to or pull from.'**
+  String get addRemoteDescription;
+
+  /// No description provided for @addedAndSelectedRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Added and selected %s'**
+  String get addedAndSelectedRemote;
+
+  /// No description provided for @updatedRemoteUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated %s URL'**
+  String get updatedRemoteUrl;
+
+  /// No description provided for @renamedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to %s'**
+  String get renamedTo;
+
+  /// No description provided for @removedRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed %s'**
+  String get removedRemote;
+
+  /// No description provided for @urlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'URL copied'**
+  String get urlCopied;
+
+  /// No description provided for @openingInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening in browser'**
+  String get openingInBrowser;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

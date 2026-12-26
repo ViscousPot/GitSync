@@ -2473,4 +2473,85 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aiStopGeneratingMsg => 'This will cancel the current response. Any partial output will be kept.';
+
+  @override
+  String get remotes => 'Remotes';
+
+  @override
+  String get remoteCountOne => '%s remote';
+
+  @override
+  String get remoteCountMany => '%s remotes';
+
+  @override
+  String get remoteSheetSubtitle => 'Tap a remote to use it for sync. Use the menu to edit or remove it.';
+
+  @override
+  String get remoteActions => 'Remote actions';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get editUrl => 'Edit URL';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get copyUrl => 'Copy URL';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeRemote => 'Remove remote';
+
+  @override
+  String get removeRemoteDescription => 'Remove \"%s\" from this repository?';
+
+  @override
+  String get removeRemoteNote => 'This only removes the remote from your local repository. Nothing is deleted on the remote host.';
+
+  @override
+  String get editRemoteUrl => 'Edit remote URL';
+
+  @override
+  String get setRemoteUrlDescription => 'Update the URL for \"%s\".';
+
+  @override
+  String get renameRemoteDescription => 'Choose a new name for \"%s\".';
+
+  @override
+  String get remoteNameExists => 'A remote named \"%s\" already exists.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get remoteNameHint => 'upstream';
+
+  @override
+  String get remoteUrlHint => 'https://github.com/…';
+
+  @override
+  String get addRemoteDescription => 'Add another remote to push to or pull from.';
+
+  @override
+  String get addedAndSelectedRemote => 'Added and selected %s';
+
+  @override
+  String get updatedRemoteUrl => 'Updated %s URL';
+
+  @override
+  String get renamedTo => 'Renamed to %s';
+
+  @override
+  String get removedRemote => 'Removed %s';
+
+  @override
+  String get urlCopied => 'URL copied';
+
+  @override
+  String get openingInBrowser => 'Opening in browser';
 }

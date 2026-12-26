@@ -874,10 +874,15 @@ class GitManager {
     return parsed;
   }
 
-  static Future<void> setRemoteUrl(String newRemoteUrl, {int? repoIndex}) async {
+  static Future<void> setRemoteUrl(String newRemoteUrl, {String? remoteName, int? repoIndex}) async {
     final setman = await _resolveSettingsManager(repoIndex);
     return await _runWithLock(GitManagerRs.voidRunWithLock, await _resolveRepoIndex(repoIndex), LogType.SetRemoteUrl, (dirPath) async {
-      await GitManagerRs.setRemoteUrl(pathString: dirPath, remoteName: await setman.getRemote(), newRemoteUrl: newRemoteUrl, log: _logWrapper);
+      await GitManagerRs.setRemoteUrl(
+        pathString: dirPath,
+        remoteName: remoteName ?? await setman.getRemote(),
+        newRemoteUrl: newRemoteUrl,
+        log: _logWrapper,
+      );
     });
   }
 
@@ -1136,21 +1141,9 @@ class GitManager {
       final remoteName = await setman.getRemote();
 
       try {
-        String gitConfigPath = path.join(dirPath, '.git', 'config');
+        final configFile = await _gitConfigFile(dirPath);
 
-        final gitDirFile = File(path.join(dirPath, '.git'));
-        if (await gitDirFile.exists()) {
-          final gitDirContent = await gitDirFile.readAsString();
-          final match = RegExp(r'gitdir:\s*(.+)').firstMatch(gitDirContent);
-          if (match != null) {
-            final actualGitDirPath = path.normalize(path.join(dirPath, match.group(1)!.trim()));
-            gitConfigPath = path.join(actualGitDirPath, 'config');
-          }
-        }
-
-        final configFile = File(gitConfigPath);
-
-        if (!await configFile.exists()) {
+        if (configFile == null) {
           throw Exception('Not a Git repository: $dirPath');
         }
 
@@ -1178,6 +1171,61 @@ class GitManager {
         return null;
       }
     });
+  }
+
+  static Future<File?> _gitConfigFile(String dirPath) async {
+    String gitConfigPath = path.join(dirPath, '.git', 'config');
+
+    final gitDirFile = File(path.join(dirPath, '.git'));
+    if (await gitDirFile.exists()) {
+      final gitDirContent = await gitDirFile.readAsString();
+      final match = RegExp(r'gitdir:\s*(.+)').firstMatch(gitDirContent);
+      if (match != null) {
+        final actualGitDirPath = path.normalize(path.join(dirPath, match.group(1)!.trim()));
+        gitConfigPath = path.join(actualGitDirPath, 'config');
+      }
+    }
+
+    final configFile = File(gitConfigPath);
+    if (!await configFile.exists()) return null;
+    return configFile;
+  }
+
+  static Future<List<(String, String, String)>> getRemoteEntries(String dirPath) async {
+    try {
+      final configFile = await _gitConfigFile(dirPath);
+      if (configFile == null) return const [];
+
+      final configContent = await configFile.readAsString();
+      final entries = <(String, String, String)>[];
+      final sectionPattern = RegExp(r'^\s*\[remote\s+"([^"]+)"\]\s*$');
+      final urlPattern = RegExp(r'^\s*url\s*=\s*(.+?)\s*$');
+      String? currentRemote;
+
+      for (final line in const LineSplitter().convert(configContent)) {
+        final sectionMatch = sectionPattern.firstMatch(line);
+        if (sectionMatch != null) {
+          currentRemote = sectionMatch.group(1);
+          continue;
+        }
+        if (line.trimLeft().startsWith('[')) {
+          currentRemote = null;
+          continue;
+        }
+        if (currentRemote == null) continue;
+        final urlMatch = urlPattern.firstMatch(line);
+        if (urlMatch != null) {
+          final remoteUrl = urlMatch.group(1)!.trim();
+          entries.add((currentRemote, remoteUrl, _convertToWebUrl(remoteUrl)));
+          currentRemote = null;
+        }
+      }
+
+      return entries;
+    } catch (e) {
+      Logger.logError(LogType.Global, e, StackTrace.current);
+      return const [];
+    }
   }
 
   static String _convertToWebUrl(String remoteUrl) {
