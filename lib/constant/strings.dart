@@ -123,7 +123,7 @@ const String mergeConflictNotificationBody = "There is an irreconcilable differe
 // Settings Page
 const String defaultSyncMessage = "Last Sync: %s (Mobile)";
 const String defaultSyncMessageTimeFormat = "yyyy-MM-dd HH:mm";
-const String defaultPostFooter = '\n<sub>CREATED WITH <a href="https://github.com/ViscousPot/GitSync">GITSYNC</a></sub>';
+const String defaultPostFooter = '\n<sub>Created with <a href="https://github.com/ViscousPot/GitSync">GitSync</a></sub>';
 
 const String apiBaseUrl = "https://api.gitsync.viscouspotenti.al";
 
