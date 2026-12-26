@@ -1228,6 +1228,8 @@ class GitManager {
     }
   }
 
+  static String remoteWebUrl(String remoteUrl) => _convertToWebUrl(remoteUrl);
+
   static String _convertToWebUrl(String remoteUrl) {
     remoteUrl = remoteUrl.trim();
 

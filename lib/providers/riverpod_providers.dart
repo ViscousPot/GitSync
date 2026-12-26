@@ -9,6 +9,7 @@ import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/remote_entry.dart';
 import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 
@@ -27,9 +28,9 @@ abstract class SettingNotifier<T> extends AsyncNotifier<T> {
     return read(manager);
   }
 
-  void set(T value) {
+  Future<void> set(T value) async {
     state = AsyncData(value);
-    write(manager, value);
+    await write(manager, value);
   }
 }
 
@@ -101,9 +102,9 @@ abstract class CachedGitNotifier<T> extends AsyncNotifier<T> {
     return live;
   }
 
-  void set(T value) {
+  Future<void> set(T value) async {
     state = AsyncData(value);
-    writeCache(_scopedManager ?? uiSettingsManager, value);
+    await writeCache(_scopedManager ?? uiSettingsManager, value);
   }
 
   Future<T?> refresh() async {
@@ -180,6 +181,144 @@ class ListRemotesNotifier extends CachedGitNotifier<List<String>> {
 }
 
 final listRemotesProvider = AsyncNotifierProvider<ListRemotesNotifier, List<String>>(ListRemotesNotifier.new);
+
+class RemotesNotifier extends AsyncNotifier<List<RemoteEntry>> {
+  Future<List<RemoteEntry>> _readEntries() async {
+    final dirPath = (await ref.read(gitDirPathProvider.future))?.$2;
+    if (dirPath == null) return const [];
+    final entries = await GitManager.getRemoteEntries(dirPath);
+    return [for (final (name, url, webUrl) in entries) RemoteEntry(name: name, url: url, webUrl: webUrl)];
+  }
+
+  @override
+  Future<List<RemoteEntry>> build() async {
+    final dirPath = (await ref.watch(gitDirPathProvider.future))?.$2;
+    if (dirPath == null) return const [];
+    final entries = await GitManager.getRemoteEntries(dirPath);
+    return [for (final (name, url, webUrl) in entries) RemoteEntry(name: name, url: url, webUrl: webUrl)];
+  }
+
+  RemoteEntry? _find(List<RemoteEntry> entries, String? name) {
+    if (name == null) return null;
+    for (final entry in entries) {
+      if (!entry.pending && entry.name == name) return entry;
+    }
+    return null;
+  }
+
+  Future<void> _syncRelated(List<RemoteEntry> entries, {String? activeName}) {
+    state = AsyncData(entries);
+    final writes = <Future<void>>[];
+    final real = entries.where((entry) => !entry.pending).toList();
+    writes.add(ref.read(listRemotesProvider.notifier).set([for (final entry in real) entry.name]));
+    final resolvedActive = activeName ?? ref.read(remoteNameProvider).valueOrNull;
+    if (resolvedActive != null) {
+      writes.add(ref.read(remoteNameProvider.notifier).set(resolvedActive));
+    }
+    writes.add(ref.read(remoteUrlLinkProvider.notifier).set(_find(real, resolvedActive)?.link));
+    return Future.wait(writes);
+  }
+
+  Future<void> refreshEntries() async {
+    state = AsyncData(await _readEntries());
+  }
+
+  Future<void> select(String name) async {
+    await _syncRelated(state.valueOrNull ?? const [], activeName: name);
+  }
+
+  Future<bool> addRemote(String name, String url) async {
+    final previous = state.valueOrNull ?? const <RemoteEntry>[];
+    final existed = previous.any((entry) => entry.name == name);
+    state = AsyncData([
+      ...previous,
+      RemoteEntry(name: name, url: url, webUrl: GitManager.remoteWebUrl(url), pending: true),
+    ]);
+    try {
+      await runGitOperation(LogType.AddRemote, (event) => event, {"name": name, "url": url});
+      final entries = await _readEntries();
+      final added = !existed && entries.any((entry) => entry.name == name);
+      if (added) {
+        await _syncRelated(entries, activeName: name);
+      } else {
+        state = AsyncData(entries);
+      }
+      return added;
+    } catch (_) {
+      state = AsyncData(previous);
+      return false;
+    }
+  }
+
+  Future<bool> editUrl(String name, String url) async {
+    final previous = state.valueOrNull ?? const <RemoteEntry>[];
+    final index = previous.indexWhere((entry) => entry.name == name);
+    if (index < 0) return false;
+    final optimistic = [...previous];
+    optimistic[index] = previous[index].copyWith(url: url, webUrl: GitManager.remoteWebUrl(url));
+    await _syncRelated(optimistic);
+    try {
+      await runGitOperation(LogType.SetRemoteUrl, (event) => event, {"newRemoteUrl": url, "remoteName": name});
+      final entries = await _readEntries();
+      final updated = entries.any((entry) => entry.name == name && entry.url == url);
+      await _syncRelated(entries);
+      return updated;
+    } catch (_) {
+      await _syncRelated(previous);
+      return false;
+    }
+  }
+
+  Future<bool> rename(String name, String newName) async {
+    final previous = state.valueOrNull ?? const <RemoteEntry>[];
+    final index = previous.indexWhere((entry) => entry.name == name);
+    if (index < 0) return false;
+    final previousActive = ref.read(remoteNameProvider).valueOrNull;
+    final wasActive = previousActive == name;
+    final optimistic = [...previous];
+    optimistic[index] = previous[index].copyWith(name: newName);
+    await _syncRelated(optimistic, activeName: wasActive ? newName : previousActive);
+    try {
+      await runGitOperation(LogType.RenameRemote, (event) => event, {"oldName": name, "newName": newName});
+      final entries = await _readEntries();
+      final renamed = entries.any((entry) => entry.name == newName) && !entries.any((entry) => entry.name == name);
+      await _syncRelated(entries, activeName: renamed && wasActive ? newName : previousActive);
+      return renamed;
+    } catch (_) {
+      await _syncRelated(previous, activeName: previousActive);
+      return false;
+    }
+  }
+
+  Future<bool> remove(String name) async {
+    final previous = state.valueOrNull ?? const <RemoteEntry>[];
+    if (previous.where((entry) => !entry.pending).length <= 1) return false;
+    final index = previous.indexWhere((entry) => entry.name == name);
+    if (index < 0) return false;
+    final previousActive = ref.read(remoteNameProvider).valueOrNull;
+    final wasActive = previousActive == name;
+    final optimistic = [...previous]..removeAt(index);
+    final optimisticActive = wasActive && optimistic.isNotEmpty ? optimistic.first.name : previousActive;
+    await _syncRelated(optimistic, activeName: optimisticActive);
+    try {
+      await runGitOperation(LogType.DeleteRemote, (event) => event, {"name": name});
+      final entries = await _readEntries();
+      final deleted = !entries.any((entry) => entry.name == name);
+      if (deleted) {
+        final activeAfter = wasActive && entries.isNotEmpty ? entries.first.name : previousActive;
+        await _syncRelated(entries, activeName: activeAfter);
+      } else {
+        await _syncRelated(entries, activeName: previousActive);
+      }
+      return deleted;
+    } catch (_) {
+      await _syncRelated(previous, activeName: previousActive);
+      return false;
+    }
+  }
+}
+
+final remotesProvider = AsyncNotifierProvider<RemotesNotifier, List<RemoteEntry>>(RemotesNotifier.new);
 
 class BranchNamesNotifier extends CachedGitNotifier<Map<String, String>> {
   @override

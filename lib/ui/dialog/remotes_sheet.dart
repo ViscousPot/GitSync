@@ -1,10 +1,9 @@
 import 'package:GitSync/api/helper.dart';
-import 'package:GitSync/api/logger.dart';
-import 'package:GitSync/api/manager/git_manager.dart';
-import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/remote_entry.dart';
 import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
@@ -15,6 +14,7 @@ import 'package:GitSync/ui/dialog/rename_remote.dart' as RenameRemoteDialog;
 import 'package:GitSync/ui/dialog/set_remote_url.dart' as SetRemoteUrlDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
@@ -23,59 +23,28 @@ import 'package:url_launcher/url_launcher.dart';
 Future<void> showRemotesSheet(BuildContext context, {required String dirPath, required Future<void> Function() onReload}) =>
     showUiSheet<void>(context, builder: (_) => RemotesSheet(dirPath: dirPath, onReload: onReload));
 
-class RemotesSheet extends StatefulWidget {
+class RemotesSheet extends ConsumerWidget {
   const RemotesSheet({super.key, required this.dirPath, required this.onReload});
 
   final String dirPath;
   final Future<void> Function() onReload;
 
-  @override
-  State<RemotesSheet> createState() => _RemotesSheetState();
-}
-
-class _RemotesSheetState extends State<RemotesSheet> {
-  List<(String, String, String)> _remotes = [];
-  String? _activeName;
-  GitProvider? _provider;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
+  Future<void> _select(BuildContext context, WidgetRef ref, String name) async {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isCurrent) return;
+    final notifier = ref.read(remotesProvider.notifier);
+    Navigator.of(context).pop();
+    await notifier.select(name);
+    await onReload();
   }
 
-  Future<void> _load() async {
-    final active = await uiSettingsManager.getRemote();
-    final provider = await uiSettingsManager.getGitProvider();
-    final entries = await GitManager.getRemoteEntries(widget.dirPath);
-    if (!mounted) return;
-    setState(() {
-      _remotes = entries;
-      _activeName = active;
-      _provider = provider;
-      _loading = false;
-    });
-  }
-
-  Future<void> _reload() async {
-    await widget.onReload();
-    await _load();
-  }
-
-  Future<void> _select(String name) async {
-    await uiSettingsManager.setStringNullable(StorageKey.setman_remote, name);
-    await widget.onReload();
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  Future<void> _addRemote() async {
+  Future<void> _addRemote(BuildContext context, WidgetRef ref, List<RemoteEntry> remotes) async {
     String? oauthProviderName;
-    if (_remotes.isEmpty) {
+    if (!remotes.any((entry) => !entry.pending)) {
       final provider = await uiSettingsManager.getGitProvider();
       if (provider.isOAuthProvider) oauthProviderName = provider.name;
     }
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     final result = await AddRemoteDialog.showDialog(
       context,
@@ -83,88 +52,85 @@ class _RemotesSheetState extends State<RemotesSheet> {
       onCreateRemote: oauthProviderName == null
           ? null
           : () async {
-              if (!mounted) return;
-              await offerCreateRemoteForExistingRepo(context, widget.dirPath);
-              if (!mounted) return;
-              await _reload();
+              if (!context.mounted) return;
+              await offerCreateRemoteForExistingRepo(context, dirPath);
+              if (!context.mounted) return;
+              await onReload();
+              await ref.read(remotesProvider.notifier).refreshEntries();
             },
     );
-    if (result == null || !mounted) return;
+    if (result == null || !context.mounted) return;
 
     final (name, url) = result;
-    await runGitOperation(LogType.AddRemote, (event) => event, {"name": name, "url": url});
-    await uiSettingsManager.setStringNullable(StorageKey.setman_remote, name);
-    await _reload();
-    if (!mounted) return;
+    final added = await ref.read(remotesProvider.notifier).addRemote(name, url);
+    if (!context.mounted || !added) return;
+    await onReload();
+    if (!context.mounted) return;
     Fluttertoast.showToast(msg: sprintf(context.t.addedAndSelectedRemote, [name]), toastLength: Toast.LENGTH_SHORT, gravity: null);
   }
 
-  Future<void> _editUrl(String name, String url) async {
-    final result = await SetRemoteUrlDialog.showDialog(context, remoteName: name, initialUrl: url);
-    if (result == null || !mounted) return;
-    await runGitOperation(LogType.SetRemoteUrl, (event) => event, {"newRemoteUrl": result, "remoteName": name});
-    await _reload();
-    if (!mounted) return;
-    Fluttertoast.showToast(msg: sprintf(context.t.updatedRemoteUrl, [name]), toastLength: Toast.LENGTH_SHORT, gravity: null);
+  Future<void> _editUrl(BuildContext context, WidgetRef ref, RemoteEntry remote) async {
+    final result = await SetRemoteUrlDialog.showDialog(context, remoteName: remote.name, initialUrl: remote.url);
+    if (result == null || !context.mounted) return;
+    final updated = await ref.read(remotesProvider.notifier).editUrl(remote.name, result);
+    if (!context.mounted || !updated) return;
+    await onReload();
+    if (!context.mounted) return;
+    Fluttertoast.showToast(msg: sprintf(context.t.updatedRemoteUrl, [remote.name]), toastLength: Toast.LENGTH_SHORT, gravity: null);
   }
 
-  Future<void> _rename(String name) async {
+  Future<void> _rename(BuildContext context, WidgetRef ref, RemoteEntry remote) async {
+    final current = ref.read(remotesProvider).valueOrNull ?? const <RemoteEntry>[];
     final result = await RenameRemoteDialog.showDialog(
       context,
-      currentName: name,
+      currentName: remote.name,
       existingNames: [
-        for (final remote in _remotes)
-          if (remote.$1 != name) remote.$1,
+        for (final entry in current)
+          if (!entry.pending && entry.name != remote.name) entry.name,
       ],
     );
-    if (result == null || !mounted) return;
-    await runGitOperation(LogType.RenameRemote, (event) => event, {"oldName": name, "newName": result});
-    if (_activeName == name) {
-      await uiSettingsManager.setStringNullable(StorageKey.setman_remote, result);
-    }
-    await _reload();
-    if (!mounted) return;
+    if (result == null || !context.mounted) return;
+    final renamed = await ref.read(remotesProvider.notifier).rename(remote.name, result);
+    if (!context.mounted || !renamed) return;
+    await onReload();
+    if (!context.mounted) return;
     Fluttertoast.showToast(msg: sprintf(context.t.renamedTo, [result]), toastLength: Toast.LENGTH_SHORT, gravity: null);
   }
 
-  Future<void> _remove(String name) async {
-    if (_remotes.length <= 1) return;
-    final confirmed = await ConfirmDeleteRemoteDialog.showDialog(context, remoteName: name);
-    if (confirmed != true || !mounted) return;
-    await runGitOperation(LogType.DeleteRemote, (event) => event, {"name": name});
-    final remaining = await GitManager.getRemoteEntries(widget.dirPath);
-    if (_activeName == name && remaining.isNotEmpty) {
-      await uiSettingsManager.setStringNullable(StorageKey.setman_remote, remaining.first.$1);
-    }
-    await _reload();
-    if (!mounted) return;
-    Fluttertoast.showToast(msg: sprintf(context.t.removedRemote, [name]), toastLength: Toast.LENGTH_SHORT, gravity: null);
+  Future<void> _remove(BuildContext context, WidgetRef ref, RemoteEntry remote) async {
+    final confirmed = await ConfirmDeleteRemoteDialog.showDialog(context, remoteName: remote.name);
+    if (confirmed != true || !context.mounted) return;
+    final deleted = await ref.read(remotesProvider.notifier).remove(remote.name);
+    if (!context.mounted || !deleted) return;
+    await onReload();
+    if (!context.mounted) return;
+    Fluttertoast.showToast(msg: sprintf(context.t.removedRemote, [remote.name]), toastLength: Toast.LENGTH_SHORT, gravity: null);
   }
 
-  Future<void> _copyUrl(String url) async {
+  Future<void> _copyUrl(BuildContext context, String url) async {
     await Clipboard.setData(ClipboardData(text: url));
-    if (!mounted) return;
+    if (!context.mounted) return;
     Fluttertoast.showToast(msg: context.t.urlCopied, toastLength: Toast.LENGTH_SHORT, gravity: null);
   }
 
-  Future<void> _openBrowser(String url) async {
-    if (!mounted) return;
+  Future<void> _openBrowser(BuildContext context, String url) async {
+    if (!context.mounted) return;
     Fluttertoast.showToast(msg: context.t.openingInBrowser, toastLength: Toast.LENGTH_SHORT, gravity: null);
     await launchUrl(Uri.parse(url));
   }
 
-  void _handleAction(String action, String name, String url, String webUrl) {
+  void _handleAction(BuildContext context, WidgetRef ref, String action, RemoteEntry remote) {
     switch (action) {
       case 'edit':
-        _editUrl(name, url);
+        _editUrl(context, ref, remote);
       case 'rename':
-        _rename(name);
+        _rename(context, ref, remote);
       case 'open':
-        _openBrowser(webUrl);
+        _openBrowser(context, remote.webUrl);
       case 'copy':
-        _copyUrl(url);
+        _copyUrl(context, remote.url);
       case 'remove':
-        _remove(name);
+        _remove(context, ref, remote);
     }
   }
 
@@ -184,9 +150,15 @@ class _RemotesSheetState extends State<RemotesSheet> {
     ),
   );
 
-  Widget _remoteCard(BuildContext context, String name, String url, String webUrl) {
-    final active = name == _activeName;
-    final canRemove = _remotes.length > 1;
+  Widget _remoteCard(
+    BuildContext context,
+    WidgetRef ref,
+    RemoteEntry remote, {
+    required String? activeName,
+    required GitProvider? provider,
+    required bool canRemove,
+  }) {
+    final active = remote.name == activeName;
     return Padding(
       padding: EdgeInsets.only(bottom: spaceXS),
       child: Material(
@@ -200,7 +172,7 @@ class _RemotesSheetState extends State<RemotesSheet> {
           children: [
             Expanded(
               child: InkWell(
-                onTap: () => _select(name),
+                onTap: () => _select(context, ref, remote.name),
                 child: Padding(
                   padding: EdgeInsets.only(left: spaceSM, top: spaceSM, bottom: spaceSM, right: spaceXS),
                   child: Row(
@@ -210,8 +182,8 @@ class _RemotesSheetState extends State<RemotesSheet> {
                         padding: EdgeInsets.only(top: spaceXXXXS),
                         child: remoteIcon(
                           context,
-                          url,
-                          fallbackProvider: _provider,
+                          remote.url,
+                          fallbackProvider: provider,
                           size: textLG,
                           color: active ? context.colours.primaryLight : context.colours.secondaryLight,
                         ),
@@ -225,7 +197,7 @@ class _RemotesSheetState extends State<RemotesSheet> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    name,
+                                    remote.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
@@ -248,14 +220,14 @@ class _RemotesSheetState extends State<RemotesSheet> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    url,
+                                    remote.url,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
                                   ),
                                 ),
                                 SizedBox(width: spaceXS),
-                                UiPill(_protocol(url)),
+                                UiPill(_protocol(remote.url)),
                               ],
                             ),
                           ],
@@ -274,7 +246,7 @@ class _RemotesSheetState extends State<RemotesSheet> {
                 color: context.colours.secondaryDark,
                 position: PopupMenuPosition.under,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)),
-                onSelected: (action) => _handleAction(action, name, url, webUrl),
+                onSelected: (action) => _handleAction(context, ref, action, remote),
                 itemBuilder: (context) => [
                   _menuItem(context, 'edit', FontAwesomeIcons.squarePen, context.t.editUrl, context.colours.tertiaryInfo),
                   _menuItem(context, 'rename', FontAwesomeIcons.penToSquare, context.t.rename, context.colours.tertiaryInfo),
@@ -297,11 +269,11 @@ class _RemotesSheetState extends State<RemotesSheet> {
     );
   }
 
-  Widget _addRemoteButton(BuildContext context) => UiDashedBorder(
+  Widget _addRemoteButton(BuildContext context, WidgetRef ref, List<RemoteEntry> remotes) => UiDashedBorder(
     color: context.colours.tertiaryLight.withValues(alpha: 0.6),
     radius: cornerRadiusMD.x,
     child: TextButton(
-      onPressed: _addRemote,
+      onPressed: () => _addRemote(context, ref, remotes),
       style: ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(Colors.transparent),
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD)),
@@ -325,23 +297,118 @@ class _RemotesSheetState extends State<RemotesSheet> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final count = _remotes.length;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remotesAsync = ref.watch(remotesProvider);
+    final remotes = remotesAsync.valueOrNull ?? const <RemoteEntry>[];
+    final activeName = ref.watch(remoteNameProvider).valueOrNull;
+    final provider = ref.watch(gitProviderProvider).valueOrNull;
+    final loading = remotesAsync.isLoading && !remotesAsync.hasValue;
+    final realCount = remotes.where((entry) => !entry.pending).length;
+    final count = remotes.length;
     return UiSheetFrame(
       title: context.t.remotes,
       titleTrailing: UiPill(sprintf(count == 1 ? context.t.remoteCountOne : context.t.remoteCountMany, [count])),
       subtitle: context.t.remoteSheetSubtitle,
-      child: _loading
+      child: loading
           ? Padding(
               padding: EdgeInsets.symmetric(vertical: spaceXL),
               child: Center(child: CircularProgressIndicator(color: context.colours.primaryLight)),
             )
           : Column(
               children: [
-                for (final (name, url, webUrl) in _remotes) _remoteCard(context, name, url, webUrl),
+                for (var index = 0; index < remotes.length; index++)
+                  if (remotes[index].pending)
+                    _RemoteSkeletonCard(key: ValueKey('pending-remote-$index-${remotes[index].name}'))
+                  else
+                    _remoteCard(
+                      context,
+                      ref,
+                      remotes[index],
+                      activeName: activeName,
+                      provider: provider,
+                      canRemove: realCount > 1,
+                    ),
               ],
             ),
-      footer: _addRemoteButton(context),
+      footer: _addRemoteButton(context, ref, remotes),
+    );
+  }
+}
+
+class _RemoteSkeletonCard extends StatefulWidget {
+  const _RemoteSkeletonCard({super.key});
+
+  @override
+  State<_RemoteSkeletonCard> createState() => _RemoteSkeletonCardState();
+}
+
+class _RemoteSkeletonCardState extends State<_RemoteSkeletonCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
+  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bone = context.colours.tertiaryDark;
+    Widget bar({double? width, required double height}) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusMax)),
+    );
+
+    return FadeTransition(
+      opacity: _opacity,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: spaceXS),
+        child: Container(
+          decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+          child: Padding(
+            padding: EdgeInsets.only(left: spaceSM, top: spaceSM, bottom: spaceSM, right: spaceXXS),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: spaceXXXXS),
+                  child: Container(
+                    width: textLG,
+                    height: textLG,
+                    decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                  ),
+                ),
+                SizedBox(width: spaceSM),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      bar(width: 112, height: 14),
+                      SizedBox(height: spaceXS),
+                      Row(
+                        children: [
+                          Expanded(child: bar(height: 10)),
+                          SizedBox(width: spaceXS),
+                          bar(width: 44, height: 16),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: spaceXS),
+                Container(
+                  width: textLG,
+                  height: textLG,
+                  margin: EdgeInsets.only(right: spaceXXS),
+                  decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
