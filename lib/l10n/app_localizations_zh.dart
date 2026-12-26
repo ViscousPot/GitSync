@@ -2539,9 +2539,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authScreenTitle => 'Auth';
 
   @override
-  String get signIns => 'Sign-ins';
-
-  @override
   String get addSignIn => 'Add sign-in';
 
   @override
@@ -2557,16 +2554,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chooseSignInForRepo => 'Choose a sign-in for this repository, or add a new one.';
 
   @override
-  String get savedSignInsShared => 'Saved on this device. Repositories using the same sign-in share it.';
-
-  @override
   String get noSavedSignIns => 'No saved sign-ins yet.';
 
   @override
   String get notUsed => 'Not used';
-
-  @override
-  String get addedSignIn => 'Added %s';
 
   @override
   String get renamedSignIn => 'Renamed to %s';

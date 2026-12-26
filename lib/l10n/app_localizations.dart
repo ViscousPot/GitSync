@@ -5150,12 +5150,6 @@ abstract class AppLocalizations {
   /// **'Auth'**
   String get authScreenTitle;
 
-  /// No description provided for @signIns.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-ins'**
-  String get signIns;
-
   /// No description provided for @addSignIn.
   ///
   /// In en, this message translates to:
@@ -5186,12 +5180,6 @@ abstract class AppLocalizations {
   /// **'Choose a sign-in for this repository, or add a new one.'**
   String get chooseSignInForRepo;
 
-  /// No description provided for @savedSignInsShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved on this device. Repositories using the same sign-in share it.'**
-  String get savedSignInsShared;
-
   /// No description provided for @noSavedSignIns.
   ///
   /// In en, this message translates to:
@@ -5203,12 +5191,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not used'**
   String get notUsed;
-
-  /// No description provided for @addedSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Added %s'**
-  String get addedSignIn;
 
   /// No description provided for @renamedSignIn.
   ///
