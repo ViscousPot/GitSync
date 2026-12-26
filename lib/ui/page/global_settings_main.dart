@@ -14,6 +14,8 @@ import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/item_setting.dart';
 import 'package:GitSync/ui/component/scheduled_sync_settings.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
+import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:GitSync/ui/page/file_explorer.dart';
 import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
@@ -54,10 +56,49 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   bool atTop = true;
   bool _blockTouches = false;
   late final _uiSetupGuideKey = GlobalKey();
+  String _defaultAuthorNameValue = "";
+  String _defaultAuthorEmailValue = "";
+
+  String get _defaultAuthorSummary =>
+      [_defaultAuthorNameValue.trim(), _defaultAuthorEmailValue.trim()].where((value) => value.isNotEmpty).join(" · ");
+
+  Future<void> _loadRepositoryDefaults() async {
+    final authorNameValue = await repoManager.getString(StorageKey.repoman_defaultAuthorName);
+    final authorEmailValue = await repoManager.getString(StorageKey.repoman_defaultAuthorEmail);
+    if (!mounted) return;
+    setState(() {
+      _defaultAuthorNameValue = authorNameValue;
+      _defaultAuthorEmailValue = authorEmailValue;
+    });
+  }
+
+  Future<void> _openDefaultAuthorSheet() async {
+    final name = await repoManager.getString(StorageKey.repoman_defaultAuthorName);
+    final email = await repoManager.getString(StorageKey.repoman_defaultAuthorEmail);
+    if (!mounted) return;
+    final result = await showAuthorSettingsSheet(
+      context,
+      title: context.t.defaultAuthorTitle,
+      subtitle: context.t.authorSheetSubtitle,
+      initialName: name,
+      initialEmail: email,
+      nameLabel: context.t.defaultAuthorNameLabel,
+      emailLabel: context.t.defaultAuthorEmailLabel,
+    );
+    if (result == null || !mounted) return;
+    await repoManager.setString(StorageKey.repoman_defaultAuthorName, result.$1);
+    await repoManager.setString(StorageKey.repoman_defaultAuthorEmail, result.$2);
+    if (mounted)
+      setState(() {
+        _defaultAuthorNameValue = result.$1;
+        _defaultAuthorEmailValue = result.$2;
+      });
+  }
 
   @override
   void initState() {
     super.initState();
+    _loadRepositoryDefaults();
     _controller.addListener(() {
       atTop = _controller.offset <= 0;
       if (mounted) setState(() {});
@@ -913,22 +954,13 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       hint: defaultSyncMessageTimeFormat,
                     ),
                     SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => repoManager.setString(StorageKey.repoman_defaultAuthorName, value.trim()),
-                      getFn: demo ? () async => "" : () => repoManager.getString(StorageKey.repoman_defaultAuthorName),
-                      title: context.t.defaultAuthorNameLabel,
-                      description: context.t.authorNameDescription,
-                      hint: context.t.authorName,
+                    UiSettingsRow(
+                      icon: FontAwesomeIcons.solidUser,
+                      title: context.t.defaultAuthorTitle,
+                      subtitle: _defaultAuthorSummary.isEmpty ? context.t.authorSheetSubtitle : _defaultAuthorSummary,
+                      onTap: _openDefaultAuthorSheet,
                     ),
-                    SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => repoManager.setString(StorageKey.repoman_defaultAuthorEmail, value.trim()),
-                      getFn: demo ? () async => "" : () => repoManager.getString(StorageKey.repoman_defaultAuthorEmail),
-                      title: context.t.defaultAuthorEmailLabel,
-                      description: context.t.authorEmailDescription,
-                      hint: context.t.authorEmail,
-                    ),
-                    SizedBox(height: spaceMD),
+                    SizedBox(height: spaceXS),
                     ItemSetting(
                       setFn: (value) => repoManager.setString(StorageKey.repoman_defaultPostFooter, value),
                       getFn: () => repoManager.getString(StorageKey.repoman_defaultPostFooter),

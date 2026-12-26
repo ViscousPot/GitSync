@@ -15,7 +15,9 @@ import '../../../global.dart';
 import '../../../ui/component/item_setting.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/provider_builder.dart';
+import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/dialog/import_priv_key.dart' as ImportPrivKeyDialog;
+import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsMain extends ConsumerStatefulWidget {
@@ -109,8 +111,48 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     readGitInfoExclude = runGitOperation<String>(LogType.ReadGitInfoExclude, (event) => event?["result"] ?? "");
   }
 
+  Future<void> _openAuthorSheet() async {
+    final name = await ref.read(authorNameProvider.future).catchError((_) => "");
+    final email = await ref.read(authorEmailProvider.future).catchError((_) => "");
+    if (!mounted) return;
+    final result = await showAuthorSettingsSheet(
+      context,
+      title: context.t.authorTitle,
+      subtitle: context.t.authorSheetSubtitle,
+      initialName: name,
+      initialEmail: email,
+      nameLabel: context.t.authorNameLabel,
+      emailLabel: context.t.authorEmailLabel,
+    );
+    if (result == null || !mounted) return;
+    await ref.read(authorNameProvider.notifier).set(result.$1);
+    await ref.read(authorEmailProvider.notifier).set(result.$2);
+    if (mounted) setState(() {});
+  }
+
+  Widget _authorRow(BuildContext context, String name, String email) {
+    final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
+    return Showcase(
+      key: _authorDetailsKey,
+      description: context.t.authorDetailsShowcasePrompt,
+      tooltipBackgroundColor: context.colours.tertiaryInfo,
+      textColor: context.colours.secondaryDark,
+      targetBorderRadius: BorderRadius.all(cornerRadiusMD),
+      descTextStyle: TextStyle(fontSize: textMD, fontWeight: FontWeight.w500, color: context.colours.primaryDark),
+      targetPadding: EdgeInsets.all(spaceSM),
+      child: UiSettingsRow(
+        icon: FontAwesomeIcons.solidUser,
+        title: context.t.authorTitle,
+        subtitle: summary.isEmpty ? context.t.authorSheetSubtitle : summary,
+        onTap: _openAuthorSheet,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final authorName = ref.watch(authorNameProvider).valueOrNull ?? "";
+    final authorEmail = ref.watch(authorEmailProvider).valueOrNull ?? "";
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
@@ -374,44 +416,18 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                       description: context.t.syncMessageTimeFormatDescription,
                       hint: defaultSyncMessageTimeFormat,
                     ),
-                    SizedBox(height: spaceLG),
-                    Showcase(
-                      key: _authorDetailsKey,
-                      description: context.t.authorDetailsShowcasePrompt,
-                      tooltipBackgroundColor: context.colours.tertiaryInfo,
-                      textColor: context.colours.secondaryDark,
-                      targetBorderRadius: BorderRadius.all(cornerRadiusMD),
-                      descTextStyle: TextStyle(fontSize: textMD, fontWeight: FontWeight.w500, color: context.colours.primaryDark),
-                      targetPadding: EdgeInsets.all(spaceSM),
-                      child: Column(
-                        children: [
-                          ItemSetting(
-                            setFn: (value) => ref.read(authorNameProvider.notifier).set(value.trim()),
-                            getFn: demo ? () async => "" : () => ref.read(authorNameProvider.future).catchError((_) => ""),
-                            title: context.t.authorNameLabel,
-                            description: context.t.authorNameDescription,
-                            hint: context.t.authorName,
-                          ),
-                          SizedBox(height: spaceMD),
-                          ItemSetting(
-                            setFn: (value) => ref.read(authorEmailProvider.notifier).set(value.trim()),
-                            getFn: demo ? () async => "" : () => ref.read(authorEmailProvider.future).catchError((_) => ""),
-                            title: context.t.authorEmailLabel,
-                            description: context.t.authorEmailDescription,
-                            hint: context.t.authorEmail,
-                          ),
-                          SizedBox(height: spaceMD),
-                          ItemSetting(
-                            setFn: (value) => ref.read(postFooterProvider.notifier).set(value),
-                            getFn: () => ref.read(postFooterProvider.future).catchError((_) => ""),
-                            title: context.t.postFooterLabel,
-                            description: context.t.postFooterDescription,
-                            hint: defaultPostFooter,
-                            maxLines: null,
-                            minLines: null,
-                          ),
-                        ],
-                      ),
+                    SizedBox(height: spaceMD),
+                    UiSectionLabel(context.t.commitSectionTitle),
+                    _authorRow(context, authorName, authorEmail),
+                    SizedBox(height: spaceMD),
+                    ItemSetting(
+                      setFn: (value) => ref.read(postFooterProvider.notifier).set(value),
+                      getFn: () => ref.read(postFooterProvider.future).catchError((_) => ""),
+                      title: context.t.postFooterLabel,
+                      description: context.t.postFooterDescription,
+                      hint: defaultPostFooter,
+                      maxLines: null,
+                      minLines: null,
                     ),
                     if (orientation == Orientation.landscape) SizedBox(height: spaceLG),
                   ]),

@@ -2476,4 +2476,175 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiStopGeneratingMsg => 'Thao tác này sẽ hủy phản hồi hiện tại. Phần nội dung đã tạo sẽ được giữ lại.';
+
+  @override
+  String get remotes => 'Remotes';
+
+  @override
+  String get remoteCountOne => '%s remote';
+
+  @override
+  String get remoteCountMany => '%s remotes';
+
+  @override
+  String get remoteSheetSubtitle => 'Tap a remote to use it for sync. Use the menu to edit or remove it.';
+
+  @override
+  String get remoteActions => 'Remote actions';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get editUrl => 'Edit URL';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get copyUrl => 'Copy URL';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeRemote => 'Remove remote';
+
+  @override
+  String get removeRemoteDescription => 'Remove \"%s\" from this repository?';
+
+  @override
+  String get removeRemoteNote => 'This only removes the remote from your local repository. Nothing is deleted on the remote host.';
+
+  @override
+  String get editRemoteUrl => 'Edit remote URL';
+
+  @override
+  String get setRemoteUrlDescription => 'Update the URL for \"%s\".';
+
+  @override
+  String get renameRemoteDescription => 'Choose a new name for \"%s\".';
+
+  @override
+  String get remoteNameExists => 'A remote named \"%s\" already exists.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get remoteNameHint => 'upstream';
+
+  @override
+  String get remoteUrlHint => 'https://github.com/…';
+
+  @override
+  String get addRemoteDescription => 'Add another remote to push to or pull from.';
+
+  @override
+  String get addedAndSelectedRemote => 'Added and selected \"%s\"';
+
+  @override
+  String get updatedRemoteUrl => 'Updated \"%s\" URL';
+
+  @override
+  String get renamedTo => 'Renamed to \"%s\"';
+
+  @override
+  String get removedRemote => 'Removed \"%s\"';
+
+  @override
+  String get urlCopied => 'URL copied';
+
+  @override
+  String get openingInBrowser => 'Opening in browser';
+
+  @override
+  String get authScreenTitle => 'Auth';
+
+  @override
+  String get addSignIn => 'Add sign-in';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get signedInAgain => 'Signed in again';
+
+  @override
+  String get signedInAgainUpdated => 'Signed in again · updated for %s repositories';
+
+  @override
+  String get chooseSignInForRepo => 'Choose a sign-in for this repository, or add a new one.';
+
+  @override
+  String get noSavedSignIns => 'No saved sign-ins yet.';
+
+  @override
+  String get notUsed => 'Not used';
+
+  @override
+  String get renamedSignIn => 'Renamed to %s';
+
+  @override
+  String get deletedSignIn => 'Deleted %s';
+
+  @override
+  String get renameSignIn => 'Rename sign-in';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get renameSignInHelper => 'Only changes how it appears in GitSync.';
+
+  @override
+  String get deleteSignIn => 'Delete sign-in';
+
+  @override
+  String get deleteSignInDescription => 'Delete \"%s\" from this device?';
+
+  @override
+  String get deleteSignInUnused => 'No repositories use it.';
+
+  @override
+  String get deleteSignInUsed => '%s uses it and will need to sign in again before syncing.';
+
+  @override
+  String get deleteSignInUsedPlural => '%s use it and will need to sign in again before syncing.';
+
+  @override
+  String get useForAllRemotesTitle => 'Use for all remotes?';
+
+  @override
+  String get useForAllRemotesDescription => 'Use %s for every remote in this repository, or only %s?';
+
+  @override
+  String get onlyRemote => 'Only %s';
+
+  @override
+  String get allRemotes => 'All remotes';
+
+  @override
+  String get authDetailAllRepos => 'All repos';
+
+  @override
+  String get authDetailSelectedRepos => 'Selected repos';
+
+  @override
+  String get authDetailAnySsh => 'Any SSH remote';
+
+  @override
+  String get authDetailHttps => 'HTTPS remote';
+
+  @override
+  String get commitSectionTitle => 'Commits';
+
+  @override
+  String get authorTitle => 'Author';
+
+  @override
+  String get authorSheetSubtitle => 'Used to identify you in commit history';
+
+  @override
+  String get defaultAuthorTitle => 'Default author';
 }

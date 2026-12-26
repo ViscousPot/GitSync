@@ -37,46 +37,56 @@ class UiSheetFrame extends StatelessWidget {
   final double maxHeightFactor;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    bottom: false,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor),
-      child: Padding(
-        padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
-              ),
-            ),
-            SizedBox(height: spaceMD),
-            Row(
+  Widget build(BuildContext context) {
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = MediaQuery.sizeOf(context).height - insets;
+    return Padding(
+      padding: EdgeInsets.only(bottom: insets),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: availableHeight * maxHeightFactor),
+          child: Padding(
+            padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
                   ),
                 ),
-                if (titleTrailing != null) titleTrailing!,
+                SizedBox(height: spaceMD),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    if (titleTrailing != null) titleTrailing!,
+                  ],
+                ),
+                if (subtitle != null) ...[
+                  SizedBox(height: spaceXXXS),
+                  Text(
+                    subtitle!,
+                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                  ),
+                ],
+                SizedBox(height: spaceSM),
+                Flexible(child: SingleChildScrollView(child: child)),
+                if (footer != null) ...[SizedBox(height: spaceXS), footer!],
               ],
             ),
-            if (subtitle != null) ...[
-              SizedBox(height: spaceXXXS),
-              Text(subtitle!, style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS)),
-            ],
-            SizedBox(height: spaceSM),
-            Flexible(child: SingleChildScrollView(child: child)),
-            if (footer != null) ...[SizedBox(height: spaceXS), footer!],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

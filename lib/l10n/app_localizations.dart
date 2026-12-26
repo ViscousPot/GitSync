@@ -5301,6 +5301,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HTTPS remote'**
   String get authDetailHttps;
+
+  /// No description provided for @commitSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commits'**
+  String get commitSectionTitle;
+
+  /// No description provided for @authorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get authorTitle;
+
+  /// No description provided for @authorSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to identify you in commit history'**
+  String get authorSheetSubtitle;
+
+  /// No description provided for @defaultAuthorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default author'**
+  String get defaultAuthorTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

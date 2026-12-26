@@ -87,7 +87,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "de": [
@@ -178,7 +182,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "es": [
@@ -269,7 +277,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "fr": [
@@ -360,7 +372,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "ja": [
@@ -450,7 +466,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "pt": [
@@ -541,7 +561,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "ru": [
@@ -632,7 +656,71 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
+  ],
+
+  "vi": [
+    "remotes",
+    "remoteCountOne",
+    "remoteCountMany",
+    "remoteSheetSubtitle",
+    "remoteActions",
+    "active",
+    "editUrl",
+    "openInBrowser",
+    "copyUrl",
+    "remove",
+    "removeRemote",
+    "removeRemoteDescription",
+    "removeRemoteNote",
+    "editRemoteUrl",
+    "setRemoteUrlDescription",
+    "renameRemoteDescription",
+    "remoteNameExists",
+    "save",
+    "remoteNameHint",
+    "remoteUrlHint",
+    "addRemoteDescription",
+    "addedAndSelectedRemote",
+    "updatedRemoteUrl",
+    "renamedTo",
+    "removedRemote",
+    "urlCopied",
+    "openingInBrowser",
+    "authScreenTitle",
+    "addSignIn",
+    "signInAgain",
+    "signedInAgain",
+    "signedInAgainUpdated",
+    "chooseSignInForRepo",
+    "noSavedSignIns",
+    "notUsed",
+    "renamedSignIn",
+    "deletedSignIn",
+    "renameSignIn",
+    "profileName",
+    "renameSignInHelper",
+    "deleteSignIn",
+    "deleteSignInDescription",
+    "deleteSignInUnused",
+    "deleteSignInUsed",
+    "deleteSignInUsedPlural",
+    "useForAllRemotesTitle",
+    "useForAllRemotesDescription",
+    "onlyRemote",
+    "allRemotes",
+    "authDetailAllRepos",
+    "authDetailSelectedRepos",
+    "authDetailAnySsh",
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "zh": [
@@ -723,7 +811,11 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ],
 
   "zh_Hant": [
@@ -814,6 +906,10 @@
     "authDetailAllRepos",
     "authDetailSelectedRepos",
     "authDetailAnySsh",
-    "authDetailHttps"
+    "authDetailHttps",
+    "commitSectionTitle",
+    "authorTitle",
+    "authorSheetSubtitle",
+    "defaultAuthorTitle"
   ]
 }

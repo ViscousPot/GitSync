@@ -988,5 +988,12 @@
     "authDetailAllRepos": "All repos",
     "authDetailSelectedRepos": "Selected repos",
     "authDetailAnySsh": "Any SSH remote",
-    "authDetailHttps": "HTTPS remote"
+    "authDetailHttps": "HTTPS remote",
+
+    "@@x-COMMIT_SIGNING": "",
+    "commitSectionTitle": "Commits",
+    "authorTitle": "Author",
+    "authorSheetSubtitle": "Used to identify you in commit history",
+    "defaultAuthorTitle": "Default author"
+
 }

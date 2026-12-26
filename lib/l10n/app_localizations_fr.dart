@@ -2639,4 +2639,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authDetailHttps => 'HTTPS remote';
+
+  @override
+  String get commitSectionTitle => 'Commits';
+
+  @override
+  String get authorTitle => 'Author';
+
+  @override
+  String get authorSheetSubtitle => 'Used to identify you in commit history';
+
+  @override
+  String get defaultAuthorTitle => 'Default author';
 }
