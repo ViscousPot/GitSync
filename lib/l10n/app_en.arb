@@ -1065,6 +1065,12 @@
     "noMatchingLogEntries": "No log entries match the current filters"
 ,
 
-    "jumpToNextError": "Jump to next error"
+    "jumpToNextError": "Jump to next error",
+
+    "queueLabel": "Queue",
+    "queueRunning": "Running",
+    "queueQueued": "Queued",
+
+    "queueEmpty": "Queue empty"
 
 }

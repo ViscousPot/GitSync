@@ -152,7 +152,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "de": [
@@ -308,7 +312,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "es": [
@@ -464,7 +472,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "fr": [
@@ -620,7 +632,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "ja": [
@@ -775,7 +791,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "pt": [
@@ -931,7 +951,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "ru": [
@@ -1087,7 +1111,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "vi": [
@@ -1208,7 +1236,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "zh": [
@@ -1364,7 +1396,11 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ],
 
   "zh_Hant": [
@@ -1520,6 +1556,10 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError"
+    "jumpToNextError",
+    "queueLabel",
+    "queueRunning",
+    "queueQueued",
+    "queueEmpty"
   ]
 }

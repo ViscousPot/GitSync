@@ -2825,4 +2825,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jumpToNextError => 'Jump to next error';
+
+  @override
+  String get queueLabel => 'Queue';
+
+  @override
+  String get queueRunning => 'Running';
+
+  @override
+  String get queueQueued => 'Queued';
+
+  @override
+  String get queueEmpty => 'Queue empty';
 }

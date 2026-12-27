@@ -5691,6 +5691,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jump to next error'**
   String get jumpToNextError;
+
+  /// No description provided for @queueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueLabel;
+
+  /// No description provided for @queueRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get queueRunning;
+
+  /// No description provided for @queueQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get queueQueued;
+
+  /// No description provided for @queueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue empty'**
+  String get queueEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,12 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/values.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:re_editor/re_editor.dart' as ReEditor;
 
 class _LogEntry {
@@ -248,6 +252,15 @@ class _ThumbAwareScrollbarState extends RawScrollbarState<_ThumbAwareScrollbar> 
   }
 }
 
+enum _LogQueueState { running, queued }
+
+class _LogQueueItem {
+  const _LogQueueItem({required this.state, required this.operation});
+
+  final _LogQueueState state;
+  final String operation;
+}
+
 class LogsPage extends StatefulWidget {
   const LogsPage({super.key, required this.paths});
 
@@ -261,11 +274,55 @@ class _LogsPageState extends State<LogsPage> {
   int _index = 0;
   bool _loading = true;
   String _text = "";
+  List<_LogQueueItem> _queueItems = const [];
+  Timer? _queueTimer;
+  bool _queueExpanded = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadQueue();
+    _queueTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => _loadQueue());
+  }
+
+  @override
+  void dispose() {
+    _queueTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadQueue() async {
+    var items = <_LogQueueItem>[];
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final file = File('${dir.path}/queues/flock_queue_$repoIndex');
+      if (await file.exists()) {
+        final lines = await file.readAsLines();
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i].trim();
+          if (line.isEmpty) continue;
+          final parts = line.split(':');
+          if (parts.length < 2) continue;
+          final operation = parts[1].trim();
+          if (operation.isEmpty) continue;
+          items.add(_LogQueueItem(state: i == 0 ? _LogQueueState.running : _LogQueueState.queued, operation: operation));
+        }
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    final same =
+        items.length == _queueItems.length &&
+        List.generate(
+          items.length,
+          (i) => items[i].state == _queueItems[i].state && items[i].operation == _queueItems[i].operation,
+        ).every((value) => value);
+    if (same) return;
+    setState(() {
+      _queueItems = items;
+      if (items.length <= 1) _queueExpanded = false;
+    });
   }
 
   Future<void> _load() async {
@@ -292,6 +349,164 @@ class _LogsPageState extends State<LogsPage> {
       _text = "";
     });
     _load();
+  }
+
+  Widget _queueStatePill(BuildContext context, _LogQueueState state) {
+    final (label, background, foreground) = switch (state) {
+      _LogQueueState.running => (context.t.queueRunning, context.colours.secondaryInfo.withAlpha(90), context.colours.tertiaryInfo),
+      _LogQueueState.queued => (context.t.queueQueued, context.colours.tertiaryDark, context.colours.primaryLight),
+    };
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXXS),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.all(cornerRadiusMax)),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(color: foreground, fontSize: textXXS, fontWeight: FontWeight.w900),
+      ),
+    );
+  }
+
+  Widget _queueIcon(BuildContext context, _LogQueueState state) => switch (state) {
+    _LogQueueState.running => SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: context.colours.tertiaryInfo)),
+    _LogQueueState.queued => FaIcon(FontAwesomeIcons.hourglassHalf, size: textSM, color: context.colours.secondaryLight),
+  };
+
+  Widget _buildQueueRow(BuildContext context, _LogQueueItem item) => Padding(
+    padding: EdgeInsets.symmetric(vertical: spaceXXXS),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 18,
+          child: Padding(
+            padding: EdgeInsets.only(top: spaceXXXXS),
+            child: Center(child: _queueIcon(context, item.state)),
+          ),
+        ),
+        SizedBox(width: spaceXS),
+        Expanded(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.operation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                ),
+              ),
+              SizedBox(width: spaceXS),
+              _queueStatePill(context, item.state),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildQueueCard(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final items = landscape || _queueExpanded ? _queueItems : _queueItems.take(1).toList();
+    final canExpand = !landscape && _queueItems.length > 1;
+    return Material(
+      color: context.colours.secondaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        onTap: canExpand ? () => setState(() => _queueExpanded = !_queueExpanded) : null,
+        child: Padding(
+          padding: EdgeInsets.only(left: spaceSM, right: spaceSM, top: spaceXS, bottom: spaceXS),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: spaceXXXXS),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(context.t.queueLabel.toUpperCase(), style: uiTinyLabelStyle(context))),
+                    if (canExpand) ...[
+                      SizedBox(width: spaceXXXS),
+                      FaIcon(
+                        _queueExpanded ? FontAwesomeIcons.chevronUp : FontAwesomeIcons.chevronDown,
+                        size: textSM,
+                        color: context.colours.secondaryLight,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(height: spaceXXXS),
+              if (_queueItems.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: spaceXXXS),
+                  child: Row(
+                    children: [
+                      FaIcon(FontAwesomeIcons.solidCircleCheck, size: textSM, color: context.colours.secondaryLight),
+                      SizedBox(width: spaceXS),
+                      Expanded(
+                        child: Text(
+                          context.t.queueEmpty,
+                          style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                for (final item in items) _buildQueueRow(context, item),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, Widget editor) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final queueCard = _buildQueueCard(context);
+    if (landscape) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final sideWidth = (constraints.maxWidth * 0.32).clamp(230.0, 320.0);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: sideWidth,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(left: spaceSM, right: spaceXS, top: spaceXS),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      queueCard,
+                      SizedBox(height: spaceSM),
+                    ],
+                  ),
+                ),
+              ),
+              Container(width: 1, color: context.colours.tertiaryDark),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: spaceXS),
+                  child: editor,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.only(left: spaceSM, right: spaceSM),
+          child: queueCard,
+        ),
+        SizedBox(height: spaceSM),
+        Expanded(child: editor),
+      ],
+    );
   }
 
   Widget _navButton(BuildContext context, String label, bool enabled, VoidCallback onPressed) => TextButton(
@@ -358,10 +573,13 @@ class _LogsPageState extends State<LogsPage> {
       ),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: context.colours.primaryLight))
-          : _LogEditor(
-              key: ValueKey(widget.paths.isEmpty ? "empty" : widget.paths[_index]),
-              text: _text,
-              locale: Localizations.localeOf(context).toString(),
+          : _body(
+              context,
+              _LogEditor(
+                key: ValueKey(widget.paths.isEmpty ? "empty" : widget.paths[_index]),
+                text: _text,
+                locale: Localizations.localeOf(context).toString(),
+              ),
             ),
     );
   }
