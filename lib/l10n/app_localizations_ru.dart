@@ -2789,4 +2789,43 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connectionSection => 'Connection';
+
+  @override
+  String get logsTitle => 'Logs';
+
+  @override
+  String get newer => 'Newer';
+
+  @override
+  String get older => 'Older';
+
+  @override
+  String get logFilterShow => 'Show';
+
+  @override
+  String get logLevelErrors => 'Errors';
+
+  @override
+  String get logLevelWarnings => 'Warnings';
+
+  @override
+  String get logLevelInfo => 'Info';
+
+  @override
+  String get logLevelRoutine => 'Routine';
+
+  @override
+  String get logLevelDebug => 'Debug';
+
+  @override
+  String get jumpToError => 'Jump to error';
+
+  @override
+  String get noLogEntries => 'No log entries';
+
+  @override
+  String get noMatchingLogEntries => 'No log entries match the current filters';
+
+  @override
+  String get jumpToNextError => 'Jump to next error';
 }

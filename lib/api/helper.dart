@@ -9,6 +9,7 @@ import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'package:GitSync/ui/page/code_editor.dart';
+import 'package:GitSync/ui/page/logs_page.dart';
 import 'package:GitSync/ui/page/image_viewer.dart';
 import 'package:collection/collection.dart';
 import 'package:cryptography/cryptography.dart';
@@ -146,7 +147,7 @@ Future<void> openLogViewer(BuildContext context, {List<(String, String)>? device
   }
 
   await Navigator.of(context).push(
-    createCodeEditorRoute(
+    createLogsPageRoute(
       logFiles
           .map((logFile) => logFile.path)
           .sorted(
@@ -154,8 +155,6 @@ Future<void> openLogViewer(BuildContext context, {List<(String, String)>? device
                 (int.tryParse(b.split("log_").last.replaceAll(".log", "")) ?? 0) - (int.tryParse(a.split("log_").last.replaceAll(".log", "")) ?? 0),
           )
           .toList(),
-      type: EditorType.LOGS,
-      deviceInfoEntries: deviceInfoEntries,
     ),
   );
 }

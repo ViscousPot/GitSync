@@ -1049,5 +1049,22 @@
 ,
 
     "connectionSection": "Connection"
+,
+
+    "logsTitle": "Logs",
+    "newer": "Newer",
+    "older": "Older",
+    "logFilterShow": "Show",
+    "logLevelErrors": "Errors",
+    "logLevelWarnings": "Warnings",
+    "logLevelInfo": "Info",
+    "logLevelRoutine": "Routine",
+    "logLevelDebug": "Debug",
+    "jumpToError": "Jump to error",
+    "noLogEntries": "No log entries",
+    "noMatchingLogEntries": "No log entries match the current filters"
+,
+
+    "jumpToNextError": "Jump to next error"
 
 }

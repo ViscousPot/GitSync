@@ -139,7 +139,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "de": [
@@ -282,7 +295,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "es": [
@@ -425,7 +451,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "fr": [
@@ -568,7 +607,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "ja": [
@@ -710,7 +762,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "pt": [
@@ -853,7 +918,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "ru": [
@@ -996,7 +1074,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "vi": [
@@ -1104,7 +1195,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "zh": [
@@ -1247,7 +1351,20 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ],
 
   "zh_Hant": [
@@ -1390,6 +1507,19 @@
     "untrackAllConfirm",
     "untrackAllNote",
     "untrackedAllFiles",
-    "connectionSection"
+    "connectionSection",
+    "logsTitle",
+    "newer",
+    "older",
+    "logFilterShow",
+    "logLevelErrors",
+    "logLevelWarnings",
+    "logLevelInfo",
+    "logLevelRoutine",
+    "logLevelDebug",
+    "jumpToError",
+    "noLogEntries",
+    "noMatchingLogEntries",
+    "jumpToNextError"
   ]
 }

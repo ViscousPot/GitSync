@@ -5613,6 +5613,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection'**
   String get connectionSection;
+
+  /// No description provided for @logsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logsTitle;
+
+  /// No description provided for @newer.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer'**
+  String get newer;
+
+  /// No description provided for @older.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get older;
+
+  /// No description provided for @logFilterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get logFilterShow;
+
+  /// No description provided for @logLevelErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get logLevelErrors;
+
+  /// No description provided for @logLevelWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get logLevelWarnings;
+
+  /// No description provided for @logLevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get logLevelInfo;
+
+  /// No description provided for @logLevelRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get logLevelRoutine;
+
+  /// No description provided for @logLevelDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get logLevelDebug;
+
+  /// No description provided for @jumpToError.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to error'**
+  String get jumpToError;
+
+  /// No description provided for @noLogEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries'**
+  String get noLogEntries;
+
+  /// No description provided for @noMatchingLogEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries match the current filters'**
+  String get noMatchingLogEntries;
+
+  /// No description provided for @jumpToNextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to next error'**
+  String get jumpToNextError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
