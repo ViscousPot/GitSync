@@ -1,7 +1,6 @@
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/type/git_provider.dart';
-import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
@@ -21,10 +20,9 @@ import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsMain extends ConsumerStatefulWidget {
-  const SettingsMain({super.key, this.showcaseAuthorDetails = false, this.openGlobalSettings});
+  const SettingsMain({super.key, this.showcaseAuthorDetails = false});
 
   final bool showcaseAuthorDetails;
-  final VoidCallback? openGlobalSettings;
 
   @override
   ConsumerState<SettingsMain> createState() => _SettingsMain();
@@ -419,14 +417,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                                   : null,
                             ),
                           ],
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.moreOptions,
-                      icon: FontAwesomeIcons.ellipsisVertical,
-                      onPressed: () async {
-                        widget.openGlobalSettings?.call();
-                      },
-                    ),
                     SizedBox(height: spaceLG),
                   ]),
                 ],
@@ -445,12 +435,8 @@ Route<String?> createSettingsMainRoute(BuildContext context, Object? args) {
 
   return PageRouteBuilder(
     settings: const RouteSettings(name: settings_main),
-    pageBuilder: (context, animation, secondaryAnimation) => ShowCaseWidget(
-      builder: (context) => SettingsMain(
-        showcaseAuthorDetails: argsMap["showcaseAuthorDetails"] == true,
-        openGlobalSettings: argsMap["openGlobalSettings"] as VoidCallback?,
-      ),
-    ),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        ShowCaseWidget(builder: (context) => SettingsMain(showcaseAuthorDetails: argsMap["showcaseAuthorDetails"] == true)),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       const begin = Offset(0.0, 1.0);
       const end = Offset.zero;
