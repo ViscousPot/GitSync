@@ -1,3 +1,4 @@
+import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
@@ -179,6 +180,151 @@ class _SyncMessageSettingsSheetState extends State<_SyncMessageSettingsSheet> {
         SizedBox(height: spaceMD),
         uiSheetActions(context, enabled: _canSave, onSave: _save),
       ],
+    ),
+  );
+}
+
+Future<(String, String)?> showIgnoreFilesSettingsSheet(BuildContext context, {required String initialGitIgnore, required String initialExclude}) =>
+    showUiSheet<(String, String)>(
+      context,
+      builder: (_) => _IgnoreFilesSettingsSheet(initialGitIgnore: initialGitIgnore, initialExclude: initialExclude),
+    );
+
+class _IgnoreFilesSettingsSheet extends StatefulWidget {
+  const _IgnoreFilesSettingsSheet({required this.initialGitIgnore, required this.initialExclude});
+
+  final String initialGitIgnore;
+  final String initialExclude;
+
+  @override
+  State<_IgnoreFilesSettingsSheet> createState() => _IgnoreFilesSettingsSheetState();
+}
+
+class _IgnoreFilesSettingsSheetState extends State<_IgnoreFilesSettingsSheet> {
+  late final TextEditingController _gitIgnoreController = TextEditingController(text: widget.initialGitIgnore);
+  late final TextEditingController _excludeController = TextEditingController(text: widget.initialExclude);
+
+  @override
+  void dispose() {
+    _gitIgnoreController.dispose();
+    _excludeController.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop((_gitIgnoreController.text, _excludeController.text));
+
+  Future<void> _openEditor(String title, TextEditingController controller) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _IgnoreFileEditorPage(title: title, controller: controller),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Widget _openInEditorButton(BuildContext context, VoidCallback onPressed) => TextButton.icon(
+    onPressed: onPressed,
+    style: ButtonStyle(
+      backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
+      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMax))),
+    ),
+    icon: FaIcon(FontAwesomeIcons.fileCode, size: textSM, color: context.colours.tertiaryInfo),
+    label: Text(
+      context.t.openInEditor.toUpperCase(),
+      style: TextStyle(color: context.colours.tertiaryInfo, fontSize: textXS, fontWeight: FontWeight.w900),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => UiSheetFrame(
+    title: context.t.gitIgnoreExcludeTitle,
+    subtitle: context.t.ignoreFilesSheetSubtitle,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        UiSettingsTextField(
+          controller: _gitIgnoreController,
+          label: context.t.gitIgnore,
+          hint: context.t.gitIgnoreHint,
+          helper: context.t.ignoreAllDevicesDescription,
+          monospace: true,
+          minLines: 4,
+          maxLines: 8,
+          headerAction: _openInEditorButton(context, () => _openEditor(context.t.gitIgnore, _gitIgnoreController)),
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceSM),
+        UiSettingsTextField(
+          controller: _excludeController,
+          label: context.t.gitInfoExclude,
+          hint: context.t.gitInfoExcludeHint,
+          helper: context.t.ignoreThisDeviceDescription,
+          monospace: true,
+          minLines: 4,
+          maxLines: 8,
+          headerAction: _openInEditorButton(context, () => _openEditor(context.t.gitInfoExclude, _excludeController)),
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceMD),
+        uiSheetActions(context, enabled: true, onSave: _save),
+      ],
+    ),
+  );
+}
+
+class _IgnoreFileEditorPage extends StatefulWidget {
+  const _IgnoreFileEditorPage({required this.title, required this.controller});
+
+  final String title;
+  final TextEditingController controller;
+
+  @override
+  State<_IgnoreFileEditorPage> createState() => _IgnoreFileEditorPageState();
+}
+
+class _IgnoreFileEditorPageState extends State<_IgnoreFileEditorPage> {
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.colours.primaryDark,
+    appBar: AppBar(
+      backgroundColor: Colors.transparent,
+      foregroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      leading: IconButton(
+        onPressed: () => Navigator.of(context).pop(),
+        icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
+      ),
+      title: Text(
+        widget.title,
+        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+      ),
+      centerTitle: false,
+    ),
+    body: Padding(
+      padding: EdgeInsets.all(spaceMD),
+      child: Container(
+        padding: EdgeInsets.all(spaceSM),
+        decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+        child: TextField(
+          contextMenuBuilder: globalContextMenuBuilder,
+          controller: widget.controller,
+          maxLines: null,
+          expands: true,
+          textAlignVertical: TextAlignVertical.top,
+          style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontFamily: 'monospace', height: 1.4),
+          cursorColor: context.colours.primaryLight,
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            isCollapsed: true,
+            hintText: context.t.fileContentsHint,
+            hintStyle: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontFamily: 'monospace'),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
     ),
   );
 }

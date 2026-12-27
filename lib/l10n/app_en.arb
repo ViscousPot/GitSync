@@ -1029,5 +1029,22 @@
     "postFooterTitle": "Post footer",
     "postFooterSheetSubtitle": "Appended to issues, comments, and pull requests you create",
     "postFooterHint": "Add text to append…"
+,
+
+    "filesSection": "Files",
+    "gitIgnoreExcludeTitle": ".gitignore & exclude",
+    "noPatterns": "No patterns",
+    "patternCountOne": "%s pattern",
+    "patternCountMany": "%s patterns",
+    "ignoreFilesSheetSubtitle": "Files or folders to ignore for this repository",
+    "ignoreAllDevicesDescription": "Files or folders to ignore on all devices",
+    "ignoreThisDeviceDescription": "Files or folders to ignore on this device",
+    "openInEditor": "Open in editor",
+    "fileContentsHint": "Enter file contents…",
+    "untrackAllDescription": "Stop tracking files, keep them on disk",
+    "untrackAllTitle": "Untrack all files",
+    "untrackAllConfirm": "Stop tracking all files in this repository?",
+    "untrackAllNote": "Files stay on disk, but Git will stop tracking them until you add them again.",
+    "untrackedAllFiles": "Untracked all files"
 
 }

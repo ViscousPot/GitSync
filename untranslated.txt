@@ -123,7 +123,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "de": [
@@ -250,7 +265,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "es": [
@@ -377,7 +407,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "fr": [
@@ -504,7 +549,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "ja": [
@@ -630,7 +690,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "pt": [
@@ -757,7 +832,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "ru": [
@@ -884,7 +974,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "vi": [
@@ -976,7 +1081,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "zh": [
@@ -1103,7 +1223,22 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ],
 
   "zh_Hant": [
@@ -1230,6 +1365,21 @@
     "oauthFeaturesSection",
     "postFooterTitle",
     "postFooterSheetSubtitle",
-    "postFooterHint"
+    "postFooterHint",
+    "filesSection",
+    "gitIgnoreExcludeTitle",
+    "noPatterns",
+    "patternCountOne",
+    "patternCountMany",
+    "ignoreFilesSheetSubtitle",
+    "ignoreAllDevicesDescription",
+    "ignoreThisDeviceDescription",
+    "openInEditor",
+    "fileContentsHint",
+    "untrackAllDescription",
+    "untrackAllTitle",
+    "untrackAllConfirm",
+    "untrackAllNote",
+    "untrackedAllFiles"
   ]
 }

@@ -2,6 +2,8 @@ import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,9 +14,9 @@ import '../../../api/manager/git_manager.dart';
 import '../../../constant/dimens.dart';
 import '../../../constant/strings.dart';
 import '../../../global.dart';
-import '../../../ui/component/item_setting.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/dialog/confirm_untrack_all.dart';
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,23 +30,21 @@ class SettingsMain extends ConsumerStatefulWidget {
   ConsumerState<SettingsMain> createState() => _SettingsMain();
 }
 
-class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObserver, TickerProviderStateMixin {
-  late AnimationController _pulseController;
-  bool _borderVisible = false;
+class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObserver {
   final _controller = ScrollController();
   late final _authorDetailsKey = GlobalKey();
   bool atTop = true;
   bool unstaging = false;
-  bool ignoreChanged = false;
   final _landscapeScrollControllerLeft = ScrollController();
   final _landscapeScrollControllerRight = ScrollController();
   late Future<String?> _commitSigningKeyFuture;
-
-  Future<String> readGitignore = runGitOperation<String>(LogType.ReadGitIgnore, (event) => event?["result"] ?? "");
-  Future<String> readGitInfoExclude = runGitOperation<String>(LogType.ReadGitInfoExclude, (event) => event?["result"] ?? "");
   Future<bool> getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
-
-  static const duration = Duration(seconds: 1);
+  String _gitIgnoreContent = "";
+  String _gitInfoExcludeContent = "";
+  int get _ignorePatternCount => [
+    ..._gitIgnoreContent.split("\n"),
+    ..._gitInfoExcludeContent.split("\n"),
+  ].where((line) => line.trim().isNotEmpty && !line.trim().startsWith("#")).length;
 
   @override
   void initState() {
@@ -67,15 +67,8 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
       }
     });
 
-    _pulseController = AnimationController(duration: duration, vsync: this);
-    _pulseController.stop();
-
-    _pulseController.addListener(() {
-      _borderVisible = _pulseController.value > 0.5;
-      if (mounted) setState(() {});
-    });
-
     _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
+    _loadIgnoreFiles();
 
     if (widget.showcaseAuthorDetails) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -85,31 +78,63 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     }
   }
 
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
+  Future<(String, String)> _readIgnoreFiles() async {
+    if (demo) return ("", "");
+    final gitignore = await runGitOperation<String>(LogType.ReadGitIgnore, (event) => event?["result"] ?? "");
+    final exclude = await runGitOperation<String>(LogType.ReadGitInfoExclude, (event) => event?["result"] ?? "");
+    return (gitignore, exclude);
   }
 
-  void writeGitignore(String gitignoreString) async {
-    if (!ignoreChanged) {
-      ignoreChanged = true;
-      _pulseController.repeat(reverse: true);
-      if (mounted) setState(() {});
-    }
-
-    await runGitOperation(LogType.WriteGitIgnore, (event) => event, {"gitignoreString": gitignoreString});
-    readGitignore = runGitOperation<String>(LogType.ReadGitIgnore, (event) => event?["result"] ?? "");
+  Future<void> _loadIgnoreFiles() async {
+    try {
+      final values = await _readIgnoreFiles();
+      if (!mounted) return;
+      setState(() {
+        _gitIgnoreContent = values.$1;
+        _gitInfoExcludeContent = values.$2;
+      });
+    } catch (_) {}
   }
 
-  void writeGitInfoExclude(String gitInfoExcludeString) async {
-    if (!ignoreChanged) {
-      ignoreChanged = true;
-      _pulseController.repeat(reverse: true);
-      if (mounted) setState(() {});
+  Future<void> _openIgnoreFilesSheet() async {
+    final values = await _readIgnoreFiles();
+    if (!mounted) return;
+    final result = await showIgnoreFilesSettingsSheet(context, initialGitIgnore: values.$1, initialExclude: values.$2);
+    if (result == null || !mounted) return;
+    try {
+      await runGitOperation(LogType.WriteGitIgnore, (event) => event, {"gitignoreString": result.$1});
+      await runGitOperation(LogType.WriteGitInfoExclude, (event) => event, {"gitInfoExcludeString": result.$2});
+      if (!mounted) return;
+      setState(() {
+        _gitIgnoreContent = result.$1;
+        _gitInfoExcludeContent = result.$2;
+      });
+    } catch (e) {
+      final message = e.toString().replaceFirst("Exception: ", "");
+      if (mounted) Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_LONG, gravity: null);
     }
-    await runGitOperation(LogType.WriteGitInfoExclude, (event) => event, {"gitInfoExcludeString": gitInfoExcludeString});
-    readGitInfoExclude = runGitOperation<String>(LogType.ReadGitInfoExclude, (event) => event?["result"] ?? "");
+  }
+
+  Future<void> _confirmUntrackAll() async {
+    final confirmed = await showConfirmUntrackAllDialog(context);
+    if (confirmed != true || !mounted) return;
+    setState(() => unstaging = true);
+    try {
+      await runGitOperation(LogType.UntrackAll, (event) => event);
+      if (!mounted) return;
+      Fluttertoast.showToast(msg: context.t.untrackedAllFiles, toastLength: Toast.LENGTH_SHORT, gravity: null);
+    } catch (e) {
+      final message = e.toString().replaceFirst("Exception: ", "");
+      if (mounted) Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_LONG, gravity: null);
+    } finally {
+      if (mounted) setState(() => unstaging = false);
+    }
+  }
+
+  String _ignorePatternSubtitle(BuildContext context) {
+    final count = _ignorePatternCount;
+    if (count == 0) return context.t.noPatterns;
+    return sprintf(count == 1 ? context.t.patternCountOne : context.t.patternCountMany, ["$count"]);
   }
 
   Future<void> _openAuthorSheet() async {
@@ -418,73 +443,26 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                     ...ref.watch(gitDirPathProvider).valueOrNull == null
                         ? []
                         : [
-                            TextButton(
-                              onPressed: () async {
-                                unstaging = true;
-                                if (mounted) setState(() {});
-                                await runGitOperation(LogType.UntrackAll, (event) => event);
-                                unstaging = false;
-                                ignoreChanged = false;
-                                _pulseController.stop();
-                                if (mounted) setState(() {});
-                              },
-                              style: ButtonStyle(
-                                alignment: Alignment.center,
-                                backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD)),
-                                animationDuration: duration,
-                                shape: WidgetStatePropertyAll(
-                                  RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.all(cornerRadiusMD),
-                                    side: ignoreChanged || unstaging
-                                        ? (_borderVisible
-                                              ? BorderSide(color: context.colours.secondaryLight, width: spaceXXXS)
-                                              : BorderSide(color: context.colours.secondaryLight.withAlpha(150), width: spaceXXXS - 2))
-                                        : BorderSide.none,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    height: textMD,
-                                    width: textMD,
-                                    child: CircularProgressIndicator(color: !unstaging ? Colors.transparent : context.colours.primaryLight),
-                                  ),
-                                  SizedBox(width: spaceSM),
-                                  Padding(
-                                    padding: EdgeInsets.only(left: spaceXS),
-                                    child: Text(
-                                      context.t.untrackAll.toUpperCase(),
-                                      style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
-                                  SizedBox(width: textMD + spaceSM),
-                                ],
-                              ),
+                            UiSectionLabel(context.t.filesSection),
+                            UiSettingsRow(
+                              icon: FontAwesomeIcons.eyeSlash,
+                              title: context.t.gitIgnoreExcludeTitle,
+                              subtitle: _ignorePatternSubtitle(context),
+                              onTap: _openIgnoreFilesSheet,
                             ),
-                            SizedBox(height: spaceMD),
-                            ItemSetting(
-                              setFn: writeGitignore,
-                              getFn: demo ? () async => "" : () => readGitignore,
-                              title: context.t.gitIgnore,
-                              description: context.t.gitIgnoreDescription,
-                              hint: context.t.gitIgnoreHint,
-                              maxLines: -1,
-                              minLines: -1,
-                              isTextArea: true,
-                            ),
-                            SizedBox(height: spaceMD),
-                            ItemSetting(
-                              setFn: writeGitInfoExclude,
-                              getFn: demo ? () async => "" : () => readGitInfoExclude,
-                              title: context.t.gitInfoExclude,
-                              description: context.t.gitInfoExcludeDescription,
-                              hint: context.t.gitInfoExcludeHint,
-                              maxLines: -1,
-                              minLines: -1,
-                              isTextArea: true,
+                            UiSettingsRow(
+                              icon: FontAwesomeIcons.linkSlash,
+                              title: context.t.untrackAll,
+                              subtitle: context.t.untrackAllDescription,
+                              iconColour: context.colours.tertiaryWarning,
+                              onTap: unstaging ? null : _confirmUntrackAll,
+                              trailing: unstaging
+                                  ? SizedBox(
+                                      height: textMD,
+                                      width: textMD,
+                                      child: CircularProgressIndicator(color: context.colours.primaryLight),
+                                    )
+                                  : null,
                             ),
                           ],
                     SizedBox(height: spaceMD),

@@ -2747,4 +2747,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get postFooterHint => 'Add text to append…';
+
+  @override
+  String get filesSection => 'Files';
+
+  @override
+  String get gitIgnoreExcludeTitle => '.gitignore & exclude';
+
+  @override
+  String get noPatterns => 'No patterns';
+
+  @override
+  String get patternCountOne => '%s pattern';
+
+  @override
+  String get patternCountMany => '%s patterns';
+
+  @override
+  String get ignoreFilesSheetSubtitle => 'Files or folders to ignore for this repository';
+
+  @override
+  String get ignoreAllDevicesDescription => 'Files or folders to ignore on all devices';
+
+  @override
+  String get ignoreThisDeviceDescription => 'Files or folders to ignore on this device';
+
+  @override
+  String get openInEditor => 'Open in editor';
+
+  @override
+  String get fileContentsHint => 'Enter file contents…';
+
+  @override
+  String get untrackAllDescription => 'Stop tracking files, keep them on disk';
+
+  @override
+  String get untrackAllTitle => 'Untrack all files';
+
+  @override
+  String get untrackAllConfirm => 'Stop tracking all files in this repository?';
+
+  @override
+  String get untrackAllNote => 'Files stay on disk, but Git will stop tracking them until you add them again.';
+
+  @override
+  String get untrackedAllFiles => 'Untracked all files';
 }

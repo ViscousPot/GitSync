@@ -5517,6 +5517,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add text to append…'**
   String get postFooterHint;
+
+  /// No description provided for @filesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get filesSection;
+
+  /// No description provided for @gitIgnoreExcludeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.gitignore & exclude'**
+  String get gitIgnoreExcludeTitle;
+
+  /// No description provided for @noPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'No patterns'**
+  String get noPatterns;
+
+  /// No description provided for @patternCountOne.
+  ///
+  /// In en, this message translates to:
+  /// **'%s pattern'**
+  String get patternCountOne;
+
+  /// No description provided for @patternCountMany.
+  ///
+  /// In en, this message translates to:
+  /// **'%s patterns'**
+  String get patternCountMany;
+
+  /// No description provided for @ignoreFilesSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files or folders to ignore for this repository'**
+  String get ignoreFilesSheetSubtitle;
+
+  /// No description provided for @ignoreAllDevicesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Files or folders to ignore on all devices'**
+  String get ignoreAllDevicesDescription;
+
+  /// No description provided for @ignoreThisDeviceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Files or folders to ignore on this device'**
+  String get ignoreThisDeviceDescription;
+
+  /// No description provided for @openInEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in editor'**
+  String get openInEditor;
+
+  /// No description provided for @fileContentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter file contents…'**
+  String get fileContentsHint;
+
+  /// No description provided for @untrackAllDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop tracking files, keep them on disk'**
+  String get untrackAllDescription;
+
+  /// No description provided for @untrackAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Untrack all files'**
+  String get untrackAllTitle;
+
+  /// No description provided for @untrackAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop tracking all files in this repository?'**
+  String get untrackAllConfirm;
+
+  /// No description provided for @untrackAllNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on disk, but Git will stop tracking them until you add them again.'**
+  String get untrackAllNote;
+
+  /// No description provided for @untrackedAllFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Untracked all files'**
+  String get untrackedAllFiles;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

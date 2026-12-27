@@ -149,6 +149,7 @@ class UiSettingsTextField extends StatefulWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.autofocus = false,
+    this.headerAction,
     this.onChanged,
   });
 
@@ -162,6 +163,7 @@ class UiSettingsTextField extends StatefulWidget {
   final int maxLines;
   final bool enabled;
   final bool autofocus;
+  final Widget? headerAction;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -190,9 +192,16 @@ class _UiSettingsTextFieldState extends State<UiSettingsTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.label.toUpperCase(),
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.label.toUpperCase(),
+                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (widget.headerAction != null) widget.headerAction!,
+          ],
         ),
         if (widget.helper != null) ...[
           SizedBox(height: spaceXXXXS),
