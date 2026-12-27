@@ -1065,12 +1065,21 @@
     "noMatchingLogEntries": "No log entries match the current filters"
 ,
 
-    "jumpToNextError": "Jump to next error",
-
     "queueLabel": "Queue",
     "queueRunning": "Running",
-    "queueQueued": "Queued",
+    "queueQueued": "Queued"
+,
+
+    "thisDevice": "This device",
+    "copyDeviceInfo": "Copy device info",
+    "deviceInfoCopied": "Device info copied",
+    "manualOnly": "Manual only",
+    "scheduledEvery": "Every %s"
+,
 
     "queueEmpty": "Queue empty"
+,
+
+    "jumpToNextError": "Jump to next error"
 
 }

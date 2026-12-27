@@ -152,11 +152,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "de": [
@@ -312,11 +317,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "es": [
@@ -472,11 +482,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "fr": [
@@ -632,11 +647,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "ja": [
@@ -791,11 +811,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "pt": [
@@ -951,11 +976,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "ru": [
@@ -1111,11 +1141,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "vi": [
@@ -1236,11 +1271,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "zh": [
@@ -1396,11 +1436,16 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ],
 
   "zh_Hant": [
@@ -1556,10 +1601,15 @@
     "jumpToError",
     "noLogEntries",
     "noMatchingLogEntries",
-    "jumpToNextError",
     "queueLabel",
     "queueRunning",
     "queueQueued",
-    "queueEmpty"
+    "thisDevice",
+    "copyDeviceInfo",
+    "deviceInfoCopied",
+    "manualOnly",
+    "scheduledEvery",
+    "queueEmpty",
+    "jumpToNextError"
   ]
 }

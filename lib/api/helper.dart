@@ -146,6 +146,15 @@ Future<void> openLogViewer(BuildContext context, {List<(String, String)>? device
     return;
   }
 
+  var entries = deviceInfoEntries;
+  if (entries == null) {
+    try {
+      entries = await Logger.generateDeviceInfoEntries();
+    } catch (_) {
+      entries = const <(String, String)>[];
+    }
+  }
+
   await Navigator.of(context).push(
     createLogsPageRoute(
       logFiles
@@ -155,6 +164,7 @@ Future<void> openLogViewer(BuildContext context, {List<(String, String)>? device
                 (int.tryParse(b.split("log_").last.replaceAll(".log", "")) ?? 0) - (int.tryParse(a.split("log_").last.replaceAll(".log", "")) ?? 0),
           )
           .toList(),
+      deviceInfoEntries: entries,
     ),
   );
 }

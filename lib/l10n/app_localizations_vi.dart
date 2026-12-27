@@ -2830,9 +2830,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noMatchingLogEntries => 'No log entries match the current filters';
 
   @override
-  String get jumpToNextError => 'Jump to next error';
-
-  @override
   String get queueLabel => 'Queue';
 
   @override
@@ -2842,5 +2839,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get queueQueued => 'Queued';
 
   @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get copyDeviceInfo => 'Copy device info';
+
+  @override
+  String get deviceInfoCopied => 'Device info copied';
+
+  @override
+  String get manualOnly => 'Manual only';
+
+  @override
+  String get scheduledEvery => 'Every %s';
+
+  @override
   String get queueEmpty => 'Queue empty';
+
+  @override
+  String get jumpToNextError => 'Jump to next error';
 }

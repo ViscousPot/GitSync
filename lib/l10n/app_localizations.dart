@@ -5686,12 +5686,6 @@ abstract class AppLocalizations {
   /// **'No log entries match the current filters'**
   String get noMatchingLogEntries;
 
-  /// No description provided for @jumpToNextError.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to next error'**
-  String get jumpToNextError;
-
   /// No description provided for @queueLabel.
   ///
   /// In en, this message translates to:
@@ -5710,11 +5704,47 @@ abstract class AppLocalizations {
   /// **'Queued'**
   String get queueQueued;
 
+  /// No description provided for @thisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get thisDevice;
+
+  /// No description provided for @copyDeviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy device info'**
+  String get copyDeviceInfo;
+
+  /// No description provided for @deviceInfoCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Device info copied'**
+  String get deviceInfoCopied;
+
+  /// No description provided for @manualOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual only'**
+  String get manualOnly;
+
+  /// No description provided for @scheduledEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every %s'**
+  String get scheduledEvery;
+
   /// No description provided for @queueEmpty.
   ///
   /// In en, this message translates to:
   /// **'Queue empty'**
   String get queueEmpty;
+
+  /// No description provided for @jumpToNextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to next error'**
+  String get jumpToNextError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
