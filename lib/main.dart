@@ -893,9 +893,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   );
 
   Future<void> _openSettingsMain({bool showcaseAuthorDetails = false}) async {
-    await _homeNavigatorKey.currentState?.push<String?>(
-      createSettingsMainRoute(_homeNavigatorKey.currentContext!, {"showcaseAuthorDetails": showcaseAuthorDetails}),
-    );
+    await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<String?>(createSettingsMainRoute(context, {"showcaseAuthorDetails": showcaseAuthorDetails}));
     reloadAll();
   }
 

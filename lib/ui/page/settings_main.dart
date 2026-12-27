@@ -5,7 +5,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:showcaseview/showcaseview.dart';
 import '../../../api/helper.dart';
@@ -28,13 +27,9 @@ class SettingsMain extends ConsumerStatefulWidget {
   ConsumerState<SettingsMain> createState() => _SettingsMain();
 }
 
-class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObserver {
-  final _controller = ScrollController();
+class _SettingsMain extends ConsumerState<SettingsMain> {
   late final _authorDetailsKey = GlobalKey();
-  bool atTop = true;
   bool unstaging = false;
-  final _landscapeScrollControllerLeft = ScrollController();
-  final _landscapeScrollControllerRight = ScrollController();
   late Future<String?> _commitSigningKeyFuture;
   Future<bool> getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
   String _gitIgnoreContent = "";
@@ -47,24 +42,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() {
-      atTop = _controller.offset <= 0;
-      if (mounted) setState(() {});
-    });
-
-    _landscapeScrollControllerLeft.addListener(() {
-      if (_landscapeScrollControllerLeft.offset != _landscapeScrollControllerRight.offset &&
-          _landscapeScrollControllerLeft.offset <= _landscapeScrollControllerRight.position.maxScrollExtent) {
-        _landscapeScrollControllerRight.jumpTo(_landscapeScrollControllerLeft.offset);
-      }
-    });
-    _landscapeScrollControllerRight.addListener(() {
-      if (_landscapeScrollControllerLeft.offset != _landscapeScrollControllerRight.offset &&
-          _landscapeScrollControllerRight.offset <= _landscapeScrollControllerLeft.position.maxScrollExtent) {
-        _landscapeScrollControllerLeft.jumpTo(_landscapeScrollControllerRight.offset);
-      }
-    });
-
     _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
     _loadIgnoreFiles();
 
@@ -271,159 +248,68 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.transparent,
+        backgroundColor: context.colours.primaryDark,
         surfaceTintColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: context.colours.secondaryDark,
-          systemNavigationBarColor: context.colours.secondaryDark,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
         leading: getBackButton(context, () => Navigator.of(context).canPop() ? Navigator.pop(context) : null),
-        centerTitle: true,
         title: Text(
-          context.t.settings.toUpperCase(),
-          style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+          context.t.settings,
+          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
         ),
+        centerTitle: true,
       ),
-      body: BetterOrientationBuilder(
-        builder: (context, orientation) => ShaderMask(
-          shaderCallback: (Rect rect) {
-            return LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [atTop ? Colors.transparent : Colors.black, Colors.transparent, Colors.transparent, Colors.transparent],
-              stops: [0.0, 0.1, 0.9, 1.0],
-            ).createShader(rect);
-          },
-          blendMode: BlendMode.dstOut,
-          child: SingleChildScrollView(
-            key: Key('settings'),
-            scrollDirection: orientation == Orientation.portrait ? Axis.vertical : Axis.horizontal,
-            controller: _controller,
-            child: Container(
-              width: orientation == Orientation.portrait
-                  ? null
-                  : MediaQuery.of(context).size.width -
-                        (MediaQuery.of(context).systemGestureInsets.right == 48 || MediaQuery.of(context).systemGestureInsets.left == 48
-                            ? MediaQuery.of(context).systemGestureInsets.right + MediaQuery.of(context).systemGestureInsets.left
-                            : 0),
-              padding: EdgeInsets.only(left: spaceMD + spaceSM, right: spaceMD + spaceSM),
-              child: Flex(
-                direction: orientation == Orientation.portrait ? Axis.vertical : Axis.horizontal,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: <Widget>[
-                  (orientation == Orientation.portrait
-                      ? (List<Widget> children) =>
-                            Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.start, children: children)
-                      : (List<Widget> children) => Expanded(
-                          child: ShaderMask(
-                            shaderCallback: (Rect rect) {
-                              return LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Colors.transparent, Colors.transparent, Colors.transparent, Colors.black],
-                                stops: [0, 0.05, 0.95, 1.0],
-                              ).createShader(rect);
-                            },
-                            blendMode: BlendMode.dstOut,
-                            child: SingleChildScrollView(
-                              controller: _landscapeScrollControllerLeft,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: children,
-                              ),
-                            ),
-                          ),
-                        ))([
-                    SizedBox(height: spaceXXS),
-                    SyncClientModeToggle(),
-                    if (gitDirPath != null) ...[
-                      UiSectionLabel(context.t.connectionSection),
-                      FutureBuilder(
-                        future: getDisableSsl,
-                        builder: (context, snapshot) {
-                          final disabled = snapshot.data ?? false;
-                          return UiSettingsRow(
-                            icon: FontAwesomeIcons.lock,
-                            title: context.t.disableSsl,
-                            subtitle: context.t.disableSslDescription,
-                            iconColour: disabled ? context.colours.tertiaryWarning : null,
-                            onTap: () => _setDisableSsl(!disabled),
-                            trailing: UiSettingsSwitch(value: disabled, onChanged: _setDisableSsl),
-                          );
-                        },
-                      ),
-                    ],
-                    UiSectionLabel(context.t.commitSectionTitle),
-                    _authorRow(context, authorName, authorEmail),
-                    _syncMessageRow(context, syncMessage),
-                    _commitSigningRow(context),
-                    if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
-                    if (orientation == Orientation.landscape) SizedBox(height: spaceLG),
-                  ]),
-
-                  if (orientation == Orientation.landscape) SizedBox(width: spaceLG),
-
-                  (orientation == Orientation.portrait
-                      ? (List<Widget> children) =>
-                            Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.start, children: children)
-                      : (List<Widget> children) => Expanded(
-                          child: ShaderMask(
-                            shaderCallback: (Rect rect) {
-                              return LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Colors.transparent, Colors.transparent, Colors.transparent, Colors.black],
-                                stops: [0, 0.05, 0.95, 1.0],
-                              ).createShader(rect);
-                            },
-                            blendMode: BlendMode.dstOut,
-                            child: SingleChildScrollView(
-                              controller: _landscapeScrollControllerRight,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: children,
-                              ),
-                            ),
-                          ),
-                        ))([
-                    ...ref.watch(gitDirPathProvider).valueOrNull == null
-                        ? []
-                        : [
-                            UiSectionLabel(context.t.filesSection),
-                            UiSettingsRow(
-                              icon: FontAwesomeIcons.eyeSlash,
-                              title: context.t.gitIgnoreExcludeTitle,
-                              subtitle: _ignorePatternSubtitle(context),
-                              onTap: _openIgnoreFilesSheet,
-                            ),
-                            UiSettingsRow(
-                              icon: FontAwesomeIcons.linkSlash,
-                              title: context.t.untrackAll,
-                              subtitle: context.t.untrackAllDescription,
-                              iconColour: context.colours.tertiaryWarning,
-                              onTap: unstaging ? null : _confirmUntrackAll,
-                              trailing: unstaging
-                                  ? SizedBox(
-                                      height: textMD,
-                                      width: textMD,
-                                      child: CircularProgressIndicator(color: context.colours.primaryLight),
-                                    )
-                                  : null,
-                            ),
-                          ],
-                    SizedBox(height: spaceLG),
-                  ]),
-                ],
-              ),
+      body: ListView(
+        key: Key('settings'),
+        padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceXL),
+        children: [
+          SizedBox(height: spaceMD),
+          SyncClientModeToggle(),
+          if (gitDirPath != null) ...[
+            UiSectionLabel(context.t.connectionSection),
+            FutureBuilder(
+              future: getDisableSsl,
+              builder: (context, snapshot) {
+                final disabled = snapshot.data ?? false;
+                return UiSettingsRow(
+                  icon: FontAwesomeIcons.lock,
+                  title: context.t.disableSsl,
+                  subtitle: context.t.disableSslDescription,
+                  iconColour: disabled ? context.colours.tertiaryWarning : null,
+                  onTap: () => _setDisableSsl(!disabled),
+                  trailing: UiSettingsSwitch(value: disabled, onChanged: _setDisableSsl),
+                );
+              },
             ),
-          ),
-        ),
+          ],
+          UiSectionLabel(context.t.commitSectionTitle),
+          _authorRow(context, authorName, authorEmail),
+          _syncMessageRow(context, syncMessage),
+          _commitSigningRow(context),
+          if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
+          if (gitDirPath != null) ...[
+            UiSectionLabel(context.t.filesSection),
+            UiSettingsRow(
+              icon: FontAwesomeIcons.eyeSlash,
+              title: context.t.gitIgnoreExcludeTitle,
+              subtitle: _ignorePatternSubtitle(context),
+              onTap: _openIgnoreFilesSheet,
+            ),
+            UiSettingsRow(
+              icon: FontAwesomeIcons.linkSlash,
+              title: context.t.untrackAll,
+              subtitle: context.t.untrackAllDescription,
+              iconColour: context.colours.tertiaryWarning,
+              onTap: unstaging ? null : _confirmUntrackAll,
+              trailing: unstaging
+                  ? SizedBox(
+                      height: textMD,
+                      width: textMD,
+                      child: CircularProgressIndicator(color: context.colours.primaryLight),
+                    )
+                  : null,
+            ),
+          ],
+          SizedBox(height: spaceXL),
+        ],
       ),
     );
   }
@@ -433,12 +319,12 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
 Route<String?> createSettingsMainRoute(BuildContext context, Object? args) {
   final argsMap = (args as Map).cast<String, dynamic>();
 
-  return PageRouteBuilder(
+  return PageRouteBuilder<String?>(
     settings: const RouteSettings(name: settings_main),
     pageBuilder: (context, animation, secondaryAnimation) =>
         ShowCaseWidget(builder: (context) => SettingsMain(showcaseAuthorDetails: argsMap["showcaseAuthorDetails"] == true)),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      const begin = Offset(0.0, 1.0);
+      const begin = Offset(1.0, 0.0);
       const end = Offset.zero;
       const curve = Curves.ease;
 
