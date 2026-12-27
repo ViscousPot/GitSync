@@ -276,6 +276,8 @@ class LogsPage extends StatefulWidget {
 
 class _LogsPageState extends State<LogsPage> {
   int _index = 0;
+  int _requestedIndex = 0;
+  int _requestVersion = 0;
   bool _loading = true;
   String _text = "";
   List<_LogQueueItem> _queueItems = const [];
@@ -286,7 +288,7 @@ class _LogsPageState extends State<LogsPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(_index);
     _loadQueue();
     _queueTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => _loadQueue());
   }
@@ -330,30 +332,27 @@ class _LogsPageState extends State<LogsPage> {
     });
   }
 
-  Future<void> _load() async {
-    final index = _index;
+  Future<void> _load(int index) async {
+    final requestVersion = ++_requestVersion;
     var content = "";
     if (widget.paths.isNotEmpty && index >= 0 && index < widget.paths.length) {
       try {
         content = await File(widget.paths[index]).readAsString();
       } catch (_) {}
     }
-    if (!mounted || index != _index) return;
+    if (!mounted || requestVersion != _requestVersion) return;
     setState(() {
+      _index = index;
       _text = content;
       _loading = false;
     });
   }
 
   void _go(int delta) {
-    final next = _index + delta;
+    final next = _requestedIndex + delta;
     if (next < 0 || next >= widget.paths.length) return;
-    setState(() {
-      _index = next;
-      _loading = true;
-      _text = "";
-    });
-    _load();
+    setState(() => _requestedIndex = next);
+    _load(next);
   }
 
   Widget _queueStatePill(BuildContext context, _LogQueueState state) {
@@ -703,8 +702,8 @@ class _LogsPageState extends State<LogsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final newerEnabled = _index > 0;
-    final olderEnabled = _index < widget.paths.length - 1;
+    final newerEnabled = _requestedIndex > 0;
+    final olderEnabled = _requestedIndex < widget.paths.length - 1;
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
