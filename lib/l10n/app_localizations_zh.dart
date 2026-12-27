@@ -2766,6 +2766,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get untrackedAllFiles => 'Untracked all files';
+
+  @override
+  String get connectionSection => 'Connection';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

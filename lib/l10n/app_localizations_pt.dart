@@ -2792,4 +2792,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get untrackedAllFiles => 'Untracked all files';
+
+  @override
+  String get connectionSection => 'Connection';
 }

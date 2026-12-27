@@ -138,7 +138,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "de": [
@@ -280,7 +281,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "es": [
@@ -422,7 +424,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "fr": [
@@ -564,7 +567,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "ja": [
@@ -705,7 +709,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "pt": [
@@ -847,7 +852,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "ru": [
@@ -989,7 +995,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "vi": [
@@ -1096,7 +1103,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "zh": [
@@ -1238,7 +1246,8 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ],
 
   "zh_Hant": [
@@ -1380,6 +1389,7 @@
     "untrackAllTitle",
     "untrackAllConfirm",
     "untrackAllNote",
-    "untrackedAllFiles"
+    "untrackedAllFiles",
+    "connectionSection"
   ]
 }

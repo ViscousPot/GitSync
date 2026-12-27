@@ -200,6 +200,12 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     if (mounted) setState(() {});
   }
 
+  Future<void> _setDisableSsl(bool disable) async {
+    await runGitOperation(LogType.SetDisableSsl, (event) => event, {"disable": disable});
+    getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
+    if (mounted) setState(() {});
+  }
+
   Widget _authorRow(BuildContext context, String name, String email) {
     final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
     return Showcase(
@@ -338,72 +344,20 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                     SizedBox(height: spaceXXS),
                     SyncClientModeToggle(),
                     if (gitDirPath != null) ...[
-                      SizedBox(height: spaceSM),
+                      UiSectionLabel(context.t.connectionSection),
                       FutureBuilder(
                         future: getDisableSsl,
-                        builder: (context, snapshot) => TextButton.icon(
-                          onPressed: () async {
-                            await runGitOperation(LogType.SetDisableSsl, (event) => event, {"disable": !(snapshot.data ?? false)});
-                            getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
-                            if (mounted) setState(() {});
-                          },
-                          style: ButtonStyle(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)))),
-                          label: SizedBox(
-                            width: double.infinity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.t.disableSsl.toUpperCase(),
-                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  context.t.disableSslDescription,
-                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                          ),
-                          iconAlignment: IconAlignment.end,
-                          icon: FaIcon(
-                            snapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                            color: context.colours.primaryPositive,
-                            size: textLG,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: spaceSM),
-                      FutureBuilder(
-                        future: uiSettingsManager.getBool(StorageKey.setman_optimisedSyncExperimental),
-                        builder: (context, optimisedSyncSnapshot) => TextButton.icon(
-                          onPressed: () async {
-                            await uiSettingsManager.setBool(StorageKey.setman_optimisedSyncExperimental, !(optimisedSyncSnapshot.data ?? false));
-                            if (mounted) setState(() {});
-                          },
-                          style: ButtonStyle(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)))),
-                          label: SizedBox(
-                            width: double.infinity,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "${context.t.optimisedSync.toUpperCase()} (${context.t.experimental.toLowerCase()})".toUpperCase(),
-                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  context.t.optimisedSyncDescription,
-                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                          ),
-                          iconAlignment: IconAlignment.end,
-                          icon: FaIcon(
-                            optimisedSyncSnapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                            color: context.colours.primaryPositive,
-                            size: textLG,
-                          ),
-                        ),
+                        builder: (context, snapshot) {
+                          final disabled = snapshot.data ?? false;
+                          return UiSettingsRow(
+                            icon: FontAwesomeIcons.lock,
+                            title: context.t.disableSsl,
+                            subtitle: context.t.disableSslDescription,
+                            iconColour: disabled ? context.colours.tertiaryWarning : null,
+                            onTap: () => _setDisableSsl(!disabled),
+                            trailing: UiSettingsSwitch(value: disabled, onChanged: _setDisableSsl),
+                          );
+                        },
                       ),
                     ],
                     UiSectionLabel(context.t.commitSectionTitle),

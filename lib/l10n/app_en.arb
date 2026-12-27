@@ -1046,5 +1046,8 @@
     "untrackAllConfirm": "Stop tracking all files in this repository?",
     "untrackAllNote": "Files stay on disk, but Git will stop tracking them until you add them again.",
     "untrackedAllFiles": "Untracked all files"
+,
+
+    "connectionSection": "Connection"
 
 }

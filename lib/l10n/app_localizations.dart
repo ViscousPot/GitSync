@@ -5607,6 +5607,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untracked all files'**
   String get untrackedAllFiles;
+
+  /// No description provided for @connectionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get connectionSection;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
