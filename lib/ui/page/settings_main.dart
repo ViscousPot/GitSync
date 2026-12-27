@@ -166,6 +166,15 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     });
   }
 
+  Future<void> _openPostFooterSheet() async {
+    final current = await ref.read(postFooterProvider.future).catchError((_) => "");
+    if (!mounted) return;
+    final result = await showPostFooterSettingsSheet(context, initial: current);
+    if (result == null || !mounted) return;
+    await ref.read(postFooterProvider.notifier).set(result);
+    if (mounted) setState(() {});
+  }
+
   Widget _authorRow(BuildContext context, String name, String email) {
     final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
     return Showcase(
@@ -210,11 +219,26 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
     },
   );
 
+  Widget _postFooterRow(BuildContext context, String postFooter) {
+    final status = postFooter == defaultPostFooter ? null : (postFooter.trim().isEmpty ? context.t.statusOff : context.t.custom);
+    return UiSettingsRow(
+      icon: FontAwesomeIcons.solidComment,
+      title: context.t.postFooterTitle,
+      subtitle: context.t.postFooterSheetSubtitle,
+      status: status,
+      onTap: _openPostFooterSheet,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authorName = ref.watch(authorNameProvider).valueOrNull ?? "";
     final authorEmail = ref.watch(authorEmailProvider).valueOrNull ?? "";
     final syncMessage = ref.watch(syncMessageProvider).valueOrNull ?? "";
+    final gitDirPath = ref.watch(gitDirPathProvider).valueOrNull;
+    final provider = ref.watch(gitProviderProvider).valueOrNull;
+    final isOAuth = provider?.isOAuthProvider ?? false;
+    final postFooter = ref.watch(postFooterProvider).valueOrNull ?? "";
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
@@ -288,24 +312,84 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                         ))([
                     SizedBox(height: spaceXXS),
                     SyncClientModeToggle(),
+                    if (gitDirPath != null) ...[
+                      SizedBox(height: spaceSM),
+                      FutureBuilder(
+                        future: getDisableSsl,
+                        builder: (context, snapshot) => TextButton.icon(
+                          onPressed: () async {
+                            await runGitOperation(LogType.SetDisableSsl, (event) => event, {"disable": !(snapshot.data ?? false)});
+                            getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
+                            if (mounted) setState(() {});
+                          },
+                          style: ButtonStyle(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)))),
+                          label: SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.t.disableSsl.toUpperCase(),
+                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  context.t.disableSslDescription,
+                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                          ),
+                          iconAlignment: IconAlignment.end,
+                          icon: FaIcon(
+                            snapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
+                            color: context.colours.primaryPositive,
+                            size: textLG,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: spaceSM),
+                      FutureBuilder(
+                        future: uiSettingsManager.getBool(StorageKey.setman_optimisedSyncExperimental),
+                        builder: (context, optimisedSyncSnapshot) => TextButton.icon(
+                          onPressed: () async {
+                            await uiSettingsManager.setBool(StorageKey.setman_optimisedSyncExperimental, !(optimisedSyncSnapshot.data ?? false));
+                            if (mounted) setState(() {});
+                          },
+                          style: ButtonStyle(shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)))),
+                          label: SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "${context.t.optimisedSync.toUpperCase()} (${context.t.experimental.toLowerCase()})".toUpperCase(),
+                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  context.t.optimisedSyncDescription,
+                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                          ),
+                          iconAlignment: IconAlignment.end,
+                          icon: FaIcon(
+                            optimisedSyncSnapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
+                            color: context.colours.primaryPositive,
+                            size: textLG,
+                          ),
+                        ),
+                      ),
+                    ],
                     UiSectionLabel(context.t.commitSectionTitle),
                     _authorRow(context, authorName, authorEmail),
                     _syncMessageRow(context, syncMessage),
                     _commitSigningRow(context),
+                    if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
                     if (orientation == Orientation.landscape) SizedBox(height: spaceLG),
-                    SizedBox(height: spaceMD),
-                    ItemSetting(
-                      setFn: (value) => ref.read(postFooterProvider.notifier).set(value),
-                      getFn: () => ref.read(postFooterProvider.future).catchError((_) => ""),
-                      title: context.t.postFooterLabel,
-                      description: context.t.postFooterDescription,
-                      hint: defaultPostFooter,
-                      maxLines: null,
-                      minLines: null,
-                    ),
                   ]),
 
-                  SizedBox(height: spaceLG, width: spaceLG),
+                  if (orientation == Orientation.landscape) SizedBox(width: spaceLG),
 
                   (orientation == Orientation.portrait
                       ? (List<Widget> children) =>
@@ -401,80 +485,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> with WidgetsBindingObser
                               maxLines: -1,
                               minLines: -1,
                               isTextArea: true,
-                            ),
-                            SizedBox(height: spaceSM),
-                            FutureBuilder(
-                              future: getDisableSsl,
-                              builder: (context, snapshot) => TextButton.icon(
-                                onPressed: () async {
-                                  await runGitOperation(LogType.SetDisableSsl, (event) => event, {"disable": !(snapshot.data ?? false)});
-                                  getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
-                                  if (mounted) setState(() {});
-                                },
-                                style: ButtonStyle(
-                                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                                ),
-                                label: SizedBox(
-                                  width: double.infinity,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.t.disableSsl.toUpperCase(),
-                                        style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        context.t.disableSslDescription,
-                                        style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                iconAlignment: IconAlignment.end,
-                                icon: FaIcon(
-                                  snapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                                  color: context.colours.primaryPositive,
-                                  size: textLG,
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: spaceSM),
-                            FutureBuilder(
-                              future: uiSettingsManager.getBool(StorageKey.setman_optimisedSyncExperimental),
-                              builder: (context, optimisedSyncSnapshot) => TextButton.icon(
-                                onPressed: () async {
-                                  await uiSettingsManager.setBool(
-                                    StorageKey.setman_optimisedSyncExperimental,
-                                    !(optimisedSyncSnapshot.data ?? false),
-                                  );
-                                  if (mounted) setState(() {});
-                                },
-                                style: ButtonStyle(
-                                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                                ),
-                                label: SizedBox(
-                                  width: double.infinity,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "${context.t.optimisedSync.toUpperCase()} (${context.t.experimental.toLowerCase()})".toUpperCase(),
-                                        style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        context.t.optimisedSyncDescription,
-                                        style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                iconAlignment: IconAlignment.end,
-                                icon: FaIcon(
-                                  optimisedSyncSnapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                                  color: context.colours.primaryPositive,
-                                  size: textLG,
-                                ),
-                              ),
                             ),
                           ],
                     SizedBox(height: spaceMD),

@@ -119,7 +119,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "de": [
@@ -242,7 +246,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "es": [
@@ -365,7 +373,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "fr": [
@@ -488,7 +500,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "ja": [
@@ -610,7 +626,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "pt": [
@@ -733,7 +753,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "ru": [
@@ -856,7 +880,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "vi": [
@@ -944,7 +972,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "zh": [
@@ -1067,7 +1099,11 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ],
 
   "zh_Hant": [
@@ -1190,6 +1226,10 @@
     "generateKeyDescription",
     "generateKeyPassphraseHint",
     "authKeyToggleSubtitle",
-    "commitSigningKeyTypes"
+    "commitSigningKeyTypes",
+    "oauthFeaturesSection",
+    "postFooterTitle",
+    "postFooterSheetSubtitle",
+    "postFooterHint"
   ]
 }

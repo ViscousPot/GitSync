@@ -183,6 +183,51 @@ class _SyncMessageSettingsSheetState extends State<_SyncMessageSettingsSheet> {
   );
 }
 
+Future<String?> showPostFooterSettingsSheet(BuildContext context, {required String initial}) =>
+    showUiSheet<String>(context, builder: (_) => _PostFooterSettingsSheet(initial: initial));
+
+class _PostFooterSettingsSheet extends StatefulWidget {
+  const _PostFooterSettingsSheet({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_PostFooterSettingsSheet> createState() => _PostFooterSettingsSheetState();
+}
+
+class _PostFooterSettingsSheetState extends State<_PostFooterSettingsSheet> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.of(context).pop(_controller.text);
+
+  @override
+  Widget build(BuildContext context) => UiSheetFrame(
+    title: context.t.postFooterTitle,
+    subtitle: context.t.postFooterSheetSubtitle,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        UiSettingsTextField(
+          controller: _controller,
+          label: context.t.postFooterLabel,
+          hint: context.t.postFooterHint,
+          minLines: 4,
+          maxLines: 8,
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceMD),
+        uiSheetActions(context, enabled: true, onSave: _save),
+      ],
+    ),
+  );
+}
+
 Future<void> showCommitSigningSheet(BuildContext context, {required VoidCallback onChanged}) =>
     showUiSheet<void>(context, builder: (_) => CommitSigningSheet(onChanged: onChanged));
 

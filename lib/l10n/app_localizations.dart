@@ -5493,6 +5493,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.'**
   String get commitSigningKeyTypes;
+
+  /// No description provided for @oauthFeaturesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth features'**
+  String get oauthFeaturesSection;
+
+  /// No description provided for @postFooterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post footer'**
+  String get postFooterTitle;
+
+  /// No description provided for @postFooterSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appended to issues, comments, and pull requests you create'**
+  String get postFooterSheetSubtitle;
+
+  /// No description provided for @postFooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text to append…'**
+  String get postFooterHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

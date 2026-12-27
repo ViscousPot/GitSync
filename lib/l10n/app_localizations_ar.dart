@@ -2710,4 +2710,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commitSigningKeyTypes => 'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.';
+
+  @override
+  String get oauthFeaturesSection => 'OAuth features';
+
+  @override
+  String get postFooterTitle => 'Post footer';
+
+  @override
+  String get postFooterSheetSubtitle => 'Appended to issues, comments, and pull requests you create';
+
+  @override
+  String get postFooterHint => 'Add text to append…';
 }

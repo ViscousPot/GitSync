@@ -1023,5 +1023,11 @@
     "generateKeyPassphraseHint": "Leave empty for no passphrase",
     "authKeyToggleSubtitle": "Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)",
     "commitSigningKeyTypes": "OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys."
+,
+
+    "oauthFeaturesSection": "OAuth features",
+    "postFooterTitle": "Post footer",
+    "postFooterSheetSubtitle": "Appended to issues, comments, and pull requests you create",
+    "postFooterHint": "Add text to append…"
 
 }
