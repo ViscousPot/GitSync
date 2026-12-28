@@ -2101,6 +2101,187 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorCopied => 'Copied';
 
   @override
+  String get errorOpSyncTitle => 'Couldn\'t sync';
+
+  @override
+  String get errorOpSyncVerb => 'syncing';
+
+  @override
+  String get errorOpPushTitle => 'Couldn\'t push changes';
+
+  @override
+  String get errorOpPushVerb => 'pushing';
+
+  @override
+  String get errorOpPullTitle => 'Couldn\'t pull changes';
+
+  @override
+  String get errorOpPullVerb => 'pulling';
+
+  @override
+  String get errorOpFetchTitle => 'Couldn\'t fetch';
+
+  @override
+  String get errorOpFetchVerb => 'fetching';
+
+  @override
+  String get errorOpCommitTitle => 'Couldn\'t commit';
+
+  @override
+  String get errorOpCommitVerb => 'committing';
+
+  @override
+  String get errorOpCloneTitle => 'Clone failed';
+
+  @override
+  String get errorOpCloneVerb => 'cloning';
+
+  @override
+  String get errorUnknownVerb => 'processing';
+
+  @override
+  String get errorUnknownMessage =>
+      'Something unexpected went wrong while %s. It\'s probably not something you did.\n\nTry again, and if it keeps happening, please report it so it can be fixed.';
+
+  @override
+  String get errorIndexDamagedMessage => 'Git\'s index, the file that tracks what\'s staged, is damaged.';
+
+  @override
+  String get errorRepairIndexLabel => 'Repair index';
+
+  @override
+  String get errorRepairIndexDescription => 'Rebuilds the index from your last commit. Your files and commits aren\'t touched.';
+
+  @override
+  String get errorRepairIndexConfirm => 'This replaces .git/index. Anything you staged will need staging again.';
+
+  @override
+  String get errorIndexLockedMessage => 'Another Git operation left a lock file behind, so GitSync can\'t change the repo.';
+
+  @override
+  String get errorRemoveLockLabel => 'Remove lock file';
+
+  @override
+  String get errorRemoveLockDescription => 'Deletes the leftover .git/index.lock. Safe as long as no other Git app is using this folder.';
+
+  @override
+  String get errorRemoveLockConfirm => 'Make sure no other Git app is syncing this folder right now.';
+
+  @override
+  String get errorFetchRecordDamagedMessage => 'The record of the last fetch is damaged.';
+
+  @override
+  String get errorClearFetchLabel => 'Clear fetch record';
+
+  @override
+  String get errorClearFetchDescription => 'Deletes FETCH_HEAD. It\'s recreated on the next sync.';
+
+  @override
+  String get errorClearFetchConfirm => 'This deletes .git/FETCH_HEAD. Nothing else is changed.';
+
+  @override
+  String get errorDataDamagedMessage => 'Some of the repository\'s stored data is damaged.';
+
+  @override
+  String get errorRemoveDamagedLabel => 'Remove damaged data';
+
+  @override
+  String get errorRemoveDamagedDescription => 'Deletes the damaged objects. They\'re downloaded again on the next sync.';
+
+  @override
+  String get errorRemoveDamagedConfirm => 'Unpushed commits that use the damaged data may be lost.';
+
+  @override
+  String get errorAndroidFilenameMessage =>
+      'A file in this repo has a name Android doesn\'t allow, so it can\'t be written. Rename it on another device and sync again.\n\nNot allowed characters are \" * / : < > ? \\ |';
+
+  @override
+  String get errorOpenGuideLabel => 'Open guide';
+
+  @override
+  String get errorOpenGuideDescription => 'Shows how to find and rename the affected files.';
+
+  @override
+  String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
+
+  @override
+  String get errorLegacyVersionMessage =>
+      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
+
+  @override
+  String get errorGetLegacyLabel => 'Get legacy version';
+
+  @override
+  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
+
+  @override
+  String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
+
+  @override
+  String get errorOfflineMessage => 'You\'re offline. Connect to the internet and try again.';
+
+  @override
+  String get errorAuthRejectedMessage => 'The server rejected your login, or this repo needs one.';
+
+  @override
+  String get errorAuthMismatchMessage => 'This repo needs a different kind of login than the one set.';
+
+  @override
+  String get errorClassNetMessage => 'Couldn\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorClassHttpMessage => 'The server returned an error. If it mentions access, try signing in again.';
+
+  @override
+  String get errorClassSslMessage =>
+      'Couldn\'t make a secure connection to the server. Check the date and time on your device, or try another network.';
+
+  @override
+  String get errorClassSshMessage => 'The SSH connection failed. Check your key is added to your account.';
+
+  @override
+  String get errorClassCorruptedMessage => 'Part of the repository\'s internal data is damaged.';
+
+  @override
+  String get errorClassFileMessage => 'GitSync couldn\'t read or write a file in the repo folder. Check storage permissions.';
+
+  @override
+  String get errorClassLocalChangesMessage => 'Local changes are blocking this operation.';
+
+  @override
+  String get errorRetryLabel => 'Try again';
+
+  @override
+  String get errorReauthLabel => 'Re-authenticate';
+
+  @override
+  String get errorReauthDescription => 'Sign in again or pick different credentials for this repo.';
+
+  @override
+  String get errorSetAuthorLabel => 'Set author details';
+
+  @override
+  String get errorSetAuthorDescription => 'Opens repository settings at the author fields.';
+
+  @override
+  String get errorFixedTitle => 'Repaired';
+
+  @override
+  String get errorFixedLabel => 'Fixed';
+
+  @override
+  String get errorFixedMessage => 'The repo is repaired. Sync again to pick up where it left off.';
+
+  @override
+  String get errorAreYouSure => 'Are you sure?';
+
+  @override
+  String get errorSyncNowLabel => 'Sync now';
+
+  @override
+  String get errorReportBug => 'Report bug';
+
+  @override
   String get gitObsidianFoundTitle => 'Aviso do Obsidian Git';
 
   @override

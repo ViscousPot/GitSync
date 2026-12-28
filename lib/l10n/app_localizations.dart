@@ -4246,6 +4246,360 @@ abstract class AppLocalizations {
   /// **'Copied'**
   String get errorCopied;
 
+  /// No description provided for @errorOpSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync'**
+  String get errorOpSyncTitle;
+
+  /// No description provided for @errorOpSyncVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'syncing'**
+  String get errorOpSyncVerb;
+
+  /// No description provided for @errorOpPushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t push changes'**
+  String get errorOpPushTitle;
+
+  /// No description provided for @errorOpPushVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'pushing'**
+  String get errorOpPushVerb;
+
+  /// No description provided for @errorOpPullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t pull changes'**
+  String get errorOpPullTitle;
+
+  /// No description provided for @errorOpPullVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'pulling'**
+  String get errorOpPullVerb;
+
+  /// No description provided for @errorOpFetchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t fetch'**
+  String get errorOpFetchTitle;
+
+  /// No description provided for @errorOpFetchVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'fetching'**
+  String get errorOpFetchVerb;
+
+  /// No description provided for @errorOpCommitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t commit'**
+  String get errorOpCommitTitle;
+
+  /// No description provided for @errorOpCommitVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'committing'**
+  String get errorOpCommitVerb;
+
+  /// No description provided for @errorOpCloneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone failed'**
+  String get errorOpCloneTitle;
+
+  /// No description provided for @errorOpCloneVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'cloning'**
+  String get errorOpCloneVerb;
+
+  /// No description provided for @errorUnknownVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'processing'**
+  String get errorUnknownVerb;
+
+  /// No description provided for @errorUnknownMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something unexpected went wrong while %s. It\'s probably not something you did.\n\nTry again, and if it keeps happening, please report it so it can be fixed.'**
+  String get errorUnknownMessage;
+
+  /// No description provided for @errorIndexDamagedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Git\'s index, the file that tracks what\'s staged, is damaged.'**
+  String get errorIndexDamagedMessage;
+
+  /// No description provided for @errorRepairIndexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair index'**
+  String get errorRepairIndexLabel;
+
+  /// No description provided for @errorRepairIndexDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuilds the index from your last commit. Your files and commits aren\'t touched.'**
+  String get errorRepairIndexDescription;
+
+  /// No description provided for @errorRepairIndexConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces .git/index. Anything you staged will need staging again.'**
+  String get errorRepairIndexConfirm;
+
+  /// No description provided for @errorIndexLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Another Git operation left a lock file behind, so GitSync can\'t change the repo.'**
+  String get errorIndexLockedMessage;
+
+  /// No description provided for @errorRemoveLockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove lock file'**
+  String get errorRemoveLockLabel;
+
+  /// No description provided for @errorRemoveLockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the leftover .git/index.lock. Safe as long as no other Git app is using this folder.'**
+  String get errorRemoveLockDescription;
+
+  /// No description provided for @errorRemoveLockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure no other Git app is syncing this folder right now.'**
+  String get errorRemoveLockConfirm;
+
+  /// No description provided for @errorFetchRecordDamagedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The record of the last fetch is damaged.'**
+  String get errorFetchRecordDamagedMessage;
+
+  /// No description provided for @errorClearFetchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear fetch record'**
+  String get errorClearFetchLabel;
+
+  /// No description provided for @errorClearFetchDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes FETCH_HEAD. It\'s recreated on the next sync.'**
+  String get errorClearFetchDescription;
+
+  /// No description provided for @errorClearFetchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes .git/FETCH_HEAD. Nothing else is changed.'**
+  String get errorClearFetchConfirm;
+
+  /// No description provided for @errorDataDamagedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the repository\'s stored data is damaged.'**
+  String get errorDataDamagedMessage;
+
+  /// No description provided for @errorRemoveDamagedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove damaged data'**
+  String get errorRemoveDamagedLabel;
+
+  /// No description provided for @errorRemoveDamagedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the damaged objects. They\'re downloaded again on the next sync.'**
+  String get errorRemoveDamagedDescription;
+
+  /// No description provided for @errorRemoveDamagedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpushed commits that use the damaged data may be lost.'**
+  String get errorRemoveDamagedConfirm;
+
+  /// No description provided for @errorAndroidFilenameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A file in this repo has a name Android doesn\'t allow, so it can\'t be written. Rename it on another device and sync again.\n\nNot allowed characters are \" * / : < > ? \\ |'**
+  String get errorAndroidFilenameMessage;
+
+  /// No description provided for @errorOpenGuideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open guide'**
+  String get errorOpenGuideLabel;
+
+  /// No description provided for @errorOpenGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows how to find and rename the affected files.'**
+  String get errorOpenGuideDescription;
+
+  /// No description provided for @errorAuthorMissingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Commits need an author name and email, and this repo doesn\'t have them set.'**
+  String get errorAuthorMissingMessage;
+
+  /// No description provided for @errorLegacyVersionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.'**
+  String get errorLegacyVersionMessage;
+
+  /// No description provided for @errorGetLegacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Get legacy version'**
+  String get errorGetLegacyLabel;
+
+  /// No description provided for @errorGetLegacyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the v1.708 release page.'**
+  String get errorGetLegacyDescription;
+
+  /// No description provided for @errorNetworkResolveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your internet connection and the repository URL.'**
+  String get errorNetworkResolveMessage;
+
+  /// No description provided for @errorOfflineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Connect to the internet and try again.'**
+  String get errorOfflineMessage;
+
+  /// No description provided for @errorAuthRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected your login, or this repo needs one.'**
+  String get errorAuthRejectedMessage;
+
+  /// No description provided for @errorAuthMismatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This repo needs a different kind of login than the one set.'**
+  String get errorAuthMismatchMessage;
+
+  /// No description provided for @errorClassNetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your connection and try again.'**
+  String get errorClassNetMessage;
+
+  /// No description provided for @errorClassHttpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an error. If it mentions access, try signing in again.'**
+  String get errorClassHttpMessage;
+
+  /// No description provided for @errorClassSslMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make a secure connection to the server. Check the date and time on your device, or try another network.'**
+  String get errorClassSslMessage;
+
+  /// No description provided for @errorClassSshMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH connection failed. Check your key is added to your account.'**
+  String get errorClassSshMessage;
+
+  /// No description provided for @errorClassCorruptedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the repository\'s internal data is damaged.'**
+  String get errorClassCorruptedMessage;
+
+  /// No description provided for @errorClassFileMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync couldn\'t read or write a file in the repo folder. Check storage permissions.'**
+  String get errorClassFileMessage;
+
+  /// No description provided for @errorClassLocalChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Local changes are blocking this operation.'**
+  String get errorClassLocalChangesMessage;
+
+  /// No description provided for @errorRetryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get errorRetryLabel;
+
+  /// No description provided for @errorReauthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-authenticate'**
+  String get errorReauthLabel;
+
+  /// No description provided for @errorReauthDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again or pick different credentials for this repo.'**
+  String get errorReauthDescription;
+
+  /// No description provided for @errorSetAuthorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set author details'**
+  String get errorSetAuthorLabel;
+
+  /// No description provided for @errorSetAuthorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens repository settings at the author fields.'**
+  String get errorSetAuthorDescription;
+
+  /// No description provided for @errorFixedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaired'**
+  String get errorFixedTitle;
+
+  /// No description provided for @errorFixedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get errorFixedLabel;
+
+  /// No description provided for @errorFixedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The repo is repaired. Sync again to pick up where it left off.'**
+  String get errorFixedMessage;
+
+  /// No description provided for @errorAreYouSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get errorAreYouSure;
+
+  /// No description provided for @errorSyncNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get errorSyncNowLabel;
+
+  /// No description provided for @errorReportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report bug'**
+  String get errorReportBug;
+
   /// No description provided for @gitObsidianFoundTitle.
   ///
   /// In en, this message translates to:

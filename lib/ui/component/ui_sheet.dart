@@ -27,6 +27,7 @@ class UiSheetFrame extends StatelessWidget {
     this.titleHelp,
     this.titleTrailing,
     this.subtitle,
+    this.subtitleStyle,
     this.footer,
     this.maxHeightFactor = 0.85,
   });
@@ -37,6 +38,7 @@ class UiSheetFrame extends StatelessWidget {
   final Widget? titleHelp;
   final Widget? titleTrailing;
   final String? subtitle;
+  final TextStyle? subtitleStyle;
   final Widget? footer;
   final double maxHeightFactor;
 
@@ -69,26 +71,37 @@ class UiSheetFrame extends StatelessWidget {
                   children: [
                     if (titleLeading != null) ...[titleLeading!, SizedBox(width: spaceSM)],
                     Expanded(
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              if (titleHelp != null) ...[SizedBox(width: spaceXS), titleHelp!],
+                            ],
                           ),
-                          if (titleHelp != null) ...[SizedBox(width: spaceXS), titleHelp!],
+                          if (titleLeading != null && subtitle != null)
+                            Text(
+                              subtitle!,
+                              style: subtitleStyle ?? TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                            ),
                         ],
                       ),
                     ),
                     if (titleTrailing != null) titleTrailing!,
                   ],
                 ),
-                if (subtitle != null) ...[
+                if (titleLeading == null && subtitle != null) ...[
                   SizedBox(height: spaceXXXS),
                   Text(
                     subtitle!,
-                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                    style: subtitleStyle ?? TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
                   ),
                 ],
                 SizedBox(height: spaceSM),

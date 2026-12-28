@@ -41,12 +41,22 @@ import '../dialog/error_sheet.dart' as ErrorSheetDialog;
 import '../dialog/confirm_clear_data.dart' as ConfirmClearDataDialog;
 import '../dialog/enter_backup_restore_password.dart' as EnterBackupRestorePasswordDialog;
 
-const _fakeErrors = <({String error, bool cloneFailed})>[
-  (error: '$maestroE2eErrorMarker uncommitted changes exist in index (at line 1291)', cloneFailed: false),
-  (error: '$maestroE2eErrorMarker $invalidIndexHeaderError (at line 1291)', cloneFailed: false),
-  (error: '$maestroE2eErrorMarker $emptyNameOrEmail (at line 1291)', cloneFailed: false),
-  (error: "$maestroE2eErrorMarker could not open 'notes/what?.md' for writing: Operation not permitted (at line 1291)", cloneFailed: false),
-  (error: '$maestroE2eErrorMarker $repositoryNotFound (at line 1291)', cloneFailed: true),
+const _fakeErrors = <({String error, LogType type, bool cloneFailed})>[
+  (error: '$maestroE2eErrorMarker uncommitted changes exist in index (at line 1291)', type: LogType.Sync, cloneFailed: false),
+  (error: '$maestroE2eErrorMarker the SSL certificate is invalid; class=Ssl (16)', type: LogType.FetchRemote, cloneFailed: false),
+  (
+    error: '$maestroE2eErrorMarker remote authentication required but no callback set; class=Http (34)',
+    type: LogType.FetchRemote,
+    cloneFailed: false,
+  ),
+  (error: '$maestroE2eErrorMarker $invalidIndexHeaderError (at line 1291)', type: LogType.PullFromRepo, cloneFailed: false),
+  (error: '$maestroE2eErrorMarker $emptyNameOrEmail (at line 1291)', type: LogType.Commit, cloneFailed: false),
+  (
+    error: "$maestroE2eErrorMarker could not open 'notes/what?.md' for writing: Operation not permitted (at line 1291)",
+    type: LogType.PushToRepo,
+    cloneFailed: false,
+  ),
+  (error: '$maestroE2eErrorMarker $repositoryNotFound (at line 1291)', type: LogType.Clone, cloneFailed: true),
 ];
 
 class GlobalSettingsMain extends ConsumerStatefulWidget {
@@ -748,10 +758,10 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         onPressed: () async {
                           final fakeError = _fakeErrors[_fakeErrorIndex++ % _fakeErrors.length];
                           if (fakeError.cloneFailed) {
-                            await ErrorSheetDialog.showErrorSheet(context, fakeError.error, null);
+                            await ErrorSheetDialog.showErrorSheet(context, fakeError.error, null, type: fakeError.type, time: DateTime.now());
                             return;
                           }
-                          Logger.logError(LogType.Sync, fakeError.error, StackTrace.current);
+                          Logger.logError(fakeError.type, fakeError.error, StackTrace.current);
                           await Logger.dismissError(context);
                         },
                       ),

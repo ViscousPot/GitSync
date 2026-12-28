@@ -188,7 +188,7 @@ class _CloneRepoMain extends ConsumerState<CloneRepoMain> with WidgetsBindingObs
                 Navigator.of(context).canPop() ? Navigator.pop(context) : null;
               }
             } else {
-              await ErrorSheetDialog.showErrorSheet(context, result, null);
+              await ErrorSheetDialog.showErrorSheet(context, result, null, type: LogType.Clone, time: DateTime.now(), onRetry: startClone);
             }
           },
           depth: _cloneDepth,

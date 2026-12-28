@@ -155,14 +155,38 @@ class Logger {
     e(censorRemotesIn("${type.name}: ${"${stackTrace.toString()}\nError: ${error.toString()}"}"));
     if (!causeError) return;
 
-    await repoManager.setStringNullable(StorageKey.repoman_erroring, censorRemotesIn(errorContent ?? error.toString()));
+    await repoManager.setStringNullable(
+      StorageKey.repoman_erroring,
+      jsonEncode({'message': censorRemotesIn(errorContent ?? error.toString()), 'type': type.name, 'time': DateTime.now().toIso8601String()}),
+    );
     await sendBugReportNotification(errorContent == null ? null : censorRemotesIn(errorContent));
   }
 
   static Future<void> dismissError(BuildContext? context) async {
     debounce(dismissErrorDebounceReference, 500, () async {
-      final error = await repoManager.getStringNullable(StorageKey.repoman_erroring);
-      if (error == null) return;
+      final storedError = await repoManager.getStringNullable(StorageKey.repoman_erroring);
+      if (storedError == null || storedError.isEmpty) return;
+      var error = storedError;
+      LogType? errorType;
+      DateTime? errorTime;
+      try {
+        final decoded = jsonDecode(storedError);
+        if (decoded is Map) {
+          final message = decoded['message'];
+          if (message is String) error = message;
+          final typeName = decoded['type'];
+          if (typeName is String) {
+            for (final value in LogType.values) {
+              if (value.name == typeName) {
+                errorType = value;
+                break;
+              }
+            }
+          }
+          final timeValue = decoded['time'];
+          if (timeValue is String) errorTime = DateTime.tryParse(timeValue);
+        }
+      } catch (_) {}
 
       try {
         await notificationsPlugin.cancel(_errorNotificationId);
@@ -177,7 +201,13 @@ class Logger {
       }
       if (context == null) return;
 
-      await ErrorSheetDialog.showErrorSheet(context, error, () => Logger.reportIssue(context, From.ERROR_DIALOG, errorMessage: error));
+      await ErrorSheetDialog.showErrorSheet(
+        context,
+        error,
+        () => Logger.reportIssue(context, From.ERROR_DIALOG, errorMessage: error),
+        type: errorType,
+        time: errorTime,
+      );
       await repoManager.setStringNullable(StorageKey.repoman_erroring, null);
     });
   }
