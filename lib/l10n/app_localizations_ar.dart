@@ -2063,6 +2063,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorReadingZlibStream => 'مشكلة معروفة في بعض الأجهزة، يمكن حلها بنسخة أقدم.';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'تنبيه Obsidian Git';
 
   @override

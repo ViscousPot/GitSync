@@ -17,7 +17,7 @@ import '../../../type/git_provider.dart';
 import '../../../ui/dialog/select_folder.dart' as SelectFolderDialog;
 import '../../../ui/dialog/cloning_repository.dart' as CloningRepositoryDialog;
 import '../../../ui/dialog/repo_url_invalid.dart' as RepoUrlInvalid;
-import 'package:GitSync/ui/dialog/error_occurred.dart' as ErrorOccurredDialog;
+import 'package:GitSync/ui/dialog/error_sheet.dart' as ErrorSheetDialog;
 import '../../../ui/dialog/confirm_clone_overwrite.dart' as ConfirmCloneOverwriteDialog;
 import '../dialog/info_dialog.dart' as InfoDialog;
 
@@ -188,7 +188,7 @@ class _CloneRepoMain extends ConsumerState<CloneRepoMain> with WidgetsBindingObs
                 Navigator.of(context).canPop() ? Navigator.pop(context) : null;
               }
             } else {
-              await ErrorOccurredDialog.showDialog(context, result, null);
+              await ErrorSheetDialog.showErrorSheet(context, result, null);
             }
           },
           depth: _cloneDepth,

@@ -21,7 +21,7 @@ import 'package:mixin_logger/mixin_logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../global.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:GitSync/ui/dialog/error_occurred.dart' as ErrorOccurredDialog;
+import 'package:GitSync/ui/dialog/error_sheet.dart' as ErrorSheetDialog;
 
 import '../ui/dialog/github_issue_report.dart' as GithubIssueReportDialog;
 import '../ui/dialog/issue_duplicate_found.dart' as IssueDuplicateFoundDialog;
@@ -168,16 +168,16 @@ class Logger {
         await notificationsPlugin.cancel(_errorNotificationId);
       } catch (e) {}
 
-      print(ErrorOccurredDialog.errorDialogKey.currentContext);
+      print(ErrorSheetDialog.errorSheetKey.currentContext);
 
-      if (ErrorOccurredDialog.errorDialogKey.currentContext != null) {
-        Navigator.of(context ?? ErrorOccurredDialog.errorDialogKey.currentContext!).canPop()
-            ? Navigator.pop(context ?? ErrorOccurredDialog.errorDialogKey.currentContext!)
+      if (ErrorSheetDialog.errorSheetKey.currentContext != null) {
+        Navigator.of(context ?? ErrorSheetDialog.errorSheetKey.currentContext!).canPop()
+            ? Navigator.pop(context ?? ErrorSheetDialog.errorSheetKey.currentContext!)
             : null;
       }
       if (context == null) return;
 
-      await ErrorOccurredDialog.showDialog(context, error, () => Logger.reportIssue(context, From.ERROR_DIALOG, errorMessage: error));
+      await ErrorSheetDialog.showErrorSheet(context, error, () => Logger.reportIssue(context, From.ERROR_DIALOG, errorMessage: error));
       await repoManager.setStringNullable(StorageKey.repoman_erroring, null);
     });
   }

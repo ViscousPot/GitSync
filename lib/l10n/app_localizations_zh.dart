@@ -2062,6 +2062,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorReadingZlibStream => '这是特定设备的已知问题，可以通过使用最后一个旧版应用来修复。请下载它以继续使用，尽管某些功能可能受限';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'Obsidian Git 警告';
 
   @override

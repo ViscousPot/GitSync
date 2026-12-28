@@ -2069,6 +2069,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorReadingZlibStream => 'これは特定のデバイスで発生する既知の問題で、アプリの最終レガシーバージョンで解決可能です。継続的なアクセスのためにダウンロードしてください（一部の機能が制限される場合があります）。';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'Obsidian Git 警告';
 
   @override

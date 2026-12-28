@@ -2079,6 +2079,24 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đây là sự cố đã biết trên một số thiết bị nhất định và có thể khắc phục bằng phiên bản cũ cuối cùng của ứng dụng. Vui lòng tải bản đó để tiếp tục truy cập, dù một số tính năng có thể bị hạn chế';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'Cảnh báo Obsidian Git';
 
   @override

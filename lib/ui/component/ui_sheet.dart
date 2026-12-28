@@ -23,6 +23,8 @@ class UiSheetFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
+    this.titleLeading,
+    this.titleHelp,
     this.titleTrailing,
     this.subtitle,
     this.footer,
@@ -31,6 +33,8 @@ class UiSheetFrame extends StatelessWidget {
 
   final String title;
   final Widget child;
+  final Widget? titleLeading;
+  final Widget? titleHelp;
   final Widget? titleTrailing;
   final String? subtitle;
   final Widget? footer;
@@ -63,10 +67,18 @@ class UiSheetFrame extends StatelessWidget {
                 SizedBox(height: spaceMD),
                 Row(
                   children: [
+                    if (titleLeading != null) ...[titleLeading!, SizedBox(width: spaceSM)],
                     Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          if (titleHelp != null) ...[SizedBox(width: spaceXS), titleHelp!],
+                        ],
                       ),
                     ),
                     if (titleTrailing != null) titleTrailing!,

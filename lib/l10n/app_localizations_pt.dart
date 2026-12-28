@@ -2083,6 +2083,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este é um problema conhecido com dispositivos específicos que pode ser corrigido com a última versão legada do app. Por favor, baixe-a para acesso contínuo, embora alguns recursos possam ser limitados';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'Aviso do Obsidian Git';
 
   @override

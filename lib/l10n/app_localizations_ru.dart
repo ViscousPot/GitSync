@@ -2075,6 +2075,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorReadingZlibStream => 'Известная проблема на некоторых устройствах. Решается последней устаревшей версией приложения.';
 
   @override
+  String get errorWhatHappened => 'What happened';
+
+  @override
+  String get errorSuggestedFix => 'Suggested fix';
+
+  @override
+  String get errorTechnicalDetails => 'Technical details';
+
+  @override
+  String get errorDetailsMore => 'More';
+
+  @override
+  String get errorDetailsLess => 'Less';
+
+  @override
+  String get errorCopied => 'Copied';
+
+  @override
   String get gitObsidianFoundTitle => 'Предупреждение Obsidian Git';
 
   @override

@@ -4210,6 +4210,42 @@ abstract class AppLocalizations {
   /// **'This is a known issue with specific devices which can be fixed with the last legacy version of the app. Please download it for continued access, though some features may be limited'**
   String get errorReadingZlibStream;
 
+  /// No description provided for @errorWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get errorWhatHappened;
+
+  /// No description provided for @errorSuggestedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested fix'**
+  String get errorSuggestedFix;
+
+  /// No description provided for @errorTechnicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get errorTechnicalDetails;
+
+  /// No description provided for @errorDetailsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get errorDetailsMore;
+
+  /// No description provided for @errorDetailsLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get errorDetailsLess;
+
+  /// No description provided for @errorCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get errorCopied;
+
   /// No description provided for @gitObsidianFoundTitle.
   ///
   /// In en, this message translates to:
