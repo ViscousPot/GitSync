@@ -1978,7 +1978,10 @@ pub async fn get_recent_commits(
             .to_string();
         let reference = format!("{}", oid);
 
-        let (additions, deletions) = cached_diff_stats.get(&reference).copied().unwrap_or((-1, -1));
+        let (additions, deletions) = cached_diff_stats
+            .get(&reference)
+            .copied()
+            .unwrap_or((-1, -1));
 
         let unpulled = unpulled_oids.contains(&oid);
         let unpushed = unpushed_oids.contains(&oid);
@@ -4425,7 +4428,45 @@ pub async fn get_branch_names(
         all_names.insert(name.clone());
     }
 
-    Ok(all_names
+    let current_branch = get_branch_name_priv(&repo);
+    let mut recent_branches: Vec<String> = Vec::new();
+    if let Ok(reflog) = repo.reflog("HEAD") {
+        for entry in reflog.iter() {
+            if let Ok(Some(message)) = entry.message() {
+                if let Some(rest) = message.strip_prefix("checkout: moving from ") {
+                    if let Some((_, to)) = rest.split_once(" to ") {
+                        let name = to.trim().strip_prefix("refs/heads/").unwrap_or(to.trim());
+                        if !name.is_empty()
+                            && all_names.contains(name)
+                            && !recent_branches.iter().any(|branch| branch == name)
+                        {
+                            recent_branches.push(name.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut ordered_names: Vec<String> = Vec::new();
+    if let Some(current) = current_branch {
+        if all_names.contains(&current) {
+            ordered_names.push(current);
+        }
+    }
+    for name in recent_branches {
+        if !ordered_names.contains(&name) {
+            ordered_names.push(name);
+        }
+    }
+    let mut remaining: Vec<String> = all_names
+        .into_iter()
+        .filter(|name| !ordered_names.contains(name))
+        .collect();
+    remaining.sort_by_key(|name| name.to_lowercase());
+    ordered_names.extend(remaining);
+
+    Ok(ordered_names
         .into_iter()
         .map(|name| {
             let is_local = local_set.contains(&name);

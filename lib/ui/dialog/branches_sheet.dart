@@ -62,6 +62,11 @@ class _BranchesSheetState extends State<BranchesSheet> {
   late final List<String> _branches = widget.branchNames.keys.toList();
   late String _current = widget.currentBranch ?? '';
 
+  List<String> get _orderedBranches => [
+    if (_current.isNotEmpty && _branches.contains(_current)) _current,
+    ..._branches.where((branch) => branch != _current),
+  ];
+
   void _toast(String message) => Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_SHORT, gravity: null);
 
   Future<void> _copy(String branch) async {
@@ -105,7 +110,7 @@ class _BranchesSheetState extends State<BranchesSheet> {
   Future<void> _create(BuildContext context) async {
     final onCreate = widget.onCreateBranch;
     if (onCreate == null) return;
-    await CreateBranchDialog.showDialog(context, _current.isEmpty ? null : _current, [..._branches], (branchName, basedOn) async {
+    await CreateBranchDialog.showDialog(context, _current.isEmpty ? null : _current, _orderedBranches, (branchName, basedOn) async {
       await onCreate(branchName, basedOn);
       if (!mounted) return;
       setState(() => _branches.add(branchName));
@@ -213,6 +218,6 @@ class _BranchesSheetState extends State<BranchesSheet> {
     title: context.t.branchesSheetTitle,
     subtitle: context.t.branchesSheetSubtitle,
     footer: _newBranchButton(context),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final branch in _branches) _branchRow(context, branch)]),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final branch in _orderedBranches) _branchRow(context, branch)]),
   );
 }
