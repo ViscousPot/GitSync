@@ -1330,6 +1330,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableLineWrap => 'Enable Line Wrap in Editors';
 
   @override
+  String get disableMmap => 'Disable Memory Mapped Files';
+
+  @override
+  String get disableMmapDescription => 'Work around clone/sync failures on shared storage. Uses more memory and may be slower.';
+
+  @override
   String get excludeFromRecents => 'Exclude From Recents';
 
   @override
@@ -2227,6 +2233,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
 
   @override
+  String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
+
+  @override
+  String get errorToggleMmapLabel => 'Toggle memory mapped files';
+
+  @override
+  String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
+
+  @override
   String get errorGetLegacyLabel => 'Get legacy version';
 
   @override
@@ -2288,13 +2303,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFixedLabel => 'Fixed';
 
   @override
-  String get errorFixedMessage => 'The repo is repaired. Sync again to pick up where it left off.';
+  String get errorFixedMessage => 'Now please try again.';
 
   @override
   String get errorAreYouSure => 'Are you sure?';
-
-  @override
-  String get errorSyncNowLabel => 'Sync now';
 
   @override
   String get errorReportBug => 'Report bug';

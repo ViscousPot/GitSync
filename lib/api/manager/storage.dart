@@ -28,6 +28,7 @@ enum StorageKey<T> {
   repoman_defaultPostFooter<String>(name: "defaultPostFooter", defaultValue: defaultPostFooter),
   repoman_defaultRemote<String>(name: "defaultRemote", defaultValue: "origin"),
   repoman_editorLineWrap<bool>(name: "editorLineWrap", defaultValue: true),
+  repoman_disableMmap<bool>(name: "disableMmap", defaultValue: false),
   repoman_showEditorExperimentalNotice<bool>(name: "showEditorExperimentalNotice", defaultValue: true),
   repoman_aiProvider<String?>(name: "aiProvider", defaultValue: null),
   repoman_aiApiKey<String?>(name: "aiApiKey", defaultValue: null),

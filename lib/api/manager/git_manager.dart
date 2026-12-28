@@ -90,6 +90,21 @@ Future<T> runGitOperation<T>(LogType type, T Function(Map<String, dynamic>? even
 }
 
 class GitManager {
+  static Future<void> applyMmapSetting() async {
+    final disableMmap = await repoManager.getBool(StorageKey.repoman_disableMmap);
+    await GitManagerRs.setLibgit2MmapEnabled(enabled: !disableMmap);
+  }
+
+  static Future<void> initializeLibgit2() async {
+    await GitManagerRs.init(homepath: Platform.isAndroid ? (await getApplicationDocumentsDirectory()).path : null);
+    await applyMmapSetting();
+  }
+
+  static Future<void> setDisableMmap(bool disable) async {
+    await repoManager.setBool(StorageKey.repoman_disableMmap, disable);
+    await applyMmapSetting();
+  }
+
   static final Map<String, Future<String?> Function()> _errorContentMap = {
     "failed to parse signature - Signature cannot have an empty name or email": () async => missingAuthorDetailsError,
     "authentication required but no callback set": () async =>

@@ -42,7 +42,7 @@ import '../dialog/confirm_clear_data.dart' as ConfirmClearDataDialog;
 import '../dialog/enter_backup_restore_password.dart' as EnterBackupRestorePasswordDialog;
 
 const _fakeErrors = <({String error, LogType type, bool cloneFailed})>[
-  (error: '$maestroE2eErrorMarker uncommitted changes exist in index (at line 1291)', type: LogType.Sync, cloneFailed: false),
+  (error: '$maestroE2eErrorMarker $errorReadingZlibStream (at line 1291)', type: LogType.Sync, cloneFailed: false),
   (error: '$maestroE2eErrorMarker the SSL certificate is invalid; class=Ssl (16)', type: LogType.FetchRemote, cloneFailed: false),
   (
     error: '$maestroE2eErrorMarker remote authentication required but no callback set; class=Http (34)',
@@ -116,6 +116,11 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
         _defaultAuthorNameValue = result.$1;
         _defaultAuthorEmailValue = result.$2;
       });
+  }
+
+  Future<void> _setDisableMmap(bool disable) async {
+    await GitManager.setDisableMmap(disable);
+    if (mounted) setState(() {});
   }
 
   Future<void> _openDefaultSyncMessageSheet() async {
@@ -1033,6 +1038,21 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       ),
                     ),
                     SizedBox(height: spaceSM),
+                    FutureBuilder(
+                      future: repoManager.getBool(StorageKey.repoman_disableMmap),
+                      builder: (context, disableMmapSnapshot) {
+                        final disabled = disableMmapSnapshot.data ?? false;
+                        return UiSettingsRow(
+                          icon: FontAwesomeIcons.solidHardDrive,
+                          title: context.t.disableMmap,
+                          subtitle: context.t.disableMmapDescription,
+                          iconColour: disabled ? context.colours.tertiaryWarning : null,
+                          onTap: () => _setDisableMmap(!disabled),
+                          trailing: UiSettingsSwitch(value: disabled, onChanged: _setDisableMmap),
+                        );
+                      },
+                    ),
+                    SizedBox(height: spaceXS),
                     Builder(
                       builder: (context) {
                         final hasPremium = ref.watch(premiumStatusProvider);

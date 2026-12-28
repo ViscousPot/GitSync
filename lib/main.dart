@@ -107,6 +107,7 @@ Future<void> main() async {
       DartPluginRegistrant.ensureInitialized();
 
       if (!RustLib.instance.initialized) await RustLib.init();
+      await GitManager.initializeLibgit2();
       await GitManager.clearLocks();
       initAsync(() async {
         await gitSyncService.initialise(onServiceStart, callbackDispatcher);
@@ -169,6 +170,7 @@ Future<int> _resolveRepoIndex(Uri? uri, StorageKey<int> fallbackKey) async {
 Future<void> backgroundCallback(Uri? data) async {
   HomeWidget.setAppGroupId('group.ForceSyncWidget');
   if (!RustLib.instance.initialized) await RustLib.init();
+  await GitManager.initializeLibgit2();
 
   try {
     print(data.toString());
@@ -224,6 +226,7 @@ void callbackDispatcher() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
   if (!RustLib.instance.initialized) await RustLib.init();
+  await GitManager.initializeLibgit2();
 
   Workmanager().executeTask((task, inputData) async {
     try {
@@ -306,6 +309,7 @@ void _onGitOp(
 void onServiceStart(ServiceInstance service) async {
   serviceInstance = service;
   if (!RustLib.instance.initialized) await RustLib.init();
+  await GitManager.initializeLibgit2();
   await GitManager.clearLocks();
 
   service.on("clearLocks").listen((event) async {

@@ -733,6 +733,10 @@ pub fn init(homepath: Option<String>) {
     ensure_empty_known_hosts();
 }
 
+pub fn set_libgit2_mmap_enabled(enabled: bool) -> Result<(), git2::Error> {
+    unsafe { git2::opts::set_mmap_enabled(enabled) }
+}
+
 fn ensure_empty_known_hosts() {
     let Ok(home) = env::var("HOME") else { return };
     let ssh_dir = PathBuf::from(home).join(".ssh");
@@ -968,7 +972,7 @@ pub async fn clone_repository(
                     if let Ok(branches) = sm_repo.branches(Some(BranchType::Local)) {
                         for branch_result in branches {
                             if let Ok((branch, _)) = branch_result {
-                                let branch_name_opt = branch.name().ok().flatten().map(|s| s.to_string());
+                                let branch_name_opt = branch.name().ok().map(|s| s.to_string());
                                 if let Some(branch_name) = branch_name_opt {
                                     let branch_ref = branch.into_reference();
 
@@ -1036,7 +1040,7 @@ pub async fn clone_repository(
                         if let Ok(branches) = sm_repo.branches(Some(BranchType::Remote)) {
                             for branch_result in branches {
                                 if let Ok((branch, _)) = branch_result {
-                                    let branch_name_opt = branch.name().ok().flatten().map(|s| s.to_string());
+                                    let branch_name_opt = branch.name().ok().map(|s| s.to_string());
                                     if let Some(remote_branch_name) = branch_name_opt {
                                         let branch_ref = branch.into_reference();
 
@@ -1199,7 +1203,7 @@ pub async fn get_file_diff(
     );
 
     let mut diff_opts = DiffOptions::new();
-    diff_opts.pathspec(file_path);
+    let _ = diff_opts.pathspec(file_path);
 
     let mut file_diff = Diff::default();
 
@@ -1574,7 +1578,7 @@ pub async fn get_workdir_file_diff(
     };
 
     let mut diff_opts = DiffOptions::new();
-    diff_opts.pathspec(file_path);
+    let _ = diff_opts.pathspec(file_path);
 
     let staged_lines: Arc<Mutex<Vec<(char, String)>>> = Arc::new(Mutex::new(Vec::new()));
     if let Ok(staged_diff) = repo.diff_tree_to_index(
@@ -1634,7 +1638,7 @@ pub async fn get_workdir_file_diff(
     }
 
     let mut diff_opts2 = DiffOptions::new();
-    diff_opts2.pathspec(file_path);
+    let _ = diff_opts2.pathspec(file_path);
 
     let diff =
         swl!(repo.diff_tree_to_workdir_with_index(head_tree.as_ref(), Some(&mut diff_opts2),))?;
@@ -1767,7 +1771,7 @@ pub async fn stage_file_lines(
     };
 
     let mut diff_opts = DiffOptions::new();
-    diff_opts.pathspec(file_path);
+    let _ = diff_opts.pathspec(file_path);
     let diff =
         swl!(repo.diff_tree_to_workdir_with_index(head_tree.as_ref(), Some(&mut diff_opts),))?;
 
@@ -1938,7 +1942,7 @@ pub async fn get_recent_commits(
     let mut tag_map: std::collections::HashMap<git2::Oid, Vec<String>> =
         std::collections::HashMap::new();
     if let Ok(tag_names) = repo.tag_names(None) {
-        for tag_name in tag_names.iter().filter_map(|name| name.ok().flatten()) {
+        for tag_name in tag_names.iter().filter_map(|name| name.ok()) {
             if let Ok(reference) = repo.find_reference(&format!("refs/tags/{}", tag_name)) {
                 let target_oid = if let Ok(tag_obj) = reference.peel(git2::ObjectType::Commit) {
                     tag_obj.id()
@@ -3642,8 +3646,8 @@ pub async fn force_pull(
 
                 if orig_commit.id() == branch_commit.id() {
                     branch_name = match branch_ref.name() {
-                        Ok(Some(name)) => name.to_string(),
-                        Ok(None) | Err(_) => {
+                        Ok(name) => name.to_string(),
+                        Err(_) => {
                             return Err(git2::Error::from_str("Unable to determine branch name"))
                                 .map_err(|e| {
                                     git2::Error::from_str(&format!(
@@ -3764,8 +3768,8 @@ pub async fn force_push(
 
                 if orig_commit.id() == branch_commit.id() {
                     branch_name = match branch_ref.name() {
-                        Ok(Some(name)) => name.to_string(),
-                        Ok(None) | Err(_) => {
+                        Ok(name) => name.to_string(),
+                        Err(_) => {
                             return Err(git2::Error::from_str("Unable to determine branch name"))
                                 .map_err(|e| {
                                     git2::Error::from_str(&format!(
@@ -3942,8 +3946,8 @@ pub async fn upload_and_overwrite(
 
                 if orig_commit.id() == branch_commit.id() {
                     branch_name = match branch_ref.name() {
-                        Ok(Some(name)) => name.to_string(),
-                        Ok(None) | Err(_) => {
+                        Ok(name) => name.to_string(),
+                        Err(_) => {
                             return Err(git2::Error::from_str("Unable to determine branch name"))
                                 .map_err(|e| {
                                     git2::Error::from_str(&format!(
@@ -4060,8 +4064,8 @@ pub async fn download_and_overwrite(
 
                 if orig_commit.id() == branch_commit.id() {
                     branch_name = match branch_ref.name() {
-                        Ok(Some(name)) => name.to_string(),
-                        Ok(None) | Err(_) => {
+                        Ok(name) => name.to_string(),
+                        Err(_) => {
                             return Err(git2::Error::from_str("Unable to determine branch name"))
                                 .map_err(|e| {
                                     git2::Error::from_str(&format!(
@@ -4130,7 +4134,7 @@ pub async fn discard_changes(
         if is_tracked {
             let mut checkout = git2::build::CheckoutBuilder::new();
             checkout.force();
-            checkout.path(file_path);
+            let _ = checkout.path(file_path);
 
             tokio::task::block_in_place(|| {
                 swl!(repo.checkout_index(Some(&mut index), Some(&mut checkout)))
@@ -4534,7 +4538,7 @@ pub async fn get_branch_names(
     let local_branches = swl!(repo.branches(Some(BranchType::Local)))?;
     for branch_result in local_branches {
         if let Ok((branch, _)) = branch_result {
-            if let Some(name) = branch.name().ok().flatten() {
+            if let Some(name) = branch.name().ok() {
                 local_set.insert(name.to_string());
             }
         }
@@ -4543,7 +4547,7 @@ pub async fn get_branch_names(
     let remote_branches = swl!(repo.branches(Some(BranchType::Remote)))?;
     for branch_result in remote_branches {
         if let Ok((branch, _)) = branch_result {
-            if let Some(name) = branch.name().ok().flatten() {
+            if let Some(name) = branch.name().ok() {
                 if name.contains("HEAD") {
                     continue;
                 }
@@ -4655,7 +4659,7 @@ pub async fn list_remotes(
     let remotes = swl!(repo.remotes())?;
     Ok(remotes
         .iter()
-        .filter_map(|r| r.ok().flatten().map(|s| s.to_string()))
+        .filter_map(|r| r.ok().map(|s| s.to_string()))
         .collect())
 }
 
@@ -4671,7 +4675,7 @@ pub async fn init_repository(
         "Initialising repository".to_string(),
     );
     let mut opts = git2::RepositoryInitOptions::new();
-    opts.initial_head("main");
+    let _ = opts.initial_head("main");
     Repository::init_opts(Path::new(path_string), &opts)?;
     Ok(())
 }

@@ -82,7 +82,6 @@ class _ErrorInfo {
 }
 
 Future<void> _openAndroidFilenameGuide([int? _]) async => await launchUrl(Uri.parse(androidLimitedFilepathCharactersLink));
-Future<void> _openLegacyVersion([int? _]) async => await launchUrl(Uri.parse(release1708Link));
 
 Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context, int? repoIndex) {
   Future<void> runWithRepo(LogType type, [int? _]) async =>
@@ -91,6 +90,10 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context, int? repoIndex) 
   Future<void> recreateGitIndex([int? index]) async => await runWithRepo(LogType.RecreateGitIndex, index);
   Future<void> discardFetchHead([int? index]) async => await runWithRepo(LogType.DiscardFetchHead, index);
   Future<void> pruneCorruptedObjects([int? index]) async => await runWithRepo(LogType.PruneCorruptedObjects, index);
+  Future<void> toggleMmap([int? _]) async {
+    final disabled = await repoManager.getBool(StorageKey.repoman_disableMmap);
+    await GitManager.setDisableMmap(!disabled);
+  }
 
   _ErrorInfo indexInfo(Future<void> Function([int?]) onPressed) => _ErrorInfo(
     context.t.errorIndexDamagedMessage,
@@ -174,13 +177,13 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context, int? repoIndex) 
       ),
     ),
     [errorReadingZlibStream]: _ErrorInfo(
-      context.t.errorLegacyVersionMessage,
+      context.t.errorMmapMessage,
       action: _ErrorAction(
-        kind: _ErrorActionKind.guide,
-        label: context.t.errorGetLegacyLabel,
-        icon: FontAwesomeIcons.download,
-        description: context.t.errorGetLegacyDescription,
-        onPressed: _openLegacyVersion,
+        kind: _ErrorActionKind.repair,
+        label: context.t.errorToggleMmapLabel,
+        icon: FontAwesomeIcons.solidHardDrive,
+        description: context.t.errorToggleMmapDescription,
+        onPressed: toggleMmap,
       ),
     ),
     [failedToResolveAddress]: _ErrorInfo(context.t.errorNetworkResolveMessage),
@@ -376,12 +379,6 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
         _close();
       }
     }
-  }
-
-  Future<void> _syncNow() async {
-    _close();
-    final repoIndex = widget.repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
-    await gitSyncService.debouncedSync(repoIndex, true, true);
   }
 
   Widget _card(BuildContext context, {required String label, required Widget child, Color? labelColour, Color? borderColour}) => Container(
@@ -587,17 +584,19 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
       return Row(
         children: [
           uiSheetActionButton(context, context.t.dismiss, onPressed: _close),
-          SizedBox(width: spaceXS),
-          Expanded(
-            child: _actionButton(
-              context,
-              context.t.errorSyncNowLabel,
-              icon: FontAwesomeIcons.arrowsRotate,
-              background: context.colours.primaryPositive,
-              foreground: context.colours.primaryDark,
-              onPressed: _syncNow,
+          if (widget.onRetry != null) ...[
+            SizedBox(width: spaceXS),
+            Expanded(
+              child: _actionButton(
+                context,
+                context.t.errorRetryLabel,
+                icon: FontAwesomeIcons.arrowRotateRight,
+                background: context.colours.primaryPositive,
+                foreground: context.colours.primaryDark,
+                onPressed: _retry,
+              ),
             ),
-          ),
+          ],
         ],
       );
     }

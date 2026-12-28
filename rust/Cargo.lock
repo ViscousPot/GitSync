@@ -734,9 +734,8 @@ checksum = "07e28edb80900c19c28f1072f2e8aeca7fa06b23cd4169cefe1af5aa3260783f"
 
 [[package]]
 name = "git2"
-version = "0.21.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
+version = "0.22.0"
+source = "git+https://github.com/ViscousPot/git2-rs?branch=feature%2Fruntime-mmap-option#f3c6c8dc152963ba0069b3a475b6c52350979bfe"
 dependencies = [
  "bitflags",
  "libc",
@@ -1021,9 +1020,8 @@ checksum = "b5b646652bf6661599e1da8901b3b9522896f01e736bad5f723fe7a3a27f899d"
 
 [[package]]
 name = "libgit2-sys"
-version = "0.18.8+1.9.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f7c568b25d7489bc3fb2988ed69ab111d2944d2f5fec3d5c987fe545ea97b50"
+version = "0.19.0+2.0.0"
+source = "git+https://github.com/ViscousPot/git2-rs?branch=feature%2Fruntime-mmap-option#f3c6c8dc152963ba0069b3a475b6c52350979bfe"
 dependencies = [
  "cc",
  "libc",

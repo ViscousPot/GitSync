@@ -163,6 +163,11 @@ Future<void> clearStaleLocks({required String queueDir, required bool force}) =>
 Future<void> init({String? homepath}) =>
     RustLib.instance.api.crateApiGitManagerInit(homepath: homepath);
 
+Future<void> setLibgit2MmapEnabled({required bool enabled}) => RustLib
+    .instance
+    .api
+    .crateApiGitManagerSetLibgit2MmapEnabled(enabled: enabled);
+
 Future<List<String>> getSubmodulePaths({required String pathString}) => RustLib
     .instance
     .api

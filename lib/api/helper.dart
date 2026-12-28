@@ -26,7 +26,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/constant/strings.dart';
-import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
 import 'package:ios_document_picker/ios_document_picker.dart';
 import 'package:ios_document_picker/types.dart';
 import 'package:path_provider/path_provider.dart';
@@ -63,8 +62,7 @@ Future<void> initAsync(Future<void> Function() fn) async {
 }
 
 Future<bool> requestStoragePerm([bool request = true]) async {
-  Future<void> gitManagerInit() async =>
-      await GitManagerRs.init(homepath: Platform.isAndroid ? (await getApplicationDocumentsDirectory()).path : null);
+  Future<void> gitManagerInit() async => await GitManager.initializeLibgit2();
 
   if (Platform.isIOS) {
     await gitManagerInit();
