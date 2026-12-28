@@ -9,6 +9,7 @@ import id.flutter.flutter_background_service.BackgroundService
 
 class GitSyncAccessibilityService: AccessibilityService() {
     private lateinit var enabledInputMethods: List<String>
+    private var lastPackageName: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -21,9 +22,12 @@ class GitSyncAccessibilityService: AccessibilityService() {
         event?.let {
             when (it.eventType) {
                 AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                    val packageName = event.packageName?.toString() ?: ""
+                    if (packageName == lastPackageName) return
+                    lastPackageName = packageName
                     val accessibilityEventIntent = Intent(this, id.flutter.flutter_background_service.BackgroundService::class.java)
                     accessibilityEventIntent.action = "ACCESSIBILITY_EVENT"
-                    accessibilityEventIntent.putExtra("packageName", (event.packageName?.toString() ?: ""))
+                    accessibilityEventIntent.putExtra("packageName", packageName)
                     accessibilityEventIntent.putExtra("enabledInputMethods", enabledInputMethods.joinToString(","))
                     startService(accessibilityEventIntent)
                 }

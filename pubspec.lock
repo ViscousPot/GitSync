@@ -258,8 +258,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/flutter_background_service"
-      ref: fe783b40c0cba7331dda5a2e4987e1c739d0dbf9
-      resolved-ref: fe783b40c0cba7331dda5a2e4987e1c739d0dbf9
+      ref: ce68855d6410571ef3537908c3bfc67e593a9d4c
+      resolved-ref: ce68855d6410571ef3537908c3bfc67e593a9d4c
       url: "https://github.com/ViscousPot/flutter_background_service_with_intents"
     source: git
     version: "5.1.0"
@@ -268,7 +268,7 @@ packages:
     description:
       path: "packages/flutter_background_service_android"
       ref: HEAD
-      resolved-ref: fe783b40c0cba7331dda5a2e4987e1c739d0dbf9
+      resolved-ref: ce68855d6410571ef3537908c3bfc67e593a9d4c
       url: "https://github.com/ViscousPot/flutter_background_service_with_intents"
     source: git
     version: "6.3.0"
@@ -277,7 +277,7 @@ packages:
     description:
       path: "packages/flutter_background_service_ios"
       ref: HEAD
-      resolved-ref: fe783b40c0cba7331dda5a2e4987e1c739d0dbf9
+      resolved-ref: ce68855d6410571ef3537908c3bfc67e593a9d4c
       url: "https://github.com/ViscousPot/flutter_background_service_with_intents"
     source: git
     version: "5.0.3"
@@ -286,7 +286,7 @@ packages:
     description:
       path: "packages/flutter_background_service_platform_interface"
       ref: HEAD
-      resolved-ref: fe783b40c0cba7331dda5a2e4987e1c739d0dbf9
+      resolved-ref: ce68855d6410571ef3537908c3bfc67e593a9d4c
       url: "https://github.com/ViscousPot/flutter_background_service_with_intents"
     source: git
     version: "5.1.2"

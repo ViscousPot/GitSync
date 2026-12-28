@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -87,6 +88,8 @@ class ServiceStrings {
 }
 
 class GitsyncService {
+  static const MethodChannel _backgroundServiceChannel = MethodChannel('id.flutter/background_service_android_bg', JSONMethodCodec());
+
   static const ACCESSIBILITY_EVENT = "ACCESSIBILITY_EVENT";
   static const FORCE_SYNC = "FORCE_SYNC";
   static const MANUAL_SYNC = "MANUAL_SYNC";
@@ -188,6 +191,13 @@ class GitsyncService {
     s = ServiceStrings.fromMap(stringMap);
   }
 
+  Future<void> _setWakeLock(bool acquire) async {
+    if (!Platform.isAndroid || serviceInstance is! AndroidServiceInstance) return;
+    try {
+      await _backgroundServiceChannel.invokeMethod(acquire ? 'acquireWakeLock' : 'releaseWakeLock');
+    } catch (_) {}
+  }
+
   Future<void> debouncedSync(int repomanRepoindex, [bool forced = false, bool immediate = false, String? syncMessage, int retryCount = 0]) async {
     final settingsManager = SettingsManager();
     await settingsManager.reinit(repoIndex: repomanRepoindex);
@@ -235,6 +245,7 @@ class GitsyncService {
     _syncGeneration++;
     final int myGen = _syncGeneration;
     String terminal = 'success';
+    await _setWakeLock(true);
     try {
       isSyncing = true;
       await _updateForceSyncWidget('syncing');
@@ -393,6 +404,7 @@ class GitsyncService {
         terminal = 'error';
       }
     } finally {
+      await _setWakeLock(false);
       isSyncing = false;
       if (myGen == _syncGeneration) {
         await _finishWidget(terminal);
@@ -411,50 +423,55 @@ class GitsyncService {
   void merge(int repomanRepoindex, String commitMessage, List<String> conflictingPaths) async {
     final settingsManager = SettingsManager();
     await settingsManager.reinit(repoIndex: repomanRepoindex);
-
-    bool? pushResult = false;
+    await _setWakeLock(true);
 
     try {
-      if (await settingsManager.getClientModeEnabled()) {
-        pushResult = await GitManager.backgroundStageAndCommit(repomanRepoindex, settingsManager, conflictingPaths, commitMessage);
-      } else {
-        pushResult = await GitManager.backgroundUploadChanges(
-          repomanRepoindex,
-          settingsManager,
-          () {
-            _displaySyncMessage(null, resolvingMerge);
-          },
-          conflictingPaths,
-          commitMessage,
-          () => debouncedSync(repomanRepoindex),
-        );
-      }
-    } catch (e) {
-      if (await handleIfNetworkError(e, LogType.Sync, {"repoman_repoIndex": "$repomanRepoindex", "retryCount": 0})) {
-        serviceInstance?.invoke(MERGE_COMPLETE);
-        return;
-      }
-      rethrow;
-    }
+      bool? pushResult = false;
 
-    switch (pushResult) {
-      case null:
-        {
-          Logger.gmLog(type: LogType.Sync, "Merge Failed");
+      try {
+        if (await settingsManager.getClientModeEnabled()) {
+          pushResult = await GitManager.backgroundStageAndCommit(repomanRepoindex, settingsManager, conflictingPaths, commitMessage);
+        } else {
+          pushResult = await GitManager.backgroundUploadChanges(
+            repomanRepoindex,
+            settingsManager,
+            () {
+              _displaySyncMessage(null, resolvingMerge);
+            },
+            conflictingPaths,
+            commitMessage,
+            () => debouncedSync(repomanRepoindex),
+          );
+        }
+      } catch (e) {
+        if (await handleIfNetworkError(e, LogType.Sync, {"repoman_repoIndex": "$repomanRepoindex", "retryCount": 0})) {
           serviceInstance?.invoke(MERGE_COMPLETE);
           return;
         }
-      case true:
-        Logger.gmLog(type: LogType.Sync, "Merge Complete");
-      case false:
-        Logger.gmLog(type: LogType.Sync, "Merge Not Required");
-    }
+        rethrow;
+      }
 
-    if (!await settingsManager.getClientModeEnabled()) {
-      debouncedSync(repomanRepoindex, true);
-    }
+      switch (pushResult) {
+        case null:
+          {
+            Logger.gmLog(type: LogType.Sync, "Merge Failed");
+            serviceInstance?.invoke(MERGE_COMPLETE);
+            return;
+          }
+        case true:
+          Logger.gmLog(type: LogType.Sync, "Merge Complete");
+        case false:
+          Logger.gmLog(type: LogType.Sync, "Merge Not Required");
+      }
 
-    serviceInstance?.invoke(MERGE_COMPLETE);
+      if (!await settingsManager.getClientModeEnabled()) {
+        debouncedSync(repomanRepoindex, true);
+      }
+
+      serviceInstance?.invoke(MERGE_COMPLETE);
+    } finally {
+      await _setWakeLock(false);
+    }
   }
 
   String lastOpenPackageName = conflictSeparator;
