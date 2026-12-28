@@ -3,9 +3,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/global.dart';
 import '../../../constant/dimens.dart';
 import '../../../constant/strings.dart';
+import '../dialog/branches_sheet.dart';
 import '../dialog/confirm_branch_checkout.dart' as ConfirmBranchCheckoutDialog;
-import '../dialog/confirm_delete_branch.dart' as ConfirmDeleteBranchDialog;
-import '../dialog/rename_branch.dart' as RenameBranchDialog;
 
 class BranchSelector extends StatefulWidget {
   const BranchSelector({
@@ -27,7 +26,7 @@ class BranchSelector extends StatefulWidget {
   final Future<void> Function(String branchName) onCheckoutBranch;
   final Future<void> Function(String oldName, String newName) onRenameBranch;
   final Future<void> Function(String branchName) onDeleteBranch;
-  final VoidCallback? onCreateBranch;
+  final Future<void> Function(String branchName, String basedOn)? onCreateBranch;
   final BoxDecoration? dropdownDecoration;
   final bool showLabel;
 
@@ -38,10 +37,73 @@ class BranchSelector extends StatefulWidget {
 class _BranchSelectorState extends State<BranchSelector> {
   final GlobalKey _branchSelectorKey = GlobalKey();
 
+  Future<void> _showBranchDropdown(BuildContext context) async {
+    final otherBranches = widget.branchNames.keys.where((branch) => branch != widget.branchName).toList();
+    if (otherBranches.isEmpty) return;
+    final renderBox = _branchSelectorKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        renderBox.localToGlobal(Offset(0, size.height), ancestor: overlay),
+        renderBox.localToGlobal(size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final item = await showMenu<String>(
+      context: context,
+      position: position,
+      color: context.colours.secondaryDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
+      constraints: BoxConstraints(minWidth: size.width, maxWidth: size.width),
+      items: [
+        for (final branch in otherBranches)
+          PopupMenuItem<String>(
+            value: branch,
+            height: 40,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: textMD,
+                  child: FaIcon(FontAwesomeIcons.codeBranch, size: textSM, color: context.colours.primaryLight),
+                ),
+                SizedBox(width: spaceSM),
+                Expanded(
+                  child: Text(
+                    branch.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (item == null || !context.mounted) return;
+    await ConfirmBranchCheckoutDialog.showDialog(context, item, () async {
+      await widget.onCheckoutBranch(item);
+    });
+  }
+
+  Future<void> _openBranchesSheet(BuildContext context, bool hasBranch) => showBranchesSheet(
+    context,
+    currentBranch: hasBranch ? widget.branchName : null,
+    branchNames: widget.branchNames,
+    canSwitch: !widget.hasConflicts,
+    onCheckoutBranch: widget.onCheckoutBranch,
+    onRenameBranch: widget.onRenameBranch,
+    onDeleteBranch: widget.onDeleteBranch,
+    onCreateBranch: widget.onCreateBranch,
+  );
+
   @override
   Widget build(BuildContext context) {
     final hasBranch = widget.branchNames.containsKey(widget.branchName);
     final showActions = widget.branchNames.length > 1;
+    final canManage = hasBranch || widget.onCreateBranch != null || widget.branchNames.isNotEmpty;
 
     return Hero(
       tag: hero_branch_row,
@@ -56,104 +118,7 @@ class _BranchSelectorState extends State<BranchSelector> {
                   children: [
                     GestureDetector(
                       key: _branchSelectorKey,
-                      onTap: widget.hasConflicts
-                          ? null
-                          : () {
-                              final otherBranches = Map.of(widget.branchNames)..remove(widget.branchName);
-                              if (otherBranches.isEmpty) return;
-                              final renderBox = _branchSelectorKey.currentContext!.findRenderObject() as RenderBox;
-                              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-                              final size = renderBox.size;
-                              final position = RelativeRect.fromRect(
-                                Rect.fromPoints(
-                                  renderBox.localToGlobal(Offset(0, size.height), ancestor: overlay),
-                                  renderBox.localToGlobal(size.bottomRight(Offset.zero), ancestor: overlay),
-                                ),
-                                Offset.zero & overlay.size,
-                              );
-                              showMenu<String>(
-                                context: context,
-                                position: position,
-                                color: context.colours.secondaryDark,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
-                                constraints: BoxConstraints(maxHeight: 250, minWidth: size.width),
-                                items: otherBranches.entries.map((entry) {
-                                  final item = entry.key;
-                                  final branchColor = entry.value == 'local'
-                                      ? context.colours.tertiaryInfo
-                                      : entry.value == 'remote'
-                                      ? context.colours.tertiaryWarning
-                                      : context.colours.primaryLight;
-                                  return _RawPopupMenuEntry<String>(
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: () async {
-                                                Navigator.of(context).pop();
-                                                await ConfirmBranchCheckoutDialog.showDialog(context, item, () async {
-                                                  await widget.onCheckoutBranch(item);
-                                                });
-                                              },
-                                              child: Text(
-                                                item.toUpperCase(),
-                                                style: TextStyle(
-                                                  fontSize: textSM,
-                                                  color: branchColor,
-                                                  fontWeight: FontWeight.bold,
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          if (showActions) ...[
-                                            SizedBox(width: spaceXS),
-                                            GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: () {
-                                                Navigator.of(context).pop();
-                                                RenameBranchDialog.showDialog(context, item, (newName) async {
-                                                  await widget.onRenameBranch(item, newName);
-                                                });
-                                              },
-                                              child: Container(
-                                                padding: EdgeInsets.all(spaceXXS),
-                                                decoration: BoxDecoration(
-                                                  color: context.colours.tertiaryDark,
-                                                  borderRadius: BorderRadius.all(cornerRadiusSM),
-                                                ),
-                                                child: FaIcon(FontAwesomeIcons.pen, size: textXS, color: context.colours.primaryLight),
-                                              ),
-                                            ),
-                                            SizedBox(width: spaceXXS),
-                                            GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: () {
-                                                Navigator.of(context).pop();
-                                                ConfirmDeleteBranchDialog.showDialog(context, item, () async {
-                                                  await widget.onDeleteBranch(item);
-                                                });
-                                              },
-                                              child: Container(
-                                                padding: EdgeInsets.all(spaceXXS),
-                                                decoration: BoxDecoration(
-                                                  color: context.colours.tertiaryDark,
-                                                  borderRadius: BorderRadius.all(cornerRadiusSM),
-                                                ),
-                                                child: FaIcon(FontAwesomeIcons.solidTrashCan, size: textXS, color: context.colours.tertiaryNegative),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              );
-                            },
+                      onTap: widget.hasConflicts || !showActions ? null : () => _showBranchDropdown(context),
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
                         child: Row(
@@ -207,20 +172,15 @@ class _BranchSelectorState extends State<BranchSelector> {
                 ),
               ),
             ),
-            IconButton(
-              onPressed: widget.onCreateBranch,
-              style: ButtonStyle(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                backgroundColor: WidgetStatePropertyAll(Colors.transparent),
-                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
-                shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
-              ),
-              constraints: BoxConstraints(),
-              icon: FaIcon(
-                FontAwesomeIcons.solidSquarePlus,
-                color: widget.onCreateBranch != null ? context.colours.primaryLight : context.colours.secondaryLight,
-                size: textXL,
-                semanticLabel: context.t.addBranchLabel,
+            Tooltip(
+              message: context.t.branchManagement,
+              child: IconButton(
+                onPressed: canManage ? () => _openBranchesSheet(context, hasBranch) : null,
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
+                ),
+                icon: FaIcon(FontAwesomeIcons.codeBranch, size: textSM, color: context.colours.primaryLight),
               ),
             ),
           ],
@@ -228,24 +188,4 @@ class _BranchSelectorState extends State<BranchSelector> {
       ),
     );
   }
-}
-
-class _RawPopupMenuEntry<T> extends PopupMenuEntry<T> {
-  const _RawPopupMenuEntry({required this.child});
-
-  final Widget child;
-
-  @override
-  double get height => 0;
-
-  @override
-  bool represents(T? value) => false;
-
-  @override
-  State<_RawPopupMenuEntry<T>> createState() => _RawPopupMenuEntryState<T>();
-}
-
-class _RawPopupMenuEntryState<T> extends State<_RawPopupMenuEntry<T>> {
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

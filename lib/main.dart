@@ -15,7 +15,6 @@ import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
 import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/ui/dialog/create_branch.dart' as CreateBranchDialog;
 import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
 import 'package:GitSync/ui/dialog/merge_conflict.dart' as MergeConflictDialog;
 import 'package:GitSync/ui/page/file_explorer.dart';
@@ -980,16 +979,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               await runGitOperation(LogType.CheckoutBranch, (event) => event, {"branchName": newBranch});
               await reloadAll();
             },
-            onCreateBranch: () {
-              CreateBranchDialog.showDialog(
-                context,
-                ref.read(branchNameProvider).valueOrNull,
-                (ref.read(branchNamesProvider).valueOrNull ?? {}).keys.toList(),
-                (branchNameValue, basedOn) async {
-                  await runGitOperation(LogType.CreateBranch, (event) => event, {"branchName": branchNameValue, "basedOn": basedOn});
-                  await syncOptionCompletionCallback();
-                },
-              );
+            onCreateBranch: (branchNameValue, basedOn) async {
+              await runGitOperation(LogType.CreateBranch, (event) => event, {"branchName": branchNameValue, "basedOn": basedOn});
+              await syncOptionCompletionCallback();
             },
             onRenameBranch: (oldName, newName) async {
               await runGitOperation(LogType.RenameBranch, (event) => event, {"oldName": oldName, "newName": newName});
@@ -2201,9 +2193,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                           builder: (context) {
                             final media = MediaQuery.of(context);
                             return MediaQuery(
-                              data: media.copyWith(
-                                padding: media.padding.copyWith(bottom: media.padding.bottom + spaceXXL + spaceMD),
-                              ),
+                              data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom + spaceXXL + spaceMD)),
                               child: AiFeaturesPage(),
                             );
                           },
@@ -2739,19 +2729,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                           await reloadAll();
                                                                         },
                                                                         onCreateBranch: hasBranch
-                                                                            ? () {
-                                                                                CreateBranchDialog.showDialog(
-                                                                                  context,
-                                                                                  branchNameValue,
-                                                                                  branchNamesMap.keys.toList(),
-                                                                                  (branchNameValue, basedOn) async {
-                                                                                    await runGitOperation(LogType.CreateBranch, (event) => event, {
-                                                                                      "branchName": branchNameValue,
-                                                                                      "basedOn": basedOn,
-                                                                                    });
-                                                                                    await syncOptionCompletionCallback();
-                                                                                  },
-                                                                                );
+                                                                            ? (branchNameValue, basedOn) async {
+                                                                                await runGitOperation(LogType.CreateBranch, (event) => event, {
+                                                                                  "branchName": branchNameValue,
+                                                                                  "basedOn": basedOn,
+                                                                                });
+                                                                                await syncOptionCompletionCallback();
                                                                               }
                                                                             : null,
                                                                       );

@@ -1658,6 +1658,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get create => 'Criar';
 
   @override
+  String get branchesSheetTitle => 'Branches';
+
+  @override
+  String get branchesSheetSubtitle => 'Switch, copy, rename, delete or create branches.';
+
+  @override
+  String get newBranch => 'New branch';
+
+  @override
+  String get copyBranchName => 'Copy branch name';
+
+  @override
+  String get renameBranchAction => 'Rename branch';
+
+  @override
+  String get deleteBranchAction => 'Delete branch';
+
+  @override
+  String get branchCopied => 'Copied \"%s\"';
+
+  @override
+  String get branchDeleted => 'Deleted \"%s\"';
+
+  @override
+  String get branchCreated => 'Created \"%s\"';
+
+  @override
   String get createBranch => 'Criar Nova Branch';
 
   @override

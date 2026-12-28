@@ -3376,6 +3376,60 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get create;
 
+  /// No description provided for @branchesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get branchesSheetTitle;
+
+  /// No description provided for @branchesSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch, copy, rename, delete or create branches.'**
+  String get branchesSheetSubtitle;
+
+  /// No description provided for @newBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'New branch'**
+  String get newBranch;
+
+  /// No description provided for @copyBranchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy branch name'**
+  String get copyBranchName;
+
+  /// No description provided for @renameBranchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename branch'**
+  String get renameBranchAction;
+
+  /// No description provided for @deleteBranchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete branch'**
+  String get deleteBranchAction;
+
+  /// No description provided for @branchCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied \"%s\"'**
+  String get branchCopied;
+
+  /// No description provided for @branchDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted \"%s\"'**
+  String get branchDeleted;
+
+  /// No description provided for @branchCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created \"%s\"'**
+  String get branchCreated;
+
   /// No description provided for @createBranch.
   ///
   /// In en, this message translates to:

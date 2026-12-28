@@ -38,7 +38,7 @@ class ExpandedCommits extends ConsumerStatefulWidget {
   final String? remoteWebUrl;
   final bool isClientMode;
   final Future<void> Function(String) onBranchChanged;
-  final VoidCallback? onCreateBranch;
+  final Future<void> Function(String branchName, String basedOn)? onCreateBranch;
   final Future<void> Function(String oldName, String newName) onRenameBranch;
   final Future<void> Function(String branchName) onDeleteBranch;
   final Future<void> Function() onReloadAll;
@@ -350,7 +350,7 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                                           onCheckoutBranch: (item) async => await widget.onBranchChanged(item),
                                           onRenameBranch: (oldName, newName) async => await widget.onRenameBranch(oldName, newName),
                                           onDeleteBranch: (item) async => await widget.onDeleteBranch(item),
-                                          onCreateBranch: hasBranch ? () => widget.onCreateBranch?.call() : null,
+                                          onCreateBranch: hasBranch ? widget.onCreateBranch : null,
                                         ),
                                       ),
                                       // SizedBox(height: spaceXS),
@@ -585,7 +585,7 @@ Route createExpandedCommitsRoute({
   required GitProvider? gitProvider,
   String? remoteWebUrl,
   required Future<void> Function(String) onBranchChanged,
-  required VoidCallback? onCreateBranch,
+  required Future<void> Function(String branchName, String basedOn)? onCreateBranch,
   required Future<void> Function(String oldName, String newName) onRenameBranch,
   required Future<void> Function(String branchName) onDeleteBranch,
   required Future<void> Function() onReloadAll,
