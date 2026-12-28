@@ -1103,6 +1103,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dán khóa riêng tư của bạn vào bên dưới để dùng tài khoản sẵn có. \n\nHãy đảm bảo bạn đang dán khóa trong môi trường an toàn, vì bất kỳ ai có khóa này đều có thể kiểm soát tài khoản của bạn.';
 
   @override
+  String get sshAuthKeyTypes =>
+      'Supports OpenSSH Ed25519, ECDSA, and RSA keys. PEM RSA and ECDSA keys also work. Passphrase is optional. DSA and FIDO security keys are not supported.';
+
+  @override
   String get importKey => 'nhập khóa';
 
   @override
@@ -2728,10 +2732,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get generateKeyPassphraseHint => 'Leave empty for no passphrase';
 
   @override
-  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)';
+  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key. Supports Ed25519, ECDSA, and RSA.';
 
   @override
-  String get commitSigningKeyTypes => 'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.';
+  String get commitSigningKeyTypes =>
+      'OpenSSH private key. Supports Ed25519, ECDSA, and RSA. Passphrase is optional. PEM, DSA, and FIDO security keys are not supported.';
 
   @override
   String get oauthFeaturesSection => 'OAuth features';

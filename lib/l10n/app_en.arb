@@ -419,6 +419,7 @@
     "understood": "Understood",
     "importPrivateKey": "Import Private Key",
     "importPrivateKeyMsg": "Paste your private key below to use an existing account.",
+    "sshAuthKeyTypes": "Supports OpenSSH Ed25519, ECDSA, and RSA keys. PEM RSA and ECDSA keys also work. Passphrase is optional. DSA and FIDO security keys are not supported.",
     "importKey": "import",
 
 
@@ -1021,8 +1022,8 @@
     "reauthorize": "Reauthorize",
     "generateKeyDescription": "Generate a new Ed25519 SSH key on this device and add it to %s for commit signing",
     "generateKeyPassphraseHint": "Leave empty for no passphrase",
-    "authKeyToggleSubtitle": "Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)",
-    "commitSigningKeyTypes": "OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys."
+    "authKeyToggleSubtitle": "Sign commits with your SSH auth key. Supports Ed25519, ECDSA, and RSA.",
+    "commitSigningKeyTypes": "OpenSSH private key. Supports Ed25519, ECDSA, and RSA. Passphrase is optional. PEM, DSA, and FIDO security keys are not supported."
 ,
 
     "oauthFeaturesSection": "OAuth features",

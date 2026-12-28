@@ -1104,6 +1104,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fügen Sie Ihren privaten Schlüssel unten ein, um ein bestehendes Konto zu verwenden. \n\nStellen Sie sicher, dass Sie den Schlüssel in einer sicheren Umgebung einfügen, da jeder mit Zugriff auf diesen Schlüssel Ihr Konto kontrollieren kann.';
 
   @override
+  String get sshAuthKeyTypes =>
+      'Supports OpenSSH Ed25519, ECDSA, and RSA keys. PEM RSA and ECDSA keys also work. Passphrase is optional. DSA and FIDO security keys are not supported.';
+
+  @override
   String get importKey => 'importieren';
 
   @override
@@ -2731,10 +2735,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get generateKeyPassphraseHint => 'Leave empty for no passphrase';
 
   @override
-  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)';
+  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key. Supports Ed25519, ECDSA, and RSA.';
 
   @override
-  String get commitSigningKeyTypes => 'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.';
+  String get commitSigningKeyTypes =>
+      'OpenSSH private key. Supports Ed25519, ECDSA, and RSA. Passphrase is optional. PEM, DSA, and FIDO security keys are not supported.';
 
   @override
   String get oauthFeaturesSection => 'OAuth features';

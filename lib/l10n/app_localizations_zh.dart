@@ -1095,6 +1095,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importPrivateKeyMsg => '在下方粘贴你的私钥以使用现有账户。\n\n请确保在安全环境中粘贴密钥，因为任何获得此密钥的人都可以控制你的账户。';
 
   @override
+  String get sshAuthKeyTypes =>
+      'Supports OpenSSH Ed25519, ECDSA, and RSA keys. PEM RSA and ECDSA keys also work. Passphrase is optional. DSA and FIDO security keys are not supported.';
+
+  @override
   String get importKey => '导入';
 
   @override
@@ -2705,10 +2709,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get generateKeyPassphraseHint => 'Leave empty for no passphrase';
 
   @override
-  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)';
+  String get authKeyToggleSubtitle => 'Sign commits with your SSH auth key. Supports Ed25519, ECDSA, and RSA.';
 
   @override
-  String get commitSigningKeyTypes => 'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.';
+  String get commitSigningKeyTypes =>
+      'OpenSSH private key. Supports Ed25519, ECDSA, and RSA. Passphrase is optional. PEM, DSA, and FIDO security keys are not supported.';
 
   @override
   String get oauthFeaturesSection => 'OAuth features';

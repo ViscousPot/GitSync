@@ -2284,6 +2284,12 @@ abstract class AppLocalizations {
   /// **'Paste your private key below to use an existing account.'**
   String get importPrivateKeyMsg;
 
+  /// No description provided for @sshAuthKeyTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports OpenSSH Ed25519, ECDSA, and RSA keys. PEM RSA and ECDSA keys also work. Passphrase is optional. DSA and FIDO security keys are not supported.'**
+  String get sshAuthKeyTypes;
+
   /// No description provided for @importKey.
   ///
   /// In en, this message translates to:
@@ -5485,13 +5491,13 @@ abstract class AppLocalizations {
   /// No description provided for @authKeyToggleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign commits with your SSH auth key (OpenSSH Ed25519, ECDSA, or RSA)'**
+  /// **'Sign commits with your SSH auth key. Supports Ed25519, ECDSA, and RSA.'**
   String get authKeyToggleSubtitle;
 
   /// No description provided for @commitSigningKeyTypes.
   ///
   /// In en, this message translates to:
-  /// **'OpenSSH private key: Ed25519, ECDSA, or RSA (passphrase optional). Unsupported: PEM, DSA, FIDO/security keys.'**
+  /// **'OpenSSH private key. Supports Ed25519, ECDSA, and RSA. Passphrase is optional. PEM, DSA, and FIDO security keys are not supported.'**
   String get commitSigningKeyTypes;
 
   /// No description provided for @oauthFeaturesSection.
