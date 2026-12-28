@@ -129,6 +129,10 @@ void notificationClicked(NotificationResponse _) {
 
 class Logger {
   static const int _errorNotificationId = 1757;
+  static final Object _errorRepoIndexZoneKey = Object();
+
+  static R runWithRepoIndex<R>(int? repoIndex, R Function() body) =>
+      repoIndex == null ? body() : runZoned(body, zoneValues: {_errorRepoIndexZoneKey: repoIndex});
   static final FlutterLocalNotificationsPlugin notificationsPlugin = FlutterLocalNotificationsPlugin();
   static bool notifClicked = false;
 
@@ -152,12 +156,19 @@ class Logger {
   }
 
   static void logError(LogType type, dynamic error, StackTrace stackTrace, {String? errorContent, bool causeError = true}) async {
+    final scopedRepoIndex = Zone.current[_errorRepoIndexZoneKey] as int?;
     e(censorRemotesIn("${type.name}: ${"${stackTrace.toString()}\nError: ${error.toString()}"}"));
     if (!causeError) return;
 
+    final repoIndex = scopedRepoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
     await repoManager.setStringNullable(
       StorageKey.repoman_erroring,
-      jsonEncode({'message': censorRemotesIn(errorContent ?? error.toString()), 'type': type.name, 'time': DateTime.now().toIso8601String()}),
+      jsonEncode({
+        'message': censorRemotesIn(errorContent ?? error.toString()),
+        'type': type.name,
+        'time': DateTime.now().toIso8601String(),
+        'repoIndex': repoIndex,
+      }),
     );
     await sendBugReportNotification(errorContent == null ? null : censorRemotesIn(errorContent));
   }
@@ -169,6 +180,7 @@ class Logger {
       var error = storedError;
       LogType? errorType;
       DateTime? errorTime;
+      int? errorRepoIndex;
       try {
         final decoded = jsonDecode(storedError);
         if (decoded is Map) {
@@ -185,6 +197,8 @@ class Logger {
           }
           final timeValue = decoded['time'];
           if (timeValue is String) errorTime = DateTime.tryParse(timeValue);
+          final repoIndexValue = decoded['repoIndex'];
+          if (repoIndexValue is int) errorRepoIndex = repoIndexValue;
         }
       } catch (_) {}
 
@@ -207,6 +221,7 @@ class Logger {
         () => Logger.reportIssue(context, From.ERROR_DIALOG, errorMessage: error),
         type: errorType,
         time: errorTime,
+        repoIndex: errorRepoIndex,
       );
       await repoManager.setStringNullable(StorageKey.repoman_erroring, null);
     });

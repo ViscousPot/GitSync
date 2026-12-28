@@ -371,8 +371,9 @@ class AuthProfilesNotifier extends AsyncNotifier<List<AuthProfile>> {
     required bool allRemotes,
     required List<String> remoteNames,
     required String activeRemote,
+    int? repoIndex,
   }) async {
-    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final index = repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
     final manager = await SettingsManager.scoped(index);
     await AuthProfileManager.assignToRepo(
       manager,

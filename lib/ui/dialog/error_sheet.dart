@@ -81,14 +81,17 @@ class _ErrorInfo {
   final _ErrorAction? action;
 }
 
-Future<void> _discardGitIndex([int? _]) async => await runGitOperation(LogType.DiscardGitIndex, (event) => event);
-Future<void> _recreateGitIndex([int? _]) async => await runGitOperation(LogType.RecreateGitIndex, (event) => event);
-Future<void> _discardFetchHead([int? _]) async => await runGitOperation(LogType.DiscardFetchHead, (event) => event);
-Future<void> _pruneCorruptedObjects([int? _]) async => await runGitOperation(LogType.PruneCorruptedObjects, (event) => event);
 Future<void> _openAndroidFilenameGuide([int? _]) async => await launchUrl(Uri.parse(androidLimitedFilepathCharactersLink));
 Future<void> _openLegacyVersion([int? _]) async => await launchUrl(Uri.parse(release1708Link));
 
-Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context) {
+Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context, int? repoIndex) {
+  Future<void> runWithRepo(LogType type, [int? _]) async =>
+      await runGitOperation(type, (event) => event, repoIndex == null ? null : {'repoman_repoIndex': repoIndex});
+  Future<void> discardGitIndex([int? index]) async => await runWithRepo(LogType.DiscardGitIndex, index);
+  Future<void> recreateGitIndex([int? index]) async => await runWithRepo(LogType.RecreateGitIndex, index);
+  Future<void> discardFetchHead([int? index]) async => await runWithRepo(LogType.DiscardFetchHead, index);
+  Future<void> pruneCorruptedObjects([int? index]) async => await runWithRepo(LogType.PruneCorruptedObjects, index);
+
   _ErrorInfo indexInfo(Future<void> Function([int?]) onPressed) => _ErrorInfo(
     context.t.errorIndexDamagedMessage,
     action: _ErrorAction(
@@ -109,7 +112,7 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context) {
       icon: FontAwesomeIcons.unlock,
       description: context.t.errorRemoveLockDescription,
       confirm: context.t.errorRemoveLockConfirm,
-      onPressed: _discardGitIndex,
+      onPressed: discardGitIndex,
     ),
   );
 
@@ -122,10 +125,10 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context) {
   );
 
   return {
-    [invalidIndexHeaderError]: indexInfo(_discardGitIndex),
-    [invalidDataInIndexInvalidEntry]: indexInfo(_discardGitIndex),
-    [invalidDataInIndexExtensionIsTruncated]: indexInfo(_discardGitIndex),
-    [failedToReadIndexError]: indexInfo(_recreateGitIndex),
+    [invalidIndexHeaderError]: indexInfo(discardGitIndex),
+    [invalidDataInIndexInvalidEntry]: indexInfo(discardGitIndex),
+    [invalidDataInIndexExtensionIsTruncated]: indexInfo(discardGitIndex),
+    [failedToReadIndexError]: indexInfo(recreateGitIndex),
     [theIndexIsLockedError]: lockInfo,
     [theIndexIsLocked]: lockInfo,
     [corruptedLooseFetchHead]: _ErrorInfo(
@@ -136,7 +139,7 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context) {
         icon: FontAwesomeIcons.broom,
         description: context.t.errorClearFetchDescription,
         confirm: context.t.errorClearFetchConfirm,
-        onPressed: _discardFetchHead,
+        onPressed: discardFetchHead,
       ),
     ),
     [corruptedLooseObjectError]: _ErrorInfo(
@@ -147,7 +150,7 @@ Map<List<String>, _ErrorInfo> _errorInfos(BuildContext context) {
         icon: FontAwesomeIcons.hammer,
         description: context.t.errorRemoveDamagedDescription,
         confirm: context.t.errorRemoveDamagedConfirm,
-        onPressed: _pruneCorruptedObjects,
+        onPressed: pruneCorruptedObjects,
       ),
     ),
     [androidInvalidCharacterInFilenamePrefix, androidInvalidCharacterInFilenameSuffix]: _ErrorInfo(
@@ -211,8 +214,8 @@ Map<String, _ErrorInfo> _classFallbacks(BuildContext context) {
   };
 }
 
-_ErrorInfo _resolveErrorInfo(BuildContext context, String error, _ErrorOperation? operation) {
-  for (final entry in _errorInfos(context).entries) {
+_ErrorInfo _resolveErrorInfo(BuildContext context, String error, _ErrorOperation? operation, int? repoIndex) {
+  for (final entry in _errorInfos(context, repoIndex).entries) {
     if (entry.key.every(error.contains)) return entry.value;
   }
   final errorClass = RegExp(r'class=(\w+)').firstMatch(error)?.group(1);
@@ -230,19 +233,21 @@ Future<void> showErrorSheet(
   FutureOr<void> Function()? callback, {
   LogType? type,
   DateTime? time,
+  int? repoIndex,
   FutureOr<void> Function()? onRetry,
 }) => showUiSheet<void>(
   context,
-  builder: (_) => ErrorSheet(key: errorSheetKey, error: error, callback: callback, type: type, time: time, onRetry: onRetry),
+  builder: (_) => ErrorSheet(key: errorSheetKey, error: error, callback: callback, type: type, time: time, repoIndex: repoIndex, onRetry: onRetry),
 );
 
 class ErrorSheet extends ConsumerStatefulWidget {
-  const ErrorSheet({super.key, required this.error, required this.callback, this.type, this.time, this.onRetry});
+  const ErrorSheet({super.key, required this.error, required this.callback, this.type, this.time, this.repoIndex, this.onRetry});
 
   final String error;
   final FutureOr<void> Function()? callback;
   final LogType? type;
   final DateTime? time;
+  final int? repoIndex;
   final FutureOr<void> Function()? onRetry;
 
   @override
@@ -257,12 +262,33 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
   bool _detailsExpanded = false;
   bool _copied = false;
   String? _versionLabel;
+  int? _currentRepoIndex;
+  int? _repoCount;
   Timer? _copiedTimer;
+
+  bool get _hasErrorRepo => widget.repoIndex == null || _repoCount == null || (widget.repoIndex! >= 0 && widget.repoIndex! < _repoCount!);
+
+  bool get _isForeignRepo => widget.repoIndex != null && _currentRepoIndex != null && widget.repoIndex != _currentRepoIndex;
+
+  bool _requiresRepo(_ErrorAction? action) =>
+      action != null &&
+      (action.kind == _ErrorActionKind.repair || action.kind == _ErrorActionKind.reauth || action.kind == _ErrorActionKind.settings);
 
   @override
   void initState() {
     super.initState();
     _loadVersionLabel();
+    _loadRepoState();
+  }
+
+  Future<void> _loadRepoState() async {
+    final current = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+    if (!mounted) return;
+    setState(() {
+      _currentRepoIndex = current;
+      _repoCount = names.length;
+    });
   }
 
   Future<void> _loadVersionLabel() async {
@@ -309,7 +335,7 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
         if (!mounted) return;
         setState(() => _phase = _ErrorPhase.fixed);
       case _ErrorActionKind.reauth:
-        final authenticated = await pickRepoAuth(context, ref);
+        final authenticated = await pickRepoAuth(context, ref, repoIndex: widget.repoIndex);
         if (mounted && authenticated) _close();
       case _ErrorActionKind.settings:
         final navigator = Navigator.of(context, rootNavigator: true);
@@ -354,7 +380,7 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
 
   Future<void> _syncNow() async {
     _close();
-    final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final repoIndex = widget.repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
     await gitSyncService.debouncedSync(repoIndex, true, true);
   }
 
@@ -617,7 +643,10 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
   @override
   Widget build(BuildContext context) {
     final operation = _operationForLogType(widget.type);
-    final info = _resolveErrorInfo(context, widget.error, operation);
+    var info = _resolveErrorInfo(context, widget.error, operation, widget.repoIndex);
+    if ((!_hasErrorRepo && _requiresRepo(info.action)) || (_isForeignRepo && info.action?.kind == _ErrorActionKind.settings)) {
+      info = _ErrorInfo(info.message);
+    }
     final fixed = _phase == _ErrorPhase.fixed;
     final colour = fixed ? context.colours.primaryPositive : context.colours.tertiaryNegative;
     final title = fixed

@@ -11,16 +11,25 @@ import 'package:GitSync/ui/dialog/auth_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-Future<bool> pickRepoAuth(BuildContext context, WidgetRef ref) async {
+Future<bool> pickRepoAuth(BuildContext context, WidgetRef ref, {int? repoIndex}) async {
   await AuthProfileManager.ensureMigrated();
   final profiles = await ref.refresh(authProfilesProvider.future);
   if (!context.mounted) return false;
 
-  final remotes = ref.read(remotesProvider).valueOrNull ?? const <RemoteEntry>[];
-  final remoteNames = [for (final remote in remotes) if (!remote.pending) remote.name];
-  final activeRemote = ref.read(remoteNameProvider).valueOrNull ?? (remoteNames.isNotEmpty ? remoteNames.first : 'origin');
-  final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+  final currentIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+  final index = repoIndex ?? currentIndex;
   final manager = await SettingsManager.scoped(index);
+  final List<String> remoteNames;
+  String activeRemote;
+  if (index == currentIndex) {
+    final remotes = ref.read(remotesProvider).valueOrNull ?? const <RemoteEntry>[];
+    remoteNames = [for (final remote in remotes) if (!remote.pending) remote.name];
+    activeRemote = ref.read(remoteNameProvider).valueOrNull ?? (remoteNames.isNotEmpty ? remoteNames.first : 'origin');
+  } else {
+    remoteNames = await manager.getStringList(StorageKey.setman_remotes);
+    activeRemote = await manager.getRemote();
+    if (activeRemote.isEmpty) activeRemote = remoteNames.isNotEmpty ? remoteNames.first : 'origin';
+  }
   final selectedId = await manager.getActiveAuthProfileId();
 
   AuthProfile? selected;
@@ -46,13 +55,14 @@ Future<bool> pickRepoAuth(BuildContext context, WidgetRef ref) async {
     allRemotes: allRemotes,
     remoteNames: remoteNames,
     activeRemote: activeRemote,
+    repoIndex: index,
   );
 
-  if (profile.username.isNotEmpty && (await uiSettingsManager.getAuthorName()).isEmpty) {
-    await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, profile.username);
+  if (profile.username.isNotEmpty && (await manager.getAuthorName()).isEmpty) {
+    await manager.setStringNullable(StorageKey.setman_authorName, profile.username);
   }
-  if (profile.email.isNotEmpty && (await uiSettingsManager.getAuthorEmail()).isEmpty) {
-    await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, profile.email);
+  if (profile.email.isNotEmpty && (await manager.getAuthorEmail()).isEmpty) {
+    await manager.setStringNullable(StorageKey.setman_authorEmail, profile.email);
   }
 
   return true;

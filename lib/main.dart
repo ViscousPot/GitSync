@@ -628,22 +628,26 @@ void onServiceStart(ServiceInstance service) async {
   });
 
   _onGitOp(service, LogType.DiscardGitIndex, (event) async {
-    await GitManager.deleteGitIndex();
+    final repoIndex = int.tryParse(event?['repoman_repoIndex']?.toString() ?? '');
+    await GitManager.deleteGitIndex(repoIndex: repoIndex);
     return null;
   });
 
   _onGitOp(service, LogType.RecreateGitIndex, (event) async {
-    await GitManager.recreateGitIndex();
+    final repoIndex = int.tryParse(event?['repoman_repoIndex']?.toString() ?? '');
+    await GitManager.recreateGitIndex(repoIndex: repoIndex);
     return null;
   });
 
   _onGitOp(service, LogType.DiscardFetchHead, (event) async {
-    await GitManager.deleteFetchHead();
+    final repoIndex = int.tryParse(event?['repoman_repoIndex']?.toString() ?? '');
+    await GitManager.deleteFetchHead(repoIndex);
     return null;
   });
 
   _onGitOp(service, LogType.PruneCorruptedObjects, (event) async {
-    await GitManager.pruneCorruptedObjects();
+    final repoIndex = int.tryParse(event?['repoman_repoIndex']?.toString() ?? '');
+    await GitManager.pruneCorruptedObjects(repoIndex: repoIndex);
     return null;
   });
 

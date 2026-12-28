@@ -159,6 +159,26 @@ class GitManager {
     int priority = 3,
     bool expectGitDir = true,
     String? dirPath = null,
+  }) => Logger.runWithRepoIndex(
+    index,
+    () => _runWithLockInternal<T>(typedRunWithLock, index, type, fn, priority: priority, expectGitDir: expectGitDir, dirPath: dirPath),
+  );
+
+  static FutureOr<T?> _runWithLockInternal<T>(
+    FutureOr<T?> Function({
+      required String queueDir,
+      required int index,
+      required int priority,
+      required String fnName,
+      required FutureOr<T?> Function() function,
+    })?
+    typedRunWithLock,
+    int index,
+    LogType type,
+    Future<T?> Function(String dirPath) fn, {
+    int priority = 3,
+    bool expectGitDir = true,
+    String? dirPath = null,
   }) async {
     final fnName = type.name;
     var actionCalled = false;

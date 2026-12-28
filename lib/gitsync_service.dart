@@ -389,7 +389,7 @@ class GitsyncService {
     } on OperationNotExecuted {
     } catch (e, st) {
       if (!await handleIfNetworkError(e, LogType.Sync, {"repoman_repoIndex": "$repomanRepoindex", "retryCount": retryCount})) {
-        Logger.logError(LogType.SyncException, e, st);
+        Logger.runWithRepoIndex(repomanRepoindex, () => Logger.logError(LogType.SyncException, e, st));
         terminal = 'error';
       }
     } finally {
