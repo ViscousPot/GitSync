@@ -37,8 +37,17 @@ import '../../../constant/strings.dart';
 import '../../../global.dart';
 
 import '../dialog/change_language.dart' as ChangeLanguageDialog;
+import '../dialog/error_sheet.dart' as ErrorSheetDialog;
 import '../dialog/confirm_clear_data.dart' as ConfirmClearDataDialog;
 import '../dialog/enter_backup_restore_password.dart' as EnterBackupRestorePasswordDialog;
+
+const _fakeErrors = <({String error, bool cloneFailed})>[
+  (error: '$maestroE2eErrorMarker uncommitted changes exist in index (at line 1291)', cloneFailed: false),
+  (error: '$maestroE2eErrorMarker $invalidIndexHeaderError (at line 1291)', cloneFailed: false),
+  (error: '$maestroE2eErrorMarker $emptyNameOrEmail (at line 1291)', cloneFailed: false),
+  (error: "$maestroE2eErrorMarker could not open 'notes/what?.md' for writing: Operation not permitted (at line 1291)", cloneFailed: false),
+  (error: '$maestroE2eErrorMarker $repositoryNotFound (at line 1291)', cloneFailed: true),
+];
 
 class GlobalSettingsMain extends ConsumerStatefulWidget {
   const GlobalSettingsMain({super.key, this.onboarding = false});
@@ -59,6 +68,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   String _defaultSyncMessageValue = defaultSyncMessage;
   String _defaultAuthorNameValue = "";
   String _defaultAuthorEmailValue = "";
+  int _fakeErrorIndex = 0;
 
   String get _defaultAuthorSummary =>
       [_defaultAuthorNameValue.trim(), _defaultAuthorEmailValue.trim()].where((value) => value.isNotEmpty).join(" · ");
@@ -736,11 +746,12 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         iconColor: context.colours.primaryDark,
                         buttonColor: context.colours.tertiaryWarning,
                         onPressed: () async {
-                          Logger.logError(
-                            LogType.Sync,
-                            '$maestroE2eErrorMarker uncommitted changes exist in index (at line 1291)',
-                            StackTrace.current,
-                          );
+                          final fakeError = _fakeErrors[_fakeErrorIndex++ % _fakeErrors.length];
+                          if (fakeError.cloneFailed) {
+                            await ErrorSheetDialog.showErrorSheet(context, fakeError.error, null);
+                            return;
+                          }
+                          Logger.logError(LogType.Sync, fakeError.error, StackTrace.current);
                           await Logger.dismissError(context);
                         },
                       ),
