@@ -179,7 +179,7 @@ class _BranchesSheetState extends State<BranchesSheet> {
             context.colours.tertiaryNegative,
             context.t.deleteBranchAction,
             () => _delete(context, branch),
-            enabled: !selected && branch != 'main',
+            enabled: !selected,
           ),
         ],
       ),
