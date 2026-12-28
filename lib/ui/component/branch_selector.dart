@@ -38,7 +38,10 @@ class _BranchSelectorState extends State<BranchSelector> {
   final GlobalKey _branchSelectorKey = GlobalKey();
 
   Future<void> _showBranchDropdown(BuildContext context) async {
-    final otherBranches = widget.branchNames.keys.where((branch) => branch != widget.branchName).toList();
+    final otherBranches = widget.branchNames.entries
+        .where((entry) => entry.key != widget.branchName && entry.value != 'remote')
+        .map((entry) => entry.key)
+        .toList();
     if (otherBranches.isEmpty) return;
     final renderBox = _branchSelectorKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
@@ -56,7 +59,7 @@ class _BranchSelectorState extends State<BranchSelector> {
       position: position,
       color: context.colours.secondaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
-      constraints: BoxConstraints(minWidth: size.width, maxWidth: size.width),
+      constraints: BoxConstraints(maxHeight: 250, minWidth: size.width, maxWidth: size.width),
       items: [
         for (final branch in otherBranches)
           PopupMenuItem<String>(

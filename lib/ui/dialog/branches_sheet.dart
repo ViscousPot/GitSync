@@ -135,6 +135,12 @@ class _BranchesSheetState extends State<BranchesSheet> {
 
   Widget _branchRow(BuildContext context, String branch) {
     final selected = branch == _current;
+    final location = widget.branchNames[branch];
+    final branchColor = location == 'local'
+        ? context.colours.tertiaryInfo
+        : location == 'remote'
+        ? context.colours.tertiaryWarning
+        : context.colours.primaryLight;
     return Container(
       height: 44,
       margin: EdgeInsets.only(bottom: spaceXS),
@@ -157,7 +163,7 @@ class _BranchesSheetState extends State<BranchesSheet> {
                 branch,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                style: TextStyle(color: branchColor, fontSize: textSM, fontWeight: FontWeight.bold),
               ),
             ),
           ),
