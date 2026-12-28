@@ -10,6 +10,7 @@ import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/remote_selector_button.dart';
 import 'package:GitSync/ui/component/repo_auth_button.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
+import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
@@ -28,7 +29,7 @@ import 'package:GitSync/ui/page/sync_settings_main.dart';
 import 'package:anchor_scroll_controller/anchor_scroll_controller.dart';
 import 'package:animated_reorderable_list/animated_reorderable_list.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:extended_text/extended_text.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1009,6 +1010,22 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           }
           reloadAll();
         });
+  }
+
+  Future<void> _selectDirectory() async {
+    String? selectedDirectory;
+    if (await requestStoragePerm()) {
+      selectedDirectory = await pickDirectory();
+    }
+    if (selectedDirectory == null) return;
+
+    if (!mounted) return;
+    final isRepo = await validateOrInitGitDir(context, selectedDirectory);
+    if (!isRepo) return;
+
+    if (!mounted) return;
+    await setGitDirPathGetSubmodules(context, selectedDirectory, ref);
+    await reloadAll();
   }
 
   Future<void> reloadAll() async {
@@ -3398,176 +3415,49 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                             ),
                                                             SizedBox(height: spaceMD),
 
-                                                            IntrinsicHeight(
-                                                              child: Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Stack(
-                                                                      children: [
-                                                                        Container(
-                                                                          decoration: BoxDecoration(
-                                                                            color: context.colours.secondaryDark,
-                                                                            borderRadius: BorderRadius.only(
-                                                                              bottomLeft: cornerRadiusMD,
-                                                                              bottomRight: cornerRadiusSM,
-                                                                              topLeft: cornerRadiusMD,
-                                                                              topRight: cornerRadiusSM,
-                                                                            ),
+                                                            AnimatedBuilder(
+                                                              animation: _pulseAnimation,
+                                                              builder: (context, child) {
+                                                                final directoryPath = gitDirPath?.$2;
+                                                                final hasDirectory = directoryPath != null;
+                                                                final displayPath = demo
+                                                                    ? (Platform.isIOS
+                                                                          ? "TestObsidianVault"
+                                                                          : "/storage/emulated/0/github/ViscousTests/TestObsidianVault")
+                                                                    : (directoryPath == null
+                                                                          ? context.t.repoNotFound
+                                                                          : (Platform.isIOS ? directoryPath.split("/").last : directoryPath));
+                                                                return UiLabeledField(
+                                                                  label: context.t.directory,
+                                                                  value: displayPath,
+                                                                  ellipsizeStart: true,
+                                                                  leading: FaIcon(
+                                                                    FontAwesomeIcons.solidFolderOpen,
+                                                                    size: textLG,
+                                                                    color: context.colours.primaryLight,
+                                                                  ),
+                                                                  valueColor: hasDirectory ? null : context.colours.secondaryLight,
+                                                                  onTap: _selectDirectory,
+                                                                  border: hasDirectory
+                                                                      ? null
+                                                                      : BorderSide(
+                                                                          color: context.colours.tertiaryInfo.withAlpha(
+                                                                            isAuthenticatedAsync.valueOrNull != true
+                                                                                ? _pulseAnimation.value.toInt()
+                                                                                : 120,
                                                                           ),
-                                                                          child: Row(
-                                                                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                            children: [
-                                                                              Flexible(
-                                                                                child: Padding(
-                                                                                  padding: EdgeInsets.all(spaceMD),
-                                                                                  child: ExtendedText(
-                                                                                    demo
-                                                                                        ? (Platform.isIOS
-                                                                                              ? "TestObsidianVault"
-                                                                                              : "/storage/emulated/0/github/ViscousTests/TestObsidianVault")
-                                                                                        : (gitDirPath?.$2 == null
-                                                                                              ? context.t.repoNotFound
-                                                                                              : (Platform.isIOS
-                                                                                                        ? gitDirPath?.$2.split("/").last
-                                                                                                        : gitDirPath?.$2) ??
-                                                                                                    ""),
-                                                                                    maxLines: 1,
-                                                                                    textAlign: TextAlign.left,
-                                                                                    softWrap: false,
-                                                                                    overflowWidget: TextOverflowWidget(
-                                                                                      position: TextOverflowPosition.start,
-                                                                                      child: Text(
-                                                                                        "…",
-                                                                                        style: TextStyle(
-                                                                                          color: gitDirPath?.$2 == null
-                                                                                              ? context.colours.secondaryLight
-                                                                                              : context.colours.primaryLight,
-                                                                                          fontSize: textMD,
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                    style: TextStyle(
-                                                                                      color: gitDirPath?.$2 == null
-                                                                                          ? context.colours.secondaryLight
-                                                                                          : context.colours.primaryLight,
-                                                                                      fontSize: textMD,
-                                                                                    ),
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                              gitDirPath?.$2 == null
-                                                                                  ? SizedBox.shrink()
-                                                                                  : IconButton(
-                                                                                      onPressed: () async {
-                                                                                        ref.read(gitDirPathProvider.notifier).set(null);
-                                                                                        ref.read(branchNameProvider.notifier).set(null);
-                                                                                        ref.read(remoteUrlLinkProvider.notifier).set(null);
-                                                                                        ref.read(listRemotesProvider.notifier).set([]);
-                                                                                        ref.read(recommendedActionProvider.notifier).set(null);
-                                                                                        ref.read(branchNamesProvider.notifier).set({});
-                                                                                        ref.read(hasGitFiltersProvider.notifier).set(false);
-                                                                                        ref.read(recentCommitsProvider.notifier).set([]);
-                                                                                        ref.read(conflictingFilesProvider.notifier).set([]);
-                                                                                        if (mounted) setState(() {});
-                                                                                      },
-                                                                                      constraints: BoxConstraints(),
-                                                                                      style: ButtonStyle(
-                                                                                        backgroundColor: WidgetStatePropertyAll(
-                                                                                          context.colours.secondaryDark,
-                                                                                        ),
-                                                                                        padding: WidgetStatePropertyAll(EdgeInsets.all(spaceMD)),
-                                                                                        visualDensity: VisualDensity.compact,
-                                                                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                                                        shape: WidgetStatePropertyAll(
-                                                                                          RoundedRectangleBorder(
-                                                                                            borderRadius: BorderRadius.all(cornerRadiusSM),
-                                                                                            side: BorderSide.none,
-                                                                                          ),
-                                                                                        ),
-                                                                                      ),
-                                                                                      icon: FaIcon(
-                                                                                        FontAwesomeIcons.solidCircleXmark,
-                                                                                        size: textLG,
-                                                                                        color: context.colours.primaryLight,
-                                                                                        semanticLabel: context.t.deselectDirLabel,
-                                                                                      ),
-                                                                                    ),
-                                                                            ],
-                                                                          ),
+                                                                          width: 2,
                                                                         ),
-                                                                        Positioned(
-                                                                          top: spaceXXXXS / 2,
-                                                                          left: spaceSM,
-                                                                          child: Text(
-                                                                            context.t.directory.toUpperCase(),
-                                                                            style: TextStyle(
-                                                                              color: context.colours.tertiaryLight,
-                                                                              fontSize: textXXS,
-                                                                              fontWeight: FontWeight.w900,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
+                                                                  trailing: Padding(
+                                                                    padding: EdgeInsets.only(right: spaceXS),
+                                                                    child: FaIcon(
+                                                                      FontAwesomeIcons.chevronRight,
+                                                                      size: textMD,
+                                                                      color: context.colours.secondaryLight,
                                                                     ),
                                                                   ),
-                                                                  SizedBox(width: spaceSM),
-                                                                  AnimatedBuilder(
-                                                                    animation: _pulseAnimation,
-                                                                    builder: (context, child) => IconButton(
-                                                                      onPressed: () async {
-                                                                        String? selectedDirectory;
-                                                                        if (await requestStoragePerm()) {
-                                                                          selectedDirectory = await pickDirectory();
-                                                                        }
-                                                                        if (selectedDirectory == null) return;
-
-                                                                        if (!mounted) return;
-                                                                        final isRepo = await validateOrInitGitDir(context, selectedDirectory);
-                                                                        if (!isRepo) return;
-
-                                                                        if (!mounted) return;
-                                                                        await setGitDirPathGetSubmodules(context, selectedDirectory, ref);
-                                                                        await reloadAll();
-                                                                      },
-                                                                      style: ButtonStyle(
-                                                                        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-                                                                        padding: WidgetStatePropertyAll(
-                                                                          EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD),
-                                                                        ),
-                                                                        shape: WidgetStatePropertyAll(
-                                                                          RoundedRectangleBorder(
-                                                                            borderRadius: BorderRadius.only(
-                                                                              bottomLeft: cornerRadiusSM,
-                                                                              bottomRight: cornerRadiusMD,
-                                                                              topLeft: cornerRadiusSM,
-                                                                              topRight: cornerRadiusMD,
-                                                                            ),
-                                                                            side: gitDirPath?.$2 == null
-                                                                                ? BorderSide(
-                                                                                    color: context.colours.tertiaryInfo.withAlpha(
-                                                                                      isAuthenticatedAsync.valueOrNull != true
-                                                                                          ? _pulseAnimation.value.toInt()
-                                                                                          : 120,
-                                                                                    ),
-                                                                                    width: 2,
-                                                                                    strokeAlign: BorderSide.strokeAlignInside,
-                                                                                  )
-                                                                                : BorderSide.none,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                      icon: FaIcon(
-                                                                        FontAwesomeIcons.solidFolderOpen,
-                                                                        color: context.colours.primaryLight,
-                                                                        size: textLG - 2,
-                                                                        semanticLabel: context.t.selectDirLabel,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
+                                                                );
+                                                              },
                                                             ),
                                                           ],
                                                         );

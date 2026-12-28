@@ -16,6 +16,7 @@ class UiLabeledField extends StatelessWidget {
     this.color,
     this.onTap,
     this.ellipsizeStart = false,
+    this.border,
   });
 
   final String label;
@@ -26,6 +27,7 @@ class UiLabeledField extends StatelessWidget {
   final Color? color;
   final VoidCallback? onTap;
   final bool ellipsizeStart;
+  final BorderSide? border;
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +36,7 @@ class UiLabeledField extends StatelessWidget {
       padding: EdgeInsets.only(left: spaceSM, right: spaceXS, top: spaceXS, bottom: spaceXS),
       child: Row(
         children: [
-          if (leading != null) ...[
-            leading!,
-            SizedBox(width: spaceSM),
-          ],
+          if (leading != null) ...[leading!, SizedBox(width: spaceSM)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,15 +64,16 @@ class UiLabeledField extends StatelessWidget {
         ],
       ),
     );
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: border ?? BorderSide.none);
     if (onTap == null) {
       return Container(
-        decoration: BoxDecoration(color: color ?? context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+        decoration: ShapeDecoration(color: color ?? context.colours.secondaryDark, shape: shape),
         child: content,
       );
     }
     return Material(
       color: color ?? context.colours.secondaryDark,
-      borderRadius: BorderRadius.all(cornerRadiusMD),
+      shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: content),
     );
