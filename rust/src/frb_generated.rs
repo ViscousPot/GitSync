@@ -351,6 +351,8 @@ fn wire__crate__api__git_manager__cherry_pick_commit_impl(
             let api_path_string = <String>::sse_decode(&mut deserializer);
             let api_commit_sha = <String>::sse_decode(&mut deserializer);
             let api_target_branch = <String>::sse_decode(&mut deserializer);
+            let api_commit_signing_credentials =
+                <Option<(String, String)>>::sse_decode(&mut deserializer);
             let api_log = decode_DartFn_Inputs_log_type_String_Output_unit_AnyhowException(
                 <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
             );
@@ -362,6 +364,7 @@ fn wire__crate__api__git_manager__cherry_pick_commit_impl(
                             &api_path_string,
                             &api_commit_sha,
                             &api_target_branch,
+                            api_commit_signing_credentials,
                             api_log,
                         )
                         .await?;
@@ -2067,6 +2070,8 @@ fn wire__crate__api__git_manager__push_changes_impl(
             let api_remote_name = <String>::sse_decode(&mut deserializer);
             let api_provider = <String>::sse_decode(&mut deserializer);
             let api_credentials = <(String, String)>::sse_decode(&mut deserializer);
+            let api_commit_signing_credentials =
+                <Option<(String, String)>>::sse_decode(&mut deserializer);
             let api_merge_conflict_callback = decode_DartFn_Inputs__Output_unit_AnyhowException(
                 <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
             );
@@ -2082,6 +2087,7 @@ fn wire__crate__api__git_manager__push_changes_impl(
                             &api_remote_name,
                             &api_provider,
                             &api_credentials,
+                            api_commit_signing_credentials,
                             api_merge_conflict_callback,
                             api_log,
                         )
@@ -2295,6 +2301,8 @@ fn wire__crate__api__git_manager__revert_commit_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_path_string = <String>::sse_decode(&mut deserializer);
             let api_commit_sha = <String>::sse_decode(&mut deserializer);
+            let api_commit_signing_credentials =
+                <Option<(String, String)>>::sse_decode(&mut deserializer);
             let api_log = decode_DartFn_Inputs_log_type_String_Output_unit_AnyhowException(
                 <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
             );
@@ -2305,6 +2313,7 @@ fn wire__crate__api__git_manager__revert_commit_impl(
                         let output_ok = crate::api::git_manager::revert_commit(
                             &api_path_string,
                             &api_commit_sha,
+                            api_commit_signing_credentials,
                             api_log,
                         )
                         .await?;

@@ -2099,6 +2099,54 @@ fn fast_forward(
     Ok(())
 }
 
+fn create_signed_commit(
+    repo: &Repository,
+    author: &Signature<'_>,
+    committer: &Signature<'_>,
+    message: &str,
+    tree: &Tree<'_>,
+    parents: &[&git2::Commit<'_>],
+    commit_signing_credentials: &(String, String),
+    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
+) -> Result<git2::Oid, git2::Error> {
+    let (ref pass, ref key) = commit_signing_credentials;
+    _log(
+        Arc::clone(&log_callback),
+        LogType::Commit,
+        "Signing commit".to_string(),
+    );
+    let buffer = swl!(repo.commit_create_buffer(
+        author,
+        committer,
+        message,
+        tree,
+        parents,
+    ))?;
+
+    let commit = swl!(std::str::from_utf8(&buffer)
+        .map_err(|_e| { git2::Error::from_str(&"utf8 conversion error".to_string()) }))?;
+
+    let secret_key = swl!(PrivateKey::from_openssh(key.as_bytes())
+        .map_err(|e| git2::Error::from_str(&e.to_string())))?;
+    if !pass.is_empty() {
+        swl!(secret_key
+            .decrypt(pass.as_bytes())
+            .map_err(|e| git2::Error::from_str(&e.to_string())))?;
+    }
+    _log(
+        Arc::clone(&log_callback),
+        LogType::Commit,
+        "Committing".to_string(),
+    );
+    let sig = swl!(swl!(secret_key
+        .sign("git", HashAlg::Sha256, &commit.as_bytes())
+        .map_err(|e| git2::Error::from_str(&e.to_string())))?
+    .to_pem(LineEnding::LF)
+    .map_err(|e| git2::Error::from_str(&e.to_string())))?;
+
+    swl!(repo.commit_signed(commit, &sig, None))
+}
+
 fn commit(
     repo: &Repository,
     update_ref: Option<&str>,
@@ -2109,42 +2157,17 @@ fn commit(
     commit_signing_credentials: Option<(String, String)>,
     log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
 ) -> Result<git2::Oid, git2::Error> {
-    let commit_id = if let Some((ref pass, ref key)) = commit_signing_credentials {
-        _log(
-            Arc::clone(&log_callback),
-            LogType::Commit,
-            "Signing commit".to_string(),
-        );
-        let buffer = swl!(repo.commit_create_buffer(
-            &author_committer,
-            &author_committer,
+    let commit_id = if let Some(ref credentials) = commit_signing_credentials {
+        let commit_id = create_signed_commit(
+            repo,
+            author_committer,
+            author_committer,
             message,
-            &tree,
+            tree,
             parents,
-        ))?;
-
-        let commit = swl!(std::str::from_utf8(&buffer)
-            .map_err(|_e| { git2::Error::from_str(&"utf8 conversion error".to_string()) }))?;
-
-        let secret_key = swl!(PrivateKey::from_openssh(key.as_bytes())
-            .map_err(|e| git2::Error::from_str(&e.to_string())))?;
-        if !pass.is_empty() {
-            swl!(secret_key
-                .decrypt(pass.as_bytes())
-                .map_err(|e| git2::Error::from_str(&e.to_string())))?;
-        }
-        _log(
-            Arc::clone(&log_callback),
-            LogType::Commit,
-            "Committing".to_string(),
-        );
-        let sig = swl!(swl!(secret_key
-            .sign("git", HashAlg::Sha256, &commit.as_bytes())
-            .map_err(|e| git2::Error::from_str(&e.to_string())))?
-        .to_pem(LineEnding::LF)
-        .map_err(|e| git2::Error::from_str(&e.to_string())))?;
-
-        let commit_id = swl!(repo.commit_signed(commit, &sig, None,))?;
+            credentials,
+            log_callback,
+        )?;
 
         if let Ok(mut head) = repo.head() {
             swl!(head.set_target(commit_id, message))?;
@@ -2184,6 +2207,86 @@ fn commit(
     };
 
     Ok(commit_id.into())
+}
+
+fn read_rebase_meta(repo: &Repository, name: &str) -> Option<String> {
+    for dir in ["rebase-merge", "rebase-apply"] {
+        let path = repo.path().join(dir).join(name);
+        if let Ok(content) = fs::read_to_string(path) {
+            let value = content.trim();
+            if !value.is_empty() {
+                return Some(value.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn read_rebase_onto(repo: &Repository) -> Option<git2::Oid> {
+    read_rebase_meta(repo, "onto").and_then(|value| git2::Oid::from_str(&value).ok())
+}
+
+fn read_rebase_branch_ref(repo: &Repository) -> Option<String> {
+    read_rebase_meta(repo, "head-name")
+}
+
+fn sign_rebased_commits(
+    repo: &Repository,
+    branch_ref_name: &str,
+    onto: git2::Oid,
+    commit_signing_credentials: Option<(String, String)>,
+    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
+) -> Result<(), git2::Error> {
+    let Some(credentials) = commit_signing_credentials else {
+        return Ok(());
+    };
+    let tip = swl!(swl!(repo.find_reference(branch_ref_name))?.peel_to_commit())?.id();
+    if tip == onto {
+        return Ok(());
+    }
+
+    let mut revwalk = swl!(repo.revwalk())?;
+    swl!(revwalk.push(tip))?;
+    swl!(revwalk.hide(onto))?;
+    swl!(revwalk.set_sorting(git2::Sort::TOPOLOGICAL | git2::Sort::REVERSE))?;
+
+    let mut rewritten: HashMap<git2::Oid, git2::Oid> = HashMap::new();
+    for oid in revwalk {
+        let oid = swl!(oid)?;
+        let old_commit = swl!(repo.find_commit(oid))?;
+        let tree = swl!(old_commit.tree())?;
+        let message = old_commit.message().unwrap_or("");
+        let author = old_commit.author();
+        let committer = old_commit.committer();
+
+        let mut parent_commits = Vec::new();
+        for parent_id in old_commit.parent_ids() {
+            let mapped = rewritten.get(&parent_id).copied().unwrap_or(parent_id);
+            parent_commits.push(swl!(repo.find_commit(mapped))?);
+        }
+        let parent_refs: Vec<&git2::Commit> = parent_commits.iter().collect();
+
+        let new_oid = create_signed_commit(
+            repo,
+            &author,
+            &committer,
+            message,
+            &tree,
+            &parent_refs,
+            &credentials,
+            log_callback,
+        )?;
+        rewritten.insert(oid, new_oid);
+    }
+
+    let new_tip = *rewritten.get(&tip).ok_or_else(|| {
+        git2::Error::from_str("Failed to sign rebased commits")
+    })?;
+
+    let mut branch_ref = swl!(repo.find_reference(branch_ref_name))?;
+    swl!(branch_ref.set_target(new_tip, "Sign rebased commits"))?;
+
+    Ok(())
 }
 
 pub async fn update_submodules(
@@ -2637,6 +2740,7 @@ pub async fn push_changes(
     remote_name: &String,
     provider: &String,
     credentials: &(String, String),
+    commit_signing_credentials: Option<(String, String)>,
     merge_conflict_callback: impl Fn() -> DartFnFuture<()> + Send + Sync + 'static,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
 ) -> Result<Option<bool>, git2::Error> {
@@ -2660,6 +2764,7 @@ pub async fn push_changes(
         &remote_name,
         &provider,
         &credentials,
+        commit_signing_credentials,
         merge_conflict_callback,
         &log_callback,
     )
@@ -2670,6 +2775,7 @@ fn push_changes_priv(
     remote_name: &String,
     provider: &String,
     credentials: &(String, String),
+    commit_signing_credentials: Option<(String, String)>,
     merge_conflict_callback: impl Fn() -> DartFnFuture<()> + Send + Sync + 'static,
     log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
 ) -> Result<Option<bool>, git2::Error> {
@@ -2784,6 +2890,9 @@ fn push_changes_priv(
             if repo.state() == RepositoryState::Rebase
                 || repo.state() == RepositoryState::RebaseMerge
             {
+                let rebase_branch = read_rebase_branch_ref(repo)
+                    .unwrap_or_else(|| refname.clone());
+                let rebase_onto = read_rebase_onto(repo);
                 let mut rebase = swl!(repo.open_rebase(None))?;
                 while let Some(op) = rebase.next() {
                     let commit_id = swl!(op)?.id();
@@ -2792,6 +2901,15 @@ fn push_changes_priv(
                 }
                 match rebase.finish(None) {
                     Ok(_) => {
+                        if let Some(onto) = rebase_onto {
+                            swl!(sign_rebased_commits(
+                                repo,
+                                &rebase_branch,
+                                onto,
+                                commit_signing_credentials.clone(),
+                                log_callback,
+                            ))?;
+                        }
                         return Ok(Some(true));
                     }
                     Err(e)
@@ -2831,6 +2949,7 @@ fn push_changes_priv(
 
             let remote_branch = swl!(repo.find_reference(&remote_branch_ref))?;
             let annotated_commit = swl!(repo.reference_to_annotated_commit(&remote_branch))?;
+            let rebase_onto = annotated_commit.id();
             let mut rebase =
                 swl!(repo.rebase(None, Some(&annotated_commit), Some(&annotated_commit), None))?;
 
@@ -2871,6 +2990,13 @@ fn push_changes_priv(
             }
 
             swl!(rebase.finish(None))?;
+            swl!(sign_rebased_commits(
+                repo,
+                &refname,
+                rebase_onto,
+                commit_signing_credentials.clone(),
+                log_callback,
+            ))?;
 
             _log(
                 Arc::clone(&log_callback),
@@ -3165,6 +3291,8 @@ pub async fn commit_changes(
             "Rebase in progress — committing via rebase".to_string(),
         );
 
+        let rebase_branch = read_rebase_branch_ref(&repo);
+        let rebase_onto = read_rebase_onto(&repo);
         let mut rebase = swl!(repo.open_rebase(None))?;
         let sig = swl!(repo
             .signature()
@@ -3193,6 +3321,15 @@ pub async fn commit_changes(
         }
 
         swl!(rebase.finish(None))?;
+        if let (Some(branch_ref), Some(onto)) = (rebase_branch, rebase_onto) {
+            swl!(sign_rebased_commits(
+                &repo,
+                &branch_ref,
+                onto,
+                commit_signing_credentials.clone(),
+                &log_callback,
+            ))?;
+        }
 
         _log(
             Arc::clone(&log_callback),
@@ -3417,7 +3554,7 @@ pub async fn upload_changes(
             &sync_message,
             &tree,
             &parents.iter().collect::<Vec<_>>(),
-            commit_signing_credentials,
+            commit_signing_credentials.clone(),
             &log_callback,
         ))?;
     } else {
@@ -3439,6 +3576,7 @@ pub async fn upload_changes(
         &remote_name,
         &provider,
         &credentials,
+        commit_signing_credentials,
         merge_conflict_callback,
         &log_callback,
     )
@@ -5006,6 +5144,7 @@ pub async fn create_tag(
 pub async fn revert_commit(
     path_string: &String,
     commit_sha: &String,
+    commit_signing_credentials: Option<(String, String)>,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
 ) -> Result<(), git2::Error> {
     let log_callback = Arc::new(log);
@@ -5022,9 +5161,9 @@ pub async fn revert_commit(
     let repo = swl!(Repository::open(Path::new(path_string)))?;
 
     let oid = swl!(parse_oid(&repo, commit_sha))?;
-    let commit = swl!(repo.find_commit(oid))?;
+    let target_commit = swl!(repo.find_commit(oid))?;
 
-    swl!(repo.revert(&commit, None))?;
+    swl!(repo.revert(&target_commit, None))?;
 
     let mut index = swl!(repo.index())?;
     let tree_oid = swl!(index.write_tree())?;
@@ -5033,15 +5172,17 @@ pub async fn revert_commit(
     let signature = swl!(repo.signature())?;
     let head_commit = swl!(repo.head()?.peel_to_commit())?;
 
-    let message = format!("Revert \"{}\"", commit.message().unwrap_or("").trim());
+    let message = format!("Revert \"{}\"", target_commit.message().unwrap_or("").trim());
 
-    swl!(repo.commit(
+    swl!(commit(
+        &repo,
         Some("HEAD"),
-        &signature,
         &signature,
         &message,
         &tree,
         &[&head_commit],
+        commit_signing_credentials,
+        &log_callback,
     ))?;
 
     _log(
@@ -5181,6 +5322,7 @@ pub async fn cherry_pick_commit(
     path_string: &String,
     commit_sha: &String,
     target_branch: &String,
+    commit_signing_credentials: Option<(String, String)>,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
 ) -> Result<(), git2::Error> {
     let log_callback = Arc::new(log);
@@ -5213,9 +5355,9 @@ pub async fn cherry_pick_commit(
     }
 
     let oid = swl!(parse_oid(&repo, commit_sha))?;
-    let commit = swl!(repo.find_commit(oid))?;
+    let target_commit = swl!(repo.find_commit(oid))?;
 
-    swl!(repo.cherrypick(&commit, None))?;
+    swl!(repo.cherrypick(&target_commit, None))?;
 
     let mut index = swl!(repo.index())?;
 
@@ -5234,15 +5376,17 @@ pub async fn cherry_pick_commit(
     let signature = swl!(repo.signature())?;
     let head_commit = swl!(repo.head()?.peel_to_commit())?;
 
-    let message = commit.message().unwrap_or("").trim().to_string();
+    let message = target_commit.message().unwrap_or("").trim().to_string();
 
-    swl!(repo.commit(
+    swl!(commit(
+        &repo,
         Some("HEAD"),
-        &signature,
         &signature,
         &message,
         &tree,
         &[&head_commit],
+        commit_signing_credentials,
+        &log_callback,
     ))?;
 
     swl!(repo.cleanup_state())?;
@@ -5322,3 +5466,4 @@ pub async fn squash_commits(
 
     Ok(())
 }
+

@@ -459,6 +459,7 @@ class GitManager {
         pathString: dirPath,
         provider: await _gitProvider(setman),
         credentials: await _getCredentials(setman),
+        commitSigningCredentials: await setman.getGitCommitSigningCredentials(),
         log: _logWrapper,
         syncCallback: () {},
       ),
@@ -535,6 +536,7 @@ class GitManager {
           remoteName: await _remote(setman),
           provider: await _gitProvider(setman),
           credentials: await _getCredentials(setman),
+          commitSigningCredentials: await setman.getGitCommitSigningCredentials(),
           log: _logWrapper,
           mergeConflictCallback: () {},
         );
@@ -1027,8 +1029,14 @@ class GitManager {
   }
 
   static Future<void> revertCommit(String commitSha, {int? repoIndex}) async {
+    final setman = await _resolveSettingsManager(repoIndex);
     return await _runWithLock(GitManagerRs.voidRunWithLock, await _resolveRepoIndex(repoIndex), LogType.RevertCommit, (dirPath) async {
-      await GitManagerRs.revertCommit(pathString: dirPath, commitSha: commitSha, log: _logWrapper);
+      await GitManagerRs.revertCommit(
+        pathString: dirPath,
+        commitSha: commitSha,
+        commitSigningCredentials: await setman.getGitCommitSigningCredentials(),
+        log: _logWrapper,
+      );
     });
   }
 
@@ -1059,8 +1067,15 @@ class GitManager {
   }
 
   static Future<void> cherryPickCommit(String commitSha, String targetBranch, {int? repoIndex}) async {
+    final setman = await _resolveSettingsManager(repoIndex);
     return await _runWithLock(GitManagerRs.voidRunWithLock, await _resolveRepoIndex(repoIndex), LogType.CherryPickCommit, (dirPath) async {
-      await GitManagerRs.cherryPickCommit(pathString: dirPath, commitSha: commitSha, targetBranch: targetBranch, log: _logWrapper);
+      await GitManagerRs.cherryPickCommit(
+        pathString: dirPath,
+        commitSha: commitSha,
+        targetBranch: targetBranch,
+        commitSigningCredentials: await setman.getGitCommitSigningCredentials(),
+        log: _logWrapper,
+      );
     });
   }
 

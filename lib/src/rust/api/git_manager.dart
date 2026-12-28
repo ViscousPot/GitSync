@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `_log`, `check`, `commit`, `configure_network_timeouts`, `ensure_empty_known_hosts`, `fast_forward`, `fetch_remote_priv`, `get_branch_name_priv`, `get_default_callbacks`, `get_staged_file_paths_priv`, `get_uncommitted_file_paths_priv`, `has_local_changes_priv`, `new`, `pull_changes_priv`, `push_changes_priv`, `run_with_lock`, `set_author`, `update_submodules_priv`, `was_stalled`
+// These functions are ignored because they are not marked as `pub`: `_log`, `append_backtrace`, `check`, `commit`, `configure_network_timeouts`, `create_signed_commit`, `ensure_empty_known_hosts`, `fast_forward`, `fetch_remote_priv`, `get_branch_name_priv`, `get_default_callbacks`, `get_staged_file_paths_priv`, `get_uncommitted_file_paths_priv`, `has_local_changes_priv`, `new`, `oid_hex_len`, `parse_oid`, `pull_changes_priv`, `push_changes_priv`, `read_rebase_branch_ref`, `read_rebase_meta`, `read_rebase_onto`, `run_with_lock`, `set_author`, `sign_rebased_commits`, `update_submodules_priv`, `was_stalled`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `StallDetector`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`
 // These functions are ignored (category: IgnoreBecauseNotAllowedOwner): `safe_wline`
@@ -337,6 +337,7 @@ Future<bool?> pushChanges({
   required String remoteName,
   required String provider,
   required (String, String) credentials,
+  (String, String)? commitSigningCredentials,
   required FutureOr<void> Function() mergeConflictCallback,
   required FutureOr<void> Function(LogType, String) log,
 }) => RustLib.instance.api.crateApiGitManagerPushChanges(
@@ -344,6 +345,7 @@ Future<bool?> pushChanges({
   remoteName: remoteName,
   provider: provider,
   credentials: credentials,
+  commitSigningCredentials: commitSigningCredentials,
   mergeConflictCallback: mergeConflictCallback,
   log: log,
 );
@@ -726,10 +728,12 @@ Future<void> createTag({
 Future<void> revertCommit({
   required String pathString,
   required String commitSha,
+  (String, String)? commitSigningCredentials,
   required FutureOr<void> Function(LogType, String) log,
 }) => RustLib.instance.api.crateApiGitManagerRevertCommit(
   pathString: pathString,
   commitSha: commitSha,
+  commitSigningCredentials: commitSigningCredentials,
   log: log,
 );
 
@@ -771,11 +775,13 @@ Future<void> cherryPickCommit({
   required String pathString,
   required String commitSha,
   required String targetBranch,
+  (String, String)? commitSigningCredentials,
   required FutureOr<void> Function(LogType, String) log,
 }) => RustLib.instance.api.crateApiGitManagerCherryPickCommit(
   pathString: pathString,
   commitSha: commitSha,
   targetBranch: targetBranch,
+  commitSigningCredentials: commitSigningCredentials,
   log: log,
 );
 
