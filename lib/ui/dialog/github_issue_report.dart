@@ -1,266 +1,148 @@
 import 'package:GitSync/api/helper.dart';
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/component/ui_device_card.dart';
+import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
-import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
 
 Future<void> showDialog(
   BuildContext context,
   Future<void> Function(String, String, String, bool) report, {
   String? initialTitle,
   List<(String, String)>? deviceInfoEntries,
-}) {
-  final titleController = TextEditingController(text: initialTitle);
-  final descriptionController = TextEditingController();
-  final minimalReproController = TextEditingController();
-  bool includeLogFiles = true;
+}) => showUiSheet<void>(
+  context,
+  builder: (_) => _ReportBugSheet(initialTitle: initialTitle, deviceInfoEntries: deviceInfoEntries ?? const <(String, String)>[], report: report),
+);
 
-  return mat.showDialog(
-    context: context,
-    barrierColor: Colors.transparent,
-    builder: (BuildContext context) => StatefulBuilder(
-      builder: (context, setState) => BaseAlertDialog(
-        expandable: true,
-        backgroundColor: context.colours.secondaryDark,
-        title: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Text(
-            context.t.reportABug.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+class _ReportBugSheet extends StatefulWidget {
+  const _ReportBugSheet({required this.initialTitle, required this.deviceInfoEntries, required this.report});
+
+  final String? initialTitle;
+  final List<(String, String)> deviceInfoEntries;
+  final Future<void> Function(String, String, String, bool) report;
+
+  @override
+  State<_ReportBugSheet> createState() => _ReportBugSheetState();
+}
+
+class _ReportBugSheetState extends State<_ReportBugSheet> {
+  late final TextEditingController _titleController = TextEditingController(text: widget.initialTitle);
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _minimalReproController = TextEditingController();
+  bool _includeLogFiles = true;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _minimalReproController.dispose();
+    super.dispose();
+  }
+
+  bool get _canReport =>
+      _titleController.text.trim().isNotEmpty && _descriptionController.text.trim().isNotEmpty && _minimalReproController.text.trim().isNotEmpty;
+
+  Future<void> _toggleLogFiles(bool value) async {
+    if (_includeLogFiles == value) return;
+    setState(() => _includeLogFiles = value);
+    if (!value) {
+      await InfoDialog.showDialog(context, context.t.includeLogFiles, context.t.includeLogFilesDescription);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_canReport) return;
+    final title = _titleController.text.trim();
+    final description = _descriptionController.text.trim();
+    final minimalRepro = _minimalReproController.text.trim();
+    final includeLogFiles = _includeLogFiles;
+    Navigator.of(context).pop();
+    await widget.report(title, description, minimalRepro, includeLogFiles);
+  }
+
+  Widget _logFilesRow(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: () => _toggleLogFiles(!_includeLogFiles),
+    child: Container(
+      padding: EdgeInsets.only(left: spaceSM, right: spaceXS, top: spaceXXXS, bottom: spaceXXXS),
+      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+      child: Row(
+        children: [
+          SizedBox(
+            width: textXL,
+            child: FaIcon(
+              FontAwesomeIcons.fileLines,
+              size: textLG,
+              color: _includeLogFiles ? context.colours.tertiaryInfo : context.colours.secondaryLight,
+            ),
           ),
-        ),
-        contentBuilder: (expanded) => Column(
-          children: [
-            (expanded ? (Widget child) => Expanded(child: child) : (Widget child) => Flexible(child: child))(
-              SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportTitleTitle.toUpperCase(),
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportTitleDesc,
-                            style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        SizedBox(height: spaceSM),
-                        TextField(
-                          contextMenuBuilder: globalContextMenuBuilder,
-                          controller: titleController,
-                          maxLines: 1,
-                          minLines: 1,
-                          style: TextStyle(
-                            color: context.colours.primaryLight,
-                            fontWeight: FontWeight.bold,
-                            decoration: TextDecoration.none,
-                            decorationThickness: 0,
-                            fontSize: textMD,
-                          ),
-                          decoration: InputDecoration(
-                            fillColor: context.colours.tertiaryDark,
-                            filled: true,
-                            border: const OutlineInputBorder(borderRadius: BorderRadius.all(cornerRadiusMD), borderSide: BorderSide.none),
-                            isCollapsed: true,
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                            errorText: titleController.text.isEmpty ? context.t.fieldCannotBeEmpty : null,
-                            errorStyle: TextStyle(color: context.colours.tertiaryNegative),
-                            isDense: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: spaceMD),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportDescTitle.toUpperCase(),
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportDescDesc,
-                            style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        SizedBox(height: spaceSM),
-                        TextField(
-                          contextMenuBuilder: globalContextMenuBuilder,
-                          controller: descriptionController,
-                          maxLines: null,
-                          minLines: 3,
-                          style: TextStyle(
-                            color: context.colours.primaryLight,
-                            fontWeight: FontWeight.bold,
-                            decoration: TextDecoration.none,
-                            decorationThickness: 0,
-                            fontSize: textMD,
-                          ),
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                            border: const OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                            errorText: descriptionController.text.isEmpty ? context.t.fieldCannotBeEmpty : null,
-                            errorStyle: TextStyle(color: context.colours.tertiaryNegative),
-                            isCollapsed: true,
-                            fillColor: context.colours.tertiaryDark,
-                            filled: true,
-                            isDense: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: spaceMD),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportMinimalReproTitle.toUpperCase(),
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                          child: Text(
-                            context.t.issueReportMinimalReproDesc,
-                            style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        SizedBox(height: spaceSM),
-                        TextField(
-                          contextMenuBuilder: globalContextMenuBuilder,
-                          controller: minimalReproController,
-                          maxLines: null,
-                          minLines: 3,
-                          style: TextStyle(
-                            color: context.colours.primaryLight,
-                            fontWeight: FontWeight.bold,
-                            decoration: TextDecoration.none,
-                            decorationThickness: 0,
-                            fontSize: textMD,
-                          ),
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                            border: const OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                            isCollapsed: true,
-                            errorText: minimalReproController.text.isEmpty ? context.t.fieldCannotBeEmpty : null,
-                            errorStyle: TextStyle(color: context.colours.tertiaryNegative),
-                            fillColor: context.colours.tertiaryDark,
-                            filled: true,
-                            isDense: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: spaceMD),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                IconButton(
-                  padding: EdgeInsets.zero,
-                  style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  constraints: BoxConstraints(),
-                  onPressed: () async {
-                    openLogViewer(context, deviceInfoEntries: deviceInfoEntries);
-                  },
-                  icon: FaIcon(FontAwesomeIcons.eye, color: context.colours.tertiaryInfo, size: textSM),
-                ),
-                SizedBox(width: spaceXS),
-                TextButton.icon(
-                  onPressed: () async {
-                    includeLogFiles = !includeLogFiles;
-                    if (includeLogFiles == false) {
-                      await InfoDialog.showDialog(context, context.t.includeLogFiles, context.t.includeLogFilesDescription);
-                    }
-                    setState(() {});
-                  },
-                  style: ButtonStyle(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM)),
-                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
-                  ),
-                  icon: FaIcon(
-                    includeLogFiles ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                    color: context.colours.primaryPositive,
-                    size: textSM,
-                  ),
-                  label: Text(
-                    context.t.includeLogs,
-                    textAlign: TextAlign.end,
-                    style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(
+          SizedBox(width: spaceSM),
+          Expanded(
             child: Text(
-              context.t.cancel.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
+              context.t.includeLogs.toUpperCase(),
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
             ),
-            onPressed: () async {
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-            },
           ),
-
-          TextButton.icon(
-            icon: FaIcon(
-              FontAwesomeIcons.solidPaperPlane,
-              color: minimalReproController.text.isEmpty || descriptionController.text.isEmpty || titleController.text.isEmpty
-                  ? context.colours.tertiaryLight
-                  : context.colours.primaryPositive,
-              size: textMD,
+          IconButton(
+            onPressed: () => openLogViewer(context, deviceInfoEntries: widget.deviceInfoEntries),
+            tooltip: context.t.logsTitle,
+            style: ButtonStyle(
+              padding: WidgetStatePropertyAll(EdgeInsets.all(spaceXXXS)),
+              minimumSize: WidgetStatePropertyAll(Size.zero),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            label: Text(
-              context.t.report.toUpperCase(),
-              style: TextStyle(
-                color: minimalReproController.text.isEmpty || descriptionController.text.isEmpty || titleController.text.isEmpty
-                    ? context.colours.tertiaryLight
-                    : context.colours.primaryPositive,
-                fontSize: textMD,
-              ),
-            ),
-            onPressed: minimalReproController.text.isEmpty || descriptionController.text.isEmpty || titleController.text.isEmpty
-                ? null
-                : () async {
-                    Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-                    await report(titleController.text, descriptionController.text, minimalReproController.text, includeLogFiles);
-                  },
+            icon: FaIcon(FontAwesomeIcons.eye, size: textMD, color: context.colours.tertiaryInfo),
           ),
+          SizedBox(width: spaceXXXS),
+          UiSettingsSwitch(value: _includeLogFiles, onChanged: _toggleLogFiles),
         ],
       ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => UiSheetFrame(
+    title: context.t.reportABug,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.deviceInfoEntries.isNotEmpty) ...[UiDeviceCard(entries: widget.deviceInfoEntries), SizedBox(height: spaceSM)],
+        _logFilesRow(context),
+        SizedBox(height: spaceMD),
+        UiSettingsTextField(
+          controller: _titleController,
+          label: context.t.issueReportTitleTitle,
+          hint: '',
+          helper: context.t.issueReportTitleDesc,
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceSM),
+        UiSettingsTextField(
+          controller: _descriptionController,
+          label: context.t.issueReportDescTitle,
+          hint: '',
+          helper: context.t.issueReportDescDesc,
+          minLines: 3,
+          maxLines: 5,
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceSM),
+        UiSettingsTextField(
+          controller: _minimalReproController,
+          label: context.t.issueReportMinimalReproTitle,
+          hint: '',
+          helper: context.t.issueReportMinimalReproDesc,
+          minLines: 3,
+          maxLines: 5,
+          onChanged: (_) => setState(() {}),
+        ),
+        SizedBox(height: spaceMD),
+        uiSheetActions(context, enabled: _canReport, onSave: _submit, saveLabel: context.t.report),
+      ],
     ),
   );
 }
