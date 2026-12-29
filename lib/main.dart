@@ -71,8 +71,6 @@ import '../ui/component/commit_select_action_bar.dart';
 import '../ui/component/item_commit.dart';
 import '../ui/page/clone_repo_main.dart';
 import 'package:GitSync/ui/page/expanded_commits.dart';
-import 'package:GitSync/type/showcase_feature.dart';
-import 'package:GitSync/ui/component/showcase_feature_button.dart';
 import '../ui/page/settings_main.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'ui/dialog/confirm_reinstall_clear_data.dart' as ConfirmReinstallClearDataDialog;
@@ -143,7 +141,6 @@ Future<void> main() async {
       await container.read(repoNamesProvider.future);
       await container.read(repoIndexProvider.future);
       await container.read(gitDirPathProvider.future);
-      await container.read(pinnedShowcaseFeaturesProvider.future);
       await container.read(aiFeaturesEnabledProvider.future);
       await container.read(showEditorExperimentalNoticeProvider.future);
 
@@ -974,16 +971,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     }
   }
 
-  Future<void> _navigateToExpandedCommits({double initialScrollOffset = 0, ShowcaseFeature? pendingFeature}) async {
+  Future<void> _navigateToExpandedCommits({double initialScrollOffset = 0}) async {
     final provider = ref.read(gitProviderProvider).valueOrNull ?? GitProvider.GITHUB;
-    final authenticated = ref.read(isAuthenticatedProvider).valueOrNull ?? false;
     if (!mounted) return;
     Navigator.of(context)
         .push(
           createExpandedCommitsRoute(
             gitProvider: provider,
             remoteWebUrl: ref.read(remoteUrlLinkProvider).valueOrNull?.$2,
-            isAuthenticated: authenticated,
             onBranchChanged: (newBranch) async {
               await runGitOperation(LogType.CheckoutBranch, (event) => event, {"branchName": newBranch});
               await reloadAll();
@@ -1003,7 +998,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
             isClientMode: ref.read(clientModeEnabledProvider).valueOrNull ?? false,
             onReloadAll: () async => await reloadAll(),
             initialScrollOffset: initialScrollOffset,
-            pendingFeature: pendingFeature,
           ),
         )
         .then((popResult) {
@@ -1079,7 +1073,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ref.invalidate(isAuthenticatedProvider);
     ref.invalidate(repoNamesProvider);
     ref.invalidate(repoIndexProvider);
-    ref.invalidate(featureCountsProvider);
     ref.invalidate(gitDirPathProvider);
     ref.invalidate(remoteNameProvider);
     if (hasGitDirPath) ref.read(submodulePathsProvider.notifier).refresh();
@@ -2742,105 +2735,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                 ),
                                                               ),
 
-                                                              AnimatedSize(
-                                                                duration: animFast,
-                                                                child: ProviderBuilder<Map<ShowcaseFeature, int?>>(
-                                                                  provider: featureCountsProvider,
-                                                                  builder: (context, featureCountsAsync) => Consumer(
-                                                                    builder: (context, ref, _) {
-                                                                      final countsMap = featureCountsAsync.valueOrNull ?? {};
-                                                                      final featureCountsLoading = featureCountsAsync.isLoading;
-                                                                      final gitProviderValue =
-                                                                          ref.watch(gitProviderProvider).valueOrNull ?? GitProvider.GITHUB;
-                                                                      final webUrl = ref.watch(remoteUrlLinkProvider).valueOrNull?.$2;
-                                                                      final authenticated = ref.watch(isAuthenticatedProvider).valueOrNull ?? false;
-                                                                      final gitDirPath = ref.watch(gitDirPathProvider).valueOrNull;
-                                                                      return ProviderBuilder<List<String>>(
-                                                                        provider: pinnedShowcaseFeaturesProvider,
-                                                                        builder: (context, async) {
-                                                                          final data = async.valueOrNull;
-                                                                          if (data == null) return SizedBox(width: double.infinity, height: 0);
-                                                                          if (!gitProviderValue.isOAuthProvider ||
-                                                                              !authenticated ||
-                                                                              gitDirPath == null) {
-                                                                            return SizedBox(width: double.infinity, height: 0);
-                                                                          }
-                                                                          final pinned = ShowcaseFeature.fromStorageKeys(data);
-                                                                          if (pinned.isEmpty) return SizedBox(width: double.infinity, height: 0);
-                                                                          if (pinned.length == 1) {
-                                                                            return Hero(
-                                                                              tag: heroShowcaseFeature(pinned[0].storageKey),
-                                                                              child: ShowcaseFeatureButton(
-                                                                                feature: pinned[0],
-                                                                                gitProvider: gitProviderValue,
-                                                                                count: countsMap[pinned[0]],
-                                                                                countLoading: featureCountsLoading,
-                                                                                onAdd: resolveFeatureOnAdd(
-                                                                                  context: context,
-                                                                                  feature: pinned[0],
-                                                                                  gitProvider: gitProviderValue,
-                                                                                  remoteWebUrl: webUrl,
-                                                                                ),
-                                                                                onPressed: () => _navigateToExpandedCommits(
-                                                                                  initialScrollOffset: recentCommitsController.offset,
-                                                                                  pendingFeature: pinned[0],
-                                                                                ),
-                                                                              ),
-                                                                            );
-                                                                          }
-                                                                          return Row(
-                                                                            children: [
-                                                                              Expanded(
-                                                                                child: Hero(
-                                                                                  tag: heroShowcaseFeature(pinned[0].storageKey),
-                                                                                  child: ShowcaseFeatureButton(
-                                                                                    feature: pinned[0],
-                                                                                    gitProvider: gitProviderValue,
-                                                                                    count: countsMap[pinned[0]],
-                                                                                    countLoading: featureCountsLoading,
-                                                                                    onAdd: resolveFeatureOnAdd(
-                                                                                      context: context,
-                                                                                      feature: pinned[0],
-                                                                                      gitProvider: gitProviderValue,
-                                                                                      remoteWebUrl: webUrl,
-                                                                                    ),
-                                                                                    onPressed: () => _navigateToExpandedCommits(
-                                                                                      initialScrollOffset: recentCommitsController.offset,
-                                                                                      pendingFeature: pinned[0],
-                                                                                    ),
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                              SizedBox(width: spaceXS),
-                                                                              Expanded(
-                                                                                child: Hero(
-                                                                                  tag: heroShowcaseFeature(pinned[1].storageKey),
-                                                                                  child: ShowcaseFeatureButton(
-                                                                                    feature: pinned[1],
-                                                                                    gitProvider: gitProviderValue,
-                                                                                    count: countsMap[pinned[1]],
-                                                                                    countLoading: featureCountsLoading,
-                                                                                    onAdd: resolveFeatureOnAdd(
-                                                                                      context: context,
-                                                                                      feature: pinned[1],
-                                                                                      gitProvider: gitProviderValue,
-                                                                                      remoteWebUrl: webUrl,
-                                                                                    ),
-                                                                                    onPressed: () => _navigateToExpandedCommits(
-                                                                                      initialScrollOffset: recentCommitsController.offset,
-                                                                                      pendingFeature: pinned[1],
-                                                                                    ),
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                            ],
-                                                                          );
-                                                                        },
-                                                                      );
-                                                                    },
-                                                                  ),
-                                                                ),
-                                                              ),
                                                             ],
                                                           ),
                                                         ),

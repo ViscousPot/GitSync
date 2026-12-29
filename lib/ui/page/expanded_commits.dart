@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
-import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
 import 'package:GitSync/type/git_provider.dart';
-import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/commit_select_action_bar.dart';
 import 'package:GitSync/ui/component/item_commit.dart';
 import 'package:GitSync/ui/component/item_merge_conflict.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/provider_builder.dart';
-import 'package:GitSync/ui/component/showcase_feature_button.dart';
 
 class ExpandedCommits extends ConsumerStatefulWidget {
   const ExpandedCommits({
@@ -29,9 +25,6 @@ class ExpandedCommits extends ConsumerStatefulWidget {
     required this.onReloadAll,
     required this.isClientMode,
     this.initialScrollOffset = 0,
-    this.pendingFeature,
-    this.pendingFeatureIsAdd = false,
-    this.isAuthenticated = false,
   });
 
   final GitProvider? gitProvider;
@@ -43,9 +36,6 @@ class ExpandedCommits extends ConsumerStatefulWidget {
   final Future<void> Function(String branchName) onDeleteBranch;
   final Future<void> Function() onReloadAll;
   final double initialScrollOffset;
-  final ShowcaseFeature? pendingFeature;
-  final bool pendingFeatureIsAdd;
-  final bool isAuthenticated;
 
   @override
   ConsumerState<ExpandedCommits> createState() => _ExpandedCommitsState();
@@ -53,92 +43,8 @@ class ExpandedCommits extends ConsumerStatefulWidget {
 
 class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
   late final ScrollController _scrollController = ScrollController(initialScrollOffset: widget.initialScrollOffset);
-  final ValueNotifier<List<ShowcaseFeature>> _pinnedFeatures = ValueNotifier(ShowcaseFeature.defaultPinned);
-  final ValueNotifier<Map<ShowcaseFeature, int?>> _featureCounts = ValueNotifier({});
-  bool _featureCountsLoading = false;
   final ValueNotifier<bool> _selectMode = ValueNotifier(false);
   final ValueNotifier<Set<String>> _selectedShas = ValueNotifier({});
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPinnedFeatures();
-    _fetchFeatureCounts();
-
-    if (widget.pendingFeature != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final animation = ModalRoute.of(context)?.animation;
-        if (animation == null || animation.isCompleted) {
-          _triggerPendingFeature();
-        } else {
-          void listener(AnimationStatus status) {
-            if (status == AnimationStatus.completed) {
-              animation.removeStatusListener(listener);
-              _triggerPendingFeature();
-            }
-          }
-
-          animation.addStatusListener(listener);
-        }
-      });
-    }
-  }
-
-  void _triggerPendingFeature() {
-    if (!mounted) return;
-    if (widget.pendingFeatureIsAdd) {
-      resolveFeatureOnAdd(
-        context: context,
-        feature: widget.pendingFeature!,
-        gitProvider: widget.gitProvider,
-        remoteWebUrl: widget.remoteWebUrl,
-      )?.call();
-    } else {
-      resolveFeatureOnPressed(
-        context: context,
-        feature: widget.pendingFeature!,
-        gitProvider: widget.gitProvider,
-        remoteWebUrl: widget.remoteWebUrl,
-      )();
-    }
-  }
-
-  Future<void> _loadPinnedFeatures() async {
-    final keys = await uiSettingsManager.getStringList(StorageKey.setman_pinnedShowcaseFeatures);
-    _pinnedFeatures.value = ShowcaseFeature.fromStorageKeys(keys);
-  }
-
-  Future<void> _fetchFeatureCounts() async {
-    if (widget.remoteWebUrl == null || widget.gitProvider == null) return;
-    if (!widget.gitProvider!.isOAuthProvider || !widget.isAuthenticated) return;
-    setState(() => _featureCountsLoading = true);
-    final githubAppOauth = await uiSettingsManager.getBool(StorageKey.setman_githubScopedOauth);
-    final accessToken = (await uiSettingsManager.getGitHttpAuthCredentials()).$2;
-    if (accessToken.isEmpty) {
-      if (mounted) setState(() => _featureCountsLoading = false);
-      return;
-    }
-    final manager = GitProviderManager.getGitProviderManager(widget.gitProvider!, githubAppOauth);
-    if (manager == null) {
-      if (mounted) setState(() => _featureCountsLoading = false);
-      return;
-    }
-    final segments = Uri.parse(widget.remoteWebUrl!).pathSegments;
-    final owner = segments[0];
-    final repo = segments[1].replaceAll(RegExp(r'\.git$'), '');
-    final counts = await manager.getFeatureCounts(accessToken, owner, repo);
-    if (mounted) {
-      _featureCounts.value = counts;
-      setState(() => _featureCountsLoading = false);
-    }
-  }
-
-  void _handlePinToggle(ShowcaseFeature feature) {
-    final updated = togglePin(_pinnedFeatures.value, feature);
-    if (updated == null) return;
-    _pinnedFeatures.value = updated;
-    uiSettingsManager.setStringList(StorageKey.setman_pinnedShowcaseFeatures, ShowcaseFeature.toStorageKeys(updated));
-  }
 
   List<GitManagerRs.Commit> _buildItems(List<GitManagerRs.Commit> commits, List<(String, GitManagerRs.ConflictType)> conflicting) {
     return [
@@ -171,8 +77,6 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
   @override
   void dispose() {
     _scrollController.dispose();
-    _pinnedFeatures.dispose();
-    _featureCounts.dispose();
     _selectMode.dispose();
     _selectedShas.dispose();
     super.dispose();
@@ -180,7 +84,6 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
 
   @override
   Widget build(BuildContext context) {
-    final isOAuthProvider = widget.gitProvider?.isOAuthProvider ?? false;
     final screenHeight = MediaQuery.of(context).size.height;
 
     return PopScope(
@@ -468,103 +371,6 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                               );
                             },
                           ),
-                          SizedBox(height: spaceMD),
-                          if (isOAuthProvider && widget.isAuthenticated && widget.remoteWebUrl != null) ...[
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                  padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
-                                  child: ValueListenableBuilder<Map<ShowcaseFeature, int?>>(
-                                    valueListenable: _featureCounts,
-                                    builder: (context, featureCounts, _) => ValueListenableBuilder<List<ShowcaseFeature>>(
-                                      valueListenable: _pinnedFeatures,
-                                      builder: (context, pinned, _) {
-                                        final features = ShowcaseFeature.availableFor(widget.gitProvider);
-                                        final rows = <Widget>[];
-                                        for (var i = 0; i < features.length; i += 2) {
-                                          final first = features[i];
-                                          final second = i + 1 < features.length ? features[i + 1] : null;
-                                          rows.add(
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Hero(
-                                                    tag: heroShowcaseFeature(first.storageKey),
-                                                    child: ShowcaseFeatureButton(
-                                                      feature: first,
-                                                      gitProvider: widget.gitProvider,
-                                                      isPinned: pinned.contains(first),
-                                                      count: featureCounts[first],
-                                                      countLoading: _featureCountsLoading,
-                                                      onPinToggle: () => _handlePinToggle(first),
-                                                      onAdd: resolveFeatureOnAdd(
-                                                        context: context,
-                                                        feature: first,
-                                                        gitProvider: widget.gitProvider,
-                                                        remoteWebUrl: widget.remoteWebUrl,
-                                                      ),
-                                                      onPressed: resolveFeatureOnPressed(
-                                                        context: context,
-                                                        feature: first,
-                                                        gitProvider: widget.gitProvider,
-                                                        remoteWebUrl: widget.remoteWebUrl,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (second != null) ...[
-                                                  SizedBox(width: spaceXS),
-                                                  Expanded(
-                                                    child: Hero(
-                                                      tag: heroShowcaseFeature(second.storageKey),
-                                                      child: ShowcaseFeatureButton(
-                                                        feature: second,
-                                                        gitProvider: widget.gitProvider,
-                                                        isPinned: pinned.contains(second),
-                                                        count: featureCounts[second],
-                                                        countLoading: _featureCountsLoading,
-                                                        onPinToggle: () => _handlePinToggle(second),
-                                                        onAdd: resolveFeatureOnAdd(
-                                                          context: context,
-                                                          feature: second,
-                                                          gitProvider: widget.gitProvider,
-                                                          remoteWebUrl: widget.remoteWebUrl,
-                                                        ),
-                                                        onPressed: resolveFeatureOnPressed(
-                                                          context: context,
-                                                          feature: second,
-                                                          gitProvider: widget.gitProvider,
-                                                          remoteWebUrl: widget.remoteWebUrl,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          );
-                                        }
-                                        return Column(spacing: spaceXS, children: rows);
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: -spaceXS,
-                                  left: 0,
-                                  right: 0,
-                                  child: Center(
-                                    child: Text(
-                                      context.t.providerTools.toUpperCase(),
-                                      style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
                         ],
                       );
                     },
@@ -589,9 +395,6 @@ Route createExpandedCommitsRoute({
   required Future<void> Function() onReloadAll,
   required bool isClientMode,
   double initialScrollOffset = 0,
-  ShowcaseFeature? pendingFeature,
-  bool pendingFeatureIsAdd = false,
-  bool isAuthenticated = false,
 }) {
   return PageRouteBuilder(
     settings: const RouteSettings(name: expanded_commits),
@@ -605,9 +408,6 @@ Route createExpandedCommitsRoute({
       onDeleteBranch: onDeleteBranch,
       onReloadAll: onReloadAll,
       initialScrollOffset: initialScrollOffset,
-      pendingFeature: pendingFeature,
-      pendingFeatureIsAdd: pendingFeatureIsAdd,
-      isAuthenticated: isAuthenticated,
     ),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       return FadeTransition(opacity: animation, child: child);
