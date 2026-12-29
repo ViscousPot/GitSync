@@ -1815,6 +1815,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commits => 'Commits';
 
   @override
+  String get diffThis => 'This';
+
+  @override
+  String get diffPrev => 'Prev';
+
+  @override
   String get defaultContainerName => 'Alias';
 
   @override

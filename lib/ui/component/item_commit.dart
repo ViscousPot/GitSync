@@ -2,28 +2,17 @@ import 'dart:async';
 
 import 'package:GitSync/api/helper.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../constant/dimens.dart';
 import '../../../src/rust/api/git_manager.dart' as GitManagerRs;
 import 'package:timeago/timeago.dart' as timeago;
 
 import 'package:GitSync/type/git_provider.dart';
-import 'package:GitSync/api/manager/git_manager.dart';
+import 'commit_actions.dart';
 import '../dialog/diff_view.dart' as DiffViewDialog;
-import '../dialog/create_branch_from_commit.dart' as CreateBranchFromCommitDialog;
-import '../dialog/confirm_checkout_commit.dart' as ConfirmCheckoutCommitDialog;
-import '../dialog/create_tag_on_commit.dart' as CreateTagOnCommitDialog;
-import '../dialog/confirm_revert_commit.dart' as ConfirmRevertCommitDialog;
-import '../dialog/amend_commit.dart' as AmendCommitDialog;
-import '../dialog/confirm_undo_commit.dart' as ConfirmUndoCommitDialog;
-import '../dialog/confirm_reset_to_commit.dart' as ConfirmResetToCommitDialog;
-import '../dialog/confirm_cherry_pick.dart' as ConfirmCherryPickDialog;
 
 class ChevronPainter extends CustomPainter {
   final Color color;
@@ -127,140 +116,30 @@ class _ItemCommit extends ConsumerState<ItemCommit> with SingleTickerProviderSta
 
   void _showCommitContextMenu(BuildContext context, Offset position) async {
     setState(() => _menuOpen = true);
-    final titleStyle = TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold);
-    final descStyle = TextStyle(color: context.colours.tertiaryLight, fontSize: textXS);
-    PopupMenuItem<String> item(String value, String title, String desc, {bool enabled = true}) {
-      return PopupMenuItem(
-        value: value,
-        enabled: enabled,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: titleStyle.copyWith(color: !enabled ? context.colours.tertiaryDark : null)),
-            Text(desc, style: descStyle.copyWith(color: !enabled ? context.colours.tertiaryDark : null)),
-          ],
-        ),
-      );
-    }
-
-    PopupMenuDivider separator() => PopupMenuDivider(height: spaceSM, color: context.colours.tertiaryDark);
-
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final localPosition = overlay.globalToLocal(position);
-    final menuPosition = RelativeRect.fromRect(localPosition & const Size(0, 0), Offset.zero & overlay.size);
-
-    final result = await showMenu<String>(
-      context: context,
-      position: menuPosition,
-      color: context.colours.secondaryDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
-      items: [
-        item('select', context.t.menuSelectCommits.toUpperCase(), context.t.menuSelectCommitsDesc),
-        if (widget.recentCommits.isNotEmpty && widget.commit.reference == widget.recentCommits.first.reference) ...[
-          item('amend-commit', context.t.menuAmendCommit.toUpperCase(), context.t.menuAmendCommitDesc),
-          if (widget.commit.unpushed) item('undo-commit', context.t.menuUndoCommit.toUpperCase(), context.t.menuUndoCommitDesc),
-        ],
-        separator(),
-        item('reset-commit', context.t.menuResetToCommit.toUpperCase(), context.t.menuResetToCommitDesc),
-        item('checkout', context.t.menuCheckoutCommit.toUpperCase(), context.t.menuCheckoutCommitDesc),
-        // item('reorder-commit', 'REORDER COMMIT', 'Move this commit to a different position in history'),
-        item('revert', context.t.menuRevertCommit.toUpperCase(), context.t.menuRevertCommitDesc),
-        separator(),
-        item('create-branch', context.t.menuCreateBranch.toUpperCase(), context.t.menuCreateBranchDesc),
-        item('create-tag', context.t.menuCreateTag.toUpperCase(), context.t.menuCreateTagDesc),
-        item('cherry-pick', context.t.menuCherryPick.toUpperCase(), context.t.menuCherryPickDesc),
-        separator(),
-        item('copy-sha', context.t.menuCopySha.toUpperCase(), context.t.menuCopyShaDesc),
-        item('copy-tag', context.t.menuCopyTag.toUpperCase(), context.t.menuCopyTagDesc, enabled: widget.commit.tags.isNotEmpty),
-        item(
-          'view',
-          sprintf(context.t.menuViewOnProvider, [(widget.gitProvider ?? GitProvider.GITHUB).name]).toUpperCase(),
-          context.t.menuViewOnProviderDesc,
-          enabled: widget.gitProvider?.isOAuthProvider == true && widget.remoteWebUrl != null && !widget.commit.unpushed,
-        ),
-      ],
+    final result = await showCommitActionsMenu(
+      context,
+      position,
+      commit: widget.commit,
+      recentCommits: widget.recentCommits,
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      includeSelectCommits: true,
     );
     if (mounted) setState(() => _menuOpen = false);
-    switch (result) {
-      case 'amend-commit':
-        if (mounted) {
-          await AmendCommitDialog.showDialog(
-            context,
-            widget.commit.reference,
-            widget.commit.commitMessage,
-            widget.commit.authorUsername,
-            widget.commit.authorEmail,
-            (newMessage, newAuthorName, newAuthorEmail) async {
-              await GitManager.amendCommit(newMessage, authorName: newAuthorName, authorEmail: newAuthorEmail);
-              await widget.onRefresh?.call();
-            },
-          );
-        }
-      case 'undo-commit':
-        if (mounted) {
-          await ConfirmUndoCommitDialog.showDialog(context, widget.commit.reference, widget.commit.commitMessage, () async {
-            await GitManager.undoCommit();
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'reset-commit':
-        if (mounted) {
-          await ConfirmResetToCommitDialog.showDialog(context, widget.commit.reference, widget.commit.commitMessage, () async {
-            await GitManager.resetToCommit(widget.commit.reference);
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'cherry-pick':
-        if (mounted) {
-          final currentBranch = ref.read(branchNameProvider).valueOrNull;
-          final localBranchNames = ref.read(branchNamesProvider).valueOrNull?.keys.toList() ?? [];
-          if (mounted) {
-            await ConfirmCherryPickDialog.showDialog(context, widget.commit.reference, widget.commit.commitMessage, currentBranch, localBranchNames, (
-              targetBranch,
-            ) async {
-              await GitManager.cherryPickCommit(widget.commit.reference, targetBranch);
-              await widget.onRefresh?.call();
-            });
-          }
-        }
-      case 'checkout':
-        if (mounted) {
-          await ConfirmCheckoutCommitDialog.showDialog(context, widget.commit.reference, widget.commit.commitMessage, () async {
-            await GitManager.checkoutCommit(widget.commit.reference);
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'revert':
-        if (mounted) {
-          await ConfirmRevertCommitDialog.showDialog(context, widget.commit.reference, widget.commit.commitMessage, () async {
-            await GitManager.revertCommit(widget.commit.reference);
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'create-tag':
-        if (mounted) {
-          await CreateTagOnCommitDialog.showDialog(context, widget.commit.reference, (tagName) async {
-            await GitManager.createTag(tagName, widget.commit.reference);
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'create-branch':
-        if (mounted) {
-          await CreateBranchFromCommitDialog.showDialog(context, widget.commit.reference, (branchName) async {
-            await GitManager.createBranchFromCommit(branchName, widget.commit.reference);
-            await widget.onRefresh?.call();
-          });
-        }
-      case 'copy-sha':
-        await Clipboard.setData(ClipboardData(text: widget.commit.reference));
-      case 'copy-tag':
-        await Clipboard.setData(ClipboardData(text: widget.commit.tags.join(', ')));
-      case 'view':
-        final url = widget.gitProvider!.commitUrl(widget.remoteWebUrl!, widget.commit.reference);
-        if (url != null) await launchUrl(Uri.parse(url));
-      case 'select':
-        widget.onSelectModeRequested?.call();
+    if (!mounted) return;
+    if (result == 'select-commits') {
+      widget.onSelectModeRequested?.call();
+      return;
     }
+    await handleCommitAction(
+      context,
+      result,
+      commit: widget.commit,
+      recentCommits: widget.recentCommits,
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      onRefresh: widget.onRefresh,
+    );
   }
 
   void _toggleSelection() {
@@ -296,8 +175,10 @@ class _ItemCommit extends ConsumerState<ItemCommit> with SingleTickerProviderSta
                   (widget.commit.reference, widget.prevCommit?.reference),
                   widget.commit.reference.substring(0, 7),
                   (widget.commit, widget.prevCommit),
-                  null,
-                  widget.commit.tags,
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  onRefresh: widget.onRefresh,
+                  tags: widget.commit.tags,
                 );
               },
               style: ButtonStyle(

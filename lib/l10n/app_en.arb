@@ -671,6 +671,8 @@
     "openEditFile": "Open/Edit File",
     "filesChanged": "file(s) changed",
     "commits": "commits",
+    "diffThis": "This",
+    "diffPrev": "Prev",
 
 
     "@@x-REPO_MANAGEMENT": "",

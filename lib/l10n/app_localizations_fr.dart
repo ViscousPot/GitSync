@@ -1818,6 +1818,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commits => 'validations';
 
   @override
+  String get diffThis => 'This';
+
+  @override
+  String get diffPrev => 'Prev';
+
+  @override
   String get defaultContainerName => 'alias';
 
   @override

@@ -1804,6 +1804,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commits => 'إرسالات';
 
   @override
+  String get diffThis => 'This';
+
+  @override
+  String get diffPrev => 'Prev';
+
+  @override
   String get defaultContainerName => 'اسم مستعار';
 
   @override

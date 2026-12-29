@@ -291,7 +291,7 @@ class _ItemTag extends StatelessWidget {
                     children: [
                       GestureDetector(
                         onTap: () {
-                          DiffViewDialog.showDialog(context, [], (tag.sha, '${tag.sha}^'), tag.sha.substring(0, 7), null, null, [tag.name]);
+                          DiffViewDialog.showDialog(context, [], (tag.sha, '${tag.sha}^'), tag.sha.substring(0, 7), null, tags: [tag.name]);
                         },
                         child: Text(
                           tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha,

@@ -334,7 +334,7 @@ class _DiffFileState extends ConsumerState<DiffFile> with AutomaticKeepAliveClie
                             (commit.reference, prevCommit?.reference),
                             commit.reference.substring(0, 7),
                             (commit, prevCommit),
-                            widget.filePath,
+                            openedFromFile: widget.filePath,
                           );
                         }
                       } else {
@@ -347,7 +347,7 @@ class _DiffFileState extends ConsumerState<DiffFile> with AutomaticKeepAliveClie
                             (null, widget.entry.key),
                             widget.entry.key,
                             null,
-                            widget.filePath,
+                            openedFromFile: widget.filePath,
                           );
                         }
                       }

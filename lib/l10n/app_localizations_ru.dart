@@ -1813,6 +1813,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commits => 'коммитов';
 
   @override
+  String get diffThis => 'This';
+
+  @override
+  String get diffPrev => 'Prev';
+
+  @override
   String get defaultContainerName => 'псевдоним';
 
   @override

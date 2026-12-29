@@ -391,7 +391,7 @@ class _ItemReleaseState extends State<_ItemRelease> with SingleTickerProviderSta
                     child: GestureDetector(
                       onTap: () {
                         final sha = release.commitSha!;
-                        DiffViewDialog.showDialog(context, [], (sha, '${sha}^'), sha.length >= 7 ? sha.substring(0, 7) : sha, null, null);
+                        DiffViewDialog.showDialog(context, [], (sha, '${sha}^'), sha.length >= 7 ? sha.substring(0, 7) : sha, null);
                       },
                       child: Row(
                         children: [

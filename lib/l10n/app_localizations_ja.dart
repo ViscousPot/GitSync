@@ -1809,6 +1809,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commits => '個のコミット';
 
   @override
+  String get diffThis => 'This';
+
+  @override
+  String get diffPrev => 'Prev';
+
+  @override
   String get defaultContainerName => 'エイリアス';
 
   @override

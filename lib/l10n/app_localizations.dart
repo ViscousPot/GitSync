@@ -3694,6 +3694,18 @@ abstract class AppLocalizations {
   /// **'commits'**
   String get commits;
 
+  /// No description provided for @diffThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This'**
+  String get diffThis;
+
+  /// No description provided for @diffPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev'**
+  String get diffPrev;
+
   /// No description provided for @defaultContainerName.
   ///
   /// In en, this message translates to:
