@@ -21,6 +21,7 @@ import 'package:GitSync/ui/page/create_pr_page.dart';
 import 'package:GitSync/ui/page/actions_page.dart';
 import 'package:GitSync/ui/page/issues_page.dart';
 import 'package:GitSync/ui/page/pr_detail_page.dart';
+import 'package:GitSync/ui/page/releases_page.dart';
 
 class HomeOAuthFeatureStrip extends ConsumerWidget {
   const HomeOAuthFeatureStrip({super.key});
@@ -131,6 +132,12 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
       githubAppOauth: widget.githubAppOauth,
     ),
     ShowcaseFeature.actions => ActionsList(
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      accessToken: widget.accessToken,
+      githubAppOauth: widget.githubAppOauth,
+    ),
+    ShowcaseFeature.releases => ReleasesList(
       gitProvider: widget.gitProvider,
       remoteWebUrl: widget.remoteWebUrl,
       accessToken: widget.accessToken,
