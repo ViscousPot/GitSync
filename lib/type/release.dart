@@ -8,6 +8,7 @@ class ReleaseAsset {
 }
 
 class Release {
+  final int id;
   final String name;
   final String tagName;
   final String description;
@@ -16,9 +17,11 @@ class Release {
   final String? commitSha;
   final bool isPrerelease;
   final bool isDraft;
+  final bool isLatest;
   final List<ReleaseAsset> assets;
 
   const Release({
+    this.id = 0,
     required this.name,
     required this.tagName,
     required this.description,
@@ -27,6 +30,7 @@ class Release {
     this.commitSha,
     this.isPrerelease = false,
     this.isDraft = false,
+    this.isLatest = false,
     required this.assets,
   });
 }

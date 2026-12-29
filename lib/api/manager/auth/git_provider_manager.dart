@@ -312,4 +312,48 @@ class GitProviderManager {
   Future<List<IssueTemplate>> getPrTemplates(String accessToken, String owner, String repo) async {
     return [];
   }
+
+  Future<CreateIssueResult?> createRelease(
+    String accessToken,
+    String owner,
+    String repo,
+    String tagName,
+    String name,
+    String body, {
+    bool draft = false,
+    bool prerelease = false,
+    String? targetCommitish,
+  }) async {
+    return null;
+  }
+
+  Future<(bool, String?)> updateRelease(
+    String accessToken,
+    String owner,
+    String repo,
+    int releaseId, {
+    String? tagName,
+    String? name,
+    String? body,
+    bool? draft,
+    bool? prerelease,
+  }) async {
+    return (false, null);
+  }
+
+  Future<(bool, String?)> deleteRelease(String accessToken, String owner, String repo, int releaseId) async {
+    return (false, null);
+  }
+
+  Future<(bool, String?)> createTagRef(String accessToken, String owner, String repo, String tagName, String sha) async {
+    return (false, null);
+  }
+
+  Future<(bool, String?)> deleteTagRef(String accessToken, String owner, String repo, String tagName) async {
+    return (false, null);
+  }
+
+  Future<String?> getBranchHeadSha(String accessToken, String owner, String repo, String branch) async {
+    return null;
+  }
 }

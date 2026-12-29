@@ -1023,12 +1023,21 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
             final String sha = innerTarget["oid"] as String? ?? innerTarget["target"]?["oid"] as String? ?? "";
             final String dateStr = target["tagger"]?["date"] as String? ?? "";
             final String? message = (target["message"] as String?)?.isNotEmpty == true ? target["message"] as String : null;
-            return Tag(name: item["name"] ?? "", sha: sha, createdAt: DateTime.tryParse(dateStr) ?? DateTime.now(), message: message);
+            final author = innerTarget["author"] as Map<String, dynamic>?;
+            return Tag(
+              name: item["name"] ?? "",
+              sha: sha,
+              createdAt: DateTime.tryParse(dateStr) ?? DateTime.now(),
+              message: message,
+              authorUsername: author?["user"]?["login"] as String? ?? author?["name"] as String? ?? target["tagger"]?["name"] as String? ?? "",
+            );
           } else {
+            final author = target["author"] as Map<String, dynamic>?;
             return Tag(
               name: item["name"] ?? "",
               sha: target["oid"] as String? ?? "",
               createdAt: DateTime.tryParse(target["committedDate"] as String? ?? "") ?? DateTime.now(),
+              authorUsername: author?["user"]?["login"] as String? ?? author?["name"] as String? ?? "",
             );
           }
         }).toList();
@@ -1059,7 +1068,8 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
   repository(owner: \$owner, name: \$repo) {
     releases(first: 20, after: \$after, orderBy: {field: CREATED_AT, direction: DESC}) {
       nodes {
-        name tagName description isPrerelease isDraft createdAt
+        databaseId
+        name tagName description isPrerelease isDraft isLatest createdAt
         author { login }
         tagCommit { oid }
         releaseAssets(first: 20) {
@@ -1123,6 +1133,7 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
               .toList();
 
           return Release(
+            id: item["databaseId"] as int? ?? 0,
             name: item["name"] ?? "",
             tagName: item["tagName"] ?? "",
             description: item["description"] ?? "",
@@ -1131,6 +1142,7 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
             commitSha: item["tagCommit"]?["oid"] as String?,
             isPrerelease: item["isPrerelease"] == true,
             isDraft: item["isDraft"] == true,
+            isLatest: item["isLatest"] == true,
             assets: assets,
           );
         }).toList();
@@ -2448,4 +2460,140 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
       return [];
     }
   }
+  @override
+  Future<CreateIssueResult?> createRelease(
+    String accessToken,
+    String owner,
+    String repo,
+    String tagName,
+    String name,
+    String body, {
+    bool draft = false,
+    bool prerelease = false,
+    String? targetCommitish,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        "tag_name": tagName,
+        "name": name,
+        "body": body,
+        "draft": draft,
+        "prerelease": prerelease,
+        if (targetCommitish != null && targetCommitish.isNotEmpty) "target_commitish": targetCommitish,
+      };
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/releases"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode(payload),
+      );
+      if (response.statusCode == 201) {
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        return CreateIssueResult(number: data["id"] as int? ?? 0, htmlUrl: data["html_url"]?.toString());
+      }
+      final responseBody = utf8.decode(response.bodyBytes);
+      Logger.logError(LogType.CreateIssue, "HTTP ${response.statusCode}: $responseBody", StackTrace.current);
+      return CreateIssueResult.failure(_parseErrorMessage(responseBody));
+    } catch (e, st) {
+      Logger.logError(LogType.CreateIssue, e, st);
+      return CreateIssueResult.failure(e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> updateRelease(
+    String accessToken,
+    String owner,
+    String repo,
+    int releaseId, {
+    String? tagName,
+    String? name,
+    String? body,
+    bool? draft,
+    bool? prerelease,
+  }) async {
+    try {
+      final payload = <String, dynamic>{};
+      if (tagName != null) payload["tag_name"] = tagName;
+      if (name != null) payload["name"] = name;
+      if (body != null) payload["body"] = body;
+      if (draft != null) payload["draft"] = draft;
+      if (prerelease != null) payload["prerelease"] = prerelease;
+      final response = await httpPatch(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/releases/$releaseId"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode(payload),
+      );
+      if (response.statusCode == 200) return (true, null);
+      return (false, _parseErrorMessage(utf8.decode(response.bodyBytes)));
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssue, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> deleteRelease(String accessToken, String owner, String repo, int releaseId) async {
+    try {
+      final response = await httpDelete(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/releases/$releaseId"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode == 204) return (true, null);
+      return (false, _parseErrorMessage(utf8.decode(response.bodyBytes)));
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssue, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> createTagRef(String accessToken, String owner, String repo, String tagName, String sha) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/git/refs"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode({"ref": "refs/tags/$tagName", "sha": sha}),
+      );
+      if (response.statusCode == 201 || response.statusCode == 200) return (true, null);
+      final body = utf8.decode(response.bodyBytes);
+      if (response.statusCode == 422 && body.contains("Reference already exists")) return (true, null);
+      return (false, _parseErrorMessage(body));
+    } catch (e, st) {
+      Logger.logError(LogType.CreateTag, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> deleteTagRef(String accessToken, String owner, String repo, String tagName) async {
+    try {
+      final response = await httpDelete(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/git/refs/tags/${Uri.encodeComponent(tagName)}"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode == 204 || response.statusCode == 422) return (true, null);
+      return (false, _parseErrorMessage(utf8.decode(response.bodyBytes)));
+    } catch (e, st) {
+      Logger.logError(LogType.CreateTag, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<String?> getBranchHeadSha(String accessToken, String owner, String repo, String branch) async {
+    try {
+      final response = await httpGet(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/branches/${Uri.encodeComponent(branch)}"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        return data["commit"]?["sha"] as String?;
+      }
+    } catch (e, st) {
+      Logger.logError(LogType.GetTags, e, st);
+    }
+    return null;
+  }
+
 }

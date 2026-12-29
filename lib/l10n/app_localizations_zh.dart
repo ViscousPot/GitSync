@@ -3586,6 +3586,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchActions => 'Search actions…';
 
   @override
+  String get release => 'Release';
+
+  @override
+  String get latest => 'Latest';
+
+  @override
+  String get editRelease => 'Edit Release';
+
+  @override
+  String get releaseDelete => 'Delete release';
+
+  @override
+  String get releaseDeleteConfirm => 'Delete release \"%s\"?';
+
+  @override
+  String get releaseDeleted => 'Release deleted';
+
+  @override
+  String get releaseDeleteFailed => 'Failed to delete release';
+
+  @override
+  String get releaseMeta => '%s released this %s';
+
+  @override
+  String get releaseDownloads => '%s downloads';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get createRelease => 'Create Release';
+
+  @override
+  String get createReleaseFailed => 'Failed to create release';
+
+  @override
+  String get releaseCreated => 'Release created';
+
+  @override
+  String get releaseUpdated => 'Release updated';
+
+  @override
+  String get releaseUpdateFailed => 'Failed to update release';
+
+  @override
+  String get releaseTag => 'Tag';
+
+  @override
+  String get releaseTagHint => 'v1.0.0';
+
+  @override
+  String get releaseTitle => 'Title';
+
+  @override
+  String get releaseTitleHint => 'Release title';
+
+  @override
+  String get releaseNotes => 'Release notes';
+
+  @override
+  String get releaseNotesHint => 'Describe this release…';
+
+  @override
+  String get searchReleases => 'Search releases…';
+
+  @override
   String get actionRerunFailedLabel => 'Re-run failed';
 }
 

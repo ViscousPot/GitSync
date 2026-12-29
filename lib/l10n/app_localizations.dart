@@ -7228,6 +7228,138 @@ abstract class AppLocalizations {
   /// **'Search actions…'**
   String get searchActions;
 
+  /// No description provided for @release.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get release;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get latest;
+
+  /// No description provided for @editRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Release'**
+  String get editRelease;
+
+  /// No description provided for @releaseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete release'**
+  String get releaseDelete;
+
+  /// No description provided for @releaseDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete release \"%s\"?'**
+  String get releaseDeleteConfirm;
+
+  /// No description provided for @releaseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Release deleted'**
+  String get releaseDeleted;
+
+  /// No description provided for @releaseDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete release'**
+  String get releaseDeleteFailed;
+
+  /// No description provided for @releaseMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'%s released this %s'**
+  String get releaseMeta;
+
+  /// No description provided for @releaseDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'%s downloads'**
+  String get releaseDownloads;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
+
+  /// No description provided for @createRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Release'**
+  String get createRelease;
+
+  /// No description provided for @createReleaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create release'**
+  String get createReleaseFailed;
+
+  /// No description provided for @releaseCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Release created'**
+  String get releaseCreated;
+
+  /// No description provided for @releaseUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Release updated'**
+  String get releaseUpdated;
+
+  /// No description provided for @releaseUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update release'**
+  String get releaseUpdateFailed;
+
+  /// No description provided for @releaseTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get releaseTag;
+
+  /// No description provided for @releaseTagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'v1.0.0'**
+  String get releaseTagHint;
+
+  /// No description provided for @releaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get releaseTitle;
+
+  /// No description provided for @releaseTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Release title'**
+  String get releaseTitleHint;
+
+  /// No description provided for @releaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get releaseNotes;
+
+  /// No description provided for @releaseNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe this release…'**
+  String get releaseNotesHint;
+
+  /// No description provided for @searchReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Search releases…'**
+  String get searchReleases;
+
   /// No description provided for @actionRerunFailedLabel.
   ///
   /// In en, this message translates to:

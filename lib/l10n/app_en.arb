@@ -1334,6 +1334,30 @@
     "actionRerunSuccess": "Re-run requested",
     "searchActions": "Search actions…",
 
+    "release": "Release",
+    "latest": "Latest",
+    "editRelease": "Edit Release",
+    "releaseDelete": "Delete release",
+    "releaseDeleteConfirm": "Delete release \"%s\"?",
+    "releaseDeleted": "Release deleted",
+    "releaseDeleteFailed": "Failed to delete release",
+    "releaseMeta": "%s released this %s",
+    "releaseDownloads": "%s downloads",
+    "sourceCode": "Source code",
+    "createRelease": "Create Release",
+    "createReleaseFailed": "Failed to create release",
+    "releaseCreated": "Release created",
+    "releaseUpdated": "Release updated",
+    "releaseUpdateFailed": "Failed to update release",
+    "releaseTag": "Tag",
+    "releaseTagHint": "v1.0.0",
+    "releaseTitle": "Title",
+    "releaseTitleHint": "Release title",
+    "releaseNotes": "Release notes",
+    "releaseNotesHint": "Describe this release…",
+
+    "searchReleases": "Search releases…",
+
     "actionRerunFailedLabel": "Re-run failed"
 
 }
