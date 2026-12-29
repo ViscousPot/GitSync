@@ -71,6 +71,7 @@ import '../ui/component/commit_select_action_bar.dart';
 import '../ui/component/item_commit.dart';
 import '../ui/page/clone_repo_main.dart';
 import 'package:GitSync/ui/page/expanded_commits.dart';
+import 'package:GitSync/ui/page/oauth_features_page.dart';
 import '../ui/page/settings_main.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'ui/dialog/confirm_reinstall_clear_data.dart' as ConfirmReinstallClearDataDialog;
@@ -2739,6 +2740,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                           ),
                                                         ),
                                                       ),
+                                                      const HomeOAuthFeatureStrip(),
                                                       SizedBox(height: spaceSM),
                                                       ProviderBuilder<(String, String)?>(
                                                         provider: gitDirPathProvider,

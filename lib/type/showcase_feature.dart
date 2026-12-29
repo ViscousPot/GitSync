@@ -25,6 +25,7 @@ enum ShowcaseFeature {
   };
 
   static const defaultPinned = [ShowcaseFeature.issues, ShowcaseFeature.pullRequests];
+  static const uiAvailable = [ShowcaseFeature.pullRequests];
 
   static ShowcaseFeature? fromStorageKey(String key) {
     for (final feature in ShowcaseFeature.values) {
@@ -45,6 +46,8 @@ enum ShowcaseFeature {
   static List<String> toStorageKeys(List<ShowcaseFeature> features) {
     return features.map((f) => f.storageKey).toList();
   }
+
+  String chipLabel(BuildContext context, GitProvider? provider) => this == ShowcaseFeature.pullRequests ? context.t.prs : labelForProvider(context, provider);
 
   String labelForProvider(BuildContext context, GitProvider? provider) => switch ((this, provider)) {
     (ShowcaseFeature.pullRequests, GitProvider.GITLAB) => context.t.mergeRequests,
