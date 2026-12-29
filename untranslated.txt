@@ -385,7 +385,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "de": [
@@ -774,7 +780,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "es": [
@@ -1163,7 +1175,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "fr": [
@@ -1552,7 +1570,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "ja": [
@@ -1940,7 +1964,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "pt": [
@@ -2329,7 +2359,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "ru": [
@@ -2718,7 +2754,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "vi": [
@@ -3072,7 +3114,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "zh": [
@@ -3461,7 +3509,13 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ],
 
   "zh_Hant": [
@@ -3850,6 +3904,12 @@
     "prReviewedChanges",
     "prLabeledEvent",
     "prCreateDraft",
-    "defaultBranch"
+    "defaultBranch",
+    "linked",
+    "issueEdit",
+    "issueOpenedMeta",
+    "issueClosedMeta",
+    "issueEventClosed",
+    "issueEventReopened"
   ]
 }

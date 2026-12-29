@@ -1254,8 +1254,39 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
       body
       createdAt
       author { login }
+      assignees(first: 10) {
+        nodes { login }
+      }
       labels(first: 20) {
         nodes { name color }
+      }
+      timelineItems(first: 100, itemTypes: [CROSS_REFERENCED_EVENT, LABELED_EVENT, CLOSED_EVENT, REOPENED_EVENT]) {
+        nodes {
+          __typename
+          ... on CrossReferencedEvent {
+            actor { login }
+            createdAt
+            isCrossRepository
+            source {
+              __typename
+              ... on PullRequest { number title repository { nameWithOwner } }
+              ... on Issue { number title repository { nameWithOwner } }
+            }
+          }
+          ... on LabeledEvent {
+            actor { login }
+            createdAt
+            label { name color }
+          }
+          ... on ClosedEvent {
+            actor { login }
+            createdAt
+          }
+          ... on ReopenedEvent {
+            actor { login }
+            createdAt
+          }
+        }
       }
       reactions(first: 100) {
         nodes {
@@ -1378,6 +1409,50 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
 
       final reactionNodes = issue["reactions"]?["nodes"] as List<dynamic>? ?? [];
       final commentNodes = issue["comments"]?["nodes"] as List<dynamic>? ?? [];
+      final assigneeNodes = issue["assignees"]?["nodes"] as List<dynamic>? ?? [];
+      final timelineNodes = issue["timelineItems"]?["nodes"] as List<dynamic>? ?? [];
+      final linkedPrNumbers = <int>[];
+      final timelineEvents = <IssueEvent>[];
+      for (final node in timelineNodes) {
+        final typeName = node["__typename"] as String? ?? "";
+        final createdAt = DateTime.tryParse(node["createdAt"] ?? "") ?? DateTime.now();
+        final actor = node["actor"]?["login"] as String? ?? "";
+        if (typeName == "CrossReferencedEvent") {
+          final source = node["source"] as Map<String, dynamic>?;
+          if (source == null) continue;
+          final sourceType = source["__typename"] as String? ?? "";
+          final number = source["number"] as int? ?? 0;
+          if (sourceType == "PullRequest" && number > 0) linkedPrNumbers.add(number);
+          timelineEvents.add(
+            IssueEvent(
+              type: IssueEventType.crossReference,
+              actorUsername: actor,
+              createdAt: createdAt,
+              sourceType: sourceType,
+              sourceNumber: number,
+              sourceTitle: source["title"] as String? ?? "",
+              isCrossRepository: node["isCrossRepository"] == true,
+              sourceRepoName: node["isCrossRepository"] == true ? (source["repository"]?["nameWithOwner"] as String?) : null,
+            ),
+          );
+        } else if (typeName == "LabeledEvent") {
+          final label = node["label"] as Map<String, dynamic>?;
+          if (label == null) continue;
+          timelineEvents.add(
+            IssueEvent(
+              type: IssueEventType.labeled,
+              actorUsername: actor,
+              createdAt: createdAt,
+              labelName: label["name"] as String? ?? "",
+              labelColor: label["color"] as String?,
+            ),
+          );
+        } else if (typeName == "ClosedEvent") {
+          timelineEvents.add(IssueEvent(type: IssueEventType.closed, actorUsername: actor, createdAt: createdAt));
+        } else if (typeName == "ReopenedEvent") {
+          timelineEvents.add(IssueEvent(type: IssueEventType.reopened, actorUsername: actor, createdAt: createdAt));
+        }
+      }
 
       final comments = commentNodes.map((c) {
         final commentReactionNodes = c["reactions"]?["nodes"] as List<dynamic>? ?? [];
@@ -1402,6 +1477,9 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
         reactions: _aggregateReactions(reactionNodes, viewerLogin),
         comments: comments,
         viewerPermission: permission,
+        assignees: assigneeNodes.map((a) => a["login"] as String? ?? "").where((a) => a.isNotEmpty).toList(),
+        linkedPrNumbers: linkedPrNumbers.toSet().toList(),
+        timelineEvents: timelineEvents,
       );
     } catch (e, st) {
       Logger.logError(LogType.GetIssueDetail, e, st);

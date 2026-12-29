@@ -21,6 +21,34 @@ class IssueComment {
 
 enum ViewerPermission { admin, maintain, write, triage, read, none }
 
+enum IssueEventType { labeled, crossReference, closed, reopened }
+
+class IssueEvent {
+  final IssueEventType type;
+  final String actorUsername;
+  final DateTime createdAt;
+  final String? labelName;
+  final String? labelColor;
+  final String? sourceType;
+  final int? sourceNumber;
+  final String? sourceTitle;
+  final bool isCrossRepository;
+  final String? sourceRepoName;
+
+  const IssueEvent({
+    required this.type,
+    required this.actorUsername,
+    required this.createdAt,
+    this.labelName,
+    this.labelColor,
+    this.sourceType,
+    this.sourceNumber,
+    this.sourceTitle,
+    this.isCrossRepository = false,
+    this.sourceRepoName,
+  });
+}
+
 class IssueDetail {
   final String id;
   final String title;
@@ -33,6 +61,9 @@ class IssueDetail {
   final List<IssueReaction> reactions;
   final List<IssueComment> comments;
   final ViewerPermission viewerPermission;
+  final List<String> assignees;
+  final List<int> linkedPrNumbers;
+  final List<IssueEvent> timelineEvents;
 
   const IssueDetail({
     required this.id,
@@ -46,6 +77,9 @@ class IssueDetail {
     this.reactions = const [],
     this.comments = const [],
     this.viewerPermission = ViewerPermission.read,
+    this.assignees = const [],
+    this.linkedPrNumbers = const [],
+    this.timelineEvents = const [],
   });
 
   bool get canComment => viewerPermission != ViewerPermission.none;
@@ -68,6 +102,9 @@ class IssueDetail {
     List<IssueReaction>? reactions,
     List<IssueComment>? comments,
     ViewerPermission? viewerPermission,
+    List<String>? assignees,
+    List<int>? linkedPrNumbers,
+    List<IssueEvent>? timelineEvents,
   }) {
     return IssueDetail(
       id: id ?? this.id,
@@ -81,6 +118,9 @@ class IssueDetail {
       reactions: reactions ?? this.reactions,
       comments: comments ?? this.comments,
       viewerPermission: viewerPermission ?? this.viewerPermission,
+      assignees: assignees ?? this.assignees,
+      linkedPrNumbers: linkedPrNumbers ?? this.linkedPrNumbers,
+      timelineEvents: timelineEvents ?? this.timelineEvents,
     );
   }
 }

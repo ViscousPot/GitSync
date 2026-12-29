@@ -3515,6 +3515,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get defaultBranch => 'Default';
+
+  @override
+  String get linked => 'Linked';
+
+  @override
+  String get issueEdit => 'Edit issue';
+
+  @override
+  String get issueOpenedMeta => '%s opened this %s, %s comments';
+
+  @override
+  String get issueClosedMeta => '%s closed this %s';
+
+  @override
+  String get issueEventClosed => 'closed this issue';
+
+  @override
+  String get issueEventReopened => 'reopened this issue';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

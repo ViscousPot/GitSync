@@ -7089,6 +7089,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default'**
   String get defaultBranch;
+
+  /// No description provided for @linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get linked;
+
+  /// No description provided for @issueEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit issue'**
+  String get issueEdit;
+
+  /// No description provided for @issueOpenedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'%s opened this %s, %s comments'**
+  String get issueOpenedMeta;
+
+  /// No description provided for @issueClosedMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'%s closed this %s'**
+  String get issueClosedMeta;
+
+  /// No description provided for @issueEventClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'closed this issue'**
+  String get issueEventClosed;
+
+  /// No description provided for @issueEventReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'reopened this issue'**
+  String get issueEventReopened;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
