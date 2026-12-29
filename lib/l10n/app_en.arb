@@ -1315,6 +1315,25 @@
     "issueEventClosed": "closed this issue",
     "issueEventReopened": "reopened this issue",
 
-    "searchIssues": "Search issues…"
+    "searchIssues": "Search issues…",
+
+    "actionRunTitle": "Run #%s",
+    "actionRunMeta": "%s by %s, %s",
+    "actionDuration": "Duration",
+    "actionJobsComplete": "%s of %s complete",
+    "actionWorkflow": "Workflow",
+    "actionCancelRun": "Cancel run",
+    "actionRerunFailed": "Failed to re-run",
+    "actionRerunAll": "Re-run all",
+    "actionRunning": "Running",
+    "actionPending": "Pending",
+    "actionCancelled": "Cancelled",
+    "actionSkipped": "Skipped",
+    "actionCancelSuccess": "Run cancelled",
+    "actionCancelFailed": "Failed to cancel run",
+    "actionRerunSuccess": "Re-run requested",
+    "searchActions": "Search actions…",
+
+    "actionRerunFailedLabel": "Re-run failed"
 
 }

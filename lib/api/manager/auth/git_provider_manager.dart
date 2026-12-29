@@ -192,6 +192,22 @@ class GitProviderManager {
     void Function()? onError,
   }) async {}
 
+  Future<ActionRunDetail?> getActionRunDetail(String accessToken, String owner, String repo, int runId) async {
+    return null;
+  }
+
+  Future<String?> getActionJobLogs(String accessToken, String owner, String repo, int jobId) async {
+    return null;
+  }
+
+  Future<(bool, String?)> cancelActionRun(String accessToken, String owner, String repo, int runId) async {
+    return (false, null);
+  }
+
+  Future<(bool, String?)> rerunActionRun(String accessToken, String owner, String repo, int runId, {bool failedOnly = false}) async {
+    return (false, null);
+  }
+
   Future<IssueDetail?> getIssueDetail(String accessToken, String owner, String repo, int issueNumber) async {
     return null;
   }

@@ -7131,6 +7131,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search issues…'**
   String get searchIssues;
+
+  /// No description provided for @actionRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run #%s'**
+  String get actionRunTitle;
+
+  /// No description provided for @actionRunMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'%s by %s, %s'**
+  String get actionRunMeta;
+
+  /// No description provided for @actionDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get actionDuration;
+
+  /// No description provided for @actionJobsComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'%s of %s complete'**
+  String get actionJobsComplete;
+
+  /// No description provided for @actionWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get actionWorkflow;
+
+  /// No description provided for @actionCancelRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel run'**
+  String get actionCancelRun;
+
+  /// No description provided for @actionRerunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to re-run'**
+  String get actionRerunFailed;
+
+  /// No description provided for @actionRerunAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run all'**
+  String get actionRerunAll;
+
+  /// No description provided for @actionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get actionRunning;
+
+  /// No description provided for @actionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get actionPending;
+
+  /// No description provided for @actionCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get actionCancelled;
+
+  /// No description provided for @actionSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get actionSkipped;
+
+  /// No description provided for @actionCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Run cancelled'**
+  String get actionCancelSuccess;
+
+  /// No description provided for @actionCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel run'**
+  String get actionCancelFailed;
+
+  /// No description provided for @actionRerunSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run requested'**
+  String get actionRerunSuccess;
+
+  /// No description provided for @searchActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search actions…'**
+  String get searchActions;
+
+  /// No description provided for @actionRerunFailedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run failed'**
+  String get actionRerunFailedLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

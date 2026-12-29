@@ -1169,6 +1169,7 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
     var url = "https://api.$_domain/repos/$owner/$repo/actions/runs?per_page=30";
     if (state == "success") url += "&status=success";
     if (state == "failed") url += "&status=failure";
+    if (state == "main") url += "&branch=main";
     await _getActionRunsRequest(accessToken, url, updateCallback, nextPageCallback, onError: onError);
   }
 
@@ -1185,37 +1186,7 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
       if (response.statusCode == 200) {
         final Map<String, dynamic> jsonData = json.decode(utf8.decode(response.bodyBytes));
         final runs = jsonData["workflow_runs"] as List<dynamic>? ?? [];
-        final List<ActionRun> actionRuns = runs.map((item) {
-          final conclusion = item["conclusion"] as String?;
-          final statusStr = item["status"] as String? ?? "";
-          final ActionRunStatus status = switch (conclusion) {
-            "success" => ActionRunStatus.success,
-            "failure" => ActionRunStatus.failure,
-            "cancelled" => ActionRunStatus.cancelled,
-            "skipped" => ActionRunStatus.skipped,
-            _ => statusStr == "in_progress" ? ActionRunStatus.inProgress : ActionRunStatus.pending,
-          };
-
-          final startedAt = DateTime.tryParse(item["run_started_at"] ?? "");
-          final updatedAt = DateTime.tryParse(item["updated_at"] ?? "");
-          final Duration? duration = (startedAt != null && updatedAt != null && conclusion != null) ? updatedAt.difference(startedAt) : null;
-
-          final prs = item["pull_requests"] as List<dynamic>? ?? [];
-          final int? prNumber = prs.isNotEmpty ? prs[0]["number"] as int? : null;
-
-          return ActionRun(
-            name: item["name"] ?? "",
-            number: item["run_number"] ?? 0,
-            status: status,
-            event: item["event"] ?? "",
-            prNumber: prNumber,
-            authorUsername: item["actor"]?["login"] ?? "",
-            createdAt: DateTime.tryParse(item["created_at"] ?? "") ?? DateTime.now(),
-            duration: duration,
-            branch: item["head_branch"] as String?,
-            url: item["html_url"] as String?,
-          );
-        }).toList();
+        final List<ActionRun> actionRuns = runs.map((item) => _parseActionRun(item as Map<String, dynamic>)).toList();
 
         updateCallback(actionRuns);
 
@@ -1239,6 +1210,135 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
       Logger.logError(LogType.GetActionRuns, e, st);
       onError?.call();
       nextPageCallback(null);
+    }
+  }
+
+  static ActionRunStatus _actionStatus(String? conclusion, String? status) => switch (conclusion) {
+    "success" => ActionRunStatus.success,
+    "failure" => ActionRunStatus.failure,
+    "cancelled" => ActionRunStatus.cancelled,
+    "skipped" => ActionRunStatus.skipped,
+    _ => status == "in_progress" ? ActionRunStatus.inProgress : ActionRunStatus.pending,
+  };
+
+  static ActionRun _parseActionRun(Map<String, dynamic> item) {
+    final conclusion = item["conclusion"] as String?;
+    final statusStr = item["status"] as String? ?? "";
+    final startedAt = DateTime.tryParse(item["run_started_at"] ?? "");
+    final updatedAt = DateTime.tryParse(item["updated_at"] ?? "");
+    final duration = (startedAt != null && updatedAt != null && conclusion != null) ? updatedAt.difference(startedAt) : null;
+    final prs = item["pull_requests"] as List<dynamic>? ?? [];
+    final int? prNumber = prs.isNotEmpty ? prs[0]["number"] as int? : null;
+    return ActionRun(
+      id: item["id"] as int? ?? 0,
+      name: item["name"] ?? "",
+      number: item["run_number"] ?? 0,
+      status: _actionStatus(conclusion, statusStr),
+      event: item["event"] ?? "",
+      prNumber: prNumber,
+      authorUsername: item["actor"]?["login"] ?? "",
+      createdAt: DateTime.tryParse(item["created_at"] ?? "") ?? DateTime.now(),
+      duration: duration,
+      branch: item["head_branch"] as String?,
+      headSha: item["head_sha"] as String?,
+      workflowPath: item["path"] as String?,
+      url: item["html_url"] as String?,
+    );
+  }
+
+  @override
+  Future<ActionRunDetail?> getActionRunDetail(String accessToken, String owner, String repo, int runId) async {
+    try {
+      final headers = {"Accept": "application/json", "Authorization": "token $accessToken"};
+      final results = await Future.wait([
+        httpGet(Uri.parse("https://api.$_domain/repos/$owner/$repo/actions/runs/$runId"), headers: headers),
+        httpGet(Uri.parse("https://api.$_domain/repos/$owner/$repo/actions/runs/$runId/jobs?per_page=100"), headers: headers),
+      ]);
+      if (results[0].statusCode != 200) return null;
+      final runJson = json.decode(utf8.decode(results[0].bodyBytes)) as Map<String, dynamic>;
+      final jobsJson = results[1].statusCode == 200
+          ? json.decode(utf8.decode(results[1].bodyBytes)) as Map<String, dynamic>
+          : <String, dynamic>{"jobs": []};
+      final jobs = <ActionJob>[];
+      for (final job in (jobsJson["jobs"] as List<dynamic>? ?? [])) {
+        final j = job as Map<String, dynamic>;
+        final steps = <ActionJobStep>[];
+        for (final step in (j["steps"] as List<dynamic>? ?? [])) {
+          final st = step as Map<String, dynamic>;
+          steps.add(
+            ActionJobStep(
+              name: st["name"] ?? "",
+              status: st["status"] ?? "",
+              conclusion: st["conclusion"] as String?,
+              number: st["number"] as int? ?? 0,
+              startedAt: DateTime.tryParse(st["started_at"] ?? ""),
+              completedAt: DateTime.tryParse(st["completed_at"] ?? ""),
+            ),
+          );
+        }
+        jobs.add(
+          ActionJob(
+            id: j["id"] as int? ?? 0,
+            name: j["name"] ?? "",
+            status: j["status"] ?? "",
+            conclusion: j["conclusion"] as String?,
+            startedAt: DateTime.tryParse(j["started_at"] ?? ""),
+            completedAt: DateTime.tryParse(j["completed_at"] ?? ""),
+            steps: steps,
+          ),
+        );
+      }
+      return ActionRunDetail(run: _parseActionRun(runJson), jobs: jobs);
+    } catch (e, st) {
+      Logger.logError(LogType.GetActionRuns, e, st);
+      return null;
+    }
+  }
+
+  @override
+  Future<String?> getActionJobLogs(String accessToken, String owner, String repo, int jobId) async {
+    try {
+      final response = await httpGet(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/actions/jobs/$jobId/logs"),
+        headers: {"Accept": "application/vnd.github+json", "Authorization": "token $accessToken"},
+      );
+      if (response.statusCode == 200) return utf8.decode(response.bodyBytes);
+    } catch (e, st) {
+      Logger.logError(LogType.GetActionRuns, e, st);
+    }
+    return null;
+  }
+
+  @override
+  Future<(bool, String?)> cancelActionRun(String accessToken, String owner, String repo, int runId) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/actions/runs/$runId/cancel"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode == 202) return (true, null);
+      final body = utf8.decode(response.bodyBytes);
+      return (false, _parseErrorMessage(body));
+    } catch (e, st) {
+      Logger.logError(LogType.GetActionRuns, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> rerunActionRun(String accessToken, String owner, String repo, int runId, {bool failedOnly = false}) async {
+    try {
+      final endpoint = failedOnly ? "rerun-failed-jobs" : "rerun";
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/actions/runs/$runId/$endpoint"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode == 201) return (true, null);
+      final body = utf8.decode(response.bodyBytes);
+      return (false, _parseErrorMessage(body));
+    } catch (e, st) {
+      Logger.logError(LogType.GetActionRuns, e, st);
+      return (false, e.toString());
     }
   }
 

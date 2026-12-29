@@ -3553,4 +3553,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchIssues => 'Search issues…';
+
+  @override
+  String get actionRunTitle => 'Run #%s';
+
+  @override
+  String get actionRunMeta => '%s by %s, %s';
+
+  @override
+  String get actionDuration => 'Duration';
+
+  @override
+  String get actionJobsComplete => '%s of %s complete';
+
+  @override
+  String get actionWorkflow => 'Workflow';
+
+  @override
+  String get actionCancelRun => 'Cancel run';
+
+  @override
+  String get actionRerunFailed => 'Failed to re-run';
+
+  @override
+  String get actionRerunAll => 'Re-run all';
+
+  @override
+  String get actionRunning => 'Running';
+
+  @override
+  String get actionPending => 'Pending';
+
+  @override
+  String get actionCancelled => 'Cancelled';
+
+  @override
+  String get actionSkipped => 'Skipped';
+
+  @override
+  String get actionCancelSuccess => 'Run cancelled';
+
+  @override
+  String get actionCancelFailed => 'Failed to cancel run';
+
+  @override
+  String get actionRerunSuccess => 'Re-run requested';
+
+  @override
+  String get searchActions => 'Search actions…';
+
+  @override
+  String get actionRerunFailedLabel => 'Re-run failed';
 }
