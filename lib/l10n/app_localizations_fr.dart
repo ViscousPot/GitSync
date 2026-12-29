@@ -1329,13 +1329,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get system => 'Système';
 
   @override
+  String get general => 'General';
+
+  @override
+  String get signIns => 'Sign-ins';
+
+  @override
+  String get signInsSubtitle => 'Saved sign-ins your repositories share';
+
+  @override
   String get language => 'Langue';
 
   @override
   String get browseEditDir => 'Parcourir & Modifier le répertoire';
 
   @override
+  String get browseEditDirDescription => 'Open and edit files in a local directory';
+
+  @override
   String get enableLineWrap => 'Activer le retour à la ligne dans les éditeurs';
+
+  @override
+  String get enableLineWrapDescription => 'Wrap long lines in editors instead of scrolling sideways';
+
+  @override
+  String get enableAiFeaturesDescription => 'Show the AI chat tab and AI actions';
+
+  @override
+  String get excludeFromRecentsDescription => 'Hide GitSync previews from the recent apps list';
 
   @override
   String get disableMmap => 'Disable Memory Mapped Files';
@@ -1377,6 +1398,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get community => 'Communauté';
 
   @override
+  String get reportABugDescription => 'Report an issue to the GitSync GitHub tracker';
+
+  @override
+  String get shareLogsDescription => 'Send recent logs to the developer';
+
+  @override
+  String get requestAFeatureDescription => 'Open the feature request page on GitHub';
+
+  @override
+  String get improveTranslationsDescription => 'Help translate GitSync on GitHub';
+
+  @override
+  String get joinTheDiscussionDescription => 'Join the GitSync community server';
+
+  @override
   String get guides => 'Guides';
 
   @override
@@ -1384,6 +1420,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewDocumentation => 'Afficher les guides et le wiki';
+
+  @override
+  String get viewDocumentationDescription => 'Open the online documentation';
+
+  @override
+  String get guidedSetupDescription => 'Replay the initial setup guide';
+
+  @override
+  String get uiGuideDescription => 'Replay the interface walkthrough';
 
   @override
   String get requestAFeature => 'Demander une fonctionnalité';
@@ -1439,6 +1484,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get logsEmailRecipient => 'bugsviscouspotential@gmail.com';
+
+  @override
+  String get supportOurWorkDescription => 'Support GitSync development';
+
+  @override
+  String get unlockPremiumDescription => 'Unlock multiple repositories, filters and more';
+
+  @override
+  String get viewPrivacyPolicyDescription => 'Read how GitSync handles your data';
+
+  @override
+  String get viewEulaDescription => 'Read the terms for using GitSync';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get versionDescription => 'Current app version';
+
+  @override
+  String get clearAllDataDescription => 'Remove all repositories and settings from this device';
 
   @override
   String get repositoryDefaults => 'Valeurs par défaut du dépôt';

@@ -18,9 +18,10 @@ Future<AuthProfile?> showAuthProfilePicker(BuildContext context, {String? select
     showUiSheet<AuthProfile>(context, builder: (_) => AuthProfilesSheet(selectedProfileId: selectedProfileId));
 
 class AuthProfilesSheet extends ConsumerWidget {
-  const AuthProfilesSheet({super.key, this.selectedProfileId});
+  const AuthProfilesSheet({super.key, this.selectedProfileId, this.management = false});
 
   final String? selectedProfileId;
+  final bool management;
 
   String _usageLabel(BuildContext context, AuthProfile profile, Map<String, List<String>> usage) {
     final used = usage[profile.id] ?? const <String>[];
@@ -38,7 +39,10 @@ class AuthProfilesSheet extends ConsumerWidget {
       children: [
         FaIcon(icon, size: textSM, color: colour ?? context.colours.primaryLight),
         SizedBox(width: spaceSM),
-        Text(label, style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+        ),
       ],
     ),
   );
@@ -52,12 +56,7 @@ class AuthProfilesSheet extends ConsumerWidget {
   }
 
   Future<void> _signInAgain(BuildContext context, WidgetRef ref, AuthProfile profile) async {
-    final draft = await showAuthSheet(
-      context,
-      initialProvider: profile.provider,
-      title: context.t.signInAgain,
-      subtitle: profile.label,
-    );
+    final draft = await showAuthSheet(context, initialProvider: profile.provider, title: context.t.signInAgain, subtitle: profile.label);
     if (draft == null || !context.mounted) return;
     final updated = profile.copyWith(
       provider: draft.provider,
@@ -133,7 +132,7 @@ class AuthProfilesSheet extends ConsumerWidget {
         borderRadius: BorderRadius.all(cornerRadiusMD),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).pop(profile),
+          onTap: management ? null : () => Navigator.of(context).pop(profile),
           child: Padding(
             padding: EdgeInsets.only(left: spaceSM, top: spaceXS, bottom: spaceXS),
             child: Row(
@@ -220,10 +219,10 @@ class AuthProfilesSheet extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: spaceMD),
-              Text(context.t.authScreenTitle, textAlign: TextAlign.center, style: uiDialogTitleStyle(context)),
+              Text(management ? context.t.signIns : context.t.authScreenTitle, textAlign: TextAlign.center, style: uiDialogTitleStyle(context)),
               SizedBox(height: spaceXXS),
               Text(
-                context.t.chooseSignInForRepo,
+                management ? context.t.signInsSubtitle : context.t.chooseSignInForRepo,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
               ),

@@ -2722,6 +2722,24 @@ abstract class AppLocalizations {
   /// **'System'**
   String get system;
 
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @signIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins'**
+  String get signIns;
+
+  /// No description provided for @signInsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sign-ins your repositories share'**
+  String get signInsSubtitle;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -2734,11 +2752,35 @@ abstract class AppLocalizations {
   /// **'Browse & Edit Directory'**
   String get browseEditDir;
 
+  /// No description provided for @browseEditDirDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and edit files in a local directory'**
+  String get browseEditDirDescription;
+
   /// No description provided for @enableLineWrap.
   ///
   /// In en, this message translates to:
   /// **'Enable Line Wrap in Editors'**
   String get enableLineWrap;
+
+  /// No description provided for @enableLineWrapDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap long lines in editors instead of scrolling sideways'**
+  String get enableLineWrapDescription;
+
+  /// No description provided for @enableAiFeaturesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the AI chat tab and AI actions'**
+  String get enableAiFeaturesDescription;
+
+  /// No description provided for @excludeFromRecentsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide GitSync previews from the recent apps list'**
+  String get excludeFromRecentsDescription;
 
   /// No description provided for @disableMmap.
   ///
@@ -2818,6 +2860,36 @@ abstract class AppLocalizations {
   /// **'Community'**
   String get community;
 
+  /// No description provided for @reportABugDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue to the GitSync GitHub tracker'**
+  String get reportABugDescription;
+
+  /// No description provided for @shareLogsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Send recent logs to the developer'**
+  String get shareLogsDescription;
+
+  /// No description provided for @requestAFeatureDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the feature request page on GitHub'**
+  String get requestAFeatureDescription;
+
+  /// No description provided for @improveTranslationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Help translate GitSync on GitHub'**
+  String get improveTranslationsDescription;
+
+  /// No description provided for @joinTheDiscussionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the GitSync community server'**
+  String get joinTheDiscussionDescription;
+
   /// No description provided for @guides.
   ///
   /// In en, this message translates to:
@@ -2835,6 +2907,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View Guides & Wiki'**
   String get viewDocumentation;
+
+  /// No description provided for @viewDocumentationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the online documentation'**
+  String get viewDocumentationDescription;
+
+  /// No description provided for @guidedSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the initial setup guide'**
+  String get guidedSetupDescription;
+
+  /// No description provided for @uiGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the interface walkthrough'**
+  String get uiGuideDescription;
 
   /// No description provided for @requestAFeature.
   ///
@@ -2943,6 +3033,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'bugsviscouspotential@gmail.com'**
   String get logsEmailRecipient;
+
+  /// No description provided for @supportOurWorkDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Support GitSync development'**
+  String get supportOurWorkDescription;
+
+  /// No description provided for @unlockPremiumDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock multiple repositories, filters and more'**
+  String get unlockPremiumDescription;
+
+  /// No description provided for @viewPrivacyPolicyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Read how GitSync handles your data'**
+  String get viewPrivacyPolicyDescription;
+
+  /// No description provided for @viewEulaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the terms for using GitSync'**
+  String get viewEulaDescription;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// No description provided for @versionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Current app version'**
+  String get versionDescription;
+
+  /// No description provided for @clearAllDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all repositories and settings from this device'**
+  String get clearAllDataDescription;
 
   /// No description provided for @repositoryDefaults.
   ///

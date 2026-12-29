@@ -11,10 +11,12 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
-import 'package:GitSync/ui/component/item_setting.dart';
 import 'package:GitSync/ui/component/scheduled_sync_settings.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
+import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/component/ui_sheet.dart';
+import 'package:GitSync/ui/dialog/auth_profiles_sheet.dart';
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:GitSync/ui/page/file_explorer.dart';
 import 'package:archive/archive_io.dart';
@@ -78,6 +80,8 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   String _defaultSyncMessageValue = defaultSyncMessage;
   String _defaultAuthorNameValue = "";
   String _defaultAuthorEmailValue = "";
+  String _defaultPostFooterValue = defaultPostFooter;
+  bool _sharingLogs = false;
   int _fakeErrorIndex = 0;
 
   String get _defaultAuthorSummary =>
@@ -87,11 +91,13 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
     final syncMessageValue = await repoManager.getString(StorageKey.repoman_defaultSyncMessage);
     final authorNameValue = await repoManager.getString(StorageKey.repoman_defaultAuthorName);
     final authorEmailValue = await repoManager.getString(StorageKey.repoman_defaultAuthorEmail);
+    final postFooterValue = await repoManager.getString(StorageKey.repoman_defaultPostFooter);
     if (!mounted) return;
     setState(() {
       _defaultSyncMessageValue = syncMessageValue;
       _defaultAuthorNameValue = authorNameValue;
       _defaultAuthorEmailValue = authorEmailValue;
+      _defaultPostFooterValue = postFooterValue;
     });
   }
 
@@ -118,8 +124,23 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
       });
   }
 
+  Future<void> _openDefaultPostFooterSheet() async {
+    final current = await repoManager.getString(StorageKey.repoman_defaultPostFooter);
+    if (!mounted) return;
+    final result = await showPostFooterSettingsSheet(context, initial: current);
+    if (result == null || !mounted) return;
+    await repoManager.setString(StorageKey.repoman_defaultPostFooter, result);
+    if (mounted) setState(() => _defaultPostFooterValue = result);
+  }
+
   Future<void> _setDisableMmap(bool disable) async {
     await GitManager.setDisableMmap(disable);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setThemeMode(bool? mode) async {
+    await repoManager.setBoolNullable(StorageKey.repoman_themeMode, mode);
+    reloadTheme(context);
     if (mounted) setState(() {});
   }
 
@@ -183,6 +204,129 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
       });
     }
   }
+
+  Widget _themeSegment(
+    BuildContext context, {
+    required bool selected,
+    required VoidCallback onPressed,
+    required FaIconData icon,
+    required String label,
+    required BorderRadius borderRadius,
+    IconAlignment iconAlignment = IconAlignment.start,
+  }) => AnimatedContainer(
+    duration: animFast,
+    decoration: BoxDecoration(
+      color: selected ? context.colours.tertiaryInfo : context.colours.tertiaryDark,
+      borderRadius: borderRadius,
+      border: Border.all(color: selected ? Colors.transparent : context.colours.tertiaryInfo, width: 3),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: TextButton.icon(
+      onPressed: onPressed,
+      iconAlignment: iconAlignment,
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
+        backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: borderRadius)),
+      ),
+      icon: FaIcon(icon, color: selected ? context.colours.primaryDark : context.colours.primaryLight, size: textMD),
+      label: SizedBox(
+        width: double.infinity,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? context.colours.primaryDark : context.colours.primaryLight,
+              fontSize: textSM,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _themeToggle(BuildContext context) => FutureBuilder<bool?>(
+    future: repoManager.getBoolNullable(StorageKey.repoman_themeMode),
+    builder: (context, snapshot) {
+      final mode = snapshot.data;
+      final dark = mode == true;
+      final light = mode == false;
+      final system = mode == null;
+      final color = system ? context.colours.primaryDark : context.colours.primaryLight;
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _themeSegment(
+                context,
+                selected: light,
+                onPressed: () => _setThemeMode(false),
+                icon: light ? FontAwesomeIcons.solidSun : FontAwesomeIcons.sun,
+                label: context.t.lightMode.toUpperCase(),
+                borderRadius: BorderRadius.only(topLeft: cornerRadiusMD, bottomLeft: cornerRadiusMD),
+              ),
+            ),
+            Expanded(
+              child: AnimatedContainer(
+                duration: animFast,
+                decoration: BoxDecoration(borderRadius: BorderRadius.zero, color: context.colours.tertiaryInfo),
+                padding: EdgeInsets.symmetric(vertical: spaceXXXS),
+                child: TextButton(
+                  onPressed: () => _setThemeMode(null),
+                  style: ButtonStyle(
+                    minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceXS, horizontal: spaceMD)),
+                    backgroundColor: WidgetStatePropertyAll(system ? context.colours.tertiaryInfo : context.colours.tertiaryDark),
+                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide.none)),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            context.t.system.toUpperCase(),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: color, fontSize: textSM, fontWeight: FontWeight.bold),
+                          ),
+                          SizedBox(height: spaceXXXS),
+                          Transform.flip(
+                            flipX: true,
+                            child: FaIcon(FontAwesomeIcons.circleHalfStroke, color: color, size: textMD),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: _themeSegment(
+                context,
+                selected: dark,
+                onPressed: () => _setThemeMode(true),
+                icon: dark ? FontAwesomeIcons.solidMoon : FontAwesomeIcons.moon,
+                label: context.t.darkMode.toUpperCase(),
+                borderRadius: BorderRadius.only(topRight: cornerRadiusMD, bottomRight: cornerRadiusMD),
+                iconAlignment: IconAlignment.end,
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) => AbsorbPointer(absorbing: _blockTouches, child: _buildContent(context));
@@ -258,210 +402,9 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                             ),
                           ),
                         ))([
-                    IntrinsicHeight(
-                      child: FutureBuilder(
-                        future: repoManager.getBoolNullable(StorageKey.repoman_themeMode),
-                        builder: (context, themeModeSnapshot) => Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: AnimatedContainer(
-                                duration: animFast,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: cornerRadiusMD,
-                                    topRight: Radius.zero,
-                                    bottomLeft: cornerRadiusMD,
-                                    bottomRight: Radius.zero,
-                                  ),
-                                  color: themeModeSnapshot.data == false ? context.colours.tertiaryLight : context.colours.tertiaryDark,
-                                ),
-                                child: TextButton.icon(
-                                  onPressed: () async {
-                                    await repoManager.setBoolNullable(StorageKey.repoman_themeMode, false);
-                                    reloadTheme(context);
-                                    setState(() {});
-                                  },
-                                  style: ButtonStyle(
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
-                                    backgroundColor: WidgetStatePropertyAll(
-                                      themeModeSnapshot.data == false ? context.colours.tertiaryLight : context.colours.tertiaryDark,
-                                    ),
-                                    shape: WidgetStatePropertyAll(
-                                      RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: cornerRadiusMD,
-                                          topRight: Radius.zero,
-                                          bottomLeft: cornerRadiusMD,
-                                          bottomRight: Radius.zero,
-                                        ),
-
-                                        side: themeModeSnapshot.data == false
-                                            ? BorderSide.none
-                                            : BorderSide(width: 3, color: context.colours.tertiaryLight),
-                                      ),
-                                    ),
-                                  ),
-                                  icon: FaIcon(
-                                    FontAwesomeIcons.solidSun,
-                                    color: themeModeSnapshot.data == false ? context.colours.primaryDark : context.colours.primaryLight,
-                                    size: textMD,
-                                  ),
-                                  label: SizedBox(
-                                    width: double.infinity,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        AnimatedDefaultTextStyle(
-                                          child: Text(
-                                            context.t.lightMode,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(fontSize: textMD, fontWeight: FontWeight.bold),
-                                          ),
-                                          style: TextStyle(
-                                            color: themeModeSnapshot.data == false ? context.colours.primaryDark : context.colours.primaryLight,
-                                            fontSize: textMD,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          duration: animFast,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: AnimatedContainer(
-                                duration: animFast,
-                                decoration: BoxDecoration(borderRadius: BorderRadius.zero, color: context.colours.tertiaryLight),
-                                padding: EdgeInsets.symmetric(vertical: 3),
-                                child: Container(
-                                  child: TextButton.icon(
-                                    onPressed: () async {
-                                      await repoManager.setBoolNullable(StorageKey.repoman_themeMode, null);
-                                      reloadTheme(context);
-                                      setState(() {});
-                                    },
-                                    style: ButtonStyle(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM - 3, horizontal: spaceMD)),
-                                      backgroundColor: WidgetStatePropertyAll(
-                                        themeModeSnapshot.data == null ? context.colours.tertiaryLight : context.colours.tertiaryDark,
-                                      ),
-                                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide.none)),
-                                    ),
-                                    label: SizedBox(
-                                      width: double.infinity,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          AnimatedDefaultTextStyle(
-                                            child: Text(
-                                              context.t.system,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: textMD, fontWeight: FontWeight.bold),
-                                            ),
-                                            style: TextStyle(
-                                              color: themeModeSnapshot.data == null ? context.colours.primaryDark : context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            duration: animFast,
-                                          ),
-                                          SizedBox(height: spaceXXXS),
-                                          Transform.flip(
-                                            flipX: true,
-                                            child: FaIcon(
-                                              FontAwesomeIcons.circleHalfStroke,
-                                              color: themeModeSnapshot.data == null ? context.colours.primaryDark : context.colours.primaryLight,
-                                              size: textMD,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: AnimatedContainer(
-                                duration: animFast,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.zero,
-                                    topRight: cornerRadiusMD,
-                                    bottomLeft: Radius.zero,
-                                    bottomRight: cornerRadiusMD,
-                                  ),
-                                  color: themeModeSnapshot.data == true ? context.colours.tertiaryLight : context.colours.tertiaryDark,
-                                ),
-                                child: TextButton.icon(
-                                  onPressed: () async {
-                                    await repoManager.setBoolNullable(StorageKey.repoman_themeMode, true);
-                                    reloadTheme(context);
-                                    setState(() {});
-                                  },
-                                  style: ButtonStyle(
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
-                                    backgroundColor: WidgetStatePropertyAll(
-                                      themeModeSnapshot.data == true ? context.colours.tertiaryLight : context.colours.tertiaryDark,
-                                    ),
-                                    shape: WidgetStatePropertyAll(
-                                      RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.zero,
-                                          topRight: cornerRadiusMD,
-                                          bottomLeft: Radius.zero,
-                                          bottomRight: cornerRadiusMD,
-                                        ),
-                                        side: themeModeSnapshot.data == true
-                                            ? BorderSide.none
-                                            : BorderSide(width: 3, color: context.colours.tertiaryLight),
-                                      ),
-                                    ),
-                                  ),
-                                  iconAlignment: IconAlignment.end,
-                                  icon: FaIcon(
-                                    FontAwesomeIcons.solidMoon,
-                                    color: themeModeSnapshot.data == true ? context.colours.primaryDark : context.colours.primaryLight,
-                                    size: textMD,
-                                  ),
-                                  label: SizedBox(
-                                    width: double.infinity,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        AnimatedDefaultTextStyle(
-                                          child: Text(
-                                            context.t.darkMode,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(fontSize: textMD, fontWeight: FontWeight.bold),
-                                          ),
-                                          style: TextStyle(
-                                            color: themeModeSnapshot.data == true ? context.colours.primaryDark : context.colours.primaryLight,
-                                            fontSize: textMD,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          duration: animFast,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    _themeToggle(context),
                     SizedBox(height: spaceMD),
+                    UiSectionLabel(context.t.general),
                     ButtonSetting(
                       text: context.t.language,
                       icon: FontAwesomeIcons.earthOceania,
@@ -474,11 +417,19 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         });
                       },
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.browseEditDir,
+                    SizedBox(height: spaceXS),
+                    UiSettingsRow(
+                      icon: FontAwesomeIcons.key,
+                      title: context.t.signIns,
+                      subtitle: context.t.signInsSubtitle,
+                      status: '${ref.watch(authProfilesProvider).valueOrNull?.length ?? 0}',
+                      onTap: () => showUiSheet<void>(context, builder: (_) => const AuthProfilesSheet(management: true)),
+                    ),
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.folderTree,
-                      onPressed: () async {
+                      title: context.t.browseEditDir,
+                      subtitle: context.t.browseEditDirDescription,
+                      onTap: () async {
                         String? selectedDirectory;
                         if (await requestStoragePerm()) {
                           selectedDirectory = await pickDirectory();
@@ -490,135 +441,60 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         });
                       },
                     ),
-                    SizedBox(height: spaceMD),
                     FutureBuilder(
                       future: repoManager.getBool(StorageKey.repoman_editorLineWrap),
-                      builder: (context, editorLineWrapSnapshot) => TextButton.icon(
-                        onPressed: () async {
-                          await repoManager.setBool(StorageKey.repoman_editorLineWrap, !(editorLineWrapSnapshot.data ?? false));
+                      builder: (context, editorLineWrapSnapshot) {
+                        final enabled = editorLineWrapSnapshot.data ?? false;
+                        Future<void> toggle(bool value) async {
+                          await repoManager.setBool(StorageKey.repoman_editorLineWrap, value);
                           if (mounted) setState(() {});
-                        },
-                        style: ButtonStyle(
-                          alignment: Alignment.centerLeft,
-                          backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD)),
-                          shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                          ),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          minimumSize: WidgetStatePropertyAll(Size.zero),
-                        ),
-                        iconAlignment: IconAlignment.end,
-                        icon: FaIcon(
-                          editorLineWrapSnapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                          color: context.colours.primaryPositive,
-                          size: textLG,
-                        ),
-                        label: SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            context.t.enableLineWrap.toUpperCase(),
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: spaceMD),
-                    Builder(
-                      builder: (context) {
-                        final aiEnabled = ref.watch(aiFeaturesEnabledProvider).valueOrNull ?? true;
-                        return TextButton.icon(
-                          onPressed: () {
-                            ref.read(aiFeaturesEnabledProvider.notifier).set(!aiEnabled);
-                          },
-                          style: ButtonStyle(
-                            alignment: Alignment.centerLeft,
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD)),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: WidgetStatePropertyAll(Size.zero),
-                          ),
-                          iconAlignment: IconAlignment.end,
-                          icon: FaIcon(
-                            aiEnabled ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                            color: context.colours.primaryPositive,
-                            size: textLG,
-                          ),
-                          label: SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              context.t.enableAiFeatures.toUpperCase(),
-                              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                            ),
-                          ),
+                        }
+
+                        return UiSettingsRow(
+                          icon: FontAwesomeIcons.textWidth,
+                          title: context.t.enableLineWrap,
+                          subtitle: context.t.enableLineWrapDescription,
+                          iconColour: enabled ? context.colours.tertiaryPositive : null,
+                          onTap: () => toggle(!enabled),
+                          trailing: UiSettingsSwitch(value: enabled, onChanged: toggle),
                         );
                       },
                     ),
-                    if (Platform.isAndroid) ...[
-                      SizedBox(height: spaceMD),
+                    Builder(
+                      builder: (context) {
+                        final aiEnabled = ref.watch(aiFeaturesEnabledProvider).valueOrNull ?? true;
+                        return UiSettingsRow(
+                          icon: FontAwesomeIcons.wandMagicSparkles,
+                          title: context.t.enableAiFeatures,
+                          subtitle: context.t.enableAiFeaturesDescription,
+                          iconColour: aiEnabled ? context.colours.tertiaryPositive : null,
+                          onTap: () => ref.read(aiFeaturesEnabledProvider.notifier).set(!aiEnabled),
+                          trailing: UiSettingsSwitch(value: aiEnabled, onChanged: (value) => ref.read(aiFeaturesEnabledProvider.notifier).set(value)),
+                        );
+                      },
+                    ),
+                    if (Platform.isAndroid)
                       FutureBuilder(
                         future: AccessibilityServiceHelper.isExcludedFromRecents(),
-                        builder: (context, excludedFromRecentsSnapshot) => TextButton.icon(
-                          onPressed: () async {
-                            await AccessibilityServiceHelper.excludeFromRecents(!(excludedFromRecentsSnapshot.data ?? false));
+                        builder: (context, excludedFromRecentsSnapshot) {
+                          final excluded = excludedFromRecentsSnapshot.data ?? false;
+                          Future<void> toggle(bool value) async {
+                            await AccessibilityServiceHelper.excludeFromRecents(value);
                             if (mounted) setState(() {});
-                          },
-                          style: ButtonStyle(
-                            alignment: Alignment.centerLeft,
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD)),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            minimumSize: WidgetStatePropertyAll(Size.zero),
-                          ),
-                          iconAlignment: IconAlignment.end,
-                          icon: FaIcon(
-                            excludedFromRecentsSnapshot.data == true ? FontAwesomeIcons.solidSquareCheck : FontAwesomeIcons.squareCheck,
-                            color: context.colours.primaryPositive,
-                            size: textLG,
-                          ),
-                          label: SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              context.t.excludeFromRecents.toUpperCase(),
-                              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
+                          }
+
+                          return UiSettingsRow(
+                            icon: FontAwesomeIcons.eyeSlash,
+                            title: context.t.excludeFromRecents,
+                            subtitle: context.t.excludeFromRecentsDescription,
+                            iconColour: excluded ? context.colours.tertiaryPositive : null,
+                            onTap: () => toggle(!excluded),
+                            trailing: UiSettingsSwitch(value: excluded, onChanged: toggle),
+                          );
+                        },
                       ),
-                    ],
-                    SizedBox(height: spaceLG),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.backupRestoreTitle.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SizedBox(height: spaceSM),
+                    UiSectionLabel(context.t.backupRestoreTitle),
                     ButtonSetting(
                       text: context.t.encryptedBackup,
                       icon: FontAwesomeIcons.solidFloppyDisk,
@@ -714,53 +590,24 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       },
                     ),
 
-                    SizedBox(height: spaceLG),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.community.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SizedBox(height: spaceSM),
-                    ButtonSetting(
-                      text: context.t.reportABug,
+                    UiSectionLabel(context.t.community),
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.bug,
-                      textColor: context.colours.primaryDark,
-                      iconColor: context.colours.primaryDark,
-                      buttonColor: context.colours.tertiaryNegative,
-                      onPressed: () async {
+                      title: context.t.reportABug,
+                      subtitle: context.t.reportABugDescription,
+                      iconColour: context.colours.tertiaryNegative,
+                      onTap: () async {
                         await Logger.reportIssue(context, From.GLOBAL_SETTINGS);
                       },
                     ),
-                    if (kDebugMode) ...[
-                      SizedBox(height: spaceSM),
-                      ButtonSetting(
-                        text: 'FAKE ERROR',
+                    if (kDebugMode)
+                      UiSettingsRow(
                         icon: FontAwesomeIcons.explosion,
-                        textColor: context.colours.primaryDark,
-                        iconColor: context.colours.primaryDark,
-                        buttonColor: context.colours.tertiaryWarning,
-                        onPressed: () async {
+                        title: 'Fake Error',
+                        subtitle: 'Trigger a sample error for testing',
+                        iconColour: context.colours.tertiaryWarning,
+                        onTap: () async {
                           final fakeError = _fakeErrors[_fakeErrorIndex++ % _fakeErrors.length];
                           if (fakeError.cloneFailed) {
                             await ErrorSheetDialog.showErrorSheet(context, fakeError.error, null, type: fakeError.type, time: DateTime.now());
@@ -770,130 +617,115 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                           await Logger.dismissError(context);
                         },
                       ),
-                    ],
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.shareLogs,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.envelopeOpenText,
-                      loads: true,
-                      onPressed: () async {
-                        final t = context.t;
-                        final dir = await getTemporaryDirectory();
-                        final logsDir = Directory('${dir.path}/logs');
-                        final files = !logsDir.existsSync()
-                            ? []
-                            : logsDir.listSync().whereType<File>().where((f) => f.path.endsWith('.log')).toList();
+                      title: context.t.shareLogs,
+                      subtitle: context.t.shareLogsDescription,
+                      onTap: _sharingLogs
+                          ? null
+                          : () async {
+                              final t = context.t;
+                              final dir = await getTemporaryDirectory();
+                              final logsDir = Directory('${dir.path}/logs');
+                              final files = !logsDir.existsSync()
+                                  ? []
+                                  : logsDir.listSync().whereType<File>().where((f) => f.path.endsWith('.log')).toList();
 
-                        if (files.isEmpty || !logsDir.existsSync()) {
-                          Fluttertoast.showToast(msg: t.noLogFilesFound, toastLength: Toast.LENGTH_SHORT, gravity: null);
-                          return;
-                        }
+                              if (files.isEmpty || !logsDir.existsSync()) {
+                                Fluttertoast.showToast(msg: t.noLogFilesFound, toastLength: Toast.LENGTH_SHORT, gravity: null);
+                                return;
+                              }
 
-                        final zipFile = File('${dir.path}/logs.zip');
+                              setState(() => _sharingLogs = true);
+                              try {
+                                final zipFile = File('${dir.path}/logs.zip');
 
-                        var encoder = ZipFileEncoder();
-                        encoder.create('${dir.path}/logs.zip');
+                                var encoder = ZipFileEncoder();
+                                encoder.create('${dir.path}/logs.zip');
 
-                        for (var file in files) {
-                          await encoder.addFile(file);
-                        }
-                        await encoder.close();
+                                for (var file in files) {
+                                  await encoder.addFile(file);
+                                }
+                                await encoder.close();
 
-                        final Email email = Email(
-                          body:
-                              """
+                                final Email email = Email(
+                                  body:
+                                      """
 
                     ${await Logger.generateDeviceInfo()}
 
                     """,
-                          subject: sprintf(t.logsEmailSubjectTemplate, [Platform.isIOS ? t.ios : t.android]),
-                          recipients: [t.logsEmailRecipient],
-                          attachmentPaths: [zipFile.path],
-                          isHTML: false,
-                        );
+                                  subject: sprintf(t.logsEmailSubjectTemplate, [Platform.isIOS ? t.ios : t.android]),
+                                  recipients: [t.logsEmailRecipient],
+                                  attachmentPaths: [zipFile.path],
+                                  isHTML: false,
+                                );
 
-                        try {
-                          await FlutterEmailSender.send(email);
-                        } catch (e, stackStrace) {
-                          if (e.toString().contains("No email clients found!")) {
-                            Fluttertoast.showToast(
-                              msg: "No compatible email app found!\n(Gmail incompatible)",
-                              toastLength: Toast.LENGTH_LONG,
-                              gravity: null,
-                            );
-                            return;
-                          }
-                          Logger.logError(LogType.Global, e, stackStrace);
-                        }
-                      },
+                                try {
+                                  await FlutterEmailSender.send(email);
+                                } catch (e, stackStrace) {
+                                  if (e.toString().contains("No email clients found!")) {
+                                    Fluttertoast.showToast(
+                                      msg: "No compatible email app found!\n(Gmail incompatible)",
+                                      toastLength: Toast.LENGTH_LONG,
+                                      gravity: null,
+                                    );
+                                    return;
+                                  }
+                                  Logger.logError(LogType.Global, e, stackStrace);
+                                }
+                              } finally {
+                                if (mounted) setState(() => _sharingLogs = false);
+                              }
+                            },
+                      trailing: _sharingLogs
+                          ? SizedBox(
+                              width: textMD,
+                              height: textMD,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: context.colours.primaryLight),
+                            )
+                          : null,
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.requestAFeature,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.solidHandPointUp,
-                      onPressed: () async {
+                      title: context.t.requestAFeature,
+                      subtitle: context.t.requestAFeatureDescription,
+                      onTap: () async {
                         if (await canLaunchUrl(Uri.parse(githubFeatureTemplate))) {
                           await launchUrl(Uri.parse(githubFeatureTemplate));
                         }
                       },
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.improveTranslations,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.language,
-                      onPressed: () async {
+                      title: context.t.improveTranslations,
+                      subtitle: context.t.improveTranslationsDescription,
+                      onTap: () async {
                         if (await canLaunchUrl(Uri.parse(githubImproveTranslationsDocs))) {
                           await launchUrl(Uri.parse(githubImproveTranslationsDocs));
                         }
                       },
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.joinTheDiscussion,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.discord,
-                      onPressed: () async {
+                      title: context.t.joinTheDiscussion,
+                      subtitle: context.t.joinTheDiscussionDescription,
+                      onTap: () async {
                         if (await canLaunchUrl(Uri.parse(discordLink))) {
                           await launchUrl(Uri.parse(discordLink));
                         }
                       },
                     ),
-
-                    SizedBox(height: spaceLG),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.guides.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SizedBox(height: spaceSM),
-                    ButtonSetting(
-                      text: context.t.viewDocumentation,
+                    UiSectionLabel(context.t.guides),
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.solidFileLines,
-                      onPressed: () async {
+                      title: context.t.viewDocumentation,
+                      subtitle: context.t.viewDocumentationDescription,
+                      onTap: () async {
                         launchUrl(Uri.parse(documentationLink));
                       },
                     ),
-                    SizedBox(height: spaceMD),
                     CustomShowcase(
                       globalKey: _uiSetupGuideKey,
                       cornerRadius: cornerRadiusMD,
@@ -910,19 +742,20 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          ButtonSetting(
-                            text: context.t.guidedSetup,
+                          UiSettingsRow(
                             icon: FontAwesomeIcons.chalkboardUser,
-                            onPressed: () async {
+                            title: context.t.guidedSetup,
+                            subtitle: context.t.guidedSetupDescription,
+                            onTap: () async {
                               await repoManager.setInt(StorageKey.repoman_onboardingStep, 0);
                               Navigator.of(context).canPop() ? Navigator.pop(context, "guided_setup") : null;
                             },
                           ),
-                          SizedBox(height: spaceMD),
-                          ButtonSetting(
-                            text: context.t.uiGuide,
+                          UiSettingsRow(
                             icon: FontAwesomeIcons.route,
-                            onPressed: () async {
+                            title: context.t.uiGuide,
+                            subtitle: context.t.uiGuideDescription,
+                            onTap: () async {
                               await repoManager.setInt(StorageKey.repoman_onboardingStep, 4);
                               Navigator.of(context).canPop() ? Navigator.pop(context, "ui_guide") : null;
                             },
@@ -959,34 +792,9 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                             ),
                           ),
                         ))([
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.repositoryDefaults.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: spaceMD),
+                    UiSectionLabel(context.t.repositoryDefaults),
                     SyncClientModeToggle(global: true),
-                    SizedBox(height: spaceMD),
+                    SizedBox(height: spaceSM),
                     UiSettingsRow(
                       icon: FontAwesomeIcons.solidMessage,
                       title: context.t.defaultSyncMessageTitle,
@@ -999,45 +807,17 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       subtitle: _defaultAuthorSummary.isEmpty ? context.t.authorSheetSubtitle : _defaultAuthorSummary,
                       onTap: _openDefaultAuthorSheet,
                     ),
-                    SizedBox(height: spaceXS),
-                    ItemSetting(
-                      setFn: (value) => repoManager.setString(StorageKey.repoman_defaultPostFooter, value),
-                      getFn: () => repoManager.getString(StorageKey.repoman_defaultPostFooter),
-                      title: context.t.postFooterLabel,
-                      description: context.t.postFooterDescription,
-                      hint: defaultPostFooter,
-                      maxLines: null,
-                      minLines: null,
+                    UiSettingsRow(
+                      icon: FontAwesomeIcons.solidComment,
+                      title: context.t.postFooterTitle,
+                      subtitle: context.t.postFooterSheetSubtitle,
+                      status: _defaultPostFooterValue.trim().isEmpty
+                          ? context.t.statusOff
+                          : (_defaultPostFooterValue == defaultPostFooter ? null : context.t.custom),
+                      onTap: _openDefaultPostFooterSheet,
                     ),
-
-                    SizedBox(height: spaceLG + spaceMD),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.miscellaneous.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryLight,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: spaceSM),
+                    SizedBox(height: spaceLG),
+                    UiSectionLabel(context.t.miscellaneous),
                     FutureBuilder(
                       future: repoManager.getBool(StorageKey.repoman_disableMmap),
                       builder: (context, disableMmapSnapshot) {
@@ -1052,15 +832,15 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         );
                       },
                     ),
-                    SizedBox(height: spaceXS),
                     Builder(
                       builder: (context) {
                         final hasPremium = ref.watch(premiumStatusProvider);
-                        return ButtonSetting(
-                          text: (hasPremium == true ? context.t.contributeTitle : context.t.premiumDialogTitle).toUpperCase(),
+                        return UiSettingsRow(
                           icon: hasPremium == true ? FontAwesomeIcons.circleDollarToSlot : FontAwesomeIcons.solidGem,
-                          iconColor: context.colours.tertiaryPositive,
-                          onPressed: () async {
+                          title: hasPremium == true ? context.t.contributeTitle : context.t.premiumDialogTitle,
+                          subtitle: hasPremium == true ? context.t.supportOurWorkDescription : context.t.unlockPremiumDescription,
+                          iconColour: hasPremium == true ? context.colours.tertiaryPositive : context.colours.premiumAccent,
+                          onTap: () async {
                             if (hasPremium == true) {
                               await launchUrl(Uri.parse(contributeLink));
                             } else {
@@ -1071,61 +851,40 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         );
                       },
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.viewPrivacyPolicy,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.userShield,
-                      onPressed: () async {
+                      title: context.t.viewPrivacyPolicy,
+                      subtitle: context.t.viewPrivacyPolicyDescription,
+                      onTap: () async {
                         launchUrl(Uri.parse(privacyPolicyLink));
                       },
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.viewEula,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.fileContract,
-                      onPressed: () async {
+                      title: context.t.viewEula,
+                      subtitle: context.t.viewEulaDescription,
+                      onTap: () async {
                         launchUrl(Uri.parse(eulaLink));
                       },
                     ),
-                    SizedBox(height: spaceMD),
                     FutureBuilder(
                       future: PackageInfo.fromPlatform(),
-                      builder: (context, versionSnapshot) =>
-                          ButtonSetting(text: versionSnapshot.data?.version ?? "x.x.xx", icon: FontAwesomeIcons.tag, onPressed: null),
-                    ),
-
-                    SizedBox(height: spaceLG),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryNegative,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(right: spaceSM),
-                            ),
-                          ),
-                          Text(
-                            context.t.dangerZone.toUpperCase(),
-                            style: TextStyle(fontSize: textSM, color: context.colours.tertiaryNegative, fontWeight: FontWeight.bold),
-                          ),
-                          Expanded(
-                            child: Container(
-                              color: context.colours.tertiaryNegative,
-                              height: spaceXXXXS,
-                              margin: EdgeInsets.only(left: spaceSM),
-                            ),
-                          ),
-                        ],
+                      builder: (context, versionSnapshot) => UiSettingsRow(
+                        icon: FontAwesomeIcons.tag,
+                        title: context.t.versionLabel,
+                        subtitle: context.t.versionDescription,
+                        trailing: UiPill(versionSnapshot.data?.version ?? "x.x.xx"),
                       ),
                     ),
-                    SizedBox(height: spaceSM),
-                    ButtonSetting(
-                      text: context.t.iosClearDataAction,
+                    SizedBox(height: spaceMD),
+                    UiSectionLabel(context.t.dangerZone, color: context.colours.tertiaryNegative),
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.dumpsterFire,
-                      onPressed: () async {
+                      title: context.t.iosClearDataAction,
+                      subtitle: context.t.clearAllDataDescription,
+                      backgroundColor: context.colours.secondaryNegative,
+                      foregroundColor: context.colours.primaryLight,
+                      onTap: () async {
                         await ConfirmClearDataDialog.showDialog(context, () async {
                           await uiSettingsManager.storage.deleteAll();
                           await repoManager.storage.deleteAll();
@@ -1135,7 +894,6 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                           Navigator.of(context).canPop() ? Navigator.pop(context) : null;
                         });
                       },
-                      buttonColor: context.colours.secondaryNegative,
                     ),
                     SizedBox(height: spaceLG),
                   ]),
