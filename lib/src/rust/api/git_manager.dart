@@ -819,6 +819,7 @@ class Commit {
   final bool unpulled;
   final bool unpushed;
   final List<String> tags;
+  final bool signed;
 
   const Commit({
     required this.timestamp,
@@ -831,6 +832,7 @@ class Commit {
     required this.unpulled,
     required this.unpushed,
     required this.tags,
+    required this.signed,
   });
 
   @override
@@ -844,7 +846,8 @@ class Commit {
       deletions.hashCode ^
       unpulled.hashCode ^
       unpushed.hashCode ^
-      tags.hashCode;
+      tags.hashCode ^
+      signed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -860,7 +863,8 @@ class Commit {
           deletions == other.deletions &&
           unpulled == other.unpulled &&
           unpushed == other.unpushed &&
-          tags == other.tags;
+          tags == other.tags &&
+          signed == other.signed;
 }
 
 enum ConflictType { text }

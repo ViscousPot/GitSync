@@ -29,6 +29,7 @@ pub struct Commit {
     pub unpulled: bool,
     pub unpushed: bool,
     pub tags: Vec<String>,
+    pub signed: bool,
 }
 
 #[derive(Debug, Default)]
@@ -1991,6 +1992,7 @@ pub async fn get_recent_commits(
         let unpushed = unpushed_oids.contains(&oid);
 
         let tags = tag_map.get(&oid).cloned().unwrap_or_default();
+        let signed = commit.header_field_bytes("gpgsig").is_ok();
 
         commits.push(Commit {
             timestamp: time,
@@ -2003,6 +2005,7 @@ pub async fn get_recent_commits(
             unpushed,
             unpulled,
             tags,
+            signed,
         });
     }
 

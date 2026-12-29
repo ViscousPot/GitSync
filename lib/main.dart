@@ -2338,6 +2338,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                               unpulled: false,
                                                               unpushed: false,
                                                               tags: [],
+                                                              signed: false,
                                                             ),
                                                           ]),
                                                     ...recentCommits,
@@ -2358,6 +2359,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                           unpulled: false,
                                                           unpushed: false,
                                                           tags: [],
+                                                          signed: false,
                                                         ),
                                                       );
                                                     }
@@ -2372,6 +2374,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                       unpulled: false,
                                                       unpushed: false,
                                                       tags: [],
+                                                      signed: false,
                                                     );
                                                   }
 

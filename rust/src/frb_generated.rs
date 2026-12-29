@@ -3684,6 +3684,7 @@ impl SseDecode for crate::api::git_manager::Commit {
         let mut var_unpulled = <bool>::sse_decode(deserializer);
         let mut var_unpushed = <bool>::sse_decode(deserializer);
         let mut var_tags = <Vec<String>>::sse_decode(deserializer);
+        let mut var_signed = <bool>::sse_decode(deserializer);
         return crate::api::git_manager::Commit {
             timestamp: var_timestamp,
             author_username: var_authorUsername,
@@ -3695,6 +3696,7 @@ impl SseDecode for crate::api::git_manager::Commit {
             unpulled: var_unpulled,
             unpushed: var_unpushed,
             tags: var_tags,
+            signed: var_signed,
         };
     }
 }
@@ -4425,6 +4427,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::git_manager::Commit {
             self.unpulled.into_into_dart().into_dart(),
             self.unpushed.into_into_dart().into_dart(),
             self.tags.into_into_dart().into_dart(),
+            self.signed.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4681,6 +4684,7 @@ impl SseEncode for crate::api::git_manager::Commit {
         <bool>::sse_encode(self.unpulled, serializer);
         <bool>::sse_encode(self.unpushed, serializer);
         <Vec<String>>::sse_encode(self.tags, serializer);
+        <bool>::sse_encode(self.signed, serializer);
     }
 }
 

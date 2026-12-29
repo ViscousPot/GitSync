@@ -32,6 +32,7 @@ extension CommitJson on GitManagerRs.Commit {
     'unpulled': unpulled,
     'unpushed': unpushed,
     'tags': tags,
+    'signed': signed,
   };
 
   static GitManagerRs.Commit fromJson(Map<String, dynamic> json) {
@@ -47,6 +48,7 @@ extension CommitJson on GitManagerRs.Commit {
         unpulled: json['unpulled'] as bool? ?? false,
         unpushed: json['unpushed'] as bool? ?? false,
         tags: (json['tags'] as List<dynamic>?)?.cast<String>() ?? [],
+        signed: json['signed'] as bool? ?? false,
       );
     } catch (e) {
       print('Error parsing commit JSON: $e');

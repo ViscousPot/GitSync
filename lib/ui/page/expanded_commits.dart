@@ -156,6 +156,7 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                 unpulled: false,
                 unpushed: false,
                 tags: [],
+                signed: false,
               ),
             ]),
       ...commits,

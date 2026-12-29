@@ -522,6 +522,7 @@ class RecentCommitsNotifier extends CachedGitNotifier<List<GitManagerRs.Commit>>
         unpulled: c.unpulled,
         unpushed: c.unpushed,
         tags: c.tags,
+        signed: c.signed,
       );
     }).toList();
 

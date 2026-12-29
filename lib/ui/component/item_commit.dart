@@ -385,13 +385,30 @@ class _ItemCommit extends ConsumerState<ItemCommit> with SingleTickerProviderSta
                                       boxShadow: [BoxShadow(color: context.colours.tertiaryDark, blurRadius: 10, offset: Offset(0, 2))],
                                     ),
                                     padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXS),
-                                    child: Text(
-                                      (widget.commit.reference).substring(0, 7).toUpperCase(),
-                                      style: TextStyle(
-                                        color: widget.commit.unpulled || widget.commit.unpushed ? context.colours.secondaryLight : context.colours.tertiaryDark,
-                                        fontSize: textXS,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (widget.commit.signed) ...[
+                                          FaIcon(
+                                            FontAwesomeIcons.shield,
+                                            size: textSM,
+                                            color: widget.commit.unpulled || widget.commit.unpushed
+                                                ? context.colours.secondaryLight
+                                                : context.colours.tertiaryDark,
+                                          ),
+                                          SizedBox(width: spaceXXXXS),
+                                        ],
+                                        Text(
+                                          (widget.commit.reference).substring(0, 7).toUpperCase(),
+                                          style: TextStyle(
+                                            color: widget.commit.unpulled || widget.commit.unpushed
+                                                ? context.colours.secondaryLight
+                                                : context.colours.tertiaryDark,
+                                            fontSize: textXS,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
