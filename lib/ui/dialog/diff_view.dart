@@ -6,23 +6,18 @@ import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/ui/component/commit_actions.dart';
-import 'package:GitSync/ui/component/diff_file.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/page/code_editor.dart';
-import 'package:animated_reorderable_list/animated_reorderable_list.dart';
 import 'package:collection/collection.dart';
-import 'package:extended_text/extended_text.dart';
-import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:sprintf/sprintf.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import '../../../constant/dimens.dart';
 import '../../../global.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
 
 final RegExp _insertionRegex = RegExp(r'\+{5}insertion\+{5}');
 final RegExp _deletionRegex = RegExp(r'-{5}deletion-{5}');
@@ -77,11 +72,26 @@ Future<void> showDialog(
   String? remoteWebUrl,
   Future<void> Function()? onRefresh,
 }) async {
+  if (diffReferences.$2 == null) return;
+  final dirPath = (await uiSettingsManager.getGitDirPath())?.$2;
   if (diffReferences.$1 == null) {
-    await _showLegacyFileDialog(parentContext, recentCommits, diffReferences, titleText, data, openedFromFile, tags);
+    final filePath = diffReferences.$2!;
+    final relativePath = dirPath == null ? titleText : titleText.replaceAll("$dirPath/", "");
+    await showUiSheet<void>(
+      parentContext,
+      builder: (_) => FileDiffSheet(
+        recentCommits: recentCommits,
+        filePath: filePath,
+        titleText: relativePath,
+        openedFromFile: openedFromFile,
+        dirPath: dirPath,
+        gitProvider: gitProvider,
+        remoteWebUrl: remoteWebUrl,
+        onRefresh: onRefresh,
+      ),
+    );
     return;
   }
-  final dirPath = (await uiSettingsManager.getGitDirPath())?.$2;
   await showUiSheet<void>(
     parentContext,
     builder: (_) => CommitDiffSheet(
@@ -91,6 +101,7 @@ Future<void> showDialog(
       titleText: titleText,
       data: data,
       tags: tags,
+      openedFromFile: openedFromFile,
       dirPath: dirPath,
       gitProvider: gitProvider,
       remoteWebUrl: remoteWebUrl,
@@ -108,6 +119,7 @@ class CommitDiffSheet extends StatefulWidget {
     required this.titleText,
     required this.data,
     required this.tags,
+    this.openedFromFile,
     this.dirPath,
     this.gitProvider,
     this.remoteWebUrl,
@@ -120,6 +132,7 @@ class CommitDiffSheet extends StatefulWidget {
   final String titleText;
   final (GitManagerRs.Commit, GitManagerRs.Commit?)? data;
   final List<String> tags;
+  final String? openedFromFile;
   final String? dirPath;
   final GitProvider? gitProvider;
   final String? remoteWebUrl;
@@ -195,6 +208,10 @@ class _CommitDiffSheetState extends State<CommitDiffSheet> {
   }
 
   Future<void> _openFileDiff(String path) async {
+    if (widget.openedFromFile != null && widget.openedFromFile == path) {
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+      return;
+    }
     final commitSha = widget.data?.$1.reference ?? widget.startRef;
     await showDialog(
       context,
@@ -624,528 +641,473 @@ class _DiffFileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final lineCount = diffText.isEmpty ? 1 : diffText.split('\n').length;
     final editorHeight = (lineCount * (textMD * 1.55) + spaceSM).clamp(spaceXXL, 280.0).toDouble();
-    return Container(
-      margin: EdgeInsets.only(bottom: spaceXS),
-      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: onToggle,
-            child: SizedBox(
-              height: 44,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: spaceSM),
-                child: Row(
-                  children: [
-                    FaIcon(
-                      expanded ? FontAwesomeIcons.chevronDown : FontAwesomeIcons.chevronRight,
-                      size: textSM,
-                      color: expanded ? context.colours.secondaryLight : context.colours.primaryLight,
-                    ),
-                    SizedBox(width: spaceXS),
-                    Expanded(
-                      child: Text(
-                        path,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+    return Padding(
+      padding: EdgeInsets.only(bottom: spaceXS),
+      child: Material(
+        color: context.colours.secondaryDark,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: onToggle,
+              child: SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: spaceSM),
+                  child: Row(
+                    children: [
+                      FaIcon(
+                        expanded ? FontAwesomeIcons.chevronDown : FontAwesomeIcons.chevronRight,
+                        size: textSM,
+                        color: expanded ? context.colours.secondaryLight : context.colours.primaryLight,
                       ),
-                    ),
-                    SizedBox(width: spaceXS),
-                    Text(
-                      '+$additions',
-                      style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textXS, fontWeight: FontWeight.w900),
-                    ),
-                    SizedBox(width: spaceSM),
-                    Text(
-                      '-$deletions',
-                      style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textXS, fontWeight: FontWeight.w900),
-                    ),
-                  ],
+                      SizedBox(width: spaceXS),
+                      Expanded(
+                        child: Text(
+                          path,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(width: spaceXS),
+                      Text(
+                        '+$additions',
+                        style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textXS, fontWeight: FontWeight.w900),
+                      ),
+                      SizedBox(width: spaceSM),
+                      Text(
+                        '-$deletions',
+                        style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textXS, fontWeight: FontWeight.w900),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (expanded) ...[
-            Divider(height: 1, color: context.colours.tertiaryDark),
-            SizedBox(height: spaceXS),
-            Row(
-              children: [
-                SizedBox(width: spaceSM),
-                Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.scroll, '${context.t.open} ${context.t.fileDiff}', onOpenFileDiff)),
-                SizedBox(width: spaceSM),
-                Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.filePen, context.t.openEditFile, onOpenEditFile)),
-                SizedBox(width: spaceSM),
-              ],
-            ),
-            SizedBox(height: spaceXS),
-            if (diffText.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceSM),
-                child: SizedBox(
-                  height: editorHeight,
-                  width: double.infinity,
-                  child: Editor(type: EditorType.DIFF, text: diffText),
-                ),
+            if (expanded) ...[
+              Divider(height: 1, color: context.colours.tertiaryDark),
+              SizedBox(height: spaceXS),
+              Row(
+                children: [
+                  SizedBox(width: spaceSM),
+                  Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.scroll, '${context.t.open} ${context.t.fileDiff}', onOpenFileDiff)),
+                  SizedBox(width: spaceSM),
+                  Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.filePen, context.t.openEditFile, onOpenEditFile)),
+                  SizedBox(width: spaceSM),
+                ],
               ),
+              SizedBox(height: spaceXS),
+              if (diffText.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceSM),
+                  child: SizedBox(
+                    height: editorHeight,
+                    width: double.infinity,
+                    child: Editor(type: EditorType.DIFF, text: diffText),
+                  ),
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-Future<void> _showLegacyFileDialog(
-  BuildContext parentContext,
-  List<GitManagerRs.Commit> recentCommits,
-  (String?, String?) diffReferences,
-  String titleText,
-  (GitManagerRs.Commit, GitManagerRs.Commit?)? data, [
-  String? openedFromFile,
-  List<String> tags = const [],
-]) async {
-  bool copiedStartCommitReference = false;
-  bool copiedEndCommitReference = false;
-  bool commitMessageExpanded = false;
-
-  if (diffReferences.$2 == null) return;
-
-  final dirPath = (await uiSettingsManager.getGitDirPath())?.$2;
-
-  Future<List<MapEntry<String, String>>> getDiffParts(GitManagerRs.Diff? diffSnapshotData) async {
-    final diffFiles =
-        diffSnapshotData?.diffParts.map(
-          (key, value) => MapEntry(
-            key,
-            value.entries
-                .sortedBy((entry) => (int.tryParse(RegExp(r'\+([^,]+),').firstMatch(entry.key)?.group(1) ?? "") ?? 0))
-                .map((entry) => "${entry.key}${entry.value}")
-                .join("\n"),
-          ),
-        ) ??
-        {};
-    List<MapEntry<String, String>> diffs = diffFiles.entries.sortedBy(
-      (entry) => entry.key.contains(conflictSeparator) ? entry.key.split(conflictSeparator).first : entry.key,
-    );
-    if (diffFiles.entries.isEmpty) return [];
-
-    if (diffFiles.keys.first.contains(conflictSeparator)) diffs = diffs.reversed.toList();
-
-    return diffs;
-  }
-
-  ValueNotifier<GitManagerRs.Diff?> diffNotifier = ValueNotifier(null);
-  ValueNotifier<List<MapEntry<String, String>>> diffPartsNotifier = ValueNotifier([]);
-  ValueNotifier<bool> loading = ValueNotifier(false);
-
-  initAsync(() async {
-    loading.value = true;
-    diffNotifier.value = await (diffReferences.$1 == null
-        ? runGitOperation(LogType.FileDiff, (event) {
-            final result = event?["result"];
-            return result == null
-                ? null
-                : GitManagerRs.Diff(
-                    insertions: result["insertions"],
-                    deletions: result["deletions"],
-                    diffParts: result["diffParts"].map<String, Map<String, String>>(
-                      (key, value) => MapEntry<String, Map<String, String>>(
-                        "$key",
-                        value.map<String, String>((valueKey, valueValue) => MapEntry<String, String>("$valueKey", "$valueValue")),
-                      ),
-                    ),
-                  );
-          }, {"filePath": diffReferences.$2!})
-        : runGitOperation(LogType.CommitDiff, (event) {
-            final result = event?["result"];
-            return result == null
-                ? null
-                : GitManagerRs.Diff(
-                    insertions: result["insertions"],
-                    deletions: result["deletions"],
-                    diffParts: result["diffParts"].map<String, Map<String, String>>(
-                      (key, value) => MapEntry<String, Map<String, String>>(
-                        "$key",
-                        value.map<String, String>((valueKey, valueValue) => MapEntry<String, String>("$valueKey", "$valueValue")),
-                      ),
-                    ),
-                  );
-          }, {"startRef": diffReferences.$1!, "endRef": diffReferences.$2!}));
-
-    print(diffNotifier.value);
-    diffPartsNotifier.value = await getDiffParts(diffNotifier.value);
-    loading.value = false;
+class _FileDiffEntry {
+  const _FileDiffEntry({
+    required this.reference,
+    required this.timestampMs,
+    required this.commitMessage,
+    required this.diffText,
+    required this.additions,
+    required this.deletions,
   });
 
-  return await mat.showDialog(
-    context: parentContext,
-    barrierColor: Colors.transparent,
-    builder: (BuildContext context) => StatefulBuilder(
-      builder: (context, setState) {
-        void copyStartCommitReference() async {
-          copiedStartCommitReference = true;
-          setState(() {});
+  final String reference;
+  final int timestampMs;
+  final String commitMessage;
+  final String diffText;
+  final int additions;
+  final int deletions;
+}
 
-          await Clipboard.setData(ClipboardData(text: data?.$1.reference ?? ""));
+List<_FileDiffEntry> _parseFileDiffEntries(List<MapEntry<String, String>> parts) {
+  return parts.map((entry) {
+    final keyParts = entry.key.split(conflictSeparator);
+    final timestampMs = int.tryParse(keyParts.first) ?? 0;
+    final reference = keyParts.length > 1 ? keyParts[1] : entry.key;
+    final message = keyParts.length > 2 ? keyParts.sublist(2).join(conflictSeparator) : '';
+    return _FileDiffEntry(
+      reference: reference,
+      timestampMs: timestampMs,
+      commitMessage: message,
+      diffText: entry.value,
+      additions: _editCount(_insertionRegex, entry.value),
+      deletions: _editCount(_deletionRegex, entry.value),
+    );
+  }).toList();
+}
 
-          await Future.delayed(Duration(seconds: 2), () {
-            copiedStartCommitReference = false;
-            setState(() {});
-          });
-        }
+class FileDiffSheet extends StatefulWidget {
+  const FileDiffSheet({
+    super.key,
+    required this.recentCommits,
+    required this.filePath,
+    required this.titleText,
+    this.openedFromFile,
+    this.dirPath,
+    this.gitProvider,
+    this.remoteWebUrl,
+    this.onRefresh,
+  });
 
-        void copyEndCommitReference() async {
-          copiedEndCommitReference = true;
-          setState(() {});
+  final List<GitManagerRs.Commit> recentCommits;
+  final String filePath;
+  final String titleText;
+  final String? openedFromFile;
+  final String? dirPath;
+  final GitProvider? gitProvider;
+  final String? remoteWebUrl;
+  final Future<void> Function()? onRefresh;
 
-          await Clipboard.setData(ClipboardData(text: data?.$1.reference ?? ""));
+  @override
+  State<FileDiffSheet> createState() => _FileDiffSheetState();
+}
 
-          await Future.delayed(Duration(seconds: 2), () {
-            copiedEndCommitReference = false;
-            setState(() {});
-          });
-        }
+class _FileDiffSheetState extends State<FileDiffSheet> {
+  GitManagerRs.Diff? _diff;
+  List<_FileDiffEntry> _commits = const [];
+  bool _loading = true;
+  final Set<int> _expandedCommits = {0};
 
-        return BetterOrientationBuilder(
-          builder: (context, orientation) => ValueListenableBuilder(
-            valueListenable: diffNotifier,
-            builder: (context, diffSnapshot, child) => BaseAlertDialog(
-              expandable: true,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final diff = await runGitOperation<GitManagerRs.Diff?>(LogType.FileDiff, _diffFromEvent, {"filePath": widget.filePath});
+      if (!mounted) return;
+      setState(() {
+        _diff = diff;
+        _commits = _parseFileDiffEntries(_sortedDiffParts(diff));
+        _loading = false;
+      });
+    } catch (e, stackTrace) {
+      Logger.logError(LogType.FileDiff, e, stackTrace);
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _refreshAfterAction() async {
+    if (widget.onRefresh != null) {
+      await widget.onRefresh!();
+      return;
+    }
+    final container = ProviderScope.containerOf(context, listen: false);
+    await container.read(recentCommitsProvider.notifier).refresh();
+    await container.read(recentCommitsProvider.notifier).loadDiffStats();
+  }
+
+  String _ageLabel(int timestampMs) {
+    if (timestampMs <= 0) return '';
+    return timeago
+        .format(DateTime.fromMillisecondsSinceEpoch(timestampMs), locale: 'en')
+        .replaceFirstMapped(RegExp(r'^[A-Z]'), (match) => match.group(0)!.toLowerCase());
+  }
+
+  Future<void> _openCommit(_FileDiffEntry entry) async {
+    if (widget.openedFromFile != null && _shortSha(entry.reference) == widget.openedFromFile) {
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+      return;
+    }
+    final commitIndex = widget.recentCommits.indexWhere((commit) => commit.reference == entry.reference);
+    final commit = commitIndex >= 0 ? widget.recentCommits[commitIndex] : null;
+    final prevCommit = commitIndex >= 0 && commitIndex + 1 < widget.recentCommits.length ? widget.recentCommits[commitIndex + 1] : null;
+    if (commit != null) {
+      await showDialog(
+        context,
+        widget.recentCommits,
+        (commit.reference, prevCommit?.reference),
+        _shortSha(commit.reference),
+        (commit, prevCommit),
+        openedFromFile: widget.filePath,
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        onRefresh: _refreshAfterAction,
+      );
+    } else {
+      await showDialog(
+        context,
+        widget.recentCommits,
+        (entry.reference, '${entry.reference}^'),
+        _shortSha(entry.reference),
+        null,
+        openedFromFile: widget.filePath,
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        onRefresh: _refreshAfterAction,
+      );
+    }
+  }
+
+  void _openEditFile() {
+    final fullPath = widget.dirPath == null ? widget.filePath : "${widget.dirPath}/${widget.filePath}";
+    viewOrEditFile(context, fullPath);
+  }
+
+  Widget _fileActionButton(BuildContext context, FaIconData icon, String label, VoidCallback onPressed) => TextButton.icon(
+    onPressed: onPressed,
+    style: ButtonStyle(
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+      backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
+      visualDensity: VisualDensity.compact,
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
+    ),
+    icon: FaIcon(icon, color: context.colours.tertiaryInfo, size: textSM),
+    label: Text(
+      label.toUpperCase(),
+      style: TextStyle(color: context.colours.tertiaryInfo, fontSize: textXS, overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w900),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = MediaQuery.sizeOf(context).height - insets;
+    return Padding(
+      padding: EdgeInsets.only(bottom: insets),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: availableHeight * 0.85),
+          child: Padding(
+            padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                  ),
+                ),
+                SizedBox(height: spaceMD),
+                Text(
+                  widget.titleText,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: spaceSM),
+                if (_loading)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: spaceXS),
+                    child: LinearProgressIndicator(
+                      value: null,
+                      backgroundColor: context.colours.secondaryDark,
+                      color: context.colours.tertiaryDark,
+                      borderRadius: BorderRadius.all(cornerRadiusMD),
+                    ),
+                  )
+                else
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      GestureDetector(
-                        onTap: data == null
-                            ? null
-                            : () {
-                                copyStartCommitReference();
-                              },
-                        child: Row(
-                          children: [
-                            if (data != null)
-                              Padding(
-                                padding: EdgeInsets.only(bottom: spaceXS),
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                  constraints: BoxConstraints(),
-                                  onPressed: () async => copyStartCommitReference(),
-                                  icon: FaIcon(
-                                    copiedStartCommitReference ? FontAwesomeIcons.clipboardCheck : FontAwesomeIcons.solidCopy,
-                                    size: copiedStartCommitReference ? textMD : textSM,
-                                    color: copiedStartCommitReference ? context.colours.primaryPositive : context.colours.tertiaryLight,
-                                  ),
-                                ),
-                              ),
-                            if (data != null) SizedBox(width: spaceXXXXS),
-                            SizedBox(
-                              width: data != null ? null : MediaQuery.of(context).size.width - (spaceXXL * 2),
-                              child: ExtendedText(
-                                "${(data != null ? titleText : titleText.replaceAll("$dirPath/", "")).toUpperCase()}",
-                                maxLines: data != null ? null : 1,
-                                textAlign: TextAlign.center,
-                                overflowWidget: TextOverflowWidget(
-                                  position: TextOverflowPosition.start,
-                                  child: Text(
-                                    "…",
-                                    style: TextStyle(color: context.colours.primaryLight, fontSize: textXL),
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  color: copiedStartCommitReference ? context.colours.tertiaryPositive : context.colours.primaryLight,
-                                  fontSize: textXL,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      Text('${_commits.length} ${context.t.commits}'.toUpperCase(), style: uiTinyLabelStyle(context)),
+                      Spacer(),
+                      Text(
+                        '+${_diff?.insertions ?? 0}',
+                        style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textSM, fontWeight: FontWeight.w900),
                       ),
-                      if (data != null) ...[
-                        SizedBox(width: spaceXS),
-                        FaIcon(FontAwesomeIcons.rightLeft, color: context.colours.tertiaryLight, size: textMD),
-                        SizedBox(width: spaceXS),
-                        GestureDetector(
-                          onTap: data.$2 == null
-                              ? null
-                              : () {
-                                  copyEndCommitReference();
-                                },
-                          child: Row(
-                            children: [
-                              Text(
-                                (data.$2?.reference.substring(0, 7) ?? "EMPTY").toUpperCase(),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: copiedEndCommitReference ? context.colours.tertiaryPositive : context.colours.secondaryLight,
-                                  fontSize: textXL,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(width: spaceXXXXS),
-                              Padding(
-                                padding: EdgeInsets.only(bottom: spaceXS),
-                                child: data.$2 == null
-                                    ? null
-                                    : IconButton(
-                                        padding: EdgeInsets.zero,
-                                        style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                        constraints: BoxConstraints(),
-                                        onPressed: () async => copyEndCommitReference(),
-                                        icon: FaIcon(
-                                          copiedEndCommitReference ? FontAwesomeIcons.clipboardCheck : FontAwesomeIcons.solidCopy,
-                                          size: copiedEndCommitReference ? textMD : textSM,
-                                          color: copiedEndCommitReference ? context.colours.primaryPositive : context.colours.tertiaryLight,
-                                        ),
-                                      ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      SizedBox(width: spaceSM),
+                      Text(
+                        '-${_diff?.deletions ?? 0}',
+                        style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textSM, fontWeight: FontWeight.w900),
+                      ),
                     ],
                   ),
-                  if (data != null) ...[
-                    SizedBox(height: spaceXS),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Flexible(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Flexible(
-                                child: Container(
-                                  constraints: BoxConstraints(maxHeight: textSM * 5),
-                                  child: ShaderMask(
-                                    shaderCallback: (Rect rect) {
-                                      return LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [Colors.transparent, Colors.transparent, Colors.transparent, Colors.black],
-                                        stops: [0, 0.05, 0.95, 1.0],
-                                      ).createShader(rect);
-                                    },
-                                    blendMode: BlendMode.dstOut,
-                                    child: SingleChildScrollView(
-                                      child: Text(
-                                        data.$1.commitMessage.contains("\n") && !commitMessageExpanded
-                                            ? data.$1.commitMessage.split("\n").first
-                                            : data.$1.commitMessage,
-                                        maxLines: commitMessageExpanded ? null : 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.left,
-                                        softWrap: true,
-                                        style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              if (data.$1.commitMessage.contains("\n")) ...[
-                                SizedBox(width: spaceXXXXS),
-                                Padding(
-                                  padding: EdgeInsets.symmetric(vertical: spaceXXXXS),
-                                  child: IconButton(
-                                    padding: EdgeInsets.all(spaceXXXS),
-                                    style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                    visualDensity: VisualDensity.compact,
-                                    constraints: BoxConstraints(),
-                                    onPressed: () async {
-                                      commitMessageExpanded = !commitMessageExpanded;
-                                      setState(() {});
-                                    },
-                                    icon: FaIcon(commitMessageExpanded ? FontAwesomeIcons.chevronUp : FontAwesomeIcons.chevronDown, size: textSM),
-                                  ),
-                                ),
-                                SizedBox(width: spaceXXXXS),
-                              ],
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: spaceXXXS, vertical: spaceXXXXS),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.all(cornerRadiusXS), color: context.colours.secondaryDark),
-                          child: Text(
-                            "${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.fromMillisecondsSinceEpoch(data.$1.timestamp * 1000))}",
-                            maxLines: 1,
-                            style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
+                SizedBox(height: spaceSM),
+                if (_loading)
+                  SizedBox(
+                    height: spaceXXL,
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: spaceXL,
+                        child: CircularProgressIndicator(color: context.colours.primaryLight),
+                      ),
                     ),
-                  ],
-                  if (data != null) ...[
-                    SizedBox(height: spaceXXS),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
+                  )
+                else
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < _commits.length; i++)
+                            _DiffCommitCard(
+                              entry: _commits[i],
+                              ageLabel: _ageLabel(_commits[i].timestampMs),
+                              expanded: _expandedCommits.contains(i),
+                              onToggle: () => setState(() {
+                                if (_expandedCommits.contains(i)) {
+                                  _expandedCommits.remove(i);
+                                } else {
+                                  _expandedCommits.add(i);
+                                }
+                              }),
+                              onOpenCommit: () => _openCommit(_commits[i]),
+                              onOpenEditFile: _openEditFile,
+                              fileButtonBuilder: _fileActionButton,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DiffCommitCard extends StatelessWidget {
+  const _DiffCommitCard({
+    required this.entry,
+    required this.ageLabel,
+    required this.expanded,
+    required this.onToggle,
+    required this.onOpenCommit,
+    required this.onOpenEditFile,
+    required this.fileButtonBuilder,
+  });
+
+  final _FileDiffEntry entry;
+  final String ageLabel;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback onOpenCommit;
+  final VoidCallback onOpenEditFile;
+  final FileActionButtonBuilder fileButtonBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final lineCount = entry.diffText.isEmpty ? 1 : entry.diffText.split('\n').length;
+    final editorHeight = (lineCount * (textMD * 1.55) + spaceSM).clamp(spaceXXL, 280.0).toDouble();
+    final message = entry.commitMessage.split('\n').first;
+    final shortSha = _shortSha(entry.reference).toUpperCase();
+    return Padding(
+      padding: EdgeInsets.only(bottom: spaceXS),
+      child: Material(
+        color: context.colours.secondaryDark,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: onToggle,
+              child: Padding(
+                padding: EdgeInsets.only(left: spaceSM, right: spaceSM, top: spaceXS, bottom: spaceXS),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(top: spaceXXXS),
+                      child: FaIcon(
+                        expanded ? FontAwesomeIcons.chevronDown : FontAwesomeIcons.chevronRight,
+                        size: textSM,
+                        color: expanded ? context.colours.secondaryLight : context.colours.primaryLight,
+                      ),
+                    ),
+                    SizedBox(width: spaceXS),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "${data.$1.authorUsername}",
-                            textAlign: TextAlign.left,
+                            message,
                             maxLines: 1,
-                            style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
                           ),
-                          SizedBox(width: spaceSM),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Text(
-                                  "\<",
-                                  textAlign: TextAlign.left,
+                          SizedBox(height: spaceXXXS),
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: spaceXXXS, vertical: spaceXXXXS),
+                                decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                                child: Text(
+                                  shortSha,
+                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                              SizedBox(width: spaceXS),
+                              Expanded(
+                                child: Text(
+                                  ageLabel,
                                   maxLines: 1,
-                                  style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
                                 ),
-                                Flexible(
-                                  child: Text(
-                                    "${data.$1.authorEmail}",
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                Text(
-                                  "\>",
-                                  textAlign: TextAlign.left,
-                                  maxLines: 1,
-                                  style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
+                              ),
+                              SizedBox(width: spaceXS),
+                              Text(
+                                '+${entry.additions}',
+                                style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textXS, fontWeight: FontWeight.w900),
+                              ),
+                              SizedBox(width: spaceSM),
+                              Text(
+                                '-${entry.deletions}',
+                                style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textXS, fontWeight: FontWeight.w900),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                   ],
-                  if (tags.isNotEmpty && data != null) ...[
-                    SizedBox(height: spaceXXS),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        reverse: true,
-                        child: Row(
-                          children: tags
-                              .map(
-                                (tag) => Padding(
-                                  padding: EdgeInsets.only(left: spaceXXS),
-                                  child: Container(
-                                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusXS)),
-                                    padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXS),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        FaIcon(FontAwesomeIcons.tag, size: textXXS, color: context.colours.tertiaryLight),
-                                        SizedBox(width: spaceXXXXS),
-                                        Text(
-                                          tag.toUpperCase(),
-                                          style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    ),
-                  ],
-                  SizedBox(height: spaceXS),
-                  ValueListenableBuilder(
-                    valueListenable: loading,
-                    builder: (context, snapshot, child) => Center(
-                      child: LinearProgressIndicator(
-                        value: null,
-                        backgroundColor: snapshot ? context.colours.secondaryDark : Colors.transparent,
-                        color: snapshot ? context.colours.tertiaryDark : Colors.transparent,
-                        borderRadius: BorderRadius.all(cornerRadiusMD),
-                      ),
-                    ),
-                  ),
-                  diffSnapshot == null
-                      ? Center(
-                          child: LinearProgressIndicator(
-                            value: null,
-                            backgroundColor: context.colours.secondaryDark,
-                            color: context.colours.tertiaryDark,
-                            borderRadius: BorderRadius.all(cornerRadiusMD),
-                          ),
-                        )
-                      : Padding(
-                          padding: EdgeInsets.symmetric(horizontal: spaceXS),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "${diffSnapshot.diffParts.keys.length} ${diffReferences.$1 == null ? context.t.commits : context.t.filesChanged}",
-                                textAlign: TextAlign.center,
-                                // style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textMD, fontWeight: FontWeight.bold),
-                                style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    sprintf(context.t.additions, [diffSnapshot.insertions]),
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textMD, fontWeight: FontWeight.bold),
-                                  ),
-                                  SizedBox(width: spaceMD),
-                                  Text(
-                                    sprintf(context.t.deletions, [diffSnapshot.deletions]),
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textMD, fontWeight: FontWeight.bold),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                ),
+              ),
+            ),
+            if (expanded) ...[
+              Divider(height: 1, color: context.colours.tertiaryDark),
+              SizedBox(height: spaceXS),
+              Row(
+                children: [
+                  SizedBox(width: spaceSM),
+                  Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.codeCommit, '${context.t.open} ${context.t.commit}', onOpenCommit)),
+                  SizedBox(width: spaceSM),
+                  Expanded(child: fileButtonBuilder(context, FontAwesomeIcons.filePen, context.t.openEditFile, onOpenEditFile)),
+                  SizedBox(width: spaceSM),
                 ],
               ),
-              contentPadding: EdgeInsets.only(top: spaceXS),
-              content: ValueListenableBuilder(
-                valueListenable: diffPartsNotifier,
-                builder: (context, diffPartsSnapshot, child) => diffSnapshot == null
-                    ? Center(
-                        child: SizedBox.square(
-                          dimension: spaceXL,
-                          child: CircularProgressIndicator(color: context.colours.primaryLight),
-                        ),
-                      )
-                    : SizedBox(
-                        width: double.maxFinite,
-                        child: AnimatedListView(
-                          items: diffPartsSnapshot,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.vertical,
-                          isSameItem: (a, b) => a == b,
-                          itemBuilder: (context, index) => DiffFile(
-                            key: Key(diffPartsSnapshot[index].key),
-                            orientation: orientation,
-                            openedFromFile: openedFromFile,
-                            recentCommits,
-                            diffPartsSnapshot[index],
-                            titleText,
-                            index == 0,
-                          ),
-                        ),
-                      ),
-              ),
-              actionsAlignment: MainAxisAlignment.center,
-              actions: <Widget>[],
-            ),
-          ),
-        );
-      },
-    ),
-  );
+              SizedBox(height: spaceXS),
+              if (entry.diffText.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceSM),
+                  child: SizedBox(
+                    height: editorHeight,
+                    width: double.infinity,
+                    child: Editor(type: EditorType.DIFF, text: entry.diffText),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
