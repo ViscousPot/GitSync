@@ -1036,6 +1036,19 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     await reloadAll();
   }
 
+  void _deselectDirectory() {
+    ref.read(gitDirPathProvider.notifier).set(null);
+    ref.read(branchNameProvider.notifier).set(null);
+    ref.read(remoteUrlLinkProvider.notifier).set(null);
+    ref.read(listRemotesProvider.notifier).set([]);
+    ref.read(recommendedActionProvider.notifier).set(null);
+    ref.read(branchNamesProvider.notifier).set({});
+    ref.read(hasGitFiltersProvider.notifier).set(false);
+    ref.read(recentCommitsProvider.notifier).set([]);
+    ref.read(conflictingFilesProvider.notifier).set([]);
+    if (mounted) setState(() {});
+  }
+
   Future<void> reloadAll() async {
     final token = ++_reloadToken;
     aiChatService.switchToRepo();
@@ -3435,34 +3448,80 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                     : (directoryPath == null
                                                                           ? context.t.repoNotFound
                                                                           : (Platform.isIOS ? directoryPath.split("/").last : directoryPath));
-                                                                return UiLabeledField(
-                                                                  label: context.t.directory,
-                                                                  value: displayPath,
-                                                                  ellipsizeStart: true,
-                                                                  leading: FaIcon(
-                                                                    FontAwesomeIcons.solidFolderOpen,
-                                                                    size: textLG,
-                                                                    color: context.colours.primaryLight,
-                                                                  ),
-                                                                  valueColor: hasDirectory ? null : context.colours.secondaryLight,
-                                                                  onTap: _selectDirectory,
-                                                                  border: hasDirectory
-                                                                      ? null
-                                                                      : BorderSide(
-                                                                          color: context.colours.tertiaryInfo.withAlpha(
-                                                                            isAuthenticatedAsync.valueOrNull != true
-                                                                                ? _pulseAnimation.value.toInt()
-                                                                                : 120,
+                                                                return IntrinsicHeight(
+                                                                  child: Row(
+                                                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                                    children: [
+                                                                      Expanded(
+                                                                        child: UiLabeledField(
+                                                                          label: context.t.directory,
+                                                                          value: displayPath,
+                                                                          ellipsizeStart: true,
+                                                                          leading: FaIcon(
+                                                                            FontAwesomeIcons.solidFolderOpen,
+                                                                            size: textLG,
+                                                                            color: context.colours.primaryLight,
                                                                           ),
-                                                                          width: 2,
+                                                                          valueColor: hasDirectory ? null : context.colours.secondaryLight,
+                                                                          onTap: _selectDirectory,
+                                                                          border: hasDirectory
+                                                                              ? null
+                                                                              : BorderSide(
+                                                                                  color: context.colours.tertiaryInfo.withAlpha(
+                                                                                    isAuthenticatedAsync.valueOrNull != true
+                                                                                        ? _pulseAnimation.value.toInt()
+                                                                                        : 120,
+                                                                                  ),
+                                                                                  width: 2,
+                                                                                ),
+                                                                          borderRadius: hasDirectory
+                                                                              ? BorderRadius.only(
+                                                                                  topLeft: cornerRadiusMD,
+                                                                                  bottomLeft: cornerRadiusMD,
+                                                                                  topRight: cornerRadiusSM,
+                                                                                  bottomRight: cornerRadiusSM,
+                                                                                )
+                                                                              : null,
+                                                                          trailing: Padding(
+                                                                            padding: EdgeInsets.only(right: spaceXS),
+                                                                            child: FaIcon(
+                                                                              FontAwesomeIcons.chevronRight,
+                                                                              size: textMD,
+                                                                              color: context.colours.secondaryLight,
+                                                                            ),
+                                                                          ),
                                                                         ),
-                                                                  trailing: Padding(
-                                                                    padding: EdgeInsets.only(right: spaceXS),
-                                                                    child: FaIcon(
-                                                                      FontAwesomeIcons.chevronRight,
-                                                                      size: textMD,
-                                                                      color: context.colours.secondaryLight,
-                                                                    ),
+                                                                      ),
+                                                                      if (hasDirectory) ...[
+                                                                        SizedBox(width: spaceSM),
+                                                                        IconButton(
+                                                                          onPressed: _deselectDirectory,
+                                                                          style: ButtonStyle(
+                                                                            backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+                                                                            padding: WidgetStatePropertyAll(
+                                                                              EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD),
+                                                                            ),
+                                                                            shape: WidgetStatePropertyAll(
+                                                                              RoundedRectangleBorder(
+                                                                                borderRadius: BorderRadius.only(
+                                                                                  bottomLeft: cornerRadiusSM,
+                                                                                  bottomRight: cornerRadiusMD,
+                                                                                  topLeft: cornerRadiusSM,
+                                                                                  topRight: cornerRadiusMD,
+                                                                                ),
+                                                                                side: BorderSide.none,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          icon: FaIcon(
+                                                                            FontAwesomeIcons.solidCircleXmark,
+                                                                            color: context.colours.primaryLight,
+                                                                            size: textLG - 2,
+                                                                            semanticLabel: context.t.deselectDirLabel,
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ],
                                                                   ),
                                                                 );
                                                               },

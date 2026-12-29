@@ -17,6 +17,7 @@ class UiLabeledField extends StatelessWidget {
     this.onTap,
     this.ellipsizeStart = false,
     this.border,
+    this.borderRadius,
   });
 
   final String label;
@@ -28,6 +29,7 @@ class UiLabeledField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool ellipsizeStart;
   final BorderSide? border;
+  final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,7 @@ class UiLabeledField extends StatelessWidget {
         ],
       ),
     );
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: border ?? BorderSide.none);
+    final shape = RoundedRectangleBorder(borderRadius: borderRadius ?? BorderRadius.all(cornerRadiusMD), side: border ?? BorderSide.none);
     if (onTap == null) {
       return Container(
         decoration: ShapeDecoration(color: color ?? context.colours.secondaryDark, shape: shape),
