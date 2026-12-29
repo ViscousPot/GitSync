@@ -261,7 +261,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
         key: Key('settings'),
         padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceXL),
         children: [
-          SizedBox(height: spaceMD),
           SyncClientModeToggle(),
           if (gitDirPath != null) ...[
             UiSectionLabel(context.t.connectionSection),
