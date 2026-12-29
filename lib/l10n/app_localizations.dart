@@ -7077,6 +7077,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'added the %s label'**
   String get prLabeledEvent;
+
+  /// No description provided for @prCreateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Create as draft'**
+  String get prCreateDraft;
+
+  /// No description provided for @defaultBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultBranch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

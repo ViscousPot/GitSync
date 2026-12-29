@@ -1303,6 +1303,9 @@
     "prRequestedChangesEvent": "requested changes",
     "prReviewCommented": "left a review comment",
     "prReviewedChanges": "reviewed these changes",
-    "prLabeledEvent": "added the %s label"
+    "prLabeledEvent": "added the %s label",
+
+    "prCreateDraft": "Create as draft",
+    "defaultBranch": "Default"
 
 }

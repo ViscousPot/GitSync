@@ -3529,4 +3529,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prLabeledEvent => 'added the %s label';
+
+  @override
+  String get prCreateDraft => 'Create as draft';
+
+  @override
+  String get defaultBranch => 'Default';
 }

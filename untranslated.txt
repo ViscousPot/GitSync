@@ -383,7 +383,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "de": [
@@ -770,7 +772,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "es": [
@@ -1157,7 +1161,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "fr": [
@@ -1544,7 +1550,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "ja": [
@@ -1930,7 +1938,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "pt": [
@@ -2317,7 +2327,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "ru": [
@@ -2704,7 +2716,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "vi": [
@@ -3056,7 +3070,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "zh": [
@@ -3443,7 +3459,9 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ],
 
   "zh_Hant": [
@@ -3830,6 +3848,8 @@
     "prRequestedChangesEvent",
     "prReviewCommented",
     "prReviewedChanges",
-    "prLabeledEvent"
+    "prLabeledEvent",
+    "prCreateDraft",
+    "defaultBranch"
   ]
 }
