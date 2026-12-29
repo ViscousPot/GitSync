@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -7,21 +6,18 @@ import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
-import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
-import 'package:GitSync/ui/component/scheduled_sync_settings.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/dialog/auth_profiles_sheet.dart';
+import 'package:GitSync/ui/dialog/backup_restore_sheets.dart';
 import 'package:GitSync/ui/dialog/language_sheet.dart';
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:GitSync/ui/page/file_explorer.dart';
 import 'package:archive/archive_io.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
@@ -29,7 +25,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'package:sprintf/sprintf.dart';
@@ -41,7 +36,6 @@ import '../../../global.dart';
 
 import '../dialog/error_sheet.dart' as ErrorSheetDialog;
 import '../dialog/confirm_clear_data.dart' as ConfirmClearDataDialog;
-import '../dialog/enter_backup_restore_password.dart' as EnterBackupRestorePasswordDialog;
 
 const _fakeErrors = <({String error, LogType type, bool cloneFailed})>[
   (error: '$maestroE2eErrorMarker $errorReadingZlibStream (at line 1291)', type: LogType.Sync, cloneFailed: false),
@@ -507,101 +501,21 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                       ),
                     SizedBox(height: spaceSM),
                     UiSectionLabel(context.t.backupRestoreTitle),
-                    ButtonSetting(
-                      text: context.t.encryptedBackup,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.solidFloppyDisk,
-                      onPressed: () async {
-                        await EnterBackupRestorePasswordDialog.showDialog(context, true, (text) async {
-                          final t = context.t;
-                          final repoManagerSettings = await repoManager.getAll();
-                          final repoCount = (await repoManager.getStringList(StorageKey.repoman_repoNames)).length;
-                          final settingsManagerSettings = <Map<String, String>>[];
-
-                          for (var i = 0; i < repoCount; i++) {
-                            final settingsManager = SettingsManager();
-                            settingsManager.reinit(repoIndex: i);
-                            settingsManagerSettings.add(await settingsManager.getAll());
-                          }
-
-                          final Map<String, dynamic> settingsMap = {"repoManager": repoManagerSettings, "settingsManager": settingsManagerSettings};
-
-                          await FilePicker.platform.saveFile(
-                            dialogTitle: t.selectBackupLocation,
-                            fileName: sprintf(t.backupFileTemplate, [DateTime.now().toLocal().toString().replaceAll(":", "-")]),
-                            bytes: utf8.encode(await encryptMap(settingsMap, text)),
-                          );
-                        });
-                      },
+                      title: context.t.encryptedBackup,
+                      subtitle: context.t.encryptedBackupDescription,
+                      onTap: () => showBackupSheet(context),
                     ),
-                    SizedBox(height: spaceMD),
-                    ButtonSetting(
-                      text: context.t.encryptedRestore,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.arrowRotateLeft,
-                      onPressed: () async {
-                        if (!await requestStoragePerm(false) && !await requestStoragePerm()) return;
-                        FilePickerResult? result = await FilePicker.platform.pickFiles();
-                        if (result == null) return;
-
-                        File file = File(result.files.single.path!);
-
-                        await EnterBackupRestorePasswordDialog.showDialog(context, false, (text) async {
-                          final t = context.t;
-                          Map<String, dynamic> settingsMap = {};
-                          try {
-                            settingsMap = await decryptMap(file.readAsStringSync(), text);
-                          } catch (e) {
-                            await Fluttertoast.showToast(msg: t.invalidPassword, toastLength: Toast.LENGTH_LONG, gravity: null);
-                            return;
-                          }
-
-                          List<dynamic> settingsManagerSettings = settingsMap["settingsManager"];
-
-                          Future<void> importSettings() async {
-                            await repoManager.setAll(settingsMap["repoManager"]);
-
-                            for (var i = 0; i < settingsManagerSettings.length; i++) {
-                              final settingsManager = SettingsManager();
-                              settingsManager.reinit(repoIndex: i);
-                              await settingsManager.setAll(settingsManagerSettings[i]);
-                            }
-
-                            for (var i = 0; i < settingsManagerSettings.length; i++) {
-                              final settingsManager = SettingsManager();
-                              settingsManager.reinit(repoIndex: i);
-                              await GitManager.clearLocks();
-
-                              if (!await Permission.notification.isGranted && await settingsManager.getBool(StorageKey.setman_syncMessageEnabled)) {
-                                await settingsManager.setBool(StorageKey.setman_syncMessageEnabled, false);
-                                if (await Permission.notification.request().isGranted) {
-                                  await settingsManager.setBool(StorageKey.setman_syncMessageEnabled, true);
-                                }
-                              }
-
-                              if (Platform.isAndroid) {
-                                await registerScheduledSync(i, await settingsManager.getString(StorageKey.setman_schedule));
-                              }
-                            }
-
-                            await uiSettingsManager.reinit();
-
-                            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-                          }
-
-                          if (settingsManagerSettings.length > 1) {
-                            if (ref.read(premiumStatusProvider) != true) {
-                              final result = await Navigator.of(context).push(createUnlockPremiumRoute(context, {}));
-                              if (result == true) {
-                                await importSettings();
-                              }
-                              return;
-                            }
-                          }
-
-                          await importSettings();
-                        });
+                      title: context.t.encryptedRestore,
+                      subtitle: context.t.encryptedRestoreDescription,
+                      onTap: () async {
+                        final restored = await showRestoreSheet(context);
+                        if (restored == true && mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
                       },
                     ),
-
                     SizedBox(height: spaceSM),
                     UiSectionLabel(context.t.community),
                     UiSettingsRow(

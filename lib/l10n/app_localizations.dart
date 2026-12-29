@@ -2866,6 +2866,330 @@ abstract class AppLocalizations {
   /// **'Invalid Password'**
   String get invalidPassword;
 
+  /// No description provided for @encryptedBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save app and repository settings to an encrypted file'**
+  String get encryptedBackupDescription;
+
+  /// No description provided for @encryptedRestoreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore app and repository settings from an encrypted file'**
+  String get encryptedRestoreDescription;
+
+  /// No description provided for @backupSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of your GitSync setup to a password-protected file.'**
+  String get backupSheetSubtitle;
+
+  /// No description provided for @whatGetsBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'What gets backed up'**
+  String get whatGetsBackedUp;
+
+  /// No description provided for @backupAppSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get backupAppSettings;
+
+  /// No description provided for @backupAppSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language, AI, sync defaults'**
+  String get backupAppSettingsDescription;
+
+  /// No description provided for @backupRepositorySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository settings'**
+  String get backupRepositorySettings;
+
+  /// No description provided for @backupRepositorySettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Remotes, auth, sync, filters, hooks'**
+  String get backupRepositorySettingsDescription;
+
+  /// No description provided for @backupContainerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Container list and layout'**
+  String get backupContainerList;
+
+  /// No description provided for @backupContainerListDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers, names and arrangement'**
+  String get backupContainerListDescription;
+
+  /// No description provided for @backupExcludesFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository files and Git history are not included.'**
+  String get backupExcludesFiles;
+
+  /// No description provided for @backupPasswordWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password cannot be recovered'**
+  String get backupPasswordWarningTitle;
+
+  /// No description provided for @backupPasswordWarningDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync does not store this password. You will need it to restore this backup.'**
+  String get backupPasswordWarningDescription;
+
+  /// No description provided for @backupPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPasswordLabel;
+
+  /// No description provided for @backupPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password for this backup'**
+  String get backupPasswordHelper;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password'**
+  String get backupPasswordHint;
+
+  /// No description provided for @confirmBackupPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmBackupPasswordLabel;
+
+  /// No description provided for @confirmBackupPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the same password'**
+  String get confirmBackupPasswordHelper;
+
+  /// No description provided for @confirmBackupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter password'**
+  String get confirmBackupPasswordHint;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @createBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Backup'**
+  String get createBackup;
+
+  /// No description provided for @encryptingBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypting Backup…'**
+  String get encryptingBackup;
+
+  /// No description provided for @backupCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Created'**
+  String get backupCreatedTitle;
+
+  /// No description provided for @backupCreatedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this file and your password somewhere safe.'**
+  String get backupCreatedDescription;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create backup'**
+  String get backupFailed;
+
+  /// No description provided for @restoreSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore app and repository settings from a GitSync backup.'**
+  String get restoreSheetSubtitle;
+
+  /// No description provided for @backupFileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file'**
+  String get backupFileLabel;
+
+  /// No description provided for @selectBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select backup file'**
+  String get selectBackupFile;
+
+  /// No description provided for @encryptedBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup file'**
+  String get encryptedBackupFile;
+
+  /// No description provided for @browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get browse;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @restorePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get restorePasswordLabel;
+
+  /// No description provided for @restorePasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The password used when this backup was created'**
+  String get restorePasswordHelper;
+
+  /// No description provided for @restorePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter backup password'**
+  String get restorePasswordHint;
+
+  /// No description provided for @unlockBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Backup'**
+  String get unlockBackup;
+
+  /// No description provided for @unlockingBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking…'**
+  String get unlockingBackup;
+
+  /// No description provided for @reviewRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Restore'**
+  String get reviewRestoreTitle;
+
+  /// No description provided for @reviewRestoreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check what will be restored before continuing.'**
+  String get reviewRestoreDescription;
+
+  /// No description provided for @backupUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup unlocked'**
+  String get backupUnlocked;
+
+  /// No description provided for @whatWillBeRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'What will be restored'**
+  String get whatWillBeRestored;
+
+  /// No description provided for @restoreContainersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s containers'**
+  String get restoreContainersCount;
+
+  /// No description provided for @restoreContainersCountSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'1 container'**
+  String get restoreContainersCountSingular;
+
+  /// No description provided for @restoreCurrentSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current settings will be replaced'**
+  String get restoreCurrentSettingsTitle;
+
+  /// No description provided for @restoreCurrentSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current GitSync app and repository settings will be overwritten. Repository files and Git history will not be changed.'**
+  String get restoreCurrentSettingsDescription;
+
+  /// No description provided for @restorePremiumRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium required'**
+  String get restorePremiumRequiredTitle;
+
+  /// No description provided for @restorePremiumRequiredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains multiple containers. Restoring it requires Premium.'**
+  String get restorePremiumRequiredDescription;
+
+  /// No description provided for @restoreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Settings'**
+  String get restoreSettings;
+
+  /// No description provided for @restoringSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring settings…'**
+  String get restoringSettings;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore settings'**
+  String get restoreFailed;
+
+  /// No description provided for @settingsRestoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings restored'**
+  String get settingsRestoredTitle;
+
+  /// No description provided for @settingsRestoredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app and repository settings have been restored.'**
+  String get settingsRestoredDescription;
+
+  /// No description provided for @repositoryFilesUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository files and Git history were not changed.'**
+  String get repositoryFilesUnchanged;
+
   /// No description provided for @community.
   ///
   /// In en, this message translates to:

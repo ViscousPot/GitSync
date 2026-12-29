@@ -1388,6 +1388,169 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invalidPassword => 'كلمة مرور خاطئة';
 
   @override
+  String get encryptedBackupDescription => 'Save app and repository settings to an encrypted file';
+
+  @override
+  String get encryptedRestoreDescription => 'Restore app and repository settings from an encrypted file';
+
+  @override
+  String get backupSheetSubtitle => 'Save a copy of your GitSync setup to a password-protected file.';
+
+  @override
+  String get whatGetsBackedUp => 'What gets backed up';
+
+  @override
+  String get backupAppSettings => 'App settings';
+
+  @override
+  String get backupAppSettingsDescription => 'Theme, language, AI, sync defaults';
+
+  @override
+  String get backupRepositorySettings => 'Repository settings';
+
+  @override
+  String get backupRepositorySettingsDescription => 'Remotes, auth, sync, filters, hooks';
+
+  @override
+  String get backupContainerList => 'Container list and layout';
+
+  @override
+  String get backupContainerListDescription => 'Containers, names and arrangement';
+
+  @override
+  String get backupExcludesFiles => 'Repository files and Git history are not included.';
+
+  @override
+  String get backupPasswordWarningTitle => 'Password cannot be recovered';
+
+  @override
+  String get backupPasswordWarningDescription => 'GitSync does not store this password. You will need it to restore this backup.';
+
+  @override
+  String get backupPasswordLabel => 'Password';
+
+  @override
+  String get backupPasswordHelper => 'Choose a password for this backup';
+
+  @override
+  String get backupPasswordHint => 'Enter a password';
+
+  @override
+  String get confirmBackupPasswordLabel => 'Confirm password';
+
+  @override
+  String get confirmBackupPasswordHelper => 'Re-enter the same password';
+
+  @override
+  String get confirmBackupPasswordHint => 'Re-enter password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get createBackup => 'Create Backup';
+
+  @override
+  String get encryptingBackup => 'Encrypting Backup…';
+
+  @override
+  String get backupCreatedTitle => 'Backup Created';
+
+  @override
+  String get backupCreatedDescription => 'Keep this file and your password somewhere safe.';
+
+  @override
+  String get backupFailed => 'Could not create backup';
+
+  @override
+  String get restoreSheetSubtitle => 'Restore app and repository settings from a GitSync backup.';
+
+  @override
+  String get backupFileLabel => 'Backup file';
+
+  @override
+  String get selectBackupFile => 'Select backup file';
+
+  @override
+  String get encryptedBackupFile => 'Encrypted backup file';
+
+  @override
+  String get browse => 'Browse';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get restorePasswordLabel => 'Backup password';
+
+  @override
+  String get restorePasswordHelper => 'The password used when this backup was created';
+
+  @override
+  String get restorePasswordHint => 'Enter backup password';
+
+  @override
+  String get unlockBackup => 'Unlock Backup';
+
+  @override
+  String get unlockingBackup => 'Unlocking…';
+
+  @override
+  String get reviewRestoreTitle => 'Review Restore';
+
+  @override
+  String get reviewRestoreDescription => 'Check what will be restored before continuing.';
+
+  @override
+  String get backupUnlocked => 'Backup unlocked';
+
+  @override
+  String get whatWillBeRestored => 'What will be restored';
+
+  @override
+  String get restoreContainersCount => '%s containers';
+
+  @override
+  String get restoreContainersCountSingular => '1 container';
+
+  @override
+  String get restoreCurrentSettingsTitle => 'Current settings will be replaced';
+
+  @override
+  String get restoreCurrentSettingsDescription =>
+      'Your current GitSync app and repository settings will be overwritten. Repository files and Git history will not be changed.';
+
+  @override
+  String get restorePremiumRequiredTitle => 'Premium required';
+
+  @override
+  String get restorePremiumRequiredDescription => 'This backup contains multiple containers. Restoring it requires Premium.';
+
+  @override
+  String get restoreSettings => 'Restore Settings';
+
+  @override
+  String get restoringSettings => 'Restoring settings…';
+
+  @override
+  String get restoreFailed => 'Could not restore settings';
+
+  @override
+  String get settingsRestoredTitle => 'Settings restored';
+
+  @override
+  String get settingsRestoredDescription => 'Your app and repository settings have been restored.';
+
+  @override
+  String get repositoryFilesUnchanged => 'Repository files and Git history were not changed.';
+
+  @override
   String get community => 'المجتمع';
 
   @override
