@@ -6807,6 +6807,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jump to next error'**
   String get jumpToNextError;
+
+  /// No description provided for @prs.
+  ///
+  /// In en, this message translates to:
+  /// **'PRs'**
+  String get prs;
+
+  /// No description provided for @mine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get mine;
+
+  /// No description provided for @searchPullRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pull requests…'**
+  String get searchPullRequests;
+
+  /// No description provided for @oauthFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth Features'**
+  String get oauthFeaturesTitle;
+
+  /// No description provided for @newLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newLabel;
+
+  /// No description provided for @prChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get prChat;
+
+  /// No description provided for @prCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a comment…'**
+  String get prCommentHint;
+
+  /// No description provided for @prWantsToMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'%s wants to merge %s commits, %s'**
+  String get prWantsToMerge;
+
+  /// No description provided for @prMergedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'%s merged %s commits, %s'**
+  String get prMergedBy;
+
+  /// No description provided for @prClosedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'%s closed this pull request, %s'**
+  String get prClosedBy;
+
+  /// No description provided for @prChecksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s/%s checks'**
+  String get prChecksCount;
+
+  /// No description provided for @prNoReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews'**
+  String get prNoReviews;
+
+  /// No description provided for @prReviewRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Review required'**
+  String get prReviewRequired;
+
+  /// No description provided for @prNoConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'No conflicts'**
+  String get prNoConflicts;
+
+  /// No description provided for @prHasConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts'**
+  String get prHasConflicts;
+
+  /// No description provided for @prUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get prUnknown;
+
+  /// No description provided for @prMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged'**
+  String get prMerged;
+
+  /// No description provided for @prClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close pull request'**
+  String get prClose;
+
+  /// No description provided for @prReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen pull request'**
+  String get prReopen;
+
+  /// No description provided for @prEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pull request'**
+  String get prEdit;
+
+  /// No description provided for @prReadyForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for review'**
+  String get prReadyForReview;
+
+  /// No description provided for @prConvertToDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to draft'**
+  String get prConvertToDraft;
+
+  /// No description provided for @prMergedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request merged'**
+  String get prMergedSuccess;
+
+  /// No description provided for @prMergeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to merge pull request'**
+  String get prMergeFailed;
+
+  /// No description provided for @prClosedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request closed'**
+  String get prClosedSuccess;
+
+  /// No description provided for @prReopenedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request reopened'**
+  String get prReopenedSuccess;
+
+  /// No description provided for @prUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request updated'**
+  String get prUpdated;
+
+  /// No description provided for @prUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update pull request'**
+  String get prUpdateFailed;
+
+  /// No description provided for @prReadySuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked ready for review'**
+  String get prReadySuccess;
+
+  /// No description provided for @prDraftSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted to draft'**
+  String get prDraftSuccess;
+
+  /// No description provided for @prDraftFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update draft status'**
+  String get prDraftFailed;
+
+  /// No description provided for @prMergeCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge commit'**
+  String get prMergeCommit;
+
+  /// No description provided for @prSquashAndMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Squash and merge'**
+  String get prSquashAndMerge;
+
+  /// No description provided for @prRebaseAndMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebase and merge'**
+  String get prRebaseAndMerge;
+
+  /// No description provided for @prMergeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge pull request %s?'**
+  String get prMergeConfirm;
+
+  /// No description provided for @prApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get prApprove;
+
+  /// No description provided for @prRequestChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Request changes'**
+  String get prRequestChanges;
+
+  /// No description provided for @prReviewSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Review submitted'**
+  String get prReviewSuccess;
+
+  /// No description provided for @prReviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit review'**
+  String get prReviewFailed;
+
+  /// No description provided for @prReviewBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a review comment…'**
+  String get prReviewBodyHint;
+
+  /// No description provided for @prApprovedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'approved these changes'**
+  String get prApprovedChanges;
+
+  /// No description provided for @prRequestedChangesEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'requested changes'**
+  String get prRequestedChangesEvent;
+
+  /// No description provided for @prReviewCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'left a review comment'**
+  String get prReviewCommented;
+
+  /// No description provided for @prReviewedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'reviewed these changes'**
+  String get prReviewedChanges;
+
+  /// No description provided for @prLabeledEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'added the %s label'**
+  String get prLabeledEvent;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

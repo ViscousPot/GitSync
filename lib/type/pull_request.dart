@@ -16,6 +16,7 @@ class PullRequest {
   final int linkedIssueCount;
   final CheckStatus checkStatus;
   final List<IssueLabel> labels;
+  final bool isDraft;
 
   const PullRequest({
     required this.title,
@@ -27,5 +28,6 @@ class PullRequest {
     this.linkedIssueCount = 0,
     this.checkStatus = CheckStatus.none,
     required this.labels,
+    this.isDraft = false,
   });
 }

@@ -3375,4 +3375,139 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get jumpToNextError => 'Jump to next error';
+
+  @override
+  String get prs => 'PRs';
+
+  @override
+  String get mine => 'Mine';
+
+  @override
+  String get searchPullRequests => 'Search pull requests…';
+
+  @override
+  String get oauthFeaturesTitle => 'OAuth Features';
+
+  @override
+  String get newLabel => 'New';
+
+  @override
+  String get prChat => 'Chat';
+
+  @override
+  String get prCommentHint => 'Leave a comment…';
+
+  @override
+  String get prWantsToMerge => '%s wants to merge %s commits, %s';
+
+  @override
+  String get prMergedBy => '%s merged %s commits, %s';
+
+  @override
+  String get prClosedBy => '%s closed this pull request, %s';
+
+  @override
+  String get prChecksCount => '%s/%s checks';
+
+  @override
+  String get prNoReviews => 'No reviews';
+
+  @override
+  String get prReviewRequired => 'Review required';
+
+  @override
+  String get prNoConflicts => 'No conflicts';
+
+  @override
+  String get prHasConflicts => 'Conflicts';
+
+  @override
+  String get prUnknown => 'Unknown';
+
+  @override
+  String get prMerged => 'Merged';
+
+  @override
+  String get prClose => 'Close pull request';
+
+  @override
+  String get prReopen => 'Reopen pull request';
+
+  @override
+  String get prEdit => 'Edit pull request';
+
+  @override
+  String get prReadyForReview => 'Ready for review';
+
+  @override
+  String get prConvertToDraft => 'Convert to draft';
+
+  @override
+  String get prMergedSuccess => 'Pull request merged';
+
+  @override
+  String get prMergeFailed => 'Failed to merge pull request';
+
+  @override
+  String get prClosedSuccess => 'Pull request closed';
+
+  @override
+  String get prReopenedSuccess => 'Pull request reopened';
+
+  @override
+  String get prUpdated => 'Pull request updated';
+
+  @override
+  String get prUpdateFailed => 'Failed to update pull request';
+
+  @override
+  String get prReadySuccess => 'Marked ready for review';
+
+  @override
+  String get prDraftSuccess => 'Converted to draft';
+
+  @override
+  String get prDraftFailed => 'Failed to update draft status';
+
+  @override
+  String get prMergeCommit => 'Merge commit';
+
+  @override
+  String get prSquashAndMerge => 'Squash and merge';
+
+  @override
+  String get prRebaseAndMerge => 'Rebase and merge';
+
+  @override
+  String get prMergeConfirm => 'Merge pull request %s?';
+
+  @override
+  String get prApprove => 'Approve';
+
+  @override
+  String get prRequestChanges => 'Request changes';
+
+  @override
+  String get prReviewSuccess => 'Review submitted';
+
+  @override
+  String get prReviewFailed => 'Failed to submit review';
+
+  @override
+  String get prReviewBodyHint => 'Leave a review comment…';
+
+  @override
+  String get prApprovedChanges => 'approved these changes';
+
+  @override
+  String get prRequestedChangesEvent => 'requested changes';
+
+  @override
+  String get prReviewCommented => 'left a review comment';
+
+  @override
+  String get prReviewedChanges => 'reviewed these changes';
+
+  @override
+  String get prLabeledEvent => 'added the %s label';
 }

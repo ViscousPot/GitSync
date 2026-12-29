@@ -636,6 +636,7 @@ query(\$owner: String!, \$repo: String!, \$states: [PullRequestState!], \$after:
         title
         number
         state
+        isDraft
         author { login }
         createdAt
         comments { totalCount }
@@ -781,6 +782,7 @@ query(\$owner: String!, \$repo: String!, \$states: [PullRequestState!], \$after:
                     ?.map((l) => IssueLabel(name: l["name"] ?? "", color: l["color"]?.toString().replaceAll('#', '')))
                     .toList() ??
                 [],
+            isDraft: item["draft"] == true,
           );
         }).toList();
 
@@ -926,6 +928,7 @@ query(\$owner: String!, \$repo: String!, \$states: [PullRequestState!], \$after:
             linkedIssueCount: item["closingIssuesReferences"]?["totalCount"] ?? 0,
             checkStatus: checkStatus,
             labels: (item["labels"]?["nodes"] as List<dynamic>?)?.map((l) => IssueLabel(name: l["name"] ?? "", color: l["color"])).toList() ?? [],
+            isDraft: item["isDraft"] == true,
           );
         }).toList();
 
@@ -959,13 +962,13 @@ query(\$owner: String!, \$repo: String!, \$after: String) {
         target {
           ... on Tag {
             message
-            tagger { date }
+            tagger { name date }
             target {
-              ... on Commit { oid committedDate }
+              ... on Commit { oid committedDate author { name user { login } } }
               ... on Tag { target { ... on Commit { oid committedDate } } }
             }
           }
-          ... on Commit { oid committedDate }
+          ... on Commit { oid committedDate author { name user { login } } }
         }
       }
       pageInfo { hasNextPage endCursor }
@@ -1410,11 +1413,18 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
 query(\$owner: String!, \$repo: String!, \$number: Int!) {
   repository(owner: \$owner, name: \$repo) {
     viewerPermission
+    mergeCommitAllowed
+    squashMergeAllowed
+    rebaseMergeAllowed
     pullRequest(number: \$number) {
       id
       title
       number
       state
+      isDraft
+      mergeable
+      mergeStateStatus
+      reviewDecision
       body
       createdAt
       additions
@@ -1433,7 +1443,7 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
           user { login }
         }
       }
-      timelineItems(first: 100, itemTypes: [ISSUE_COMMENT, PULL_REQUEST_COMMIT, CROSS_REFERENCED_EVENT, HEAD_REF_FORCE_PUSHED_EVENT]) {
+      timelineItems(first: 100, itemTypes: [ISSUE_COMMENT, PULL_REQUEST_COMMIT, CROSS_REFERENCED_EVENT, HEAD_REF_FORCE_PUSHED_EVENT, PULL_REQUEST_REVIEW, LABELED_EVENT]) {
         nodes {
           __typename
           ... on IssueComment {
@@ -1454,8 +1464,12 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
               oid
               abbreviatedOid
               message
-              author { name user { login } }
+              additions
+              deletions
+              author { name email user { login } }
               committedDate
+              signature { isValid }
+              parents(first: 1) { nodes { oid } }
             }
           }
           ... on CrossReferencedEvent {
@@ -1473,6 +1487,17 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
             createdAt
             beforeCommit { abbreviatedOid }
             afterCommit { abbreviatedOid }
+          }
+          ... on PullRequestReview {
+            author { login }
+            state
+            body
+            createdAt
+          }
+          ... on LabeledEvent {
+            actor { login }
+            createdAt
+            label { name color }
           }
         }
       }
@@ -1506,6 +1531,7 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
         nodes {
           author { login }
           state
+          body
           createdAt
         }
       }
@@ -1581,6 +1607,11 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
             shortSha: c["abbreviatedOid"] ?? (c["oid"] as String? ?? "").substring(0, (c["oid"] as String? ?? "").length.clamp(0, 7)),
             message: c["message"] ?? "",
             authorUsername: c["author"]?["user"]?["login"] ?? c["author"]?["name"] ?? "",
+            authorEmail: c["author"]?["email"] ?? "",
+            additions: c["additions"] as int? ?? 0,
+            deletions: c["deletions"] as int? ?? 0,
+            signed: c["signature"] != null,
+            parentSha: (c["parents"]?["nodes"] as List<dynamic>?)?.firstOrNull?["oid"] as String?,
             createdAt: DateTime.tryParse(c["committedDate"] ?? "") ?? DateTime.now(),
           );
           allCommits.add(commit);
@@ -1609,6 +1640,34 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
             createdAt: createdAt,
           );
           timelineItems.add(PrTimelineItem(type: PrTimelineItemType.forcePush, forcePush: forcePush, createdAt: createdAt));
+        } else if (typeName == "PullRequestReview") {
+          final createdAt = DateTime.tryParse(node["createdAt"] ?? "") ?? DateTime.now();
+          final stateStr = node["state"] as String? ?? "";
+          final state = switch (stateStr) {
+            "APPROVED" => PrReviewState.approved,
+            "CHANGES_REQUESTED" => PrReviewState.changesRequested,
+            "COMMENTED" => PrReviewState.commented,
+            "DISMISSED" => PrReviewState.dismissed,
+            _ => PrReviewState.pending,
+          };
+          final review = PrReview(
+            authorUsername: node["author"]?["login"] ?? "",
+            state: state,
+            createdAt: createdAt,
+            body: node["body"] ?? "",
+          );
+          timelineItems.add(PrTimelineItem(type: PrTimelineItemType.review, review: review, createdAt: createdAt));
+        } else if (typeName == "LabeledEvent") {
+          final createdAt = DateTime.tryParse(node["createdAt"] ?? "") ?? DateTime.now();
+          final label = node["label"] as Map<String, dynamic>?;
+          if (label == null) continue;
+          final labelEvent = PrLabelEvent(
+            actorUsername: node["actor"]?["login"] ?? "",
+            labelName: label["name"] ?? "",
+            labelColor: label["color"],
+            createdAt: createdAt,
+          );
+          timelineItems.add(PrTimelineItem(type: PrTimelineItemType.label, labelEvent: labelEvent, createdAt: createdAt));
         }
       }
 
@@ -1700,6 +1759,7 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
           authorUsername: r["author"]?["login"] ?? "",
           state: state,
           createdAt: DateTime.tryParse(r["createdAt"] ?? "") ?? DateTime.now(),
+          body: r["body"] ?? "",
         );
       }).toList();
 
@@ -1726,6 +1786,21 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
         reviews: reviews,
         overallCheckStatus: overallCheckStatus,
         viewerPermission: permission,
+        isDraft: pr["isDraft"] == true,
+        mergeable: switch (pr["mergeable"] as String? ?? "") {
+          "MERGEABLE" => PrMergeable.mergeable,
+          "CONFLICTING" => PrMergeable.conflicting,
+          _ => PrMergeable.unknown,
+        },
+        reviewDecision: switch (pr["reviewDecision"] as String? ?? "") {
+          "APPROVED" => PrReviewDecision.approved,
+          "CHANGES_REQUESTED" => PrReviewDecision.changesRequested,
+          "REVIEW_REQUIRED" => PrReviewDecision.reviewRequired,
+          _ => PrReviewDecision.none,
+        },
+        mergeCommitAllowed: repoData?["mergeCommitAllowed"] as bool? ?? true,
+        squashMergeAllowed: repoData?["squashMergeAllowed"] as bool? ?? true,
+        rebaseMergeAllowed: repoData?["rebaseMergeAllowed"] as bool? ?? true,
       );
     } catch (e, st) {
       Logger.logError(LogType.GetPrDetail, e, st);
@@ -1958,13 +2033,14 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
     String title,
     String body,
     String head,
-    String base,
-  ) async {
+    String base, {
+    bool draft = false,
+  }) async {
     try {
       final response = await httpPost(
         Uri.parse("https://api.$_domain/repos/$owner/$repo/pulls"),
         headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
-        body: json.encode({"title": title, "body": body, "head": head, "base": base}),
+        body: json.encode({"title": title, "body": body, "head": head, "base": base, if (draft) "draft": true}),
       );
 
       if (response.statusCode == 201) {
@@ -1977,6 +2053,127 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
     } catch (e, st) {
       Logger.logError(LogType.CreatePullRequest, e, st);
       return CreateIssueResult.failure(e.toString());
+    }
+  }
+
+  @override
+  Future<bool> updatePullRequest(String accessToken, String owner, String repo, int prNumber, {String? title, String? body}) async {
+    try {
+      final payload = <String, dynamic>{};
+      if (title != null) payload["title"] = title;
+      if (body != null) payload["body"] = body;
+
+      final response = await httpPatch(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/pulls/$prNumber"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode(payload),
+      );
+
+      if (response.statusCode != 200) {
+        Logger.logError(LogType.UpdateIssue, "HTTP ${response.statusCode}: ${utf8.decode(response.bodyBytes)}", StackTrace.current);
+      }
+      return response.statusCode == 200;
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssue, e, st);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> updatePrState(String accessToken, String owner, String repo, int prNumber, String prId, bool close) async {
+    try {
+      final mutation = close
+          ? 'mutation { closePullRequest(input: {pullRequestId: "$prId"}) { pullRequest { state } } }'
+          : 'mutation { reopenPullRequest(input: {pullRequestId: "$prId"}) { pullRequest { state } } }';
+
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/graphql"),
+        headers: {"Authorization": "bearer $accessToken", "Content-Type": "application/json"},
+        body: json.encode({"query": mutation}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        return data["errors"] == null;
+      }
+      return false;
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssueState, e, st);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> updatePrDraftState(String accessToken, String owner, String repo, String prId, bool draft) async {
+    try {
+      final mutation = draft
+          ? 'mutation { convertPullRequestToDraft(input: {pullRequestId: "$prId"}) { pullRequest { id isDraft } } }'
+          : 'mutation { markPullRequestReadyForReview(input: {pullRequestId: "$prId"}) { pullRequest { id isDraft } } }';
+
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/graphql"),
+        headers: {"Authorization": "bearer $accessToken", "Content-Type": "application/json"},
+        body: json.encode({"query": mutation}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        return data["errors"] == null;
+      }
+      return false;
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssueState, e, st);
+      return false;
+    }
+  }
+
+  @override
+  Future<(bool, String?)> mergePullRequest(
+    String accessToken,
+    String owner,
+    String repo,
+    int prNumber, {
+    String method = "merge",
+    String? title,
+    String? message,
+  }) async {
+    try {
+      final payload = <String, dynamic>{"merge_method": method};
+      if (title != null && title.isNotEmpty) payload["commit_title"] = title;
+      if (message != null && message.isNotEmpty) payload["commit_message"] = message;
+
+      final response = await httpPut(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/pulls/$prNumber/merge"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode(payload),
+      );
+
+      if (response.statusCode == 200) return (true, null);
+      final responseBody = utf8.decode(response.bodyBytes);
+      Logger.logError(LogType.CreatePullRequest, "Merge HTTP ${response.statusCode}: $responseBody", StackTrace.current);
+      return (false, _parseErrorMessage(responseBody));
+    } catch (e, st) {
+      Logger.logError(LogType.CreatePullRequest, e, st);
+      return (false, e.toString());
+    }
+  }
+
+  @override
+  Future<(bool, String?)> submitPrReview(String accessToken, String owner, String repo, int prNumber, String event, {String? body}) async {
+    try {
+      final response = await httpPost(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/pulls/$prNumber/reviews"),
+        headers: {"Authorization": "token $accessToken", "Content-Type": "application/json", "Accept": "application/vnd.github+json"},
+        body: json.encode({"event": event, "body": body ?? ""}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) return (true, null);
+      final responseBody = utf8.decode(response.bodyBytes);
+      Logger.logError(LogType.UpdateIssueState, "Review HTTP ${response.statusCode}: $responseBody", StackTrace.current);
+      return (false, _parseErrorMessage(responseBody));
+    } catch (e, st) {
+      Logger.logError(LogType.UpdateIssueState, e, st);
+      return (false, e.toString());
     }
   }
 

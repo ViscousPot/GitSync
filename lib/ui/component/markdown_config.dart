@@ -123,8 +123,38 @@ SpanNode? _htmlTextGenerator(m.Node node, MarkdownConfig config, WidgetVisitor v
   return null;
 }
 
+class _ScaledListBlockNode extends UlOrOLNode {
+  _ScaledListBlockNode(super.tag, super.attribute, super.config, super.visitor);
+
+  @override
+  InlineSpan build() {
+    final span = super.build() as WidgetSpan;
+    return WidgetSpan(
+      alignment: span.alignment,
+      baseline: span.baseline,
+      style: TextStyle(fontSize: textSM),
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+          child: span.child,
+        ),
+      ),
+    );
+  }
+}
+
 MarkdownGenerator buildMarkdownGenerator() => MarkdownGenerator(
   textGenerator: _htmlTextGenerator,
   blockSyntaxList: [DetailsBlockSyntax()],
-  generators: [SpanNodeGeneratorWithTag(tag: 'details', generator: (e, config, visitor) => DetailsNode(e, config))],
+  generators: [
+    SpanNodeGeneratorWithTag(tag: 'details', generator: (e, config, visitor) => DetailsNode(e, config)),
+    SpanNodeGeneratorWithTag(
+      tag: 'ul',
+      generator: (e, config, visitor) => _ScaledListBlockNode(e.tag, e.attributes, config.li, visitor),
+    ),
+    SpanNodeGeneratorWithTag(
+      tag: 'ol',
+      generator: (e, config, visitor) => _ScaledListBlockNode(e.tag, e.attributes, config.li, visitor),
+    ),
+  ],
 );

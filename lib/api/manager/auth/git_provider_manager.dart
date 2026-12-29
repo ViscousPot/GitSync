@@ -251,9 +251,38 @@ class GitProviderManager {
     String title,
     String body,
     String head,
-    String base,
-  ) async {
+    String base, {
+    bool draft = false,
+  }) async {
     return null;
+  }
+
+  Future<bool> updatePullRequest(String accessToken, String owner, String repo, int prNumber, {String? title, String? body}) async {
+    return false;
+  }
+
+  Future<bool> updatePrState(String accessToken, String owner, String repo, int prNumber, String prId, bool close) async {
+    return false;
+  }
+
+  Future<bool> updatePrDraftState(String accessToken, String owner, String repo, String prId, bool draft) async {
+    return false;
+  }
+
+  Future<(bool, String?)> mergePullRequest(
+    String accessToken,
+    String owner,
+    String repo,
+    int prNumber, {
+    String method = "merge",
+    String? title,
+    String? message,
+  }) async {
+    return (false, null);
+  }
+
+  Future<(bool, String?)> submitPrReview(String accessToken, String owner, String repo, int prNumber, String event, {String? body}) async {
+    return (false, null);
   }
 
   Future<Map<ShowcaseFeature, int?>> getFeatureCounts(String accessToken, String owner, String repo, [List<ShowcaseFeature>? features]) async {

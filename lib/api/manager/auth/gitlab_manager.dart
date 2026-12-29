@@ -1181,8 +1181,9 @@ class GitlabManager extends GitProviderManager {
     String title,
     String body,
     String head,
-    String base,
-  ) async {
+    String base, {
+    bool draft = false,
+  }) async {
     try {
       final projectId = "$owner%2F$repo";
       final response = await httpPost(

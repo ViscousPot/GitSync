@@ -1256,8 +1256,9 @@ class GiteaManager extends GitProviderManager {
     String title,
     String body,
     String head,
-    String base,
-  ) async {
+    String base, {
+    bool draft = false,
+  }) async {
     try {
       final response = await httpPost(
         Uri.parse("https://$domain/api/v1/repos/$owner/$repo/pulls"),

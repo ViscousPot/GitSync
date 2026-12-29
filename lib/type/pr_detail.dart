@@ -2,7 +2,11 @@ import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/issue_detail.dart';
 import 'package:GitSync/type/pull_request.dart';
 
-enum PrTimelineItemType { comment, commit, crossReference, forcePush }
+enum PrTimelineItemType { comment, commit, crossReference, forcePush, review, label }
+
+enum PrMergeable { mergeable, conflicting, unknown }
+
+enum PrReviewDecision { approved, changesRequested, reviewRequired, none }
 
 class PrTimelineItem {
   final PrTimelineItemType type;
@@ -10,9 +14,29 @@ class PrTimelineItem {
   final PrCommit? commit;
   final PrCrossReference? crossReference;
   final PrForcePush? forcePush;
+  final PrReview? review;
+  final PrLabelEvent? labelEvent;
   final DateTime createdAt;
 
-  const PrTimelineItem({required this.type, this.comment, this.commit, this.crossReference, this.forcePush, required this.createdAt});
+  const PrTimelineItem({
+    required this.type,
+    this.comment,
+    this.commit,
+    this.crossReference,
+    this.forcePush,
+    this.review,
+    this.labelEvent,
+    required this.createdAt,
+  });
+}
+
+class PrLabelEvent {
+  final String actorUsername;
+  final String labelName;
+  final String? labelColor;
+  final DateTime createdAt;
+
+  const PrLabelEvent({required this.actorUsername, required this.labelName, this.labelColor, required this.createdAt});
 }
 
 class PrCrossReference {
@@ -49,9 +73,25 @@ class PrCommit {
   final String shortSha;
   final String message;
   final String authorUsername;
+  final String authorEmail;
+  final int additions;
+  final int deletions;
+  final bool signed;
+  final String? parentSha;
   final DateTime createdAt;
 
-  const PrCommit({required this.sha, required this.shortSha, required this.message, required this.authorUsername, required this.createdAt});
+  const PrCommit({
+    required this.sha,
+    required this.shortSha,
+    required this.message,
+    required this.authorUsername,
+    this.authorEmail = '',
+    this.additions = 0,
+    this.deletions = 0,
+    this.signed = false,
+    this.parentSha,
+    required this.createdAt,
+  });
 }
 
 enum CheckRunStatus { queued, inProgress, completed }
@@ -82,8 +122,9 @@ class PrReview {
   final String authorUsername;
   final PrReviewState state;
   final DateTime createdAt;
+  final String body;
 
-  const PrReview({required this.authorUsername, required this.state, required this.createdAt});
+  const PrReview({required this.authorUsername, required this.state, required this.createdAt, this.body = ''});
 }
 
 class PrDetail {
@@ -109,6 +150,12 @@ class PrDetail {
   final List<PrReview> reviews;
   final CheckStatus overallCheckStatus;
   final ViewerPermission viewerPermission;
+  final bool isDraft;
+  final PrMergeable mergeable;
+  final PrReviewDecision reviewDecision;
+  final bool mergeCommitAllowed;
+  final bool squashMergeAllowed;
+  final bool rebaseMergeAllowed;
 
   const PrDetail({
     required this.id,
@@ -133,6 +180,12 @@ class PrDetail {
     this.reviews = const [],
     this.overallCheckStatus = CheckStatus.none,
     this.viewerPermission = ViewerPermission.read,
+    this.isDraft = false,
+    this.mergeable = PrMergeable.unknown,
+    this.reviewDecision = PrReviewDecision.none,
+    this.mergeCommitAllowed = true,
+    this.squashMergeAllowed = true,
+    this.rebaseMergeAllowed = true,
   });
 
   bool get canComment => viewerPermission != ViewerPermission.none;
@@ -160,6 +213,12 @@ class PrDetail {
     List<PrReview>? reviews,
     CheckStatus? overallCheckStatus,
     ViewerPermission? viewerPermission,
+    bool? isDraft,
+    PrMergeable? mergeable,
+    PrReviewDecision? reviewDecision,
+    bool? mergeCommitAllowed,
+    bool? squashMergeAllowed,
+    bool? rebaseMergeAllowed,
   }) {
     return PrDetail(
       id: id ?? this.id,
@@ -184,6 +243,12 @@ class PrDetail {
       reviews: reviews ?? this.reviews,
       overallCheckStatus: overallCheckStatus ?? this.overallCheckStatus,
       viewerPermission: viewerPermission ?? this.viewerPermission,
+      isDraft: isDraft ?? this.isDraft,
+      mergeable: mergeable ?? this.mergeable,
+      reviewDecision: reviewDecision ?? this.reviewDecision,
+      mergeCommitAllowed: mergeCommitAllowed ?? this.mergeCommitAllowed,
+      squashMergeAllowed: squashMergeAllowed ?? this.squashMergeAllowed,
+      rebaseMergeAllowed: rebaseMergeAllowed ?? this.rebaseMergeAllowed,
     );
   }
 }
