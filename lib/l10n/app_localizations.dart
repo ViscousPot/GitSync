@@ -7125,6 +7125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'reopened this issue'**
   String get issueEventReopened;
+
+  /// No description provided for @searchIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Search issues…'**
+  String get searchIssues;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

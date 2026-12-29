@@ -3560,4 +3560,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get issueEventReopened => 'reopened this issue';
+
+  @override
+  String get searchIssues => 'Search issues…';
 }

@@ -75,7 +75,7 @@ class OAuthFeatureStrip extends ConsumerWidget {
           final feature = items[index];
           return OAuthFeatureChip(
             feature: feature,
-            count: counts[feature],
+            count: feature.hasCount ? counts[feature] : null,
             selected: feature == selected,
             onTap: onSelected == null ? null : () => onSelected!(feature),
           );

@@ -391,7 +391,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "de": [
@@ -786,7 +787,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "es": [
@@ -1181,7 +1183,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "fr": [
@@ -1576,7 +1579,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "ja": [
@@ -1970,7 +1974,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "pt": [
@@ -2365,7 +2370,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "ru": [
@@ -2760,7 +2766,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "vi": [
@@ -3120,7 +3127,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "zh": [
@@ -3515,7 +3523,8 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ],
 
   "zh_Hant": [
@@ -3910,6 +3919,7 @@
     "issueOpenedMeta",
     "issueClosedMeta",
     "issueEventClosed",
-    "issueEventReopened"
+    "issueEventReopened",
+    "searchIssues"
   ]
 }

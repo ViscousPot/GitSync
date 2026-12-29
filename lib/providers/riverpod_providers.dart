@@ -809,7 +809,7 @@ class FeatureCountsNotifier extends AsyncNotifier<Map<ShowcaseFeature, int?>> {
     final segments = Uri.parse(webUrl).pathSegments;
     final owner = segments[0];
     final repo = segments[1].replaceAll(RegExp(r'\.git$'), '');
-    return await manager.getFeatureCounts(accessToken, owner, repo, ShowcaseFeature.uiAvailable);
+    return await manager.getFeatureCounts(accessToken, owner, repo, ShowcaseFeature.uiAvailable.where((f) => f.hasCount).toList());
   }
 }
 

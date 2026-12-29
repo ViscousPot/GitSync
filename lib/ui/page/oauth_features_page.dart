@@ -18,6 +18,7 @@ import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/page/create_pr_page.dart';
+import 'package:GitSync/ui/page/issues_page.dart';
 import 'package:GitSync/ui/page/pr_detail_page.dart';
 
 class HomeOAuthFeatureStrip extends ConsumerWidget {
@@ -122,6 +123,12 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
       accessToken: widget.accessToken,
       githubAppOauth: widget.githubAppOauth,
     ),
+    ShowcaseFeature.issues => IssuesList(
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      accessToken: widget.accessToken,
+      githubAppOauth: widget.githubAppOauth,
+    ),
     _ => const SizedBox.shrink(),
   };
 
@@ -152,7 +159,7 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
                   child: ListView(
                     padding: EdgeInsets.only(left: spaceMD, right: spaceXS, top: spaceSM, bottom: spaceMD),
                     children: [
-                      for (final item in ShowcaseFeature.uiAvailable) _sidebarItem(context, item, counts[item]),
+                      for (final item in ShowcaseFeature.uiAvailable) _sidebarItem(context, item, item.hasCount ? counts[item] : null),
                     ],
                   ),
                 ),

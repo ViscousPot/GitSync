@@ -25,7 +25,8 @@ enum ShowcaseFeature {
   };
 
   static const defaultPinned = [ShowcaseFeature.issues, ShowcaseFeature.pullRequests];
-  static const uiAvailable = [ShowcaseFeature.pullRequests];
+  static const uiAvailable = [ShowcaseFeature.pullRequests, ShowcaseFeature.issues];
+  bool get hasCount => this == ShowcaseFeature.pullRequests || this == ShowcaseFeature.issues;
 
   static ShowcaseFeature? fromStorageKey(String key) {
     for (final feature in ShowcaseFeature.values) {

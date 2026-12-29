@@ -1313,6 +1313,8 @@
     "issueOpenedMeta": "%s opened this %s, %s comments",
     "issueClosedMeta": "%s closed this %s",
     "issueEventClosed": "closed this issue",
-    "issueEventReopened": "reopened this issue"
+    "issueEventReopened": "reopened this issue",
+
+    "searchIssues": "Search issues…"
 
 }
