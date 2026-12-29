@@ -2900,6 +2900,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recentCommits => 'Последние коммиты';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'Управление ветками';
 
   @override

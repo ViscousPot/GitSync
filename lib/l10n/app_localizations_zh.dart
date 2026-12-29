@@ -2881,6 +2881,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentCommits => '最近提交';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => '分支管理';
 
   @override

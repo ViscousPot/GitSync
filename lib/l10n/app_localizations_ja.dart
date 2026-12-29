@@ -2890,6 +2890,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentCommits => '最近のコミット';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'ブランチ管理';
 
   @override

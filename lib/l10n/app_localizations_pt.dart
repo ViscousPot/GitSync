@@ -2906,6 +2906,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recentCommits => 'Commits Recentes';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'Gerenciamento de Branch';
 
   @override

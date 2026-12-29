@@ -2385,26 +2385,91 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                         child: Container(
                                                           decoration: BoxDecoration(
                                                             color: context.colours.secondaryDark,
-                                                            borderRadius: orientation == Orientation.portrait
-                                                                ? BorderRadius.only(
-                                                                    topLeft: cornerRadiusMD,
-                                                                    bottomLeft: cornerRadiusSM,
-                                                                    topRight: cornerRadiusMD,
-                                                                    bottomRight: cornerRadiusSM,
-                                                                  )
-                                                                : BorderRadius.only(
-                                                                    topLeft: cornerRadiusSM,
-                                                                    bottomLeft: cornerRadiusMD,
-                                                                    topRight: cornerRadiusSM,
-                                                                    bottomRight: cornerRadiusMD,
-                                                                  ),
+                                                            borderRadius: BorderRadius.all(cornerRadiusMD),
                                                           ),
                                                           padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
                                                           child: Column(
-                                                            verticalDirection: orientation == Orientation.portrait
-                                                                ? VerticalDirection.down
-                                                                : VerticalDirection.up,
+                                                            verticalDirection: VerticalDirection.down,
                                                             children: [
+                                                              Padding(
+                                                                padding: EdgeInsets.only(left: spaceXXXS, bottom: spaceXXXS),
+                                                                child: ValueListenableBuilder<bool>(
+                                                                  valueListenable: _commitSelectMode,
+                                                                  builder: (context, selecting, _) => selecting
+                                                                      ? CommitSelectActionBar(
+                                                                          selectMode: _commitSelectMode,
+                                                                          selectedShas: _commitSelectedShas,
+                                                                          commits: recentCommits,
+                                                                          onReloadAll: () => reloadAll(),
+                                                                          onExitSelectMode: _exitCommitSelectMode,
+                                                                        )
+                                                                      : Row(
+                                                                          children: [
+                                                                            Text(
+                                                                              context.t.recentCommits.toUpperCase(),
+                                                                              style: TextStyle(
+                                                                                color: context.colours.tertiaryLight,
+                                                                                fontSize: textXXS,
+                                                                                fontWeight: FontWeight.w900,
+                                                                              ),
+                                                                            ),
+                                                                            Spacer(),
+                                                                            IconButton(
+                                                                              padding: EdgeInsets.all(spaceXXXS),
+                                                                              style: ButtonStyle(
+                                                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                                                minimumSize: WidgetStatePropertyAll(Size.zero),
+                                                                                shape: WidgetStatePropertyAll(
+                                                                                  RoundedRectangleBorder(
+                                                                                    borderRadius: BorderRadius.all(cornerRadiusSM),
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                              constraints: BoxConstraints(),
+                                                                              tooltip: context.t.selectCommits,
+                                                                              onPressed: () {
+                                                                                _commitSelectMode.value = true;
+                                                                                _commitSelectedShas.value = {};
+                                                                              },
+                                                                              icon: FaIcon(
+                                                                                FontAwesomeIcons.squareCheck,
+                                                                                size: textMD,
+                                                                                color: context.colours.tertiaryLight,
+                                                                              ),
+                                                                            ),
+                                                                            SizedBox(width: spaceXS),
+                                                                            ProviderBuilder<bool>(
+                                                                              provider: isAuthenticatedProvider,
+                                                                              builder: (context, authAsync) {
+                                                                                if (authAsync.valueOrNull != true) return SizedBox.shrink();
+                                                                                return IconButton(
+                                                                                  padding: EdgeInsets.all(spaceXXXS),
+                                                                                  style: ButtonStyle(
+                                                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                                                    minimumSize: WidgetStatePropertyAll(Size.zero),
+                                                                                    shape: WidgetStatePropertyAll(
+                                                                                      RoundedRectangleBorder(
+                                                                                        borderRadius: BorderRadius.all(cornerRadiusSM),
+                                                                                      ),
+                                                                                    ),
+                                                                                  ),
+                                                                                  constraints: BoxConstraints(),
+                                                                                  tooltip: context.t.recentCommits,
+                                                                                  onPressed: () => _navigateToExpandedCommits(
+                                                                                    initialScrollOffset: recentCommitsController.offset,
+                                                                                  ),
+                                                                                  icon: FaIcon(
+                                                                                    FontAwesomeIcons.upRightAndDownLeftFromCenter,
+                                                                                    size: textSM,
+                                                                                    color: context.colours.tertiaryLight,
+                                                                                  ),
+                                                                                );
+                                                                              },
+                                                                            ),
+                                                                          ],
+                                                                        ),
+                                                                ),
+                                                              ),
                                                               Expanded(
                                                                 flex: orientation == Orientation.portrait ? 0 : 1,
                                                                 child: Stack(
@@ -2620,113 +2685,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                             ),
                                                                           ]
                                                                         : [],
-                                                                    ProviderBuilder<bool>(
-                                                                      provider: isAuthenticatedProvider,
-                                                                      builder: (context, authAsync) {
-                                                                        if (authAsync.valueOrNull != true) return SizedBox.shrink();
-                                                                        return Positioned(
-                                                                          top: orientation == Orientation.portrait ? -spaceXS : null,
-                                                                          bottom: orientation == Orientation.portrait ? null : -spaceXS,
-                                                                          left: -spaceSM,
-                                                                          child: Stack(
-                                                                            children: [
-                                                                              Hero(
-                                                                                tag: hero_expand_contract,
-                                                                                flightShuttleBuilder:
-                                                                                    (
-                                                                                      flightContext,
-                                                                                      animation,
-                                                                                      flightDirection,
-                                                                                      fromHeroContext,
-                                                                                      toHeroContext,
-                                                                                    ) {
-                                                                                      return AnimatedBuilder(
-                                                                                        animation: animation,
-                                                                                        builder: (context, _) {
-                                                                                          final icon = flightDirection == HeroFlightDirection.push
-                                                                                              ? (animation.value < 0.5
-                                                                                                    ? FontAwesomeIcons.upRightAndDownLeftFromCenter
-                                                                                                    : FontAwesomeIcons.downLeftAndUpRightToCenter)
-                                                                                              : (animation.value < 0.5
-                                                                                                    ? FontAwesomeIcons.downLeftAndUpRightToCenter
-                                                                                                    : FontAwesomeIcons.upRightAndDownLeftFromCenter);
-                                                                                          return IconButton(
-                                                                                            padding: EdgeInsets.all(spaceSM),
-                                                                                            style: ButtonStyle(
-                                                                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                                                              shape: WidgetStatePropertyAll(
-                                                                                                RoundedRectangleBorder(
-                                                                                                  borderRadius: BorderRadius.all(
-                                                                                                    cornerRadiusSM,
-                                                                                                  ).copyWith(topLeft: cornerRadiusMD),
-                                                                                                ),
-                                                                                              ),
-                                                                                              backgroundColor: WidgetStatePropertyAll(
-                                                                                                context.colours.secondaryDark.withAlpha(127),
-                                                                                              ),
-                                                                                            ),
-                                                                                            constraints: BoxConstraints(),
-                                                                                            onPressed: null,
-                                                                                            icon: FaIcon(
-                                                                                              icon,
-                                                                                              size: textMD,
-                                                                                              color: context.colours.primaryLight,
-                                                                                            ),
-                                                                                          );
-                                                                                        },
-                                                                                      );
-                                                                                    },
-                                                                                child: IconButton(
-                                                                                  padding: EdgeInsets.all(spaceSM),
-                                                                                  style: ButtonStyle(
-                                                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                                                    shape: WidgetStatePropertyAll(
-                                                                                      RoundedRectangleBorder(
-                                                                                        borderRadius: BorderRadius.all(cornerRadiusSM).copyWith(
-                                                                                          topLeft: orientation == Orientation.portrait
-                                                                                              ? cornerRadiusMD
-                                                                                              : cornerRadiusSM,
-                                                                                          bottomLeft: orientation == Orientation.portrait
-                                                                                              ? cornerRadiusSM
-                                                                                              : cornerRadiusMD,
-                                                                                        ),
-                                                                                      ),
-                                                                                    ),
-                                                                                    backgroundColor: WidgetStatePropertyAll(
-                                                                                      context.colours.secondaryDark.withAlpha(127),
-                                                                                    ),
-                                                                                  ),
-                                                                                  constraints: BoxConstraints(),
-                                                                                  onPressed: () => _navigateToExpandedCommits(
-                                                                                    initialScrollOffset: recentCommitsController.offset,
-                                                                                  ),
-                                                                                  icon: FaIcon(
-                                                                                    FontAwesomeIcons.upRightAndDownLeftFromCenter,
-                                                                                    size: textMD,
-                                                                                    color: context.colours.primaryLight,
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                              CommitSelectActionBar(
-                                                                                selectMode: _commitSelectMode,
-                                                                                selectedShas: _commitSelectedShas,
-                                                                                commits: recentCommits,
-                                                                                onReloadAll: () => reloadAll(),
-                                                                                onExitSelectMode: _exitCommitSelectMode,
-                                                                                borderRadius: BorderRadius.all(cornerRadiusSM).copyWith(
-                                                                                  topLeft: orientation == Orientation.portrait
-                                                                                      ? cornerRadiusMD
-                                                                                      : cornerRadiusSM,
-                                                                                  bottomLeft: orientation == Orientation.portrait
-                                                                                      ? cornerRadiusSM
-                                                                                      : cornerRadiusMD,
-                                                                                ),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                        );
-                                                                      },
-                                                                    ),
                                                                   ],
                                                                 ),
                                                               ),

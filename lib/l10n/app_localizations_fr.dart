@@ -2907,6 +2907,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recentCommits => 'Validations récentes';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'Gestion des branches';
 
   @override

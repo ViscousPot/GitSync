@@ -193,60 +193,101 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
           }
         }
       },
-      child: Scaffold(
-        backgroundColor: context.colours.primaryDark,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(spaceMD),
-            child: ProviderBuilder<List<GitManagerRs.Commit>>(
-              provider: recentCommitsProvider,
-              builder: (context, commitsAsync) => ProviderBuilder<List<(String, GitManagerRs.ConflictType)>>(
-                provider: conflictingFilesProvider,
-                builder: (context, conflictingAsync) => ProviderBuilder<Map<String, String>>(
-                  provider: branchNamesProvider,
-                  builder: (context, branchNamesAsync) {
-                    final branchNamesValue = branchNamesAsync.valueOrNull ?? {};
-                    final conflictingValue = conflictingAsync.valueOrNull ?? [];
-                    final commitsValue = commitsAsync.valueOrNull ?? [];
-                    final items = _buildItems(commitsValue, conflictingValue);
+      child: ValueListenableBuilder<bool>(
+        valueListenable: _selectMode,
+        builder: (context, selecting, _) => Scaffold(
+          backgroundColor: context.colours.primaryDark,
+          appBar: AppBar(
+            backgroundColor: context.colours.primaryDark,
+            surfaceTintColor: Colors.transparent,
+            leading: IconButton(
+              onPressed: () {
+                if (_selectMode.value) {
+                  _exitSelectMode();
+                } else {
+                  Navigator.of(context).pop(_scrollController.hasClients ? _scrollController.offset : null);
+                }
+              },
+              icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
+            ),
+            title: Text(
+              context.t.commitsTitle,
+              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
+            ),
+            centerTitle: true,
+            actions: [
+              if (!selecting)
+                Padding(
+                  padding: EdgeInsets.only(right: spaceXS),
+                  child: IconButton(
+                    onPressed: () {
+                      _selectMode.value = true;
+                      _selectedShas.value = {};
+                    },
+                    tooltip: context.t.selectCommits,
+                    icon: FaIcon(FontAwesomeIcons.squareCheck, size: textMD, color: context.colours.secondaryLight),
+                  ),
+                ),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceMD),
+              child: ProviderBuilder<List<GitManagerRs.Commit>>(
+                provider: recentCommitsProvider,
+                builder: (context, commitsAsync) => ProviderBuilder<List<(String, GitManagerRs.ConflictType)>>(
+                  provider: conflictingFilesProvider,
+                  builder: (context, conflictingAsync) => ProviderBuilder<Map<String, String>>(
+                    provider: branchNamesProvider,
+                    builder: (context, branchNamesAsync) {
+                      final branchNamesValue = branchNamesAsync.valueOrNull ?? {};
+                      final conflictingValue = conflictingAsync.valueOrNull ?? [];
+                      final commitsValue = commitsAsync.valueOrNull ?? [];
+                      final items = _buildItems(commitsValue, conflictingValue);
 
-                    return Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                          padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Hero(
-                                tag: hero_commits_list,
-                                child: SizedBox(
-                                  height: screenHeight * 0.35,
-                                  width: double.infinity,
-                                  child: ShaderMask(
-                                    shaderCallback: (Rect rect) {
-                                      return LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [Colors.black, Colors.transparent, Colors.transparent, Colors.transparent],
-                                        stops: [0.0, 0.1, 0.9, 1.0],
-                                      ).createShader(rect);
-                                    },
-                                    blendMode: BlendMode.dstOut,
-                                    child: items.isEmpty
-                                        ? Center(
-                                            child: Text(
-                                              context.t.commitsNotFound.toUpperCase(),
-                                              style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
-                                            ),
-                                          )
-                                        : ListView.builder(
+                      return Column(
+                        children: [
+                          if (selecting)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: spaceSM),
+                              child: CommitSelectActionBar(
+                                selectMode: _selectMode,
+                                selectedShas: _selectedShas,
+                                commits: commitsValue,
+                                onReloadAll: widget.onReloadAll,
+                                onExitSelectMode: _exitSelectMode,
+                              ),
+                            ),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxHeight: screenHeight * 0.4),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  items.isEmpty
+                                      ? Center(
+                                          child: Text(
+                                            context.t.commitsNotFound.toUpperCase(),
+                                            style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
+                                          ),
+                                        )
+                                      : ShaderMask(
+                                          shaderCallback: (Rect rect) => LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [Colors.black, Colors.transparent, Colors.transparent, Colors.transparent],
+                                            stops: [0.0, 0.1, 0.9, 1.0],
+                                          ).createShader(rect),
+                                          blendMode: BlendMode.dstOut,
+                                          child: ListView.builder(
                                             controller: _scrollController,
+                                            shrinkWrap: true,
                                             reverse: true,
                                             itemCount: items.length,
                                             itemBuilder: (BuildContext context, int index) {
                                               final reference = items[index].reference;
-
                                               if (reference == mergeConflictReference) {
                                                 return ItemMergeConflict(
                                                   key: Key(reference),
@@ -255,7 +296,6 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                                                   widget.isClientMode,
                                                 );
                                               }
-
                                               return ItemCommit(
                                                 key: Key(reference),
                                                 items[index],
@@ -273,187 +313,241 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                                               );
                                             },
                                           ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: -(spaceXS),
-                                left: -(spaceSM - spaceXXXXS),
-                                child: Stack(
-                                  children: [
-                                    Hero(
-                                      tag: hero_expand_contract,
-                                      child: IconButton(
-                                        padding: EdgeInsets.all(spaceMD),
-                                        style: ButtonStyle(
-                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          shape: WidgetStatePropertyAll(
-                                            RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM).copyWith(topLeft: cornerRadiusMD)),
-                                          ),
-                                          backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark.withAlpha(127)),
                                         ),
-                                        constraints: BoxConstraints(),
-                                        onPressed: () => Navigator.of(context).pop(_scrollController.hasClients ? _scrollController.offset : null),
-                                        icon: FaIcon(FontAwesomeIcons.downLeftAndUpRightToCenter, size: textMD, color: context.colours.primaryLight),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: spaceMD),
+                          ProviderBuilder<String?>(
+                            provider: branchNameProvider,
+                            builder: (context, branchNameAsync) {
+                              final branchNameValue = branchNameAsync.valueOrNull;
+                              final hasBranch = branchNamesValue.containsKey(branchNameValue);
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+                                    padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
+                                    child: Column(
+                                      children: [
+                                        ProviderBuilder<bool>(
+                                          provider: conflictingFilesProvider.select((v) => v.whenData((d) => d.isNotEmpty)),
+                                          builder: (context, hasConflictsAsync) => BranchSelector(
+                                            branchName: branchNameValue,
+                                            branchNames: branchNamesValue,
+                                            hasConflicts: hasConflictsAsync.valueOrNull ?? false,
+                                            showLabel: false,
+                                            dropdownDecoration: BoxDecoration(
+                                              color: context.colours.tertiaryDark,
+                                              borderRadius: BorderRadius.all(cornerRadiusSM),
+                                            ),
+                                            onCheckoutBranch: (item) async => await widget.onBranchChanged(item),
+                                            onRenameBranch: (oldName, newName) async => await widget.onRenameBranch(oldName, newName),
+                                            onDeleteBranch: (item) async => await widget.onDeleteBranch(item),
+                                            onCreateBranch: hasBranch ? widget.onCreateBranch : null,
+                                          ),
+                                        ),
+                                        // SizedBox(height: spaceXS),
+                                        // Row(
+                                        //   children: [
+                                        //     Expanded(
+                                        //       child: TextButton.icon(
+                                        //         onPressed: () {},
+                                        //         icon: FaIcon(FontAwesomeIcons.arrowsRotate, color: context.colours.primaryLight, size: textMD),
+                                        //         label: Text(
+                                        //           'UPDATE FROM MAIN',
+                                        //           maxLines: 1,
+                                        //           overflow: TextOverflow.ellipsis,
+                                        //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                        //         ),
+                                        //         style: TextButton.styleFrom(
+                                        //           backgroundColor: context.colours.tertiaryDark,
+                                        //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+                                        //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //     SizedBox(width: spaceXS),
+                                        //     Expanded(
+                                        //       child: TextButton.icon(
+                                        //         onPressed: () {},
+                                        //         icon: FaIcon(FontAwesomeIcons.codeCompare, color: context.colours.primaryLight, size: textMD),
+                                        //         label: Text(
+                                        //           'COMPARE TO BRANCH',
+                                        //           maxLines: 1,
+                                        //           overflow: TextOverflow.ellipsis,
+                                        //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                        //         ),
+                                        //         style: TextButton.styleFrom(
+                                        //           backgroundColor: context.colours.tertiaryDark,
+                                        //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+                                        //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                        // Row(
+                                        //   children: [
+                                        //     Expanded(
+                                        //       child: TextButton.icon(
+                                        //         onPressed: () {},
+                                        //         icon: FaIcon(FontAwesomeIcons.codeMerge, color: context.colours.primaryLight, size: textMD),
+                                        //         label: Text(
+                                        //           'MERGE INTO BRANCH',
+                                        //           maxLines: 1,
+                                        //           overflow: TextOverflow.ellipsis,
+                                        //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                        //         ),
+                                        //         style: TextButton.styleFrom(
+                                        //           backgroundColor: context.colours.tertiaryDark,
+                                        //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+                                        //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //     SizedBox(width: spaceXS),
+                                        //     Expanded(
+                                        //       child: TextButton.icon(
+                                        //         onPressed: () {},
+                                        //         icon: FaIcon(FontAwesomeIcons.layerGroup, color: context.colours.primaryLight, size: textMD),
+                                        //         label: Text(
+                                        //           'SQUASH & MERGE',
+                                        //           maxLines: 1,
+                                        //           overflow: TextOverflow.ellipsis,
+                                        //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                        //         ),
+                                        //         style: TextButton.styleFrom(
+                                        //           backgroundColor: context.colours.tertiaryDark,
+                                        //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+                                        //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                        // Row(
+                                        //   children: [
+                                        //     Expanded(
+                                        //       child: TextButton.icon(
+                                        //         onPressed: () {},
+                                        //         icon: FaIcon(FontAwesomeIcons.diagramNext, color: context.colours.primaryLight, size: textMD),
+                                        //         label: Text(
+                                        //           'REBASE',
+                                        //           maxLines: 1,
+                                        //           overflow: TextOverflow.ellipsis,
+                                        //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                                        //         ),
+                                        //         style: TextButton.styleFrom(
+                                        //           backgroundColor: context.colours.tertiaryDark,
+                                        //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+                                        //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: -spaceXS,
+                                    left: 0,
+                                    right: 0,
+                                    child: Center(
+                                      child: Text(
+                                        context.t.branchManagement.toUpperCase(),
+                                        style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
                                       ),
                                     ),
-                                    CommitSelectActionBar(
-                                      selectMode: _selectMode,
-                                      selectedShas: _selectedShas,
-                                      commits: commitsValue,
-                                      onReloadAll: widget.onReloadAll,
-                                      onExitSelectMode: _exitSelectMode,
-                                      borderRadius: BorderRadius.all(cornerRadiusSM).copyWith(topLeft: cornerRadiusMD),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                top: -spaceMD,
-                                left: 0,
-                                right: 0,
-                                child: Center(
-                                  child: Text(
-                                    context.t.recentCommits.toUpperCase(),
-                                    style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
                                   ),
-                                ),
-                              ),
-                            ],
+                                ],
+                              );
+                            },
                           ),
-                        ),
-                        SizedBox(height: spaceMD),
-                        ProviderBuilder<String?>(
-                          provider: branchNameProvider,
-                          builder: (context, branchNameAsync) {
-                            final branchNameValue = branchNameAsync.valueOrNull;
-                            final hasBranch = branchNamesValue.containsKey(branchNameValue);
-                            return Stack(
+                          SizedBox(height: spaceMD),
+                          if (isOAuthProvider && widget.isAuthenticated && widget.remoteWebUrl != null) ...[
+                            Stack(
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
                                   decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
                                   padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
-                                  child: Column(
-                                    children: [
-                                      ProviderBuilder<bool>(
-                                        provider: conflictingFilesProvider.select((v) => v.whenData((d) => d.isNotEmpty)),
-                                        builder: (context, hasConflictsAsync) => BranchSelector(
-                                          branchName: branchNameValue,
-                                          branchNames: branchNamesValue,
-                                          hasConflicts: hasConflictsAsync.valueOrNull ?? false,
-                                          showLabel: false,
-                                          dropdownDecoration: BoxDecoration(
-                                            color: context.colours.tertiaryDark,
-                                            borderRadius: BorderRadius.all(cornerRadiusSM),
-                                          ),
-                                          onCheckoutBranch: (item) async => await widget.onBranchChanged(item),
-                                          onRenameBranch: (oldName, newName) async => await widget.onRenameBranch(oldName, newName),
-                                          onDeleteBranch: (item) async => await widget.onDeleteBranch(item),
-                                          onCreateBranch: hasBranch ? widget.onCreateBranch : null,
-                                        ),
-                                      ),
-                                      // SizedBox(height: spaceXS),
-                                      // Row(
-                                      //   children: [
-                                      //     Expanded(
-                                      //       child: TextButton.icon(
-                                      //         onPressed: () {},
-                                      //         icon: FaIcon(FontAwesomeIcons.arrowsRotate, color: context.colours.primaryLight, size: textMD),
-                                      //         label: Text(
-                                      //           'UPDATE FROM MAIN',
-                                      //           maxLines: 1,
-                                      //           overflow: TextOverflow.ellipsis,
-                                      //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      //         ),
-                                      //         style: TextButton.styleFrom(
-                                      //           backgroundColor: context.colours.tertiaryDark,
-                                      //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                      //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //     SizedBox(width: spaceXS),
-                                      //     Expanded(
-                                      //       child: TextButton.icon(
-                                      //         onPressed: () {},
-                                      //         icon: FaIcon(FontAwesomeIcons.codeCompare, color: context.colours.primaryLight, size: textMD),
-                                      //         label: Text(
-                                      //           'COMPARE TO BRANCH',
-                                      //           maxLines: 1,
-                                      //           overflow: TextOverflow.ellipsis,
-                                      //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      //         ),
-                                      //         style: TextButton.styleFrom(
-                                      //           backgroundColor: context.colours.tertiaryDark,
-                                      //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                      //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //   ],
-                                      // ),
-                                      // Row(
-                                      //   children: [
-                                      //     Expanded(
-                                      //       child: TextButton.icon(
-                                      //         onPressed: () {},
-                                      //         icon: FaIcon(FontAwesomeIcons.codeMerge, color: context.colours.primaryLight, size: textMD),
-                                      //         label: Text(
-                                      //           'MERGE INTO BRANCH',
-                                      //           maxLines: 1,
-                                      //           overflow: TextOverflow.ellipsis,
-                                      //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      //         ),
-                                      //         style: TextButton.styleFrom(
-                                      //           backgroundColor: context.colours.tertiaryDark,
-                                      //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                      //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //     SizedBox(width: spaceXS),
-                                      //     Expanded(
-                                      //       child: TextButton.icon(
-                                      //         onPressed: () {},
-                                      //         icon: FaIcon(FontAwesomeIcons.layerGroup, color: context.colours.primaryLight, size: textMD),
-                                      //         label: Text(
-                                      //           'SQUASH & MERGE',
-                                      //           maxLines: 1,
-                                      //           overflow: TextOverflow.ellipsis,
-                                      //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      //         ),
-                                      //         style: TextButton.styleFrom(
-                                      //           backgroundColor: context.colours.tertiaryDark,
-                                      //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                      //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //   ],
-                                      // ),
-                                      // Row(
-                                      //   children: [
-                                      //     Expanded(
-                                      //       child: TextButton.icon(
-                                      //         onPressed: () {},
-                                      //         icon: FaIcon(FontAwesomeIcons.diagramNext, color: context.colours.primaryLight, size: textMD),
-                                      //         label: Text(
-                                      //           'REBASE',
-                                      //           maxLines: 1,
-                                      //           overflow: TextOverflow.ellipsis,
-                                      //           style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                                      //         ),
-                                      //         style: TextButton.styleFrom(
-                                      //           backgroundColor: context.colours.tertiaryDark,
-                                      //           padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                      //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //   ],
-                                      // ),
-                                    ],
+                                  child: ValueListenableBuilder<Map<ShowcaseFeature, int?>>(
+                                    valueListenable: _featureCounts,
+                                    builder: (context, featureCounts, _) => ValueListenableBuilder<List<ShowcaseFeature>>(
+                                      valueListenable: _pinnedFeatures,
+                                      builder: (context, pinned, _) {
+                                        final features = ShowcaseFeature.availableFor(widget.gitProvider);
+                                        final rows = <Widget>[];
+                                        for (var i = 0; i < features.length; i += 2) {
+                                          final first = features[i];
+                                          final second = i + 1 < features.length ? features[i + 1] : null;
+                                          rows.add(
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Hero(
+                                                    tag: heroShowcaseFeature(first.storageKey),
+                                                    child: ShowcaseFeatureButton(
+                                                      feature: first,
+                                                      gitProvider: widget.gitProvider,
+                                                      isPinned: pinned.contains(first),
+                                                      count: featureCounts[first],
+                                                      countLoading: _featureCountsLoading,
+                                                      onPinToggle: () => _handlePinToggle(first),
+                                                      onAdd: resolveFeatureOnAdd(
+                                                        context: context,
+                                                        feature: first,
+                                                        gitProvider: widget.gitProvider,
+                                                        remoteWebUrl: widget.remoteWebUrl,
+                                                      ),
+                                                      onPressed: resolveFeatureOnPressed(
+                                                        context: context,
+                                                        feature: first,
+                                                        gitProvider: widget.gitProvider,
+                                                        remoteWebUrl: widget.remoteWebUrl,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (second != null) ...[
+                                                  SizedBox(width: spaceXS),
+                                                  Expanded(
+                                                    child: Hero(
+                                                      tag: heroShowcaseFeature(second.storageKey),
+                                                      child: ShowcaseFeatureButton(
+                                                        feature: second,
+                                                        gitProvider: widget.gitProvider,
+                                                        isPinned: pinned.contains(second),
+                                                        count: featureCounts[second],
+                                                        countLoading: _featureCountsLoading,
+                                                        onPinToggle: () => _handlePinToggle(second),
+                                                        onAdd: resolveFeatureOnAdd(
+                                                          context: context,
+                                                          feature: second,
+                                                          gitProvider: widget.gitProvider,
+                                                          remoteWebUrl: widget.remoteWebUrl,
+                                                        ),
+                                                        onPressed: resolveFeatureOnPressed(
+                                                          context: context,
+                                                          feature: second,
+                                                          gitProvider: widget.gitProvider,
+                                                          remoteWebUrl: widget.remoteWebUrl,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          );
+                                        }
+                                        return Column(spacing: spaceXS, children: rows);
+                                      },
+                                    ),
                                   ),
                                 ),
                                 Positioned(
@@ -462,115 +556,18 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
                                   right: 0,
                                   child: Center(
                                     child: Text(
-                                      context.t.branchManagement.toUpperCase(),
+                                      context.t.providerTools.toUpperCase(),
                                       style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
                                     ),
                                   ),
                                 ),
                               ],
-                            );
-                          },
-                        ),
-                        SizedBox(height: spaceMD),
-                        if (isOAuthProvider && widget.isAuthenticated && widget.remoteWebUrl != null) ...[
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                padding: EdgeInsets.only(left: spaceSM, bottom: spaceXS, right: spaceSM, top: spaceXS),
-                                child: ValueListenableBuilder<Map<ShowcaseFeature, int?>>(
-                                  valueListenable: _featureCounts,
-                                  builder: (context, featureCounts, _) => ValueListenableBuilder<List<ShowcaseFeature>>(
-                                    valueListenable: _pinnedFeatures,
-                                    builder: (context, pinned, _) {
-                                      final features = ShowcaseFeature.availableFor(widget.gitProvider);
-                                      final rows = <Widget>[];
-                                      for (var i = 0; i < features.length; i += 2) {
-                                        final first = features[i];
-                                        final second = i + 1 < features.length ? features[i + 1] : null;
-                                        rows.add(
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: Hero(
-                                                  tag: heroShowcaseFeature(first.storageKey),
-                                                  child: ShowcaseFeatureButton(
-                                                    feature: first,
-                                                    gitProvider: widget.gitProvider,
-                                                    isPinned: pinned.contains(first),
-                                                    count: featureCounts[first],
-                                                    countLoading: _featureCountsLoading,
-                                                    onPinToggle: () => _handlePinToggle(first),
-                                                    onAdd: resolveFeatureOnAdd(
-                                                      context: context,
-                                                      feature: first,
-                                                      gitProvider: widget.gitProvider,
-                                                      remoteWebUrl: widget.remoteWebUrl,
-                                                    ),
-                                                    onPressed: resolveFeatureOnPressed(
-                                                      context: context,
-                                                      feature: first,
-                                                      gitProvider: widget.gitProvider,
-                                                      remoteWebUrl: widget.remoteWebUrl,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              if (second != null) ...[
-                                                SizedBox(width: spaceXS),
-                                                Expanded(
-                                                  child: Hero(
-                                                    tag: heroShowcaseFeature(second.storageKey),
-                                                    child: ShowcaseFeatureButton(
-                                                      feature: second,
-                                                      gitProvider: widget.gitProvider,
-                                                      isPinned: pinned.contains(second),
-                                                      count: featureCounts[second],
-                                                      countLoading: _featureCountsLoading,
-                                                      onPinToggle: () => _handlePinToggle(second),
-                                                      onAdd: resolveFeatureOnAdd(
-                                                        context: context,
-                                                        feature: second,
-                                                        gitProvider: widget.gitProvider,
-                                                        remoteWebUrl: widget.remoteWebUrl,
-                                                      ),
-                                                      onPressed: resolveFeatureOnPressed(
-                                                        context: context,
-                                                        feature: second,
-                                                        gitProvider: widget.gitProvider,
-                                                        remoteWebUrl: widget.remoteWebUrl,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                        );
-                                      }
-                                      return Column(spacing: spaceXS, children: rows);
-                                    },
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: -spaceXS,
-                                left: 0,
-                                right: 0,
-                                child: Center(
-                                  child: Text(
-                                    context.t.providerTools.toUpperCase(),
-                                    style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ],
-                      ],
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

@@ -2881,6 +2881,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recentCommits => 'الإرسالات الأخيرة';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'إدارة الفروع';
 
   @override

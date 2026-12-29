@@ -2903,6 +2903,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recentCommits => 'Bản ghi nhận gần đây';
 
   @override
+  String get commitsTitle => 'Commits';
+
+  @override
   String get branchManagement => 'Quản lý nhánh';
 
   @override

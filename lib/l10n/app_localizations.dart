@@ -5824,6 +5824,12 @@ abstract class AppLocalizations {
   /// **'Recent Commits'**
   String get recentCommits;
 
+  /// No description provided for @commitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commits'**
+  String get commitsTitle;
+
   /// No description provided for @branchManagement.
   ///
   /// In en, this message translates to:
