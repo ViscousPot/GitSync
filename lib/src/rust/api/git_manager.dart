@@ -251,6 +251,16 @@ Future<void> stageFileLines({
   log: log,
 );
 
+Future<CommitSignature?> getCommitSignature({
+  required String pathString,
+  required String commitSha,
+  String? localSigningKey,
+}) => RustLib.instance.api.crateApiGitManagerGetCommitSignature(
+  pathString: pathString,
+  commitSha: commitSha,
+  localSigningKey: localSigningKey,
+);
+
 Future<List<Commit>> getRecentCommits({
   required String pathString,
   required String remoteName,
@@ -865,6 +875,41 @@ class Commit {
           unpushed == other.unpushed &&
           tags == other.tags &&
           signed == other.signed;
+}
+
+class CommitSignature {
+  final String signatureType;
+  final String? fingerprint;
+  final String? signer;
+  final String status;
+  final String? reason;
+
+  const CommitSignature({
+    required this.signatureType,
+    this.fingerprint,
+    this.signer,
+    required this.status,
+    this.reason,
+  });
+
+  @override
+  int get hashCode =>
+      signatureType.hashCode ^
+      fingerprint.hashCode ^
+      signer.hashCode ^
+      status.hashCode ^
+      reason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommitSignature &&
+          runtimeType == other.runtimeType &&
+          signatureType == other.signatureType &&
+          fingerprint == other.fingerprint &&
+          signer == other.signer &&
+          status == other.status &&
+          reason == other.reason;
 }
 
 enum ConflictType { text }

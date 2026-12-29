@@ -656,6 +656,20 @@ class GitManager {
     });
   }
 
+  static Future<GitManagerRs.CommitSignature?> getCommitSignature(String commitSha, {int? repoIndex}) async {
+    final resolvedIndex = await _resolveRepoIndex(repoIndex);
+    final setman = await SettingsManager.scoped(resolvedIndex);
+    final localSigningKey = (await setman.getGitCommitSigningCredentials())?.$2;
+    return await _runWithLock(null, resolvedIndex, LogType.CommitDiff, (dirPath) async {
+      try {
+        return await GitManagerRs.getCommitSignature(pathString: dirPath, commitSha: commitSha, localSigningKey: localSigningKey);
+      } catch (e, stackTrace) {
+        Logger.logError(LogType.CommitDiff, e, stackTrace);
+        return null;
+      }
+    });
+  }
+
   static Future<GitManagerRs.Diff?> getFileDiff(String filePath, {int? repoIndex}) async {
     return await _runWithLock(null, await _resolveRepoIndex(repoIndex), LogType.FileDiff, (dirPath) async {
       try {

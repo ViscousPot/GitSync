@@ -5,7 +5,7 @@ use git2::{
     SubmoduleUpdateOptions, Tree,
 };
 use osshkeys::{KeyPair, KeyType};
-use ssh_key::{HashAlg, LineEnding, PrivateKey};
+use ssh_key::{HashAlg, LineEnding, PrivateKey, PublicKey, SshSig};
 use std::{
     collections::HashMap,
     env, fs,
@@ -30,6 +30,14 @@ pub struct Commit {
     pub unpushed: bool,
     pub tags: Vec<String>,
     pub signed: bool,
+}
+
+pub struct CommitSignature {
+    pub signature_type: String,
+    pub fingerprint: Option<String>,
+    pub signer: Option<String>,
+    pub status: String,
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Default)]
@@ -1865,6 +1873,100 @@ pub async fn stage_file_lines(
     );
 
     Ok(())
+}
+
+pub async fn get_commit_signature(
+    path_string: &String,
+    commit_sha: &String,
+    local_signing_key: Option<String>,
+) -> Result<Option<CommitSignature>, git2::Error> {
+    let repo = Repository::open(path_string)?;
+    let commit = repo.revparse_single(commit_sha)?.peel_to_commit()?;
+    let oid = commit.id();
+    if commit.header_field_bytes("gpgsig").is_err() {
+        return Ok(None);
+    }
+
+    let signer = commit.author().name().ok().map(|name| name.to_string());
+    let (signature_buf, signed_data) = match repo.extract_signature(&oid, Some("gpgsig")) {
+        Ok(result) => result,
+        Err(_) => {
+            return Ok(Some(CommitSignature {
+                signature_type: "Unknown".to_string(),
+                fingerprint: None,
+                signer,
+                status: "unverified".to_string(),
+                reason: Some("invalid".to_string()),
+            }))
+        }
+    };
+
+    let signature_text = String::from_utf8_lossy(signature_buf.as_ref());
+    let signature_type = if signature_text.contains("BEGIN SSH SIGNATURE") {
+        "SSH"
+    } else if signature_text.contains("BEGIN PGP SIGNATURE") {
+        "GPG"
+    } else if signature_text.contains("BEGIN SIGNED MESSAGE")
+        || signature_text.contains("BEGIN PKCS7")
+        || signature_text.contains("BEGIN CMS")
+    {
+        "X.509"
+    } else {
+        "Unknown"
+    };
+
+    if signature_type == "SSH" {
+        let local_fingerprint = local_signing_key
+            .as_deref()
+            .and_then(|key| PrivateKey::from_openssh(key.as_bytes()).ok())
+            .map(|key| key.public_key().fingerprint(HashAlg::Sha256).to_string());
+
+        match SshSig::from_pem(signature_buf.as_ref()) {
+            Ok(ssh_sig) => {
+                let public_key = PublicKey::new(ssh_sig.public_key().clone(), "");
+                let fingerprint = public_key.fingerprint(HashAlg::Sha256).to_string();
+                let valid = public_key
+                    .verify("git", signed_data.as_ref(), &ssh_sig)
+                    .is_ok();
+                let matches_local = valid
+                    && local_fingerprint
+                        .as_deref()
+                        .map(|local| local == fingerprint)
+                        .unwrap_or(false);
+                let (status, reason) = if matches_local {
+                    ("verifiedLocal", None)
+                } else if !valid {
+                    ("unverified", Some("invalid".to_string()))
+                } else {
+                    ("unverified", None)
+                };
+                return Ok(Some(CommitSignature {
+                    signature_type: signature_type.to_string(),
+                    fingerprint: Some(fingerprint),
+                    signer,
+                    status: status.to_string(),
+                    reason,
+                }));
+            }
+            Err(_) => {
+                return Ok(Some(CommitSignature {
+                    signature_type: signature_type.to_string(),
+                    fingerprint: None,
+                    signer,
+                    status: "unverified".to_string(),
+                    reason: Some("invalid".to_string()),
+                }))
+            }
+        }
+    }
+
+    Ok(Some(CommitSignature {
+        signature_type: signature_type.to_string(),
+        fingerprint: None,
+        signer,
+        status: "unverified".to_string(),
+        reason: None,
+    }))
 }
 
 pub async fn get_recent_commits(

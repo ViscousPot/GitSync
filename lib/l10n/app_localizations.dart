@@ -3706,6 +3706,108 @@ abstract class AppLocalizations {
   /// **'Prev'**
   String get diffPrev;
 
+  /// No description provided for @diffSignatureNotSignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed'**
+  String get diffSignatureNotSignedTitle;
+
+  /// No description provided for @diffSignatureNotSignedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This repository signs commits, but this one wasn\'t signed. It was probably made before you imported a key, or on another device.'**
+  String get diffSignatureNotSignedBody;
+
+  /// No description provided for @diffSignatureVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified signature'**
+  String get diffSignatureVerifiedTitle;
+
+  /// No description provided for @diffSignatureVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed with %s %s key that GitHub confirmed belongs to %s.'**
+  String get diffSignatureVerifiedBody;
+
+  /// No description provided for @diffSignatureLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed with your key'**
+  String get diffSignatureLocalTitle;
+
+  /// No description provided for @diffSignatureLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed on this device with your signing key. GitHub will verify it once it\'s pushed.'**
+  String get diffSignatureLocalBody;
+
+  /// No description provided for @diffSignatureLocalPushedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed on this device with your signing key.'**
+  String get diffSignatureLocalPushedBody;
+
+  /// No description provided for @diffSignatureUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed, not verified'**
+  String get diffSignatureUnverifiedTitle;
+
+  /// No description provided for @diffSignatureUnverifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This commit is signed, but GitSync can\'t check who signed it.'**
+  String get diffSignatureUnverifiedBody;
+
+  /// No description provided for @diffSignatureInvalidReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The signature is invalid.'**
+  String get diffSignatureInvalidReason;
+
+  /// No description provided for @diffSignatureTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get diffSignatureTypeLabel;
+
+  /// No description provided for @diffSignatureKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get diffSignatureKeyLabel;
+
+  /// No description provided for @diffSignatureSignerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Signer'**
+  String get diffSignatureSignerLabel;
+
+  /// No description provided for @diffSignatureVerifiedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by'**
+  String get diffSignatureVerifiedByLabel;
+
+  /// No description provided for @diffSignatureVerifiedByGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get diffSignatureVerifiedByGithub;
+
+  /// No description provided for @diffSignatureVerifiedByLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signing key'**
+  String get diffSignatureVerifiedByLocal;
+
+  /// No description provided for @diffSignatureNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get diffSignatureNotVerified;
+
   /// No description provided for @defaultContainerName.
   ///
   /// In en, this message translates to:

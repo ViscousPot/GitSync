@@ -1815,6 +1815,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diffPrev => 'Prev';
 
   @override
+  String get diffSignatureNotSignedTitle => 'Not signed';
+
+  @override
+  String get diffSignatureNotSignedBody =>
+      'This repository signs commits, but this one wasn\'t signed. It was probably made before you imported a key, or on another device.';
+
+  @override
+  String get diffSignatureVerifiedTitle => 'Verified signature';
+
+  @override
+  String get diffSignatureVerifiedBody => 'Signed with %s %s key that GitHub confirmed belongs to %s.';
+
+  @override
+  String get diffSignatureLocalTitle => 'Signed with your key';
+
+  @override
+  String get diffSignatureLocalBody => 'Signed on this device with your signing key. GitHub will verify it once it\'s pushed.';
+
+  @override
+  String get diffSignatureLocalPushedBody => 'Signed on this device with your signing key.';
+
+  @override
+  String get diffSignatureUnverifiedTitle => 'Signed, not verified';
+
+  @override
+  String get diffSignatureUnverifiedBody => 'This commit is signed, but GitSync can\'t check who signed it.';
+
+  @override
+  String get diffSignatureInvalidReason => 'The signature is invalid.';
+
+  @override
+  String get diffSignatureTypeLabel => 'Type';
+
+  @override
+  String get diffSignatureKeyLabel => 'Key';
+
+  @override
+  String get diffSignatureSignerLabel => 'Signer';
+
+  @override
+  String get diffSignatureVerifiedByLabel => 'Verified by';
+
+  @override
+  String get diffSignatureVerifiedByGithub => 'GitHub';
+
+  @override
+  String get diffSignatureVerifiedByLocal => 'Your signing key';
+
+  @override
+  String get diffSignatureNotVerified => 'Not verified';
+
+  @override
   String get defaultContainerName => 'エイリアス';
 
   @override

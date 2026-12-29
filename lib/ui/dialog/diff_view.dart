@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../constant/dimens.dart';
 import '../../../global.dart';
@@ -92,6 +93,8 @@ Future<void> showDialog(
     );
     return;
   }
+  final signingExpected = data != null && (await uiSettingsManager.getGitCommitSigningCredentials()) != null;
+  final signature = data == null ? null : await GitManager.getCommitSignature(data.$1.reference);
   await showUiSheet<void>(
     parentContext,
     builder: (_) => CommitDiffSheet(
@@ -106,6 +109,8 @@ Future<void> showDialog(
       gitProvider: gitProvider,
       remoteWebUrl: remoteWebUrl,
       onRefresh: onRefresh,
+      signature: signature,
+      signingExpected: signingExpected,
     ),
   );
 }
@@ -124,6 +129,8 @@ class CommitDiffSheet extends StatefulWidget {
     this.gitProvider,
     this.remoteWebUrl,
     this.onRefresh,
+    this.signature,
+    this.signingExpected = false,
   });
 
   final List<GitManagerRs.Commit> recentCommits;
@@ -137,6 +144,8 @@ class CommitDiffSheet extends StatefulWidget {
   final GitProvider? gitProvider;
   final String? remoteWebUrl;
   final Future<void> Function()? onRefresh;
+  final GitManagerRs.CommitSignature? signature;
+  final bool signingExpected;
 
   @override
   State<CommitDiffSheet> createState() => _CommitDiffSheetState();
@@ -148,7 +157,9 @@ class _CommitDiffSheetState extends State<CommitDiffSheet> {
   bool _loading = true;
   bool _copiedStart = false;
   bool _copiedEnd = false;
+  bool _copiedKey = false;
   bool _messageExpanded = false;
+  bool _signatureExpanded = false;
   final Set<int> _expandedFiles = {0};
 
   @override
@@ -312,6 +323,182 @@ class _CommitDiffSheetState extends State<CommitDiffSheet> {
       ),
     ),
   );
+
+  Future<void> _copyKey(String fingerprint) async {
+    if (fingerprint.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: fingerprint));
+    if (!mounted) return;
+    setState(() => _copiedKey = true);
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    setState(() => _copiedKey = false);
+  }
+
+  ({FaIconData icon, Color colour, String title, String body, String? verifiedBy})? _signatureInfo(BuildContext context) {
+    final signature = widget.signature;
+    final t = context.t;
+    if (signature == null) {
+      if (!widget.signingExpected || widget.data == null) return null;
+      return (
+        icon: FontAwesomeIcons.triangleExclamation,
+        colour: context.colours.tertiaryWarning,
+        title: t.diffSignatureNotSignedTitle,
+        body: t.diffSignatureNotSignedBody,
+        verifiedBy: null,
+      );
+    }
+    switch (signature.status) {
+      case 'verified':
+        final type = signature.signatureType;
+        final article = type == 'SSH' ? 'an' : 'a';
+        final signer = signature.signer ?? widget.data?.$1.authorUsername ?? '';
+        return (
+          icon: FontAwesomeIcons.shield,
+          colour: context.colours.tertiaryPositive,
+          title: t.diffSignatureVerifiedTitle,
+          body: sprintf(t.diffSignatureVerifiedBody, [article, type, signer]),
+          verifiedBy: t.diffSignatureVerifiedByGithub,
+        );
+      case 'verifiedLocal':
+        final unpushed = widget.data?.$1.unpushed ?? true;
+        return (
+          icon: FontAwesomeIcons.shield,
+          colour: context.colours.tertiaryPositive,
+          title: t.diffSignatureLocalTitle,
+          body: unpushed ? t.diffSignatureLocalBody : t.diffSignatureLocalPushedBody,
+          verifiedBy: t.diffSignatureVerifiedByLocal,
+        );
+      default:
+        final reason = signature.reason == 'invalid' ? t.diffSignatureInvalidReason : signature.reason;
+        return (
+          icon: FontAwesomeIcons.shieldHalved,
+          colour: context.colours.secondaryLight,
+          title: t.diffSignatureUnverifiedTitle,
+          body: reason ?? t.diffSignatureUnverifiedBody,
+          verifiedBy: null,
+        );
+    }
+  }
+
+  Widget _signatureRow(BuildContext context, String label, Widget value) => Padding(
+    padding: EdgeInsets.only(top: spaceXS),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(width: 88, child: Text(label.toUpperCase(), style: uiTinyLabelStyle(context))),
+        Expanded(child: value),
+      ],
+    ),
+  );
+
+  Widget _signatureValue(BuildContext context, String text) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+  );
+
+  Widget _signatureDetails(BuildContext context, ({FaIconData icon, Color colour, String title, String body, String? verifiedBy}) info) {
+    final signature = widget.signature;
+    final fingerprint = signature?.fingerprint;
+    return Material(
+      color: context.colours.secondaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => setState(() => _signatureExpanded = !_signatureExpanded),
+            child: Padding(
+              padding: EdgeInsets.all(spaceSM),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      FaIcon(info.icon, size: textSM, color: info.colour),
+                      SizedBox(width: spaceXS),
+                      Expanded(
+                        child: Text(
+                          info.title,
+                          style: TextStyle(color: info.colour, fontSize: textSM, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(width: spaceXS),
+                      FaIcon(
+                        _signatureExpanded ? FontAwesomeIcons.chevronUp : FontAwesomeIcons.chevronDown,
+                        size: textSM,
+                        color: context.colours.secondaryLight,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: spaceXXXS),
+                  Text(
+                    info.body,
+                    maxLines: _signatureExpanded ? null : 1,
+                    overflow: _signatureExpanded ? null : TextOverflow.ellipsis,
+                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (signature != null && _signatureExpanded)
+            Padding(
+              padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceSM),
+              child: Column(
+                children: [
+                  _signatureRow(context, context.t.diffSignatureTypeLabel, _signatureValue(context, signature.signatureType)),
+                  if (fingerprint != null && fingerprint.isNotEmpty)
+                    _signatureRow(
+                      context,
+                      context.t.diffSignatureKeyLabel,
+                      InkWell(
+                        borderRadius: BorderRadius.all(cornerRadiusSM),
+                        onTap: () => _copyKey(fingerprint),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                fingerprint,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colours.primaryLight,
+                                  fontSize: textXS,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'RobotoMono',
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: spaceXS),
+                            FaIcon(
+                              _copiedKey ? FontAwesomeIcons.check : FontAwesomeIcons.copy,
+                              size: textSM,
+                              color: _copiedKey ? context.colours.tertiaryPositive : context.colours.secondaryLight,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  _signatureRow(
+                    context,
+                    context.t.diffSignatureSignerLabel,
+                    _signatureValue(context, signature.signer ?? widget.data?.$1.authorUsername ?? ''),
+                  ),
+                  _signatureRow(
+                    context,
+                    context.t.diffSignatureVerifiedByLabel,
+                    _signatureValue(context, info.verifiedBy ?? context.t.diffSignatureNotVerified),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildHeader(BuildContext context) {
     final data = widget.data;
@@ -506,6 +693,7 @@ class _CommitDiffSheetState extends State<CommitDiffSheet> {
             ),
           ],
         ),
+        if (_signatureInfo(context) != null) ...[SizedBox(height: spaceSM), _signatureDetails(context, _signatureInfo(context)!)],
         if (tagsForCommit.isNotEmpty) ...[SizedBox(height: spaceSM), _tagRow(context, tagsForCommit)],
       ],
     );
