@@ -18,6 +18,7 @@ import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/page/create_pr_page.dart';
+import 'package:GitSync/ui/page/actions_page.dart';
 import 'package:GitSync/ui/page/issues_page.dart';
 import 'package:GitSync/ui/page/pr_detail_page.dart';
 
@@ -124,6 +125,12 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
       githubAppOauth: widget.githubAppOauth,
     ),
     ShowcaseFeature.issues => IssuesList(
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      accessToken: widget.accessToken,
+      githubAppOauth: widget.githubAppOauth,
+    ),
+    ShowcaseFeature.actions => ActionsList(
       gitProvider: widget.gitProvider,
       remoteWebUrl: widget.remoteWebUrl,
       accessToken: widget.accessToken,
