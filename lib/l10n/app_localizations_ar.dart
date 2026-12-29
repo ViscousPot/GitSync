@@ -1328,6 +1328,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language => 'اللغة';
 
   @override
+  String get languageDescription => 'Change the app display language';
+
+  @override
+  String get languageSheetSubtitle => 'Choose the app display language';
+
+  @override
   String get browseEditDir => 'مجلد التصفح والتحرير';
 
   @override

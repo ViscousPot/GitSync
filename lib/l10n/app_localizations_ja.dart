@@ -1332,6 +1332,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get language => '言語';
 
   @override
+  String get languageDescription => 'Change the app display language';
+
+  @override
+  String get languageSheetSubtitle => 'Choose the app display language';
+
+  @override
   String get browseEditDir => '閲覧・編集ディレクトリ';
 
   @override

@@ -2746,6 +2746,18 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @languageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the app display language'**
+  String get languageDescription;
+
+  /// No description provided for @languageSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the app display language'**
+  String get languageSheetSubtitle;
+
   /// No description provided for @browseEditDir.
   ///
   /// In en, this message translates to:

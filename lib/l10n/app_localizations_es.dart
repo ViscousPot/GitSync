@@ -1338,6 +1338,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get language => 'Idioma';
 
   @override
+  String get languageDescription => 'Change the app display language';
+
+  @override
+  String get languageSheetSubtitle => 'Choose the app display language';
+
+  @override
   String get browseEditDir => 'Directorio de navegación y edición';
 
   @override

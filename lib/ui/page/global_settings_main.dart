@@ -17,6 +17,7 @@ import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/dialog/auth_profiles_sheet.dart';
+import 'package:GitSync/ui/dialog/language_sheet.dart';
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:GitSync/ui/page/file_explorer.dart';
 import 'package:archive/archive_io.dart';
@@ -38,7 +39,6 @@ import '../../../constant/dimens.dart';
 import '../../../constant/strings.dart';
 import '../../../global.dart';
 
-import '../dialog/change_language.dart' as ChangeLanguageDialog;
 import '../dialog/error_sheet.dart' as ErrorSheetDialog;
 import '../dialog/confirm_clear_data.dart' as ConfirmClearDataDialog;
 import '../dialog/enter_backup_restore_password.dart' as EnterBackupRestorePasswordDialog;
@@ -81,6 +81,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   String _defaultAuthorNameValue = "";
   String _defaultAuthorEmailValue = "";
   String _defaultPostFooterValue = defaultPostFooter;
+  String? _appLocale;
   bool _sharingLogs = false;
   int _fakeErrorIndex = 0;
 
@@ -133,6 +134,21 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
     if (mounted) setState(() => _defaultPostFooterValue = result);
   }
 
+  Future<void> _loadAppLocale() async {
+    final locale = await repoManager.getStringNullable(StorageKey.repoman_appLocale);
+    if (!mounted) return;
+    setState(() => _appLocale = locale);
+  }
+
+  Future<void> _openLanguageSheet() async {
+    final selected = await showLanguageSheet(context, selected: _appLocale ?? Localizations.localeOf(context).toString());
+    if (selected == null || !mounted) return;
+    await repoManager.setStringNullable(StorageKey.repoman_appLocale, selected);
+    if (!mounted) return;
+    setState(() => _appLocale = selected);
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+  }
+
   Future<void> _setDisableMmap(bool disable) async {
     await GitManager.setDisableMmap(disable);
     if (mounted) setState(() {});
@@ -170,6 +186,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   void initState() {
     super.initState();
     _loadRepositoryDefaults();
+    _loadAppLocale();
     _controller.addListener(() {
       atTop = _controller.offset <= 0;
       if (mounted) setState(() {});
@@ -405,17 +422,12 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                     _themeToggle(context),
                     SizedBox(height: spaceMD),
                     UiSectionLabel(context.t.general),
-                    ButtonSetting(
-                      text: context.t.language,
+                    UiSettingsRow(
                       icon: FontAwesomeIcons.earthOceania,
-                      onPressed: () async {
-                        await ChangeLanguageDialog.showDialog(context, (locale) async {
-                          await repoManager.setStringNullable(StorageKey.repoman_appLocale, locale);
-                          Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-                          if (mounted) setState(() {});
-                          Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-                        });
-                      },
+                      title: context.t.language,
+                      subtitle: context.t.languageDescription,
+                      status: LanguageSheet.labelFor(_appLocale ?? Localizations.localeOf(context).toString()),
+                      onTap: _openLanguageSheet,
                     ),
                     SizedBox(height: spaceXS),
                     UiSettingsRow(

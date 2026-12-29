@@ -506,6 +506,8 @@
     "signIns": "Sign-ins",
     "signInsSubtitle": "Saved sign-ins your repositories share",
     "language": "Language",
+    "languageDescription": "Change the app display language",
+    "languageSheetSubtitle": "Choose the app display language",
     "browseEditDir": "Browse & Edit Directory",
     "browseEditDirDescription": "Open and edit files in a local directory",
     "enableLineWrap": "Enable Line Wrap in Editors",
