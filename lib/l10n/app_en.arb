@@ -1358,6 +1358,21 @@
 
     "searchReleases": "Search releases…",
 
+    "createTag": "Create Tag",
+    "tagCreated": "Tag created",
+    "tagCreateFailed": "Failed to create tag",
+    "tagPushed": "Tag pushed",
+    "tagPushFailed": "Failed to push tag",
+    "tagDeleted": "Tag deleted",
+    "tagDeleteFailed": "Failed to delete tag",
+    "tagDelete": "Delete tag",
+    "tagDeleteConfirm": "Delete tag \"%s\"?",
+    "pushTag": "Push tag",
+    "viewCommit": "View commit",
+    "taggedBy": "Tagged by %s, %s",
+    "searchTags": "Search tags…",
+    "tagTarget": "Target",
+
     "actionRerunFailedLabel": "Re-run failed"
 
 }

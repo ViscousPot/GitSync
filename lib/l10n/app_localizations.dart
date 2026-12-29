@@ -7360,6 +7360,90 @@ abstract class AppLocalizations {
   /// **'Search releases…'**
   String get searchReleases;
 
+  /// No description provided for @createTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Tag'**
+  String get createTag;
+
+  /// No description provided for @tagCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag created'**
+  String get tagCreated;
+
+  /// No description provided for @tagCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create tag'**
+  String get tagCreateFailed;
+
+  /// No description provided for @tagPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag pushed'**
+  String get tagPushed;
+
+  /// No description provided for @tagPushFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to push tag'**
+  String get tagPushFailed;
+
+  /// No description provided for @tagDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag deleted'**
+  String get tagDeleted;
+
+  /// No description provided for @tagDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete tag'**
+  String get tagDeleteFailed;
+
+  /// No description provided for @tagDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag'**
+  String get tagDelete;
+
+  /// No description provided for @tagDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag \"%s\"?'**
+  String get tagDeleteConfirm;
+
+  /// No description provided for @pushTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Push tag'**
+  String get pushTag;
+
+  /// No description provided for @viewCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'View commit'**
+  String get viewCommit;
+
+  /// No description provided for @taggedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged by %s, %s'**
+  String get taggedBy;
+
+  /// No description provided for @searchTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags…'**
+  String get searchTags;
+
+  /// No description provided for @tagTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get tagTarget;
+
   /// No description provided for @actionRerunFailedLabel.
   ///
   /// In en, this message translates to:

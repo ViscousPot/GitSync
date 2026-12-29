@@ -3678,5 +3678,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchReleases => 'Search releases…';
 
   @override
+  String get createTag => 'Create Tag';
+
+  @override
+  String get tagCreated => 'Tag created';
+
+  @override
+  String get tagCreateFailed => 'Failed to create tag';
+
+  @override
+  String get tagPushed => 'Tag pushed';
+
+  @override
+  String get tagPushFailed => 'Failed to push tag';
+
+  @override
+  String get tagDeleted => 'Tag deleted';
+
+  @override
+  String get tagDeleteFailed => 'Failed to delete tag';
+
+  @override
+  String get tagDelete => 'Delete tag';
+
+  @override
+  String get tagDeleteConfirm => 'Delete tag \"%s\"?';
+
+  @override
+  String get pushTag => 'Push tag';
+
+  @override
+  String get viewCommit => 'View commit';
+
+  @override
+  String get taggedBy => 'Tagged by %s, %s';
+
+  @override
+  String get searchTags => 'Search tags…';
+
+  @override
+  String get tagTarget => 'Target';
+
+  @override
   String get actionRerunFailedLabel => 'Re-run failed';
 }
