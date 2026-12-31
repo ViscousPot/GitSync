@@ -1843,7 +1843,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessibilityServiceDisclosureMessage.
   ///
   /// In en, this message translates to:
-  /// **'To enhance your experience,\nGitSync uses Android\'s Accessibility Service to detect when apps are opened or closed.\n\nThis helps us provide tailored features without storing or sharing any data.\n\nᴘʟᴇᴀsᴇ ᴇɴᴀʙʟᴇ ɢɪᴛsʏɴᴄ ᴏɴ ᴛʜᴇ ɴᴇxᴛ sᴄʀᴇᴇɴ'**
+  /// **'To enhance your experience,\nGitSync uses Android\'s Accessibility Service to detect when apps are opened or closed.\n\nThis helps us provide tailored features without storing or sharing any data.\n\nPlease enable GitSync on the next screen'**
   String get accessibilityServiceDisclosureMessage;
 
   /// No description provided for @search.

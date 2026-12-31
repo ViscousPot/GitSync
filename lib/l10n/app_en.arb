@@ -342,7 +342,7 @@
     "appSyncIosDescription": "Automatically syncs when GitSync is opened or closed",
     "iosAppSyncDocsLinkText": "Sync when other apps are opened/closed",
     "accessibilityServiceDisclosureTitle": "Accessibility Service Disclosure",
-    "accessibilityServiceDisclosureMessage": "To enhance your experience,\nGitSync uses Android's Accessibility Service to detect when apps are opened or closed.\n\nThis helps us provide tailored features without storing or sharing any data.\n\nᴘʟᴇᴀsᴇ ᴇɴᴀʙʟᴇ ɢɪᴛsʏɴᴄ ᴏɴ ᴛʜᴇ ɴᴇxᴛ sᴄʀᴇᴇɴ",
+    "accessibilityServiceDisclosureMessage": "To enhance your experience,\nGitSync uses Android's Accessibility Service to detect when apps are opened or closed.\n\nThis helps us provide tailored features without storing or sharing any data.\n\nPlease enable GitSync on the next screen",
     "search": "Search",
     "searchEllipsis": "Search…",
     "applicationNotSet": "Select App(s)",
