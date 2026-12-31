@@ -106,6 +106,7 @@ class SettingsManager extends Storage {
       await setIntNullable(StorageKey.setman_recommendedAction, null);
       await setStringList(StorageKey.setman_branchNames, []);
       await setStringList(StorageKey.setman_recentCommits, []);
+      await setIntNullable(StorageKey.setman_lastSyncTime, null);
       await setStringList(StorageKey.setman_remoteUrlLink, []);
       await setStringList(StorageKey.setman_remotes, []);
       await setBool(StorageKey.setman_hasGitFilters, false);
@@ -213,9 +214,8 @@ class SettingsManager extends Storage {
     return (await getActiveAuthProfile())?.provider ?? GitProvider.GITHUB;
   }
 
-  Future<(String, String)> getGitHttpAuthCredentials() async {
-    final profile = await getActiveAuthProfile();
-    if (profile == null || profile.provider == GitProvider.SSH) return ('', '');
+  Future<(String, String)> getGitHttpAuthCredentialsForProfile(AuthProfile profile) async {
+    if (profile.provider == GitProvider.SSH) return ('', '');
     var currentProfile = profile;
     Future<void> setAccessRefreshToken(String accessToken, DateTime? expirationDate, String refreshToken) async {
       currentProfile = currentProfile.copyWith(token: buildAccessRefreshToken(accessToken, expirationDate, refreshToken));
@@ -239,6 +239,12 @@ class SettingsManager extends Storage {
         oauthToken = null;
     }
     return (currentProfile.username, oauthToken ?? token);
+  }
+
+  Future<(String, String)> getGitHttpAuthCredentials() async {
+    final profile = await getActiveAuthProfile();
+    if (profile == null) return ('', '');
+    return getGitHttpAuthCredentialsForProfile(profile);
   }
 
   Future<(String, String)> getGitSshAuthCredentials() async {

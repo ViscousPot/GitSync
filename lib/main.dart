@@ -12,6 +12,7 @@ import 'package:GitSync/ui/component/repo_auth_button.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
+import 'package:GitSync/ui/component/ui_sidebar.dart';
 import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
@@ -46,6 +47,7 @@ import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
 import '../api/helper.dart';
@@ -57,9 +59,6 @@ import '../src/rust/api/git_manager.dart' as GitManagerRs;
 import '../src/rust/frb_generated.dart';
 import '../type/git_provider.dart';
 import '../ui/dialog/author_details_prompt.dart' as AuthorDetailsPromptDialog;
-import '../ui/dialog/add_container.dart' as AddContainerDialog;
-import '../ui/dialog/remove_container.dart' as RemoveContainerDialog;
-import '../ui/dialog/rename_container.dart' as RenameContainerDialog;
 import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'ui/dialog/confirm_force_push_pull.dart' as ConfirmForcePushPullDialog;
 import '../ui/dialog/force_push_pull.dart' as ForcePushPullDialog;
@@ -859,7 +858,6 @@ class MyHomePage extends ConsumerStatefulWidget {
 }
 
 class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObserver, RestorationMixin, TickerProviderStateMixin {
-  bool repoSettingsExpanded = false;
   bool demoConflicting = false;
 
   bool devTools = false;
@@ -943,6 +941,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   late final _globalSettingsKey = GlobalKey();
   late final _syncProgressKey = GlobalKey();
   late final _addMoreKey = GlobalKey();
+  final _sidebarPillLink = LayerLink();
+  bool _sidebarOpen = false;
+  bool _sidebarAddingRepo = false;
+  List<UiSidebarRepo> _sidebarRepos = const [];
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
   late final _autoSyncOptionsKey = GlobalKey();
@@ -1015,6 +1017,205 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         });
   }
 
+  Future<void> _loadSidebarRepos() async {
+    if (!mounted) return;
+    final t = context.t;
+    final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+    int? errorIndex;
+    try {
+      final raw = await repoManager.getStringNullable(StorageKey.repoman_erroring);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map && decoded['repoIndex'] is int) errorIndex = decoded['repoIndex'] as int;
+      }
+    } catch (_) {}
+    final repos = <UiSidebarRepo>[];
+    for (var i = 0; i < names.length; i++) {
+      final manager = await SettingsManager.scoped(i);
+      final branch = await manager.getStringNullable(StorageKey.setman_branchName);
+      final action = await manager.getIntNullable(StorageKey.setman_recommendedAction);
+      final lastSyncMs = await manager.getIntNullable(StorageKey.setman_lastSyncTime);
+      var state = UiSidebarSyncState.synced;
+      var detail = '';
+      if (errorIndex == i) {
+        state = UiSidebarSyncState.error;
+        detail = t.sidebarSyncFailed;
+      } else if (action == 0 || action == 1) {
+        state = UiSidebarSyncState.behind;
+        detail = t.sidebarToPull;
+      } else if (action == 2) {
+        state = UiSidebarSyncState.ahead;
+        detail = t.sidebarUncommitted;
+      } else if (action == 3) {
+        state = UiSidebarSyncState.ahead;
+        detail = t.sidebarToPush;
+      }
+      repos.add(
+        UiSidebarRepo(
+          name: names[i],
+          branch: branch != null && branch.isNotEmpty ? branch : '—',
+          lastSync: _formatLastSync(lastSyncMs, t),
+          state: state,
+          detail: detail,
+        ),
+      );
+    }
+    if (!mounted) return;
+    setState(() => _sidebarRepos = repos);
+  }
+
+  String _formatLastSync(int? milliseconds, AppLocalizations t) {
+    if (milliseconds == null) return t.repoNotSynced;
+    final formatted = timeago.format(DateTime.fromMillisecondsSinceEpoch(milliseconds), locale: 'en_short');
+    return formatted == 'now' ? formatted : '$formatted ago';
+  }
+
+  Future<void> _switchRepo(int index) async {
+    await repoManager.setInt(StorageKey.repoman_repoIndex, index);
+    await uiSettingsManager.reinit();
+    _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    await reloadAll();
+  }
+
+  void _openAppSettingsFromSidebar() {
+    setState(() => _sidebarOpen = false);
+    _restorableGlobalSettings.present({});
+  }
+
+  void _openRepoSettingsFromSidebar() {
+    setState(() => _sidebarOpen = false);
+    _openSettingsMain();
+  }
+
+  void _openHelpDocsFromSidebar() {
+    setState(() => _sidebarOpen = false);
+    launchUrl(Uri.parse(documentationLink));
+  }
+
+  void _unlockPremiumFromSidebar() {
+    setState(() => _sidebarOpen = false);
+    _restorableUnlockPremium.present({});
+  }
+
+  Future<void> _addRepoFromSidebar() async {
+    if (!mounted) return;
+    setState(() {
+      _sidebarOpen = false;
+      _sidebarAddingRepo = true;
+    });
+    try {
+      await showAddRepositorySheet(context, setup: false);
+    } finally {
+      if (mounted) setState(() => _sidebarAddingRepo = false);
+    }
+    if (mounted) await reloadAll();
+  }
+
+  Widget _withAddMoreGuide(BuildContext context, Widget child) => CustomShowcase(
+    globalKey: _addMoreKey,
+    cornerRadius: cornerRadiusMax,
+    richContent: ShowcaseTooltipContent(
+      title: context.t.showcaseAddMoreTitle,
+      subtitle: context.t.showcaseAddMoreSubtitle,
+      featureRows: [
+        ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFolderOpen, text: context.t.showcaseAddMoreFeatureSwitch),
+        ShowcaseFeatureRow(icon: FontAwesomeIcons.squarePen, text: context.t.showcaseAddMoreFeatureManage),
+        ShowcaseFeatureRow(icon: FontAwesomeIcons.solidGem, text: context.t.showcaseAddMoreFeaturePremium),
+      ],
+    ),
+    customTooltipActions: [
+      TooltipActionButton(
+        backgroundColor: context.colours.secondaryInfo,
+        textStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: textSM, color: context.colours.primaryLight),
+        leadIcon: ActionButtonIcon(icon: FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.primaryLight, size: textSM)),
+        name: context.t.learnMore.toUpperCase(),
+        onTap: () => launchUrl(Uri.parse(premiumDocsLink)),
+        type: null,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
+      ),
+    ],
+    child: child,
+  );
+
+  Widget _buildRepoPill(
+    BuildContext context, {
+    required bool interactive,
+    bool forceClosed = false,
+    required bool premium,
+    required String repoName,
+    required int repoCount,
+  }) {
+    final open = _sidebarOpen && !forceClosed;
+    return Material(
+      color: context.colours.tertiaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMax),
+      child: InkWell(
+        borderRadius: BorderRadius.all(cornerRadiusMax),
+        onTap: interactive ? () => setState(() => _sidebarOpen = !_sidebarOpen) : null,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+          child: open
+              ? SizedBox(
+                  width: textLG,
+                  height: textLG,
+                  child: Center(
+                    child: FaIcon(FontAwesomeIcons.chevronRight, size: textLG, color: context.colours.primaryLight),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FaIcon(
+                      FontAwesomeIcons.layerGroup,
+                      size: textMD,
+                      color: !premium ? context.colours.primaryLight : context.colours.tertiaryPositive,
+                    ),
+                    SizedBox(width: spaceXS),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 120),
+                      child: Text(
+                        (repoName.isEmpty ? context.t.newRepository : repoName).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                    if (premium) ...[
+                      SizedBox(width: spaceXS),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: spaceXXS, vertical: spaceXXXXS),
+                        decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                        child: Text(
+                          '$repoCount',
+                          style: TextStyle(color: context.colours.secondaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSidebar(BuildContext context, {required bool docked, required bool premium, required int activeRepo}) => UiSidebar(
+    premium: premium,
+    docked: docked,
+    repos: _sidebarRepos,
+    activeRepo: activeRepo,
+    onRepoChanged: _switchRepo,
+    onRepoSettings: _openRepoSettingsFromSidebar,
+    onAppSettings: _openAppSettingsFromSidebar,
+    onHelp: _openHelpDocsFromSidebar,
+    onUnlock: _unlockPremiumFromSidebar,
+    onAddRepo: _addRepoFromSidebar,
+    addingRepo: _sidebarAddingRepo,
+    addRepoGuideKey: docked ? _addMoreKey : null,
+    appSettingsGuideKey: _globalSettingsKey,
+  );
+
   String _directoryLabel(String path) {
     if (Platform.isIOS) return path.split("/").last;
     const documents = '/storage/emulated/0/Documents/';
@@ -1070,7 +1271,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ref.invalidate(remoteNameProvider);
     if (hasGitDirPath) ref.read(submodulePathsProvider.notifier).refresh();
     if (token != _reloadToken) return;
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+      await _loadSidebarRepos();
+    }
   }
 
   Future<void> syncOptionCompletionCallback([event]) async {
@@ -1331,27 +1535,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       await Future.delayed(Duration(milliseconds: 100));
     }
     await completeUiGuideShowcase(initialClientModeEnabled);
-  }
-
-  Future<void> addRepo() async {
-    repoSettingsExpanded = false;
-    if (mounted) setState(() {});
-
-    AddContainerDialog.showDialog(context, (text) async {
-      List<String> repomanReponames = List.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
-
-      if (repomanReponames.contains(text)) {
-        text = "${text}_alt";
-      }
-
-      repomanReponames = [...repomanReponames, text];
-
-      await repoManager.setStringList(StorageKey.repoman_repoNames, repomanReponames);
-      await repoManager.setInt(StorageKey.repoman_repoIndex, repomanReponames.indexOf(text));
-      await uiSettingsManager.reinit();
-
-      await reloadAll();
-    });
   }
 
   Future<bool> isGithubOauth() async {
@@ -1858,322 +2041,87 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       });
     });
 
-    return Stack(
-      children: [
-        Scaffold(
-          backgroundColor: context.colours.primaryDark,
-          extendBody: true,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            foregroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            centerTitle: false,
-            actionsPadding: EdgeInsets.only(bottom: spaceXXS),
-            systemOverlayStyle: SystemUiOverlayStyle(
-              statusBarColor: context.colours.primaryDark,
-              systemNavigationBarColor: context.colours.primaryDark,
-              statusBarIconBrightness: Brightness.light,
-              systemNavigationBarIconBrightness: Brightness.light,
-            ),
-            title: Padding(
-              padding: EdgeInsets.only(left: spaceMD, bottom: spaceXXS),
-              child: GestureDetector(
-                onTap: kDebugMode
-                    ? () {
-                        devTools = !devTools;
-                        if (devTools) {
-                          queueTimer?.cancel();
-                          queueTimer = Timer.periodic(Duration(milliseconds: 500), (_) async {
-                            try {
-                              queueValue.value = await File(
-                                '${(await getApplicationSupportDirectory()).path}/queues/flock_queue_${await repoManager.getInt(StorageKey.repoman_repoIndex)}',
-                              ).readAsLines();
-                            } catch (e) {
-                              queueValue.value = [];
-                            }
-                          });
-                        } else {
-                          queueTimer?.cancel();
+    final isDocked = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final mediaSize = MediaQuery.sizeOf(context);
+    final safePadding = MediaQuery.paddingOf(context);
+    final repoNames = ref.watch(repoNamesProvider).valueOrNull ?? const <String>[];
+    final activeRepoIndex = ref.watch(repoIndexProvider).valueOrNull ?? 0;
+    final activeRepoName = activeRepoIndex >= 0 && activeRepoIndex < repoNames.length ? repoNames[activeRepoIndex] : '';
+    final hasPremium = premiumManager.hasPremiumNotifier.value == true;
+
+    final mainScaffold = Scaffold(
+      backgroundColor: context.colours.primaryDark,
+      extendBody: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        toolbarHeight: 40 + spaceXS * 2,
+        titleSpacing: 0,
+        actionsPadding: EdgeInsets.only(right: spaceMD),
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: context.colours.primaryDark,
+          systemNavigationBarColor: context.colours.primaryDark,
+          statusBarIconBrightness: Brightness.light,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+        title: Padding(
+          padding: EdgeInsets.only(left: spaceMD + spaceXS),
+          child: GestureDetector(
+            onTap: kDebugMode
+                ? () {
+                    devTools = !devTools;
+                    if (devTools) {
+                      queueTimer?.cancel();
+                      queueTimer = Timer.periodic(Duration(milliseconds: 500), (_) async {
+                        try {
+                          queueValue.value = await File(
+                            '${(await getApplicationSupportDirectory()).path}/queues/flock_queue_${await repoManager.getInt(StorageKey.repoman_repoIndex)}',
+                          ).readAsLines();
+                        } catch (e) {
+                          queueValue.value = [];
                         }
-                        setState(() {});
-                      }
-                    : null,
-                child: Text(
-                  widget.title,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                      });
+                    } else {
+                      queueTimer?.cancel();
+                    }
+                    setState(() {});
+                  }
+                : null,
+            child: Text(
+              widget.title,
+              textAlign: TextAlign.left,
+              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL + 2),
+            ),
+          ),
+        ),
+        actions: [
+          Tooltip(
+            message: context.t.logsTitle,
+            child: SyncLoader(syncProgressKey: _syncProgressKey, reload: () => reloadAll()),
+          ),
+          if (!isDocked) ...[
+            SizedBox(width: spaceSM),
+            CompositedTransformTarget(
+              link: _sidebarPillLink,
+              child: Opacity(
+                opacity: 0,
+                child: _buildRepoPill(
+                  context,
+                  interactive: false,
+                  forceClosed: true,
+                  premium: hasPremium,
+                  repoName: activeRepoName,
+                  repoCount: repoNames.length,
                 ),
               ),
             ),
-            actions: [
-              CustomShowcase(
-                globalKey: _globalSettingsKey,
-                cornerRadius: cornerRadiusMax,
-                richContent: ShowcaseTooltipContent(
-                  title: context.t.showcaseGlobalSettingsTitle,
-                  subtitle: context.t.showcaseGlobalSettingsSubtitle,
-                  featureRows: [
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.sliders, text: context.t.showcaseGlobalSettingsFeatureTheme),
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFloppyDisk, text: context.t.showcaseGlobalSettingsFeatureBackup),
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.chalkboardUser, text: context.t.showcaseGlobalSettingsFeatureSetup),
-                  ],
-                ),
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                  constraints: BoxConstraints(),
-                  onPressed: () => _restorableGlobalSettings.present({}),
-                  icon: FaIcon(
-                    FontAwesomeIcons.gear,
-                    color: context.colours.tertiaryDark,
-                    size: spaceMD + 7,
-                    semanticLabel: context.t.globalSettings,
-                  ),
-                ),
-              ),
-              SizedBox(width: spaceSM),
-              SyncLoader(syncProgressKey: _syncProgressKey, reload: () => reloadAll()),
-              SizedBox(width: spaceSM),
-              CustomShowcase(
-                globalKey: _addMoreKey,
-                cornerRadius: cornerRadiusMax,
-                richContent: ShowcaseTooltipContent(
-                  title: context.t.showcaseAddMoreTitle,
-                  subtitle: context.t.showcaseAddMoreSubtitle,
-                  featureRows: [
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFolderOpen, text: context.t.showcaseAddMoreFeatureSwitch),
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.squarePen, text: context.t.showcaseAddMoreFeatureManage),
-                    ShowcaseFeatureRow(icon: FontAwesomeIcons.solidGem, text: context.t.showcaseAddMoreFeaturePremium),
-                  ],
-                ),
-                customTooltipActions: [
-                  TooltipActionButton(
-                    backgroundColor: context.colours.secondaryInfo,
-                    textStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: textSM, color: context.colours.primaryLight),
-                    leadIcon: ActionButtonIcon(
-                      icon: FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.primaryLight, size: textSM),
-                    ),
-                    name: context.t.learnMore.toUpperCase(),
-                    onTap: () => launchUrl(Uri.parse(premiumDocsLink)),
-                    type: null,
-                    borderRadius: BorderRadius.all(cornerRadiusMD),
-                    padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                  ),
-                ],
-                child: ProviderBuilder<List<String>>(
-                  provider: repoNamesProvider,
-                  builder: (context, repoNamesAsync) => Container(
-                    padding: EdgeInsets.zero,
-                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
-                    child: ProviderBuilder<int>(
-                      provider: repoIndexProvider,
-                      builder: (context, repoIndexAsync) => repoNamesAsync.valueOrNull == null
-                          ? SizedBox.shrink()
-                          : Row(
-                              children: [
-                                SizedBox(width: spaceXXXS),
-                                TextButton(
-                                  style: ButtonStyle(
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    minimumSize: WidgetStatePropertyAll(Size.zero),
-                                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXS)),
-                                  ),
-                                  onPressed: () async {
-                                    if (demo) {
-                                      final result = await Navigator.of(context, rootNavigator: true).push(createUnlockPremiumRoute(context, {}));
-                                      if (result == true) {
-                                        if (mounted) setState(() {});
-                                      }
-                                    }
-
-                                    if (premiumManager.hasPremiumNotifier.value != true) {
-                                      final result = await Navigator.of(context, rootNavigator: true).push(createUnlockPremiumRoute(context, {}));
-                                      if (result == true) {
-                                        if (mounted) setState(() {});
-                                        await addRepo();
-                                      }
-                                      if (mounted) setState(() {});
-                                      return;
-                                    }
-
-                                    if (repoNamesAsync.valueOrNull!.length == 1 || repoSettingsExpanded) {
-                                      addRepo();
-                                      return;
-                                    }
-
-                                    repoSettingsExpanded = !repoSettingsExpanded;
-                                    if (mounted) setState(() {});
-
-                                    if (repoSettingsExpanded) {
-                                      Future.delayed(
-                                        Duration(seconds: 5),
-                                        () => mounted
-                                            ? setState(() {
-                                                repoSettingsExpanded = false;
-                                              })
-                                            : null,
-                                      );
-                                    }
-                                  },
-                                  child: Row(
-                                    children: [
-                                      ValueListenableBuilder(
-                                        valueListenable: premiumManager.hasPremiumNotifier,
-                                        builder: (context, hasPremium, child) => FaIcon(
-                                          hasPremium == true
-                                              ? (repoNamesAsync.valueOrNull!.length == 1 || repoSettingsExpanded
-                                                    ? FontAwesomeIcons.solidSquarePlus
-                                                    : FontAwesomeIcons.ellipsis)
-                                              : FontAwesomeIcons.solidGem,
-                                          color: repoNamesAsync.valueOrNull!.length == 1 || repoSettingsExpanded
-                                              ? context.colours.tertiaryPositive
-                                              : context.colours.secondaryLight,
-                                          size: textLG,
-                                        ),
-                                      ),
-                                      repoNamesAsync.valueOrNull!.length != 1
-                                          ? SizedBox.shrink()
-                                          : Padding(
-                                              padding: EdgeInsets.only(left: spaceSM),
-                                              child: Text(
-                                                context.t.addMore.toUpperCase(),
-                                                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w900),
-                                              ),
-                                            ),
-                                    ],
-                                  ),
-                                ),
-                                repoNamesAsync.valueOrNull!.length > 1 && repoSettingsExpanded
-                                    ? Row(
-                                        children: [
-                                          IconButton(
-                                            style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                            constraints: BoxConstraints(),
-                                            onPressed: () async {
-                                              repoSettingsExpanded = false;
-                                              setState(() {});
-
-                                              RemoveContainerDialog.showDialog(context, (deleteContents) async {
-                                                if (deleteContents) {
-                                                  await runGitOperation(LogType.DiscardDir, (event) => event, {"dirPath": null});
-                                                }
-
-                                                await uiSettingsManager.clearAll();
-
-                                                final repomanReponames = await repoManager.getStringList(StorageKey.repoman_repoNames);
-                                                repomanReponames.removeAt(await repoManager.getInt(StorageKey.repoman_repoIndex));
-
-                                                repoManager.setStringList(StorageKey.repoman_repoNames, repomanReponames);
-
-                                                if (await repoManager.getInt(StorageKey.repoman_repoIndex) >= repomanReponames.length) {
-                                                  await repoManager.setInt(StorageKey.repoman_repoIndex, repomanReponames.length - 1);
-                                                }
-
-                                                if (await repoManager.getInt(StorageKey.repoman_tileSyncIndex) >= repomanReponames.length) {
-                                                  await repoManager.setInt(StorageKey.repoman_tileSyncIndex, repomanReponames.length - 1);
-                                                }
-
-                                                if (await repoManager.getInt(StorageKey.repoman_tileManualSyncIndex) >= repomanReponames.length) {
-                                                  await repoManager.setInt(StorageKey.repoman_tileManualSyncIndex, repomanReponames.length - 1);
-                                                }
-
-                                                await uiSettingsManager.reinit();
-                                                await reloadAll();
-                                              });
-                                            },
-                                            icon: FaIcon(FontAwesomeIcons.solidSquareMinus, color: context.colours.tertiaryNegative, size: textLG),
-                                          ),
-                                          IconButton(
-                                            style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                            constraints: BoxConstraints(),
-                                            onPressed: () async {
-                                              repoSettingsExpanded = false;
-                                              if (mounted) setState(() {});
-
-                                              if (repoNamesAsync.valueOrNull == null || repoIndexAsync.valueOrNull == null) return;
-
-                                              RenameContainerDialog.showDialog(
-                                                context,
-                                                repoNamesAsync.valueOrNull![repoIndexAsync.valueOrNull!].toLowerCase(),
-                                                (text) async {
-                                                  if (text.isEmpty) return;
-
-                                                  final repomanReponames = await repoManager.getStringList(StorageKey.repoman_repoNames);
-                                                  final repomanRepoindex = await repoManager.getInt(StorageKey.repoman_repoIndex);
-
-                                                  if (repomanReponames[repomanRepoindex] != text && repomanReponames.contains(text)) {
-                                                    text = "${text}_alt";
-                                                  }
-
-                                                  await uiSettingsManager.renameNamespace(text);
-                                                  repomanReponames[repomanRepoindex] = text;
-
-                                                  await repoManager.setStringList(StorageKey.repoman_repoNames, repomanReponames);
-
-                                                  await reloadAll();
-                                                },
-                                              );
-                                            },
-                                            icon: FaIcon(FontAwesomeIcons.squarePen, color: context.colours.tertiaryInfo, size: textLG),
-                                          ),
-                                        ],
-                                      )
-                                    : SizedBox.shrink(),
-                                SizedBox(width: spaceXXXS),
-                                ...repoNamesAsync.valueOrNull!.length > 1
-                                    ? [
-                                        SizedBox(width: spaceXXXS),
-                                        DropdownButton(
-                                          borderRadius: BorderRadius.all(cornerRadiusMD),
-                                          padding: EdgeInsets.zero,
-                                          icon: Padding(
-                                            padding: EdgeInsets.symmetric(horizontal: spaceSM),
-                                            child: FaIcon(FontAwesomeIcons.caretDown, color: context.colours.secondaryLight, size: textSM),
-                                          ),
-                                          value: repoIndexAsync.valueOrNull ?? 0,
-                                          style: TextStyle(color: context.colours.tertiaryLight, fontWeight: FontWeight.w900, fontSize: textMD),
-                                          isDense: true,
-                                          underline: const SizedBox.shrink(),
-                                          dropdownColor: context.colours.secondaryDark,
-                                          onChanged: (value) async {
-                                            if (value == null) return;
-                                            await repoManager.setInt(StorageKey.repoman_repoIndex, value);
-                                            await uiSettingsManager.reinit();
-                                            await reloadAll();
-                                          },
-                                          selectedItemBuilder: (context) => List.generate(
-                                            repoNamesAsync.valueOrNull!.length,
-                                            (index) => ConstrainedBox(
-                                              constraints: BoxConstraints(maxWidth: spaceXXL + spaceLG),
-                                              child: Text(
-                                                repoNamesAsync.valueOrNull![index].toUpperCase(),
-                                                style: TextStyle(fontSize: textXS, color: context.colours.primaryLight),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ),
-                                          items: List.generate(
-                                            repoNamesAsync.valueOrNull!.length,
-                                            (index) => DropdownMenuItem(
-                                              value: index,
-                                              child: Text(
-                                                repoNamesAsync.valueOrNull![index].toUpperCase(),
-                                                style: TextStyle(fontSize: textXS, color: context.colours.primaryLight),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ]
-                                    : [SizedBox.shrink()],
-                              ],
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: spaceMD),
-            ],
-          ),
+          ],
+        ],
+      ),
           body: Consumer(
             builder: (context, ref, _) {
               final aiEnabled = ref.watch(aiFeaturesEnabledProvider).valueOrNull ?? true;
@@ -3556,7 +3504,85 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               ),
             ],
           ),
-        ),
+    );
+
+    final sidebarWidth = (mediaSize.width * 0.34).clamp(260.0, 320.0).toDouble();
+    final overlaySidebarWidth = (mediaSize.width * 0.86).clamp(0.0, 340.0).toDouble();
+    return Stack(
+      children: [
+        if (isDocked)
+          Row(
+            children: [
+              Expanded(child: mainScaffold),
+              SizedBox(
+                width: sidebarWidth,
+                child: ValueListenableBuilder<bool?>(
+                  valueListenable: premiumManager.hasPremiumNotifier,
+                  builder: (context, premium, _) => _buildSidebar(
+                    context,
+                    docked: true,
+                    premium: premium == true,
+                    activeRepo: activeRepoIndex,
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          mainScaffold,
+        if (!isDocked) ...[
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !_sidebarOpen,
+              child: GestureDetector(
+                onTap: () => setState(() => _sidebarOpen = false),
+                child: AnimatedContainer(
+                  duration: animFast,
+                  color: Colors.black.withValues(alpha: _sidebarOpen ? 0.55 : 0),
+                ),
+              ),
+            ),
+          ),
+          AnimatedPositioned(
+            duration: animMedium,
+            curve: Curves.easeOutCubic,
+            top: safePadding.top + spaceXXXS,
+            bottom: 0,
+            right: _sidebarOpen ? 0 : -overlaySidebarWidth - spaceXL,
+            width: overlaySidebarWidth,
+            child: ValueListenableBuilder<bool?>(
+              valueListenable: premiumManager.hasPremiumNotifier,
+              builder: (context, premium, _) => _buildSidebar(
+                context,
+                docked: false,
+                premium: premium == true,
+                activeRepo: activeRepoIndex,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: CompositedTransformFollower(
+              link: _sidebarPillLink,
+              targetAnchor: Alignment.centerRight,
+              followerAnchor: Alignment.centerRight,
+              child: ValueListenableBuilder<bool?>(
+                valueListenable: premiumManager.hasPremiumNotifier,
+                builder: (context, premium, _) => _withAddMoreGuide(
+                  context,
+                  _buildRepoPill(
+                    context,
+                    interactive: true,
+                    premium: premium == true,
+                    repoName: activeRepoName,
+                    repoCount: repoNames.length,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
         devTools
             ? Positioned(
                 left: spaceLG,

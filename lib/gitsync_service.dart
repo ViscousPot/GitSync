@@ -379,6 +379,8 @@ class GitsyncService {
 
       if (innerError) {
         terminal = 'error';
+      } else {
+        await settingsManager.setIntNullable(StorageKey.setman_lastSyncTime, DateTime.now().millisecondsSinceEpoch);
       }
 
       if (pushResult == null || pullResult == null) {

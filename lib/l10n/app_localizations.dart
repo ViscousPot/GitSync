@@ -2746,11 +2746,41 @@ abstract class AppLocalizations {
   /// **'%s will switch to this repo.'**
   String get repoSheetReplaceRepo;
 
+  /// No description provided for @repoSheetReplaceRepoRename.
+  ///
+  /// In en, this message translates to:
+  /// **'%s will switch to this repo and show as %s in the sidebar.'**
+  String get repoSheetReplaceRepoRename;
+
   /// No description provided for @repoSheetReplaceFolder.
   ///
   /// In en, this message translates to:
   /// **'%s will switch to this folder.'**
   String get repoSheetReplaceFolder;
+
+  /// No description provided for @repoSheetReplaceFolderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'%s will switch to this folder and show as %s in the sidebar.'**
+  String get repoSheetReplaceFolderRename;
+
+  /// No description provided for @cloneStageReceivingObjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving objects'**
+  String get cloneStageReceivingObjects;
+
+  /// No description provided for @cloneStageResolvingDeltas.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolving deltas'**
+  String get cloneStageResolvingDeltas;
+
+  /// No description provided for @cloneStageCheckingOutFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking out files'**
+  String get cloneStageCheckingOutFiles;
 
   /// No description provided for @repoSheetCloneAndSwitch.
   ///
@@ -2769,6 +2799,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up & switch'**
   String get repoSheetSetUpAndSwitch;
+
+  /// No description provided for @sidebarRepositoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories'**
+  String get sidebarRepositoriesTitle;
+
+  /// No description provided for @sidebarRepositoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s repositories'**
+  String get sidebarRepositoryCount;
+
+  /// No description provided for @sidebarSingleRepositoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'1 of 1 repository'**
+  String get sidebarSingleRepositoryCount;
+
+  /// No description provided for @sidebarPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get sidebarPremium;
+
+  /// No description provided for @sidebarFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get sidebarFree;
+
+  /// No description provided for @sidebarCloneOrOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone or open a folder'**
+  String get sidebarCloneOrOpenFolder;
+
+  /// No description provided for @sidebarUnlockMultipleRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock multiple repositories with Premium'**
+  String get sidebarUnlockMultipleRepos;
+
+  /// No description provided for @sidebarGetPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get sidebarGetPremium;
+
+  /// No description provided for @sidebarPremiumFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple repos · Filters · LFS'**
+  String get sidebarPremiumFeatures;
+
+  /// No description provided for @sidebarAppSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get sidebarAppSettings;
+
+  /// No description provided for @sidebarHelpDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & docs'**
+  String get sidebarHelpDocs;
+
+  /// No description provided for @sidebarToPull.
+  ///
+  /// In en, this message translates to:
+  /// **'To pull'**
+  String get sidebarToPull;
+
+  /// No description provided for @sidebarToPush.
+  ///
+  /// In en, this message translates to:
+  /// **'To push'**
+  String get sidebarToPush;
+
+  /// No description provided for @sidebarUncommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncommitted'**
+  String get sidebarUncommitted;
+
+  /// No description provided for @sidebarSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get sidebarSyncFailed;
+
+  /// No description provided for @repoNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced'**
+  String get repoNotSynced;
+
+  /// No description provided for @newRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'New repository'**
+  String get newRepository;
+
+  /// No description provided for @choosingWhatToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing what to add'**
+  String get choosingWhatToAdd;
+
+  /// No description provided for @dangerZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger Zone'**
+  String get dangerZone;
+
+  /// No description provided for @removeFromGitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from GitSync'**
+  String get removeFromGitSync;
+
+  /// No description provided for @removeFromGitSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps files on disk unless you choose otherwise'**
+  String get removeFromGitSyncSubtitle;
 
   /// No description provided for @repositorySettings.
   ///
@@ -3741,12 +3897,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Miscellaneous'**
   String get miscellaneous;
-
-  /// No description provided for @dangerZone.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger Zone'**
-  String get dangerZone;
 
   /// No description provided for @file.
   ///

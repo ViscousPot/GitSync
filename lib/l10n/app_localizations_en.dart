@@ -1336,7 +1336,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repoSheetReplaceRepo => '%s will switch to this repo.';
 
   @override
+  String get repoSheetReplaceRepoRename => '%s will switch to this repo and show as %s in the sidebar.';
+
+  @override
   String get repoSheetReplaceFolder => '%s will switch to this folder.';
+
+  @override
+  String get repoSheetReplaceFolderRename => '%s will switch to this folder and show as %s in the sidebar.';
+
+  @override
+  String get cloneStageReceivingObjects => 'Receiving objects';
+
+  @override
+  String get cloneStageResolvingDeltas => 'Resolving deltas';
+
+  @override
+  String get cloneStageCheckingOutFiles => 'Checking out files';
 
   @override
   String get repoSheetCloneAndSwitch => 'Clone & switch';
@@ -1346,6 +1361,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repoSheetSetUpAndSwitch => 'Set up & switch';
+
+  @override
+  String get sidebarRepositoriesTitle => 'Repositories';
+
+  @override
+  String get sidebarRepositoryCount => '%s repositories';
+
+  @override
+  String get sidebarSingleRepositoryCount => '1 of 1 repository';
+
+  @override
+  String get sidebarPremium => 'Premium';
+
+  @override
+  String get sidebarFree => 'Free';
+
+  @override
+  String get sidebarCloneOrOpenFolder => 'Clone or open a folder';
+
+  @override
+  String get sidebarUnlockMultipleRepos => 'Unlock multiple repositories with Premium';
+
+  @override
+  String get sidebarGetPremium => 'Get Premium';
+
+  @override
+  String get sidebarPremiumFeatures => 'Multiple repos · Filters · LFS';
+
+  @override
+  String get sidebarAppSettings => 'App settings';
+
+  @override
+  String get sidebarHelpDocs => 'Help & docs';
+
+  @override
+  String get sidebarToPull => 'To pull';
+
+  @override
+  String get sidebarToPush => 'To push';
+
+  @override
+  String get sidebarUncommitted => 'Uncommitted';
+
+  @override
+  String get sidebarSyncFailed => 'Sync failed';
+
+  @override
+  String get repoNotSynced => 'Not synced';
+
+  @override
+  String get newRepository => 'New repository';
+
+  @override
+  String get choosingWhatToAdd => 'Choosing what to add';
+
+  @override
+  String get dangerZone => 'Danger Zone';
+
+  @override
+  String get removeFromGitSync => 'Remove from GitSync';
+
+  @override
+  String get removeFromGitSyncSubtitle => 'Keeps files on disk unless you choose otherwise';
 
   @override
   String get repositorySettings => 'Repository Settings';
@@ -1835,9 +1913,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get miscellaneous => 'Miscellaneous';
-
-  @override
-  String get dangerZone => 'Danger Zone';
 
   @override
   String get file => 'File';

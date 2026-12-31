@@ -15,6 +15,7 @@ import '../../../global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/dialog/confirm_untrack_all.dart';
+import 'package:GitSync/ui/dialog/remove_container.dart' as RemoveContainerDialog;
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -175,6 +176,34 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _removeRepository() async {
+    var removed = false;
+    await RemoveContainerDialog.showDialog(context, (deleteContents) async {
+      if (deleteContents) {
+        await runGitOperation(LogType.DiscardDir, (event) => event, {"dirPath": null});
+      }
+      await uiSettingsManager.clearAll();
+      final repomanReponames = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+      final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      if (repoIndex < repomanReponames.length) repomanReponames.removeAt(repoIndex);
+      await repoManager.setStringList(StorageKey.repoman_repoNames, repomanReponames);
+      if (await repoManager.getInt(StorageKey.repoman_repoIndex) >= repomanReponames.length) {
+        await repoManager.setInt(StorageKey.repoman_repoIndex, repomanReponames.isEmpty ? 0 : repomanReponames.length - 1);
+      }
+      if (await repoManager.getInt(StorageKey.repoman_tileSyncIndex) >= repomanReponames.length) {
+        await repoManager.setInt(StorageKey.repoman_tileSyncIndex, repomanReponames.isEmpty ? 0 : repomanReponames.length - 1);
+      }
+      if (await repoManager.getInt(StorageKey.repoman_tileManualSyncIndex) >= repomanReponames.length) {
+        await repoManager.setInt(StorageKey.repoman_tileManualSyncIndex, repomanReponames.isEmpty ? 0 : repomanReponames.length - 1);
+      }
+      await uiSettingsManager.reinit();
+      removed = true;
+    });
+    if (removed && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
   Future<void> _setDisableSsl(bool disable) async {
     await runGitOperation(LogType.SetDisableSsl, (event) => event, {"disable": disable});
     getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
@@ -307,6 +336,14 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
                   : null,
             ),
           ],
+          UiSectionLabel(context.t.dangerZone),
+          UiSettingsRow(
+            icon: FontAwesomeIcons.trash,
+            title: context.t.removeFromGitSync,
+            subtitle: context.t.removeFromGitSyncSubtitle,
+            iconColour: context.colours.tertiaryNegative,
+            onTap: (ref.watch(repoNamesProvider).valueOrNull?.length ?? 1) > 1 ? _removeRepository : null,
+          ),
           SizedBox(height: spaceXL),
         ],
       ),

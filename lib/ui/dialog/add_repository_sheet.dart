@@ -41,11 +41,16 @@ class AddRepoSelection {
 
 enum _AddRepoTab { repos, url, local }
 
-Future<bool?> showAddRepositorySheet(BuildContext context, {bool setup = false, String? replacing}) =>
-    showUiSheet<bool>(context, builder: (_) => AddRepositorySheet(setup: setup, replacing: replacing));
+Future<bool?> showAddRepositorySheet(BuildContext context, {bool setup = false, String? replacing}) => showUiSheet<bool>(
+  context,
+  builder: (_) => AddRepositorySheet(setup: setup, replacing: replacing),
+);
 
 Future<bool?> showAddRepositoryOptionsSheet(BuildContext context, {required AddRepoSelection repo, bool setup = false, String? replacing}) =>
-    showUiSheet<bool>(context, builder: (_) => AddRepositoryOptionsSheet(repo: repo, setup: setup, replacing: replacing));
+    showUiSheet<bool>(
+      context,
+      builder: (_) => AddRepositoryOptionsSheet(repo: repo, setup: setup, replacing: replacing),
+    );
 
 String? _urlKind(String url) {
   final value = url.trim();
@@ -118,8 +123,11 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
   bool _hasRepos = false;
   int _searchGeneration = 0;
   Function()? _loadNextRepos;
+  int? _createdRepoIndex;
+  int? _previousRepoIndex;
 
   bool get _canBrowse => _profile?.provider.isOAuthProvider == true;
+  bool get _addNew => !widget.setup && widget.replacing == null;
 
   @override
   void initState() {
@@ -162,17 +170,19 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     }
     if (selected == null || !mounted) return;
     final profile = selected;
-    final remoteNames = await uiSettingsManager.getStringList(StorageKey.setman_remotes);
-    var activeRemote = await uiSettingsManager.getRemote();
-    if (activeRemote.isEmpty) activeRemote = remoteNames.isNotEmpty ? remoteNames.first : 'origin';
-    await ref
-        .read(authProfilesProvider.notifier)
-        .assignToCurrentRepo(profile, allRemotes: true, remoteNames: remoteNames, activeRemote: activeRemote);
-    if (profile.username.isNotEmpty && (await uiSettingsManager.getAuthorName()).isEmpty) {
-      await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, profile.username);
-    }
-    if (profile.email.isNotEmpty && (await uiSettingsManager.getAuthorEmail()).isEmpty) {
-      await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, profile.email);
+    if (!_addNew) {
+      final remoteNames = await uiSettingsManager.getStringList(StorageKey.setman_remotes);
+      var activeRemote = await uiSettingsManager.getRemote();
+      if (activeRemote.isEmpty) activeRemote = remoteNames.isNotEmpty ? remoteNames.first : 'origin';
+      await ref
+          .read(authProfilesProvider.notifier)
+          .assignToCurrentRepo(profile, allRemotes: true, remoteNames: remoteNames, activeRemote: activeRemote);
+      if (profile.username.isNotEmpty && (await uiSettingsManager.getAuthorName()).isEmpty) {
+        await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, profile.username);
+      }
+      if (profile.email.isNotEmpty && (await uiSettingsManager.getAuthorEmail()).isEmpty) {
+        await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, profile.email);
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -208,7 +218,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
       if (mounted) setState(() => _loadingRepos = false);
       return;
     }
-    final accessToken = (await uiSettingsManager.getGitHttpAuthCredentials()).$2;
+    final accessToken = (await uiSettingsManager.getGitHttpAuthCredentialsForProfile(profile)).$2;
     if (!mounted || generation != _searchGeneration) return;
     await manager.getRepos(
       accessToken,
@@ -263,10 +273,67 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     });
   }
 
+  Future<bool> _createNewContainer(AddRepoSelection repo) async {
+    try {
+      final previousIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+      var name = repo.name.trim().isEmpty ? 'repository' : repo.name.trim();
+      while (names.contains(name)) {
+        name = "${name}_alt";
+      }
+      names.add(name);
+      await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+      final index = names.length - 1;
+      await repoManager.setInt(StorageKey.repoman_repoIndex, index);
+      await uiSettingsManager.reinit();
+      _previousRepoIndex = previousIndex;
+      _createdRepoIndex = index;
+      final profile = _profile;
+      if (profile != null) {
+        await ref.read(authProfilesProvider.notifier).assignToCurrentRepo(profile, allRemotes: true, remoteNames: const [], activeRemote: 'origin');
+        if (profile.username.isNotEmpty && (await uiSettingsManager.getAuthorName()).isEmpty) {
+          await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, profile.username);
+        }
+        if (profile.email.isNotEmpty && (await uiSettingsManager.getAuthorEmail()).isEmpty) {
+          await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, profile.email);
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _discardCreatedContainer() async {
+    final index = _createdRepoIndex;
+    if (index == null) return;
+    _createdRepoIndex = null;
+    try {
+      final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+      if (index < names.length) names.removeAt(index);
+      await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+      var previous = _previousRepoIndex ?? 0;
+      if (previous >= names.length) previous = names.isEmpty ? 0 : names.length - 1;
+      await repoManager.setInt(StorageKey.repoman_repoIndex, previous);
+      await uiSettingsManager.reinit();
+    } catch (_) {}
+    _previousRepoIndex = null;
+  }
+
   Future<void> _select(AddRepoSelection repo) async {
     FocusScope.of(context).unfocus();
+    if (_addNew) {
+      final created = await _createNewContainer(repo);
+      if (!created || !mounted) return;
+    }
     final completed = await showAddRepositoryOptionsSheet(context, repo: repo, setup: widget.setup, replacing: widget.replacing);
-    if (completed == true && mounted) Navigator.of(context).pop(true);
+    if (completed == true) {
+      _createdRepoIndex = null;
+      _previousRepoIndex = null;
+      if (mounted) Navigator.of(context).pop(true);
+    } else {
+      await _discardCreatedContainer();
+    }
   }
 
   Future<void> _chooseLocalFolder() async {
@@ -854,6 +921,22 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     setState(() => _isLocalGit = isGit ?? false);
   }
 
+  Future<void> _renameReplacingContainer() async {
+    final replacing = widget.replacing;
+    if (replacing == null || replacing == widget.repo.name) return;
+    try {
+      final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+      if (index < 0 || index >= names.length) return;
+      var target = widget.repo.name.trim();
+      if (target.isEmpty || target == names[index]) return;
+      if (names.contains(target)) target = "${target}_alt";
+      await uiSettingsManager.renameNamespace(target);
+      names[index] = target;
+      await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+    } catch (_) {}
+  }
+
   Future<void> _useLocalFolder() async {
     final dir = _localFolder;
     if (dir == null || _submittingLocal) return;
@@ -862,6 +945,7 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     try {
       final isRepo = await validateOrInitGitDir(context, dir);
       if (!isRepo || !mounted) return;
+      await _renameReplacingContainer();
       await setGitDirPathGetSubmodules(context, dir, ref);
       await repoManager.setOnboardingStep(4);
       if (!mounted) return;
@@ -946,6 +1030,7 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     if (!mounted) return;
     if (result == null) {
       setState(() => _cloneProgress = 1);
+      await _renameReplacingContainer();
       await setGitDirPathGetSubmodules(context, target, ref);
       if (widget.repo.cloneUrl.startsWith("http") && !widget.repo.cloneUrl.startsWith("https")) {
         await PromptDisableSslDialog.showDialog(context, () async {
@@ -1185,18 +1270,29 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     );
   }
 
-  Widget _replaceNote(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: spaceMD),
-    child: _note(
-      context,
-      FontAwesomeIcons.rightLeft,
-      sprintf(widget.repo.isLocal ? context.t.repoSheetReplaceFolder : context.t.repoSheetReplaceRepo, [widget.replacing]),
-      context.colours.tertiaryInfo,
-    ),
-  );
+  Widget _replaceNote(BuildContext context) {
+    final replacing = widget.replacing ?? '';
+    final sameName = replacing == widget.repo.name;
+    final String text;
+    if (widget.repo.isLocal) {
+      text = sameName
+          ? sprintf(context.t.repoSheetReplaceFolder, [replacing])
+          : sprintf(context.t.repoSheetReplaceFolderRename, [replacing, widget.repo.name]);
+    } else {
+      text = sameName
+          ? sprintf(context.t.repoSheetReplaceRepo, [replacing])
+          : sprintf(context.t.repoSheetReplaceRepoRename, [replacing, widget.repo.name]);
+    }
+    return Padding(
+      padding: EdgeInsets.only(bottom: spaceMD),
+      child: _note(context, FontAwesomeIcons.rightLeft, text, context.colours.tertiaryInfo),
+    );
+  }
 
   Widget _progress(BuildContext context) {
     final progress = _cloneProgress.clamp(0.0, 1.0);
+    final stageIndex = progress < 0.6 ? 0 : (progress < 0.85 ? 1 : 2);
+    final steps = [context.t.cloneStageReceivingObjects, context.t.cloneStageResolvingDeltas, context.t.cloneStageCheckingOutFiles];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1239,6 +1335,33 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
                   style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
                 ),
               ],
+              SizedBox(height: spaceSM),
+              for (var i = 0; i < steps.length; i++)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: spaceXXXS),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: textMD,
+                        height: textMD,
+                        child: i < stageIndex
+                            ? FaIcon(FontAwesomeIcons.solidCircleCheck, size: textMD, color: context.colours.primaryPositive)
+                            : i == stageIndex
+                            ? CircularProgressIndicator(strokeWidth: 2, color: context.colours.primaryPositive)
+                            : FaIcon(FontAwesomeIcons.circle, size: textMD, color: context.colours.tertiaryLight),
+                      ),
+                      SizedBox(width: spaceSM),
+                      Text(
+                        steps[i],
+                        style: TextStyle(
+                          color: i <= stageIndex ? context.colours.primaryLight : context.colours.tertiaryLight,
+                          fontSize: textSM,
+                          fontWeight: i == stageIndex ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
