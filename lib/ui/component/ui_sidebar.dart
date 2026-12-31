@@ -36,6 +36,7 @@ class UiSidebar extends StatefulWidget {
     this.onAddRepo,
     this.onBack,
     this.appSettingsIsBack = false,
+    this.repoSettingsIsBack = false,
     this.addingRepo = false,
     this.addRepoGuideKey,
     this.appSettingsGuideKey,
@@ -53,6 +54,7 @@ class UiSidebar extends StatefulWidget {
   final VoidCallback? onAddRepo;
   final VoidCallback? onBack;
   final bool appSettingsIsBack;
+  final bool repoSettingsIsBack;
   final bool addingRepo;
   final GlobalKey? addRepoGuideKey;
   final GlobalKey? appSettingsGuideKey;
@@ -306,23 +308,27 @@ class _UiSidebarState extends State<UiSidebar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextButton.icon(
-          onPressed: widget.onRepoSettings ?? () {},
+          onPressed: widget.repoSettingsIsBack ? widget.onBack : widget.onRepoSettings ?? () {},
           style: ButtonStyle(
             backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
             alignment: Alignment.centerLeft,
             padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM)),
             shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
           ),
-          icon: FaIcon(FontAwesomeIcons.sliders, size: textSM, color: context.colours.primaryLight),
+          icon: FaIcon(
+            widget.repoSettingsIsBack ? FontAwesomeIcons.arrowLeft : FontAwesomeIcons.sliders,
+            size: textSM,
+            color: context.colours.primaryLight,
+          ),
           label: Row(
             children: [
               Expanded(
                 child: Text(
-                  context.t.repositorySettings.toUpperCase(),
+                  (widget.repoSettingsIsBack ? context.t.backLabel : context.t.repositorySettings).toUpperCase(),
                   style: TextStyle(color: context.colours.primaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
                 ),
               ),
-              FaIcon(FontAwesomeIcons.chevronRight, size: textSM, color: context.colours.tertiaryLight),
+              if (!widget.repoSettingsIsBack) FaIcon(FontAwesomeIcons.chevronRight, size: textSM, color: context.colours.tertiaryLight),
             ],
           ),
         ),

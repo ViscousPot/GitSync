@@ -914,6 +914,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           final transitionedPage = Builder(builder: (pageContext) => route.buildTransitions(pageContext, animation, secondaryAnimation, page));
           final activeRepo = ref.read(repoIndexProvider).valueOrNull ?? 0;
           final appSettingsIsBack = route.settings.name == global_settings_main;
+          final repoSettingsIsBack = route.settings.name == settings_main;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -932,6 +933,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                       repos: sidebarRepos,
                       includeGuideKeys: false,
                       appSettingsIsBack: appSettingsIsBack,
+                      repoSettingsIsBack: repoSettingsIsBack,
                       onBack: () => Navigator.of(routeContext).maybePop(),
                     ),
                   ),
@@ -1332,6 +1334,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     List<UiSidebarRepo>? repos,
     bool includeGuideKeys = true,
     bool appSettingsIsBack = false,
+    bool repoSettingsIsBack = false,
     VoidCallback? onBack,
   }) => UiSidebar(
     premium: premium,
@@ -1346,6 +1349,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     onAddRepo: _addRepoFromSidebar,
     onBack: onBack,
     appSettingsIsBack: appSettingsIsBack,
+    repoSettingsIsBack: repoSettingsIsBack,
     addingRepo: _sidebarAddingRepo,
     addRepoGuideKey: includeGuideKeys && docked ? _addMoreKey : null,
     appSettingsGuideKey: includeGuideKeys ? _globalSettingsKey : null,
