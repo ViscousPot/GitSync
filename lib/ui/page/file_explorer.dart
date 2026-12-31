@@ -45,6 +45,7 @@ class _SafeFileManagerController extends FileManagerController {
 class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver {
   final FileManagerController controller = _SafeFileManagerController();
   final ValueNotifier<List<String>> selectedPathsNotifier = ValueNotifier([]);
+  final ValueNotifier<String?> previewFilePathNotifier = ValueNotifier(null);
   final ValueNotifier<List<String>> heldPathsNotifier = ValueNotifier([]);
   final ValueNotifier<bool> pastingNotifier = ValueNotifier(false);
   final ValueNotifier<bool> loadingMoreNotifier = ValueNotifier(false);
@@ -86,11 +87,9 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
             await Future.delayed(Duration(milliseconds: 500));
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: spaceMD),
+            padding: EdgeInsets.symmetric(horizontal: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceXS : spaceMD),
             child: ListView.builder(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + (widget.embedded ? spaceXXL + spaceMD : 0),
-              ),
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
               itemCount: entities.length,
               itemBuilder: (context, index) {
                 final isHidden = FileManager.basename(entities[index]) == "" || FileManager.basename(entities[index]).startsWith('.');
@@ -117,6 +116,8 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
 
                         if (FileManager.isDirectory(entities[index])) {
                           controller.openDirectory(entities[index]);
+                        } else if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+                          previewFilePathNotifier.value = path;
                         } else {
                           if (widget.embedded && _tryOpenInline(path)) return;
                           viewOrEditFile(context, path);
@@ -393,8 +394,11 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    controller.getPathNotifier.addListener(_onControllerPathChanged);
     controller.setCurrentPath = widget.path;
   }
+
+  void _onControllerPathChanged() => previewFilePathNotifier.value = null;
 
   @override
   void didUpdateWidget(FileExplorer oldWidget) {
@@ -411,7 +415,9 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    controller.getPathNotifier.removeListener(_onControllerPathChanged);
     openFilePathNotifier.dispose();
+    previewFilePathNotifier.dispose();
     super.dispose();
   }
 
@@ -454,8 +460,55 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
     }
   }
 
+  Widget _buildLandscapeFiles(BuildContext context) => Padding(
+    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceMD),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final sidebarWidth = (constraints.maxWidth * 0.38).clamp(220.0, 300.0);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: sidebarWidth,
+              child: Container(
+                padding: EdgeInsets.only(left: spaceXXS, right: spaceXXS, top: spaceXXXS, bottom: spaceXXS),
+                decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                clipBehavior: Clip.antiAlias,
+                child: _fileManagerWidget,
+              ),
+            ),
+            SizedBox(width: spaceSM),
+            Expanded(child: _buildPreviewPane(context)),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _buildPreviewPane(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: previewFilePathNotifier,
+    builder: (context, previewPath, _) {
+      final hasFile = previewPath != null && File(previewPath).existsSync();
+      return Container(
+        decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+        clipBehavior: Clip.antiAlias,
+        child: !hasFile
+            ? Center(
+                child: Text(
+                  'SELECT A FILE TO PREVIEW',
+                  style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+                ),
+              )
+            : imageExtensions.any((item) => previewPath.toLowerCase().endsWith(item))
+            ? Center(child: Padding(padding: EdgeInsets.all(spaceSM), child: Image.file(File(previewPath), fit: BoxFit.contain)))
+            : Editor(path: previewPath, type: EditorType.DEFAULT, readOnly: true),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     final scaffold = Scaffold(
       backgroundColor: context.colours.primaryDark,
       body: Column(
@@ -533,29 +586,37 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
                           style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
                         );
                       }
-                      return ValueListenableBuilder(
-                        valueListenable: controller.getPathNotifier,
-                        builder: (context, currentPath, child) => ValueListenableBuilder(
-                          valueListenable: heldPathsNotifier,
-                          builder: (context, heldPaths, child) => heldPaths.isNotEmpty
-                              ? Text(
-                                  "(${heldPaths.length}) file${heldPaths.length > 1 ? "s" : ""} ${context.t.selected}",
-                                  style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                                )
-                              : ExtendedText(
-                                  currentPath.replaceFirst(getPathLeadingText(), ""),
-                                  maxLines: 1,
-                                  textAlign: TextAlign.left,
-                                  softWrap: false,
-                                  overflowWidget: TextOverflowWidget(
-                                    position: TextOverflowPosition.start,
-                                    child: Text(
-                                      "…",
+                      return ValueListenableBuilder<String?>(
+                        valueListenable: previewFilePathNotifier,
+                        builder: (context, previewFile, _) => ValueListenableBuilder(
+                          valueListenable: controller.getPathNotifier,
+                          builder: (context, currentPath, child) {
+                            final displayPath = MediaQuery.orientationOf(context) == Orientation.landscape && previewFile != null
+                                ? previewFile
+                                : currentPath;
+                            return ValueListenableBuilder(
+                              valueListenable: heldPathsNotifier,
+                              builder: (context, heldPaths, child) => heldPaths.isNotEmpty
+                                  ? Text(
+                                      "(${heldPaths.length}) file${heldPaths.length > 1 ? "s" : ""} ${context.t.selected}",
+                                      style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                                    )
+                                  : ExtendedText(
+                                      displayPath.replaceFirst(getPathLeadingText(), ""),
+                                      maxLines: 1,
+                                      textAlign: TextAlign.left,
+                                      softWrap: false,
+                                      overflowWidget: TextOverflowWidget(
+                                        position: TextOverflowPosition.start,
+                                        child: Text(
+                                          "…",
+                                          style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
                                       style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
                                     ),
-                                  ),
-                                  style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
-                                ),
+                            );
+                          },
                         ),
                       );
                     },
@@ -901,32 +962,34 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
             ),
           ),
           Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(child: _fileManagerWidget),
-                Positioned.fill(
-                  child: ValueListenableBuilder<String?>(
-                    valueListenable: openFilePathNotifier,
-                    builder: (context, openFile, _) => AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      switchInCurve: Curves.ease,
-                      switchOutCurve: Curves.ease,
-                      transitionBuilder: (child, animation) => SlideTransition(
-                        position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(animation),
-                        child: child,
-                      ),
-                      child: openFile == null
-                          ? const SizedBox.shrink(key: ValueKey('no-editor'))
-                          : Container(
-                              key: ValueKey('editor-inner:$openFile:$_editorReloadVersion'),
-                              color: context.colours.primaryDark,
-                              child: Editor(path: openFile, type: EditorType.DEFAULT),
+            child: landscape
+                ? _buildLandscapeFiles(context)
+                : Stack(
+                    children: [
+                      Positioned.fill(child: _fileManagerWidget),
+                      Positioned.fill(
+                        child: ValueListenableBuilder<String?>(
+                          valueListenable: openFilePathNotifier,
+                          builder: (context, openFile, _) => AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            switchInCurve: Curves.ease,
+                            switchOutCurve: Curves.ease,
+                            transitionBuilder: (child, animation) => SlideTransition(
+                              position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(animation),
+                              child: child,
                             ),
-                    ),
+                            child: openFile == null
+                                ? const SizedBox.shrink(key: ValueKey('no-editor'))
+                                : Container(
+                                    key: ValueKey('editor-inner:$openFile:$_editorReloadVersion'),
+                                    color: context.colours.primaryDark,
+                                    child: Editor(path: openFile, type: EditorType.DEFAULT),
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

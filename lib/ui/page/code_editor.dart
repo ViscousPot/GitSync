@@ -348,11 +348,12 @@ class _CodeEditor extends State<CodeEditor> {
 }
 
 class Editor extends ConsumerStatefulWidget {
-  const Editor({super.key, this.verticalScrollController, this.text, this.path, this.type = EditorType.DEFAULT});
+  const Editor({super.key, this.verticalScrollController, this.text, this.path, this.type = EditorType.DEFAULT, this.readOnly = false});
 
   final String? text;
   final String? path;
   final EditorType type;
+  final bool readOnly;
   final ScrollController? verticalScrollController;
 
   @override
@@ -687,9 +688,9 @@ class _EditorState extends ConsumerState<Editor> with WidgetsBindingObserver, Si
                       },
                     ),
                   ),
-                  readOnly: widget.type == EditorType.LOGS || widget.type == EditorType.DIFF,
+                  readOnly: widget.readOnly || widget.type == EditorType.LOGS || widget.type == EditorType.DIFF,
                   showCursorWhenReadOnly: true,
-                  toolbarController: ContextMenuControllerImpl(widget.type == EditorType.LOGS || widget.type == EditorType.DIFF),
+                  toolbarController: ContextMenuControllerImpl(widget.readOnly || widget.type == EditorType.LOGS || widget.type == EditorType.DIFF),
                   indicatorBuilder: (context, editingController, chunkController, notifier) {
                     return Row(
                       children: [
