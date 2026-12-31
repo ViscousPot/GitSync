@@ -12,7 +12,11 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
+import 'package:GitSync/ui/component/oauth_feature_list_controller.dart';
+import 'package:GitSync/ui/component/oauth_search_bar.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
@@ -22,119 +26,75 @@ import 'package:GitSync/ui/page/create_release_page.dart';
 import 'package:GitSync/ui/page/create_tag_page.dart';
 
 class TagsList extends ConsumerStatefulWidget {
-  const TagsList({super.key, required this.gitProvider, required this.remoteWebUrl, required this.accessToken, required this.githubAppOauth});
+  const TagsList({
+    super.key,
+    required this.gitProvider,
+    required this.remoteWebUrl,
+    required this.accessToken,
+    required this.githubAppOauth,
+    this.embedded = false,
+    this.selectedTagName,
+    this.onSelect,
+    this.onFeatureSelected,
+  });
 
   final GitProvider gitProvider;
   final String remoteWebUrl;
   final String accessToken;
   final bool githubAppOauth;
+  final bool embedded;
+  final String? selectedTagName;
+  final ValueChanged<Tag>? onSelect;
+  final ValueChanged<ShowcaseFeature>? onFeatureSelected;
 
   @override
   ConsumerState<TagsList> createState() => _TagsListState();
 }
 
 class _TagsListState extends ConsumerState<TagsList> {
-  final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
-  final List<Tag> _tags = [];
-  bool _loading = true;
-  bool _error = false;
-  Function()? _loadNextPage;
-  int _fetchGeneration = 0;
-  Timer? _debounceTimer;
+  late OAuthFeatureListController<Tag> _controller;
+
+  List<Tag> get _tags => _controller.items;
+  bool get _error => _controller.error;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
-    _fetchTags();
+    final saved = OAuthFeatureListQueryStore.read(ShowcaseFeature.tags, widget.remoteWebUrl);
+    if (saved != null) {
+      _searchController.text = saved.search;
+    }
+    _controller = _attachController();
+    _controller.ensureLoaded();
   }
+
+  void _saveQuery() => OAuthFeatureListQueryStore.save(ShowcaseFeature.tags, widget.remoteWebUrl, filter: '', search: _searchController.text);
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
-    _debounceTimer?.cancel();
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
+  String get _listKey => OAuthFeatureListCache.key(ShowcaseFeature.tags, widget.remoteWebUrl);
 
-  GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
-
-  void _fetchTags() {
-    final generation = ++_fetchGeneration;
-    setState(() {
-      _tags.clear();
-      _loading = true;
-      _error = false;
-      _loadNextPage = null;
-    });
-    final (owner, repo) = _parseOwnerRepo();
-    final manager = _manager;
+  void _loadPage(OAuthPageCallbacks<Tag> callbacks) {
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final manager = GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
     if (manager == null) {
-      setState(() => _loading = false);
+      callbacks.onError();
       return;
     }
-    manager.getTags(
-      widget.accessToken,
-      owner,
-      repo,
-      (tags) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _tags.addAll(tags);
-          _loading = false;
-        });
-      },
-      (nextPage) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _loadNextPage = nextPage;
-          _loading = false;
-        });
-        if (nextPage != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || generation != _fetchGeneration) return;
-            if (!_scrollController.hasClients) return;
-            if (_scrollController.position.maxScrollExtent <= 0 && _loadNextPage != null) {
-              final next = _loadNextPage;
-              _loadNextPage = null;
-              setState(() => _loading = true);
-              next?.call();
-            }
-          });
-        }
-      },
-      onError: () {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _error = true;
-          _loading = false;
-        });
-      },
-    );
+    manager.getTags(widget.accessToken, owner, repo, callbacks.onPage, callbacks.onNext, onError: callbacks.onError);
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      if (_loadNextPage != null) {
-        final next = _loadNextPage;
-        _loadNextPage = null;
-        setState(() => _loading = true);
-        next?.call();
-      }
-    }
-  }
+  OAuthFeatureListController<Tag> _attachController() =>
+      OAuthFeatureListCache.get<Tag>(key: _listKey, feature: ShowcaseFeature.tags, loader: _loadPage);
 
-  void _onSearchChanged() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 200), () {
-      if (mounted) setState(() {});
-    });
+  Future<void> _refresh() async {
+    _controller.refresh();
+    await Future.delayed(const Duration(milliseconds: 500));
   }
 
   Future<void> _openCreateTag() async {
@@ -147,115 +107,53 @@ class _TagsListState extends ConsumerState<TagsList> {
       ),
     );
     if (!mounted) return;
-    if (result == true) _fetchTags();
-    ref.invalidate(featureCountsProvider);
+    if (result is ShowcaseFeature) {
+      widget.onFeatureSelected?.call(result);
+      return;
+    }
+    if (result == true) {
+      ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.tags, 1);
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.tags, widget.remoteWebUrl);
+    }
   }
 
   Future<void> _showTagSheet(Tag tag) async {
-    final action = await showUiSheet<String>(
-      context,
-      builder: (sheetContext) => _TagSheet(tag: tag),
-    );
+    if (widget.onSelect != null) {
+      widget.onSelect!(tag);
+      return;
+    }
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      final result = await Navigator.of(context, rootNavigator: true).push(
+        createTagDetailPageRoute(
+          gitProvider: widget.gitProvider,
+          remoteWebUrl: widget.remoteWebUrl,
+          accessToken: widget.accessToken,
+          githubAppOauth: widget.githubAppOauth,
+          tag: tag,
+        ),
+      );
+      if (!mounted) return;
+      if (result is ShowcaseFeature) {
+        widget.onFeatureSelected?.call(result);
+      }
+      return;
+    }
+    final action = await showUiSheet<String>(context, builder: (sheetContext) => _TagSheet(tag: tag));
     if (action == null || !mounted) return;
     await _handleTagAction(tag, action);
   }
 
   Future<void> _handleTagAction(Tag tag, String action) async {
-    final (owner, repo) = _parseOwnerRepo();
-    final manager = _manager;
-    if (manager == null) return;
-    switch (action) {
-      case 'view_commit':
-        try {
-          await GitManager.fetchRemote();
-        } catch (_) {}
-        if (!mounted) return;
-        await DiffViewDialog.showDialog(
-          context,
-          [],
-          (tag.sha, '${tag.sha}^'),
-          tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha,
-          null,
-          tags: [tag.name],
-        );
-      case 'create_release':
-        final result = await Navigator.of(context, rootNavigator: true).push(
-          createCreateReleasePageRoute(
-            gitProvider: widget.gitProvider,
-            remoteWebUrl: widget.remoteWebUrl,
-            accessToken: widget.accessToken,
-            githubAppOauth: widget.githubAppOauth,
-            initialTagName: tag.name,
-          ),
-        );
-        if (!mounted) return;
-        if (result == true) _fetchTags();
-        ref.invalidate(featureCountsProvider);
-      case 'push_tag':
-        final (ok, error) = await manager.createTagRef(widget.accessToken, owner, repo, tag.name, tag.sha);
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: ok ? context.t.tagPushed : (error != null && error.isNotEmpty ? '${context.t.tagPushFailed}: $error' : context.t.tagPushFailed),
-          toastLength: ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
-          gravity: null,
-        );
-        if (ok) _fetchTags();
-      case 'delete_tag':
-        final confirmed = await showUiSheet<bool>(
-          context,
-          builder: (sheetContext) => UiSheetFrame(
-            title: sheetContext.t.tagDelete,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  sprintf(sheetContext.t.tagDeleteConfirm, [tag.name]),
-                  style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: spaceMD),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(false),
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStatePropertyAll(sheetContext.colours.secondaryDark),
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
-                          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                        ),
-                        child: Text(sheetContext.t.cancel.toUpperCase(), style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    SizedBox(width: spaceXS),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(true),
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStatePropertyAll(sheetContext.colours.secondaryNegative),
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
-                          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                        ),
-                        child: Text(sheetContext.t.delete.toUpperCase(), style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-        if (confirmed != true || !mounted) return;
-        final (ok, error) = await manager.deleteTagRef(widget.accessToken, owner, repo, tag.name);
-        if (!mounted) return;
-        Fluttertoast.showToast(
-          msg: ok ? context.t.tagDeleted : (error != null && error.isNotEmpty ? '${context.t.tagDeleteFailed}: $error' : context.t.tagDeleteFailed),
-          toastLength: ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
-          gravity: null,
-        );
-        if (ok) {
-          _fetchTags();
-          ref.invalidate(featureCountsProvider);
-        }
+    final outcome = await _TagActions(
+      ref: ref,
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      accessToken: widget.accessToken,
+      githubAppOauth: widget.githubAppOauth,
+    ).run(context, tag, action);
+    if (!mounted) return;
+    if (outcome.feature != null) {
+      widget.onFeatureSelected?.call(outcome.feature!);
     }
   }
 
@@ -265,45 +163,13 @@ class _TagsListState extends ConsumerState<TagsList> {
     return _tags.where((tag) => tag.name.toLowerCase().contains(query) || tag.sha.toLowerCase().contains(query)).toList();
   }
 
-  Widget _searchBar(BuildContext context) => Container(
-    height: 44,
-    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-    alignment: Alignment.center,
-    child: TextField(
-      contextMenuBuilder: globalContextMenuBuilder,
-      controller: _searchController,
-      maxLines: 1,
-      style: TextStyle(color: context.colours.primaryLight, fontSize: textSM),
-      decoration: InputDecoration(
-        filled: false,
-        border: InputBorder.none,
-        hintText: context.t.searchTags,
-        hintStyle: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-        prefixIcon: Padding(
-          padding: EdgeInsets.only(left: spaceSM, right: spaceXS),
-          child: FaIcon(FontAwesomeIcons.magnifyingGlass, size: textSM, color: context.colours.tertiaryLight),
-        ),
-        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        suffixIcon: _searchController.text.isEmpty
-            ? null
-            : IconButton(
-                padding: EdgeInsets.only(right: spaceSM),
-                constraints: BoxConstraints(),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {});
-                },
-                icon: FaIcon(FontAwesomeIcons.xmark, size: textSM, color: context.colours.tertiaryLight),
-              ),
-        suffixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        contentPadding: EdgeInsets.zero,
-        isDense: true,
-      ),
-      onChanged: (_) {
-        setState(() {});
-        _onSearchChanged();
-      },
-    ),
+  Widget _searchBar(BuildContext context) => OAuthSearchBar(
+    controller: _searchController,
+    hintText: context.t.searchTags,
+    onChanged: (_) {
+      _saveQuery();
+      setState(() {});
+    },
   );
 
   Widget _newButton(BuildContext context) => UiDashedBorder(
@@ -319,18 +185,26 @@ class _TagsListState extends ConsumerState<TagsList> {
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
       ),
       icon: FaIcon(FontAwesomeIcons.plus, size: textSM, color: context.colours.primaryLight),
-      label: Text(context.t.newLabel.toUpperCase(), style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w900)),
+      label: Text(
+        context.t.newLabel.toUpperCase(),
+        style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w900),
+      ),
     ),
   );
 
-  Widget _tagTile(BuildContext context, Tag tag) {
+  Widget _tagTile(BuildContext context, Tag tag, {bool selected = false}) {
     final shortSha = tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha;
     return TextButton(
       onPressed: () => _showTagSheet(tag),
       style: ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+        backgroundColor: WidgetStatePropertyAll(selected ? context.colours.tertiaryDark : context.colours.secondaryDark),
         padding: WidgetStatePropertyAll(EdgeInsets.all(spaceSM)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(cornerRadiusMD),
+            side: BorderSide(color: selected ? context.colours.tertiaryInfo : Colors.transparent, width: 1.5),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +218,10 @@ class _TagsListState extends ConsumerState<TagsList> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tag.name, style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500)),
+                Text(
+                  tag.name,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500),
+                ),
                 SizedBox(height: spaceXXXXS),
                 Text(
                   [if (tag.authorUsername.isNotEmpty) tag.authorUsername, prRelativeTime(tag.createdAt), shortSha].join(', '),
@@ -369,27 +246,35 @@ class _TagsListState extends ConsumerState<TagsList> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(context.t.tagsNotFound.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textMD)),
+                  Text(
+                    context.t.tagsNotFound.toUpperCase(),
+                    style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textMD),
+                  ),
                   SizedBox(height: spaceSM),
                   TextButton(
-                    onPressed: _fetchTags,
+                    onPressed: _controller.refresh,
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
                     ),
-                    child: Text(context.t.retry.toUpperCase(), style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      context.t.retry.toUpperCase(),
+                      style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               )
-            : Text(context.t.tagsNotFound.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG)),
+            : Text(
+                context.t.tagsNotFound.toUpperCase(),
+                style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
+              ),
       ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    final visible = _visibleTags;
     return Padding(
       padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
       child: Column(
@@ -404,34 +289,315 @@ class _TagsListState extends ConsumerState<TagsList> {
           ),
           SizedBox(height: spaceSM),
           Expanded(
-            child: RefreshIndicator(
-              color: context.colours.tertiaryDark,
-              onRefresh: () async {
-                _fetchTags();
-                await Future.delayed(const Duration(milliseconds: 500));
-              },
-              child: visible.isEmpty && !_loading
-                  ? LayoutBuilder(builder: (context, constraints) => _emptyState(context, constraints))
-                  : ListView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: visible.length + (_loading || _loadNextPage != null ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index >= visible.length) {
-                          return Padding(
-                            padding: EdgeInsets.all(spaceMD),
-                            child: Center(child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS)),
-                          );
-                        }
-                        return Padding(padding: EdgeInsets.only(bottom: spaceXS), child: _tagTile(context, visible[index]));
-                      },
-                    ),
+            child: OAuthFeatureListView<Tag>(
+              controller: _controller,
+              filter: (_) => _visibleTags,
+              onRefresh: _refresh,
+              itemBuilder: (context, tag) => _tagTile(context, tag, selected: widget.selectedTagName == tag.name),
+              emptyBuilder: (context, constraints) => _emptyState(context, constraints),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+typedef _TagActionOutcome = ({ShowcaseFeature? feature, bool deleted});
+
+class _TagActions {
+  const _TagActions({
+    required this.ref,
+    required this.gitProvider,
+    required this.remoteWebUrl,
+    required this.accessToken,
+    required this.githubAppOauth,
+  });
+
+  final WidgetRef ref;
+  final GitProvider gitProvider;
+  final String remoteWebUrl;
+  final String accessToken;
+  final bool githubAppOauth;
+
+  Future<_TagActionOutcome> run(BuildContext context, Tag tag, String action) async {
+    const none = (feature: null as ShowcaseFeature?, deleted: false);
+    final (owner, repo) = parseOwnerRepo(remoteWebUrl);
+    final manager = GitProviderManager.getGitProviderManager(gitProvider, githubAppOauth);
+    if (manager == null) return none;
+    switch (action) {
+      case 'view_commit':
+        try {
+          await GitManager.fetchRemote();
+        } catch (_) {}
+        if (!context.mounted) return none;
+        await DiffViewDialog.showDialog(
+          context,
+          [],
+          (tag.sha, '${tag.sha}^'),
+          tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha,
+          null,
+          tags: [tag.name],
+        );
+        return none;
+      case 'create_release':
+        final result = await Navigator.of(context, rootNavigator: true).push(
+          createCreateReleasePageRoute(
+            gitProvider: gitProvider,
+            remoteWebUrl: remoteWebUrl,
+            accessToken: accessToken,
+            githubAppOauth: githubAppOauth,
+            initialTagName: tag.name,
+          ),
+        );
+        if (result is ShowcaseFeature) return (feature: result, deleted: false);
+        if (result == true) {
+          ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.releases, 1);
+          OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.releases, remoteWebUrl);
+        }
+        return none;
+      case 'push_tag':
+        final (ok, error) = await manager.createTagRef(accessToken, owner, repo, tag.name, tag.sha);
+        if (!context.mounted) return none;
+        Fluttertoast.showToast(
+          msg: ok ? context.t.tagPushed : (error != null && error.isNotEmpty ? '${context.t.tagPushFailed}: $error' : context.t.tagPushFailed),
+          toastLength: ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
+          gravity: null,
+        );
+        if (ok) {
+          ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.tags, 1);
+          OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.tags, remoteWebUrl);
+        }
+        return none;
+      case 'delete_tag':
+        final confirmed = await showUiSheet<bool>(
+          context,
+          builder: (sheetContext) => UiSheetFrame(
+            title: sheetContext.t.tagDelete,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  sprintf(sheetContext.t.tagDeleteConfirm, [tag.name]),
+                  style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: spaceMD),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(false),
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStatePropertyAll(sheetContext.colours.secondaryDark),
+                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
+                          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+                        ),
+                        child: Text(
+                          sheetContext.t.cancel.toUpperCase(),
+                          style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: spaceXS),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(true),
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStatePropertyAll(sheetContext.colours.secondaryNegative),
+                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
+                          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+                        ),
+                        child: Text(
+                          sheetContext.t.delete.toUpperCase(),
+                          style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+        if (confirmed != true || !context.mounted) return none;
+        final (ok, error) = await manager.deleteTagRef(accessToken, owner, repo, tag.name);
+        if (!context.mounted) return none;
+        Fluttertoast.showToast(
+          msg: ok ? context.t.tagDeleted : (error != null && error.isNotEmpty ? '${context.t.tagDeleteFailed}: $error' : context.t.tagDeleteFailed),
+          toastLength: ok ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
+          gravity: null,
+        );
+        if (ok) {
+          ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.tags, -1);
+          OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.tags, remoteWebUrl);
+          return (feature: null, deleted: true);
+        }
+        return none;
+    }
+    return none;
+  }
+}
+
+class _TagDetailsContent extends StatelessWidget {
+  const _TagDetailsContent({required this.tag, required this.onAction, this.showHeader = true});
+
+  final Tag tag;
+  final ValueChanged<String> onAction;
+  final bool showHeader;
+
+  Widget _actionButton(BuildContext context, String value, FaIconData icon, String label, Color colour) => Padding(
+    padding: EdgeInsets.only(bottom: spaceXXXS),
+    child: TextButton.icon(
+      onPressed: () => onAction(value),
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+        alignment: Alignment.centerLeft,
+        padding: WidgetStatePropertyAll(EdgeInsets.all(spaceMD)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+      ),
+      icon: FaIcon(icon, size: textMD, color: colour),
+      label: Text(
+        label.toUpperCase(),
+        style: TextStyle(color: colour, fontSize: textSM, fontWeight: FontWeight.bold),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final shortSha = tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showHeader) ...[
+          Row(
+            children: [
+              FaIcon(FontAwesomeIcons.tag, size: textLG, color: context.colours.secondaryLight),
+              SizedBox(width: spaceSM),
+              Expanded(
+                child: Text(
+                  tag.name,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                ),
+              ),
+              UiPill(shortSha, icon: FontAwesomeIcons.codeCommit),
+            ],
+          ),
+          SizedBox(height: spaceXXXS),
+          Text(
+            sprintf(context.t.taggedBy, [tag.authorUsername.isEmpty ? shortSha : tag.authorUsername, prRelativeTime(tag.createdAt)]),
+            style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: spaceSM),
+        ],
+        if (tag.message != null && tag.message!.trim().isNotEmpty) ...[
+          Container(
+            padding: EdgeInsets.all(spaceSM),
+            decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+            child: prMarkdown(context, tag.message!),
+          ),
+          SizedBox(height: spaceSM),
+        ],
+        _actionButton(context, 'view_commit', FontAwesomeIcons.codeCommit, context.t.viewCommit, context.colours.primaryLight),
+        _actionButton(context, 'create_release', FontAwesomeIcons.rocket, context.t.createRelease, context.colours.primaryLight),
+        _actionButton(context, 'push_tag', FontAwesomeIcons.arrowUpFromBracket, context.t.pushTag, context.colours.primaryLight),
+        _actionButton(context, 'delete_tag', FontAwesomeIcons.trash, context.t.tagDelete, context.colours.tertiaryNegative),
+      ],
+    );
+  }
+}
+
+class TagDetailPage extends ConsumerStatefulWidget {
+  const TagDetailPage({
+    super.key,
+    required this.gitProvider,
+    required this.remoteWebUrl,
+    required this.accessToken,
+    required this.githubAppOauth,
+    required this.tag,
+  });
+
+  final GitProvider gitProvider;
+  final String remoteWebUrl;
+  final String accessToken;
+  final bool githubAppOauth;
+  final Tag tag;
+
+  @override
+  ConsumerState<TagDetailPage> createState() => _TagDetailPageState();
+}
+
+class _TagDetailPageState extends ConsumerState<TagDetailPage> {
+  late Tag _tag = widget.tag;
+
+  Future<void> _action(String action) async {
+    final outcome = await _TagActions(
+      ref: ref,
+      gitProvider: widget.gitProvider,
+      remoteWebUrl: widget.remoteWebUrl,
+      accessToken: widget.accessToken,
+      githubAppOauth: widget.githubAppOauth,
+    ).run(context, _tag, action);
+    if (!mounted) return;
+    if (outcome.feature != null) {
+      Navigator.of(context).pop(outcome.feature);
+      return;
+    }
+    if (outcome.deleted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.colours.primaryDark,
+      appBar: AppBar(
+        backgroundColor: context.colours.primaryDark,
+        surfaceTintColor: Colors.transparent,
+        leading: oauthBackButton(context),
+        title: Text(
+          _tag.name,
+          style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
+        ),
+      ),
+      body: oauthFeatureSplitBody(
+        context: context,
+        sidebar: TagsList(
+          gitProvider: widget.gitProvider,
+          remoteWebUrl: widget.remoteWebUrl,
+          accessToken: widget.accessToken,
+          githubAppOauth: widget.githubAppOauth,
+          embedded: true,
+          selectedTagName: _tag.name,
+          onSelect: (tag) => setState(() => _tag = tag),
+          onFeatureSelected: (feature) => Navigator.of(context).pop(feature),
+        ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceLG),
+            children: [_TagDetailsContent(tag: _tag, onAction: _action)],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Route createTagDetailPageRoute({
+  required GitProvider gitProvider,
+  required String remoteWebUrl,
+  required String accessToken,
+  required bool githubAppOauth,
+  required Tag tag,
+  bool instant = false,
+}) {
+  return oauthFeaturePageRoute(
+    settings: const RouteSettings(name: "tag_detail_page"),
+    pageBuilder: (context) => TagDetailPage(gitProvider: gitProvider, remoteWebUrl: remoteWebUrl, accessToken: accessToken, githubAppOauth: githubAppOauth, tag: tag),
+    instant: instant,
+  );
 }
 
 class _TagSheet extends StatelessWidget {
@@ -442,42 +608,12 @@ class _TagSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shortSha = tag.sha.length >= 7 ? tag.sha.substring(0, 7) : tag.sha;
-    Widget action(String value, FaIconData icon, String label, Color colour) => Padding(
-      padding: EdgeInsets.only(bottom: spaceXXXS),
-      child: TextButton.icon(
-        onPressed: () => Navigator.of(context).pop(value),
-        style: ButtonStyle(
-          backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-          alignment: Alignment.centerLeft,
-          padding: WidgetStatePropertyAll(EdgeInsets.all(spaceMD)),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-        ),
-        icon: FaIcon(icon, size: textMD, color: colour),
-        label: Text(label.toUpperCase(), style: TextStyle(color: colour, fontSize: textSM, fontWeight: FontWeight.bold)),
-      ),
-    );
     return UiSheetFrame(
       title: tag.name,
       titleLeading: FaIcon(FontAwesomeIcons.tag, size: textLG, color: context.colours.secondaryLight),
       titleTrailing: UiPill(shortSha, icon: FontAwesomeIcons.codeCommit),
       subtitle: sprintf(context.t.taggedBy, [tag.authorUsername.isEmpty ? shortSha : tag.authorUsername, prRelativeTime(tag.createdAt)]),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (tag.message != null && tag.message!.trim().isNotEmpty) ...[
-            Container(
-              padding: EdgeInsets.all(spaceSM),
-              decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-              child: prMarkdown(context, tag.message!),
-            ),
-            SizedBox(height: spaceSM),
-          ],
-          action('view_commit', FontAwesomeIcons.codeCommit, context.t.viewCommit, context.colours.primaryLight),
-          action('create_release', FontAwesomeIcons.rocket, context.t.createRelease, context.colours.primaryLight),
-          action('push_tag', FontAwesomeIcons.arrowUpFromBracket, context.t.pushTag, context.colours.primaryLight),
-          action('delete_tag', FontAwesomeIcons.trash, context.t.tagDelete, context.colours.tertiaryNegative),
-        ],
-      ),
+      child: _TagDetailsContent(tag: tag, showHeader: false, onAction: (value) => Navigator.of(context).pop(value)),
     );
   }
 }
