@@ -2375,9 +2375,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                   return Column(
                                                     verticalDirection: VerticalDirection.down,
                                                     children: [
-                                                      Expanded(
-                                                        flex: orientation == Orientation.portrait ? 0 : 1,
-                                                        child: Container(
+                                                      Container(
                                                           decoration: BoxDecoration(
                                                             color: context.colours.secondaryDark,
                                                             borderRadius: BorderRadius.all(cornerRadiusMD),
@@ -2465,9 +2463,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                         ),
                                                                 ),
                                                               ),
-                                                              Expanded(
-                                                                flex: orientation == Orientation.portrait ? 0 : 1,
-                                                                child: Stack(
+                                                              Stack(
                                                                   clipBehavior: Clip.none,
                                                                   children: [
                                                                     Hero(
@@ -2475,7 +2471,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                       placeholderBuilder: (context, size, child) =>
                                                                           SizedBox(width: size.width, height: size.height),
                                                                       child: SizedBox(
-                                                                        height: orientation == Orientation.portrait ? 220 : double.infinity,
+                                                                        height: 220,
                                                                         child: AnimatedBuilder(
                                                                           animation: recentCommitsController,
                                                                           builder: (context, _) => ShaderMask(
@@ -2682,8 +2678,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                         : [],
                                                                   ],
                                                                 ),
-                                                              ),
-                                                              SizedBox(height: orientation == Orientation.portrait ? spaceXS : 0),
+                                                              SizedBox(height: spaceXS),
 
                                                               ProviderBuilder<String?>(
                                                                 provider: branchNameProvider,
@@ -2737,7 +2732,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                             ],
                                                           ),
                                                         ),
-                                                      ),
                                                       const HomeOAuthFeatureStrip(),
                                                       SizedBox(height: spaceSM),
                                                       ProviderBuilder<(String, String)?>(
