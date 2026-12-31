@@ -7,6 +7,7 @@ import 'package:GitSync/type/issue_template.dart';
 import 'package:GitSync/type/pr_detail.dart';
 import 'package:GitSync/type/pull_request.dart';
 import 'package:GitSync/type/action_run.dart';
+import 'package:GitSync/type/repo_commit.dart';
 import 'package:GitSync/type/release.dart';
 import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
@@ -309,6 +310,10 @@ class GitProviderManager {
     return (<String>[], null);
   }
 
+  Future<List<RepoCommit>> getRepoCommits(String accessToken, String owner, String repo, {String? branch, int perPage = 50}) async {
+    return [];
+  }
+
   Future<List<IssueTemplate>> getPrTemplates(String accessToken, String owner, String repo) async {
     return [];
   }
@@ -354,6 +359,10 @@ class GitProviderManager {
   }
 
   Future<String?> getBranchHeadSha(String accessToken, String owner, String repo, String branch) async {
+    return null;
+  }
+
+  Future<String?> resolveCommitSha(String accessToken, String owner, String repo, String ref) async {
     return null;
   }
 }

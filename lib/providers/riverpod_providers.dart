@@ -792,6 +792,14 @@ class RepoIndexNotifier extends AsyncNotifier<int> {
 final repoIndexProvider = AsyncNotifierProvider<RepoIndexNotifier, int>(RepoIndexNotifier.new);
 
 class FeatureCountsNotifier extends AsyncNotifier<Map<ShowcaseFeature, int?>> {
+  void bump(ShowcaseFeature feature, int delta) {
+    final current = state.valueOrNull;
+    if (current == null) return;
+    final value = current[feature];
+    if (value == null) return;
+    state = AsyncData({...current, feature: value + delta});
+  }
+
   @override
   Future<Map<ShowcaseFeature, int?>> build() async {
     final provider = await ref.watch(gitProviderProvider.future);

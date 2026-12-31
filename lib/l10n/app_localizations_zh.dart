@@ -3385,6 +3385,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchPullRequests => 'Search pull requests…';
 
   @override
+  String get searchFilterAuthor => 'Filter by author';
+
+  @override
+  String get searchFilterAssignee => 'Filter by assignee';
+
+  @override
+  String get searchFilterLabel => 'Filter by label';
+
+  @override
+  String get searchFilterState => 'Filter by state';
+
+  @override
+  String get searchFilterReview => 'Filter by review status';
+
+  @override
+  String get searchFilterReviewRequested => 'Filter by reviewer';
+
+  @override
+  String get searchFilterMilestone => 'Filter by milestone';
+
+  @override
+  String get searchFilterWithout => 'Filter with no value';
+
+  @override
   String get oauthFeaturesTitle => 'OAuth Features';
 
   @override
@@ -3692,6 +3716,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagTarget => 'Target';
+
+  @override
+  String get searchTagTarget => 'Search branches or commits…';
+
+  @override
+  String get useCommitSha => 'Use commit %s';
 
   @override
   String get actionRerunFailedLabel => 'Re-run failed';

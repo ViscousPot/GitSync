@@ -11,6 +11,7 @@ import 'package:GitSync/api/issue_template_parser.dart';
 import 'package:GitSync/type/pr_detail.dart';
 import 'package:GitSync/type/pull_request.dart';
 import 'package:GitSync/type/release.dart';
+import 'package:GitSync/type/repo_commit.dart';
 import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
 
@@ -24,6 +25,19 @@ class GithubManager extends GitProviderManager {
   static const String _domain = "github.com";
 
   GithubManager();
+
+  String? _cachedViewerToken;
+  String? _cachedViewerLogin;
+
+  Future<String?> _viewerLogin(String accessToken) async {
+    if (_cachedViewerToken == accessToken && _cachedViewerLogin != null) return _cachedViewerLogin;
+    final response = await httpGet(Uri.parse("https://api.$_domain/user"), headers: {"Authorization": "token $accessToken"});
+    if (response.statusCode != 200) return null;
+    final login = json.decode(utf8.decode(response.bodyBytes))["login"] as String? ?? "";
+    _cachedViewerToken = accessToken;
+    _cachedViewerLogin = login;
+    return login;
+  }
 
   bool get oAuthSupport => true;
 
@@ -303,7 +317,7 @@ query(\$owner: String!, \$repo: String!, \$states: [IssueState!], \$after: Strin
   }) async {
     try {
       var q = search.isNotEmpty ? "${Uri.encodeComponent(search)}+repo:$owner/$repo+type:issue" : "repo:$owner/$repo+type:issue";
-      if (state != "all") q += "+state:$state";
+      if (state != "all" && !RegExp(r'(^|\s)(is|state):', caseSensitive: false).hasMatch(search)) q += "+state:$state";
       if (authorFilter != null && authorFilter.isNotEmpty) q += "+author:$authorFilter";
       if (labelFilter != null && labelFilter.isNotEmpty) {
         for (final l in labelFilter.split(",").map((l) => l.trim()).where((l) => l.isNotEmpty)) {
@@ -732,7 +746,7 @@ query(\$owner: String!, \$repo: String!, \$states: [PullRequestState!], \$after:
   }) async {
     try {
       var q = search.isNotEmpty ? "${Uri.encodeComponent(search)}+repo:$owner/$repo+type:pr" : "repo:$owner/$repo+type:pr";
-      if (state != "all") {
+      if (state != "all" && !RegExp(r'(^|\s)(is|state):', caseSensitive: false).hasMatch(search)) {
         if (state == "closed") {
           q += "+state:closed";
         } else {
@@ -1490,9 +1504,7 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
   @override
   Future<IssueDetail?> getIssueDetail(String accessToken, String owner, String repo, int issueNumber) async {
     try {
-      // Get viewer login for reaction matching
-      final userResp = await httpGet(Uri.parse("https://api.$_domain/user"), headers: {"Authorization": "token $accessToken"});
-      final viewerLogin = userResp.statusCode == 200 ? (json.decode(utf8.decode(userResp.bodyBytes))["login"] as String? ?? "") : "";
+      final viewerLogin = await _viewerLogin(accessToken) ?? "";
 
       final response = await httpPost(
         Uri.parse("https://api.$_domain/graphql"),
@@ -1733,9 +1745,7 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
   @override
   Future<PrDetail?> getPrDetail(String accessToken, String owner, String repo, int prNumber) async {
     try {
-      // Get viewer login for reaction matching
-      final userResp = await httpGet(Uri.parse("https://api.$_domain/user"), headers: {"Authorization": "token $accessToken"});
-      final viewerLogin = userResp.statusCode == 200 ? (json.decode(utf8.decode(userResp.bodyBytes))["login"] as String? ?? "") : "";
+      final viewerLogin = await _viewerLogin(accessToken) ?? "";
 
       final response = await httpPost(
         Uri.parse("https://api.$_domain/graphql"),
@@ -2078,10 +2088,8 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
     bool isComment,
   ) async {
     try {
-      // Get viewer login
-      final userResp = await httpGet(Uri.parse("https://api.$_domain/user"), headers: {"Authorization": "token $accessToken"});
-      if (userResp.statusCode != 200) return false;
-      final viewerLogin = json.decode(utf8.decode(userResp.bodyBytes))["login"] as String? ?? "";
+      final viewerLogin = await _viewerLogin(accessToken);
+      if (viewerLogin == null) return false;
 
       // List reactions filtered by content
       final listUrl = isComment
@@ -2406,6 +2414,39 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
   }
 
   @override
+  Future<List<RepoCommit>> getRepoCommits(String accessToken, String owner, String repo, {String? branch, int perPage = 50}) async {
+    try {
+      final query = 'per_page=$perPage${branch != null && branch.isNotEmpty ? '&sha=${Uri.encodeComponent(branch)}' : ''}';
+      final response = await httpGet(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/commits?$query"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode != 200) return [];
+      final list = json.decode(utf8.decode(response.bodyBytes));
+      if (list is! List) return [];
+      return list
+          .whereType<Map>()
+          .map((item) {
+            final commit = item['commit'] is Map ? item['commit'] as Map : const <dynamic, dynamic>{};
+            final message = (commit['message']?.toString() ?? '').split('\n').first.trim();
+            final authorMap = commit['author'] is Map ? commit['author'] as Map : const <dynamic, dynamic>{};
+            final author = item['author'] is Map ? (item['author'] as Map)['login']?.toString() : null;
+            return RepoCommit(
+              sha: item['sha']?.toString() ?? '',
+              message: message,
+              authorUsername: author ?? authorMap['name']?.toString() ?? '',
+              authoredAt: DateTime.tryParse(authorMap['date']?.toString() ?? ''),
+            );
+          })
+          .where((commit) => commit.sha.isNotEmpty)
+          .toList();
+    } catch (e, st) {
+      Logger.logError(LogType.GetRepoBranches, e, st);
+      return [];
+    }
+  }
+
+  @override
   Future<List<IssueTemplate>> getPrTemplates(String accessToken, String owner, String repo) async {
     try {
       final templates = <IssueTemplate>[];
@@ -2556,12 +2597,28 @@ query(\$owner: String!, \$repo: String!, \$number: Int!) {
       );
       if (response.statusCode == 201 || response.statusCode == 200) return (true, null);
       final body = utf8.decode(response.bodyBytes);
-      if (response.statusCode == 422 && body.contains("Reference already exists")) return (true, null);
       return (false, _parseErrorMessage(body));
     } catch (e, st) {
       Logger.logError(LogType.CreateTag, e, st);
       return (false, e.toString());
     }
+  }
+
+  @override
+  Future<String?> resolveCommitSha(String accessToken, String owner, String repo, String ref) async {
+    try {
+      final response = await httpGet(
+        Uri.parse("https://api.$_domain/repos/$owner/$repo/commits/${Uri.encodeComponent(ref)}"),
+        headers: {"Authorization": "token $accessToken", "Accept": "application/vnd.github+json"},
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(utf8.decode(response.bodyBytes));
+        return data["sha"]?.toString();
+      }
+    } catch (e, st) {
+      Logger.logError(LogType.GetTags, e, st);
+    }
+    return null;
   }
 
   @override

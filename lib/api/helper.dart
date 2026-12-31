@@ -780,3 +780,9 @@ String? remoteAuthMismatch(String? url, GitProvider? provider) {
   if (scheme == RemoteScheme.ssh && providerIsHttps) return 'sshWithHttpsAuth';
   return null;
 }
+
+
+(String, String) parseOwnerRepo(String remoteWebUrl) {
+  final segments = Uri.parse(remoteWebUrl).pathSegments;
+  return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
+}

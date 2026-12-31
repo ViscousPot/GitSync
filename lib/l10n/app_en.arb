@@ -1262,6 +1262,14 @@
     "prs": "PRs",
     "mine": "Mine",
     "searchPullRequests": "Search pull requests…",
+    "searchFilterAuthor": "Filter by author",
+    "searchFilterAssignee": "Filter by assignee",
+    "searchFilterLabel": "Filter by label",
+    "searchFilterState": "Filter by state",
+    "searchFilterReview": "Filter by review status",
+    "searchFilterReviewRequested": "Filter by reviewer",
+    "searchFilterMilestone": "Filter by milestone",
+    "searchFilterWithout": "Filter with no value",
     "oauthFeaturesTitle": "OAuth Features",
     "newLabel": "New",
     "prChat": "Chat",
@@ -1372,6 +1380,8 @@
     "taggedBy": "Tagged by %s, %s",
     "searchTags": "Search tags…",
     "tagTarget": "Target",
+    "searchTagTarget": "Search branches or commits…",
+    "useCommitSha": "Use commit %s",
 
     "actionRerunFailedLabel": "Re-run failed"
 

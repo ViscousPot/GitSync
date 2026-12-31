@@ -6826,6 +6826,54 @@ abstract class AppLocalizations {
   /// **'Search pull requests…'**
   String get searchPullRequests;
 
+  /// No description provided for @searchFilterAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by author'**
+  String get searchFilterAuthor;
+
+  /// No description provided for @searchFilterAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by assignee'**
+  String get searchFilterAssignee;
+
+  /// No description provided for @searchFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by label'**
+  String get searchFilterLabel;
+
+  /// No description provided for @searchFilterState.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by state'**
+  String get searchFilterState;
+
+  /// No description provided for @searchFilterReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by review status'**
+  String get searchFilterReview;
+
+  /// No description provided for @searchFilterReviewRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by reviewer'**
+  String get searchFilterReviewRequested;
+
+  /// No description provided for @searchFilterMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by milestone'**
+  String get searchFilterMilestone;
+
+  /// No description provided for @searchFilterWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter with no value'**
+  String get searchFilterWithout;
+
   /// No description provided for @oauthFeaturesTitle.
   ///
   /// In en, this message translates to:
@@ -7443,6 +7491,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target'**
   String get tagTarget;
+
+  /// No description provided for @searchTagTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Search branches or commits…'**
+  String get searchTagTarget;
+
+  /// No description provided for @useCommitSha.
+  ///
+  /// In en, this message translates to:
+  /// **'Use commit %s'**
+  String get useCommitSha;
 
   /// No description provided for @actionRerunFailedLabel.
   ///
