@@ -993,6 +993,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   double _sidebarDragOffset = 0;
   bool _sidebarAddingRepo = false;
   List<UiSidebarRepo> _sidebarRepos = const [];
+  List<UiSidebarRepo> _sidebarBaseRepos = const [];
+  Set<int> _sidebarSyncingRepos = {};
+  Timer? _sidebarQueueTimer;
   final _sidebarReposNotifier = ValueNotifier<List<UiSidebarRepo>>(const []);
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
@@ -1110,9 +1113,63 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         ),
       );
     }
+    final syncing = await _readSyncingRepoIndices();
     if (!mounted) return;
-    setState(() => _sidebarRepos = repos);
-    _sidebarReposNotifier.value = repos;
+    _sidebarBaseRepos = repos;
+    _sidebarSyncingRepos = syncing;
+    final merged = _mergeSidebarSyncing(repos, syncing);
+    setState(() => _sidebarRepos = merged);
+    _sidebarReposNotifier.value = merged;
+  }
+
+  List<UiSidebarRepo> _mergeSidebarSyncing(List<UiSidebarRepo> repos, Set<int> syncing) => [
+    for (var i = 0; i < repos.length; i++)
+      syncing.contains(i)
+          ? UiSidebarRepo(
+              name: repos[i].name,
+              branch: repos[i].branch,
+              lastSync: repos[i].lastSync,
+              state: UiSidebarSyncState.syncing,
+              detail: '',
+            )
+          : repos[i],
+  ];
+
+  Future<Set<int>> _readSyncingRepoIndices() async {
+    final syncing = <int>{};
+    try {
+      final queuesDir = Directory('${(await getApplicationSupportDirectory()).path}/queues');
+      if (!await queuesDir.exists()) return syncing;
+      await for (final entity in queuesDir.list()) {
+        if (entity is! File) continue;
+        final name = entity.path.split(Platform.pathSeparator).last;
+        if (!name.startsWith('flock_queue_')) continue;
+        final index = int.tryParse(name.substring('flock_queue_'.length));
+        if (index == null) continue;
+        try {
+          final lines = await entity.readAsLines();
+          final first = lines.firstWhere((line) => line.trim().isNotEmpty, orElse: () => '');
+          if (first.isEmpty) continue;
+          final parts = first.split(':');
+          if (parts.length >= 2 && int.tryParse(parts[0]) == 3) syncing.add(index);
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return syncing;
+  }
+
+  void _startSidebarQueueTimer() {
+    _sidebarQueueTimer?.cancel();
+    _sidebarQueueTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
+      if (!mounted) return;
+      if (MediaQuery.orientationOf(context) != Orientation.landscape && !_sidebarOpen) return;
+      final syncing = await _readSyncingRepoIndices();
+      if (!mounted || setEquals(syncing, _sidebarSyncingRepos)) return;
+      _sidebarSyncingRepos = syncing;
+      final merged = _mergeSidebarSyncing(_sidebarBaseRepos, syncing);
+      setState(() => _sidebarRepos = merged);
+      _sidebarReposNotifier.value = merged;
+    });
   }
 
   String _formatLastSync(int? milliseconds, AppLocalizations t) {
@@ -1363,6 +1420,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   @override
   void initState() {
+    _startSidebarQueueTimer();
     final aiEnabled = ref.read(aiFeaturesEnabledProvider).valueOrNull ?? true;
     final homeIndex = aiEnabled ? 1 : 0;
     _tabIndex = ValueNotifier(homeIndex);
@@ -1906,6 +1964,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     _pulseController.dispose();
     _commitSelectMode.dispose();
     _commitSelectedShas.dispose();
+    _sidebarQueueTimer?.cancel();
     _sidebarReposNotifier.dispose();
 
     switchToAiTab = null;
