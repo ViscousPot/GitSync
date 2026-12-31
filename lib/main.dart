@@ -2373,9 +2373,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                   }
 
                                                   return Column(
-                                                    verticalDirection: orientation == Orientation.portrait
-                                                        ? VerticalDirection.down
-                                                        : VerticalDirection.up,
+                                                    verticalDirection: VerticalDirection.down,
                                                     children: [
                                                       Expanded(
                                                         flex: orientation == Orientation.portrait ? 0 : 1,
