@@ -33,7 +33,7 @@ import 'package:GitSync/ui/component/quick_sync_settings.dart';
 import 'package:GitSync/ui/dialog/github_scoped_guide.dart' as github_scoped_guide;
 import 'package:GitSync/ui/dialog/prominent_disclosure.dart' as ProminentDisclosureDialog;
 import 'package:GitSync/api/logger.dart';
-import 'package:GitSync/ui/page/clone_repo_main.dart';
+import 'package:GitSync/ui/dialog/add_repository_sheet.dart';
 import 'package:GitSync/ui/page/unlock_premium.dart';
 
 class RightAngleLinePainter extends CustomPainter {
@@ -241,23 +241,23 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
   @override
   String? get restorationId => 'onboarding_setup';
 
-  late final _restorableCloneRepo = RestorableRouteFuture<String?>(
-    onPresent: (navigator, arguments) {
-      return navigator.restorablePush(createOnboardingCloneRepoMainRoute);
-    },
-    onComplete: (result) async {
-      if (!mounted) return;
-      final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
-      if (step == 4) {
-        screenIndex.value = Screen.SyncSettings;
-      } else {
-        Navigator.of(context).pop();
-      }
-    },
-  );
+  bool _cloneSheetOpen = false;
 
-  void _showCloneRepoPage() {
-    _restorableCloneRepo.present();
+  Future<void> _showCloneRepoPage() async {
+    if (_cloneSheetOpen || !mounted) return;
+    _cloneSheetOpen = true;
+    try {
+      await showAddRepositorySheet(context, setup: true);
+    } finally {
+      _cloneSheetOpen = false;
+    }
+    if (!mounted) return;
+    final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
+    if (step == 4) {
+      screenIndex.value = Screen.SyncSettings;
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   bool _isBackNavigating = false;
@@ -367,9 +367,7 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
   }
 
   @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(_restorableCloneRepo, clone_repo_main);
-  }
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {}
 
   void _handleSystemBack() {
     if (_isBackNavigating) return;

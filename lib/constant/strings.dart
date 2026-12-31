@@ -5,7 +5,6 @@ const String appName = "GitSync";
 const String settings_main = "/settings_main";
 const String file_explorer = "/file_explorer";
 const String code_editor = "/code_editor";
-const String clone_repo_main = "/clone_repo_main";
 const String onboarding_setup = "/onboarding_setup";
 const String sync_settings_main = "/sync_settings_main";
 const String image_viewer = "/image_viewer";

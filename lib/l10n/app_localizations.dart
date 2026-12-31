@@ -2452,6 +2452,324 @@ abstract class AppLocalizations {
   /// **'full'**
   String get cloneDepthPlaceholder;
 
+  /// No description provided for @addRepositorySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add repository'**
+  String get addRepositorySheetTitle;
+
+  /// No description provided for @setUpRepositorySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up repository'**
+  String get setUpRepositorySheetTitle;
+
+  /// No description provided for @addRepositorySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a new repository to the sidebar, named after the repo. Your other repositories aren\'t changed.'**
+  String get addRepositorySheetSubtitle;
+
+  /// No description provided for @changeRepositorySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change repository'**
+  String get changeRepositorySheetTitle;
+
+  /// No description provided for @changeRepositorySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points %s at a different repo or folder. Auth and sync settings stay the same, and nothing on disk is deleted.'**
+  String get changeRepositorySheetSubtitle;
+
+  /// No description provided for @setUpRepositorySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone a repo or pick a folder on this device. You can change it later in repository settings.'**
+  String get setUpRepositorySheetSubtitle;
+
+  /// No description provided for @repoSheetNoAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'None · public repos and local folders only'**
+  String get repoSheetNoAuth;
+
+  /// No description provided for @repoSheetUrlTab.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get repoSheetUrlTab;
+
+  /// No description provided for @repoSheetLocalTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get repoSheetLocalTab;
+
+  /// No description provided for @repoSheetSearchRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your repos…'**
+  String get repoSheetSearchRepos;
+
+  /// No description provided for @repoSheetRepositoriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s repositories'**
+  String get repoSheetRepositoriesCount;
+
+  /// No description provided for @repoSheetSignInToBrowseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to browse your repos'**
+  String get repoSheetSignInToBrowseTitle;
+
+  /// No description provided for @repoSheetSignInToBrowseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with GitHub, GitLab, Gitea or Codeberg to pick from a list, or copy auth from another repository. You can still clone public repos by URL.'**
+  String get repoSheetSignInToBrowseBody;
+
+  /// No description provided for @repoSheetUseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Use URL'**
+  String get repoSheetUseUrl;
+
+  /// No description provided for @repoSheetSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get repoSheetSignIn;
+
+  /// No description provided for @repoSheetUrlEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS or SSH. Paste from your git host.'**
+  String get repoSheetUrlEmptyHint;
+
+  /// No description provided for @repoSheetUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like a git URL'**
+  String get repoSheetUrlInvalid;
+
+  /// No description provided for @repoSheetUrlKind.
+  ///
+  /// In en, this message translates to:
+  /// **'%s URL'**
+  String get repoSheetUrlKind;
+
+  /// No description provided for @repoSheetUrlSshMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH URL, but this repo is set up for OAuth. Use the HTTPS URL, or switch auth to SSH.'**
+  String get repoSheetUrlSshMismatch;
+
+  /// No description provided for @repoSheetContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get repoSheetContinue;
+
+  /// No description provided for @repoSheetLocalSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a folder on this phone'**
+  String get repoSheetLocalSetupTitle;
+
+  /// No description provided for @repoSheetLocalOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a folder on this device'**
+  String get repoSheetLocalOpenTitle;
+
+  /// No description provided for @repoSheetLocalSetupBodySignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your vault or notes folder. We\'ll create a private repo for it and set up sync.'**
+  String get repoSheetLocalSetupBodySignedIn;
+
+  /// No description provided for @repoSheetLocalSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your vault or notes folder. GitSync will keep your history here, and you can add a server later.'**
+  String get repoSheetLocalSetupBody;
+
+  /// No description provided for @repoSheetLocalOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder that\'s already a git repo. If it isn\'t one yet, GitSync can set it up and you can add a remote later.'**
+  String get repoSheetLocalOpenBody;
+
+  /// No description provided for @repoSheetChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get repoSheetChooseFolder;
+
+  /// No description provided for @repoSheetLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get repoSheetLocation;
+
+  /// No description provided for @repoSheetLocalFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Local folder'**
+  String get repoSheetLocalFolder;
+
+  /// No description provided for @repoSheetCreateFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create \"%s\" folder'**
+  String get repoSheetCreateFolder;
+
+  /// No description provided for @repoSheetCreateFolderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone into a new folder inside the one you picked'**
+  String get repoSheetCreateFolderSubtitle;
+
+  /// No description provided for @repoSheetDirectFolderWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents of the selected folder will be replaced by the repository.'**
+  String get repoSheetDirectFolderWarning;
+
+  /// No description provided for @repoSheetHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get repoSheetHistory;
+
+  /// No description provided for @repoSheetFullHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Full history'**
+  String get repoSheetFullHistory;
+
+  /// No description provided for @repoSheetRecentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent only'**
+  String get repoSheetRecentOnly;
+
+  /// No description provided for @repoSheetLatestCommitOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest commit only'**
+  String get repoSheetLatestCommitOnly;
+
+  /// No description provided for @repoSheetLastCommits.
+  ///
+  /// In en, this message translates to:
+  /// **'Last %s commits'**
+  String get repoSheetLastCommits;
+
+  /// No description provided for @repoSheetShallowHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster and smaller. Older commits won\'t be in the history view, but syncing works as normal.'**
+  String get repoSheetShallowHelper;
+
+  /// No description provided for @repoSheetFullHistoryHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads every commit. Needed to browse the full history offline.'**
+  String get repoSheetFullHistoryHelper;
+
+  /// No description provided for @repoSheetBareCloneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Git data only, no working files. You won\'t be able to edit files.'**
+  String get repoSheetBareCloneSubtitle;
+
+  /// No description provided for @repoSheetGitRepoFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Git repository found'**
+  String get repoSheetGitRepoFound;
+
+  /// No description provided for @repoSheetLocalNotGit.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder isn\'t a git repository yet. GitSync will set it up here and create a private repo if you\'re signed in.'**
+  String get repoSheetLocalNotGit;
+
+  /// No description provided for @repoSheetUseThisFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this folder'**
+  String get repoSheetUseThisFolder;
+
+  /// No description provided for @repoSheetSetUpRepoHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up repo here'**
+  String get repoSheetSetUpRepoHere;
+
+  /// No description provided for @repoSheetAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add repository'**
+  String get repoSheetAddButton;
+
+  /// No description provided for @repoSheetSetUpAndAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up & add'**
+  String get repoSheetSetUpAndAdd;
+
+  /// No description provided for @repoSheetNoReposFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No repositories found'**
+  String get repoSheetNoReposFound;
+
+  /// No description provided for @repoSheetCloning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloning…'**
+  String get repoSheetCloning;
+
+  /// No description provided for @repoSheetKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep GitSync open until the clone finishes.'**
+  String get repoSheetKeepOpen;
+
+  /// No description provided for @repoSheetReplaceRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'%s will switch to this repo.'**
+  String get repoSheetReplaceRepo;
+
+  /// No description provided for @repoSheetReplaceFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'%s will switch to this folder.'**
+  String get repoSheetReplaceFolder;
+
+  /// No description provided for @repoSheetCloneAndSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone & switch'**
+  String get repoSheetCloneAndSwitch;
+
+  /// No description provided for @repoSheetSwitchToThisFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to this folder'**
+  String get repoSheetSwitchToThisFolder;
+
+  /// No description provided for @repoSheetSetUpAndSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up & switch'**
+  String get repoSheetSetUpAndSwitch;
+
   /// No description provided for @repositorySettings.
   ///
   /// In en, this message translates to:

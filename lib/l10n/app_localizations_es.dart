@@ -1189,6 +1189,169 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cloneDepthPlaceholder => 'completo';
 
   @override
+  String get addRepositorySheetTitle => 'Add repository';
+
+  @override
+  String get setUpRepositorySheetTitle => 'Set up repository';
+
+  @override
+  String get addRepositorySheetSubtitle => 'Adds a new repository to the sidebar, named after the repo. Your other repositories aren\'t changed.';
+
+  @override
+  String get changeRepositorySheetTitle => 'Change repository';
+
+  @override
+  String get changeRepositorySheetSubtitle =>
+      'Points %s at a different repo or folder. Auth and sync settings stay the same, and nothing on disk is deleted.';
+
+  @override
+  String get setUpRepositorySheetSubtitle => 'Clone a repo or pick a folder on this device. You can change it later in repository settings.';
+
+  @override
+  String get repoSheetNoAuth => 'None · public repos and local folders only';
+
+  @override
+  String get repoSheetUrlTab => 'URL';
+
+  @override
+  String get repoSheetLocalTab => 'Local';
+
+  @override
+  String get repoSheetSearchRepos => 'Search your repos…';
+
+  @override
+  String get repoSheetRepositoriesCount => '%s repositories';
+
+  @override
+  String get repoSheetSignInToBrowseTitle => 'Sign in to browse your repos';
+
+  @override
+  String get repoSheetSignInToBrowseBody =>
+      'Sign in with GitHub, GitLab, Gitea or Codeberg to pick from a list, or copy auth from another repository. You can still clone public repos by URL.';
+
+  @override
+  String get repoSheetUseUrl => 'Use URL';
+
+  @override
+  String get repoSheetSignIn => 'Sign in';
+
+  @override
+  String get repoSheetUrlEmptyHint => 'HTTPS or SSH. Paste from your git host.';
+
+  @override
+  String get repoSheetUrlInvalid => 'That doesn\'t look like a git URL';
+
+  @override
+  String get repoSheetUrlKind => '%s URL';
+
+  @override
+  String get repoSheetUrlSshMismatch => 'SSH URL, but this repo is set up for OAuth. Use the HTTPS URL, or switch auth to SSH.';
+
+  @override
+  String get repoSheetContinue => 'Continue';
+
+  @override
+  String get repoSheetLocalSetupTitle => 'Start with a folder on this phone';
+
+  @override
+  String get repoSheetLocalOpenTitle => 'Open a folder on this device';
+
+  @override
+  String get repoSheetLocalSetupBodySignedIn => 'Pick your vault or notes folder. We\'ll create a private repo for it and set up sync.';
+
+  @override
+  String get repoSheetLocalSetupBody => 'Pick your vault or notes folder. GitSync will keep your history here, and you can add a server later.';
+
+  @override
+  String get repoSheetLocalOpenBody =>
+      'Pick a folder that\'s already a git repo. If it isn\'t one yet, GitSync can set it up and you can add a remote later.';
+
+  @override
+  String get repoSheetChooseFolder => 'Choose folder';
+
+  @override
+  String get repoSheetLocation => 'Location';
+
+  @override
+  String get repoSheetLocalFolder => 'Local folder';
+
+  @override
+  String get repoSheetCreateFolder => 'Create \"%s\" folder';
+
+  @override
+  String get repoSheetCreateFolderSubtitle => 'Clone into a new folder inside the one you picked';
+
+  @override
+  String get repoSheetDirectFolderWarning => 'Contents of the selected folder will be replaced by the repository.';
+
+  @override
+  String get repoSheetHistory => 'History';
+
+  @override
+  String get repoSheetFullHistory => 'Full history';
+
+  @override
+  String get repoSheetRecentOnly => 'Recent only';
+
+  @override
+  String get repoSheetLatestCommitOnly => 'Latest commit only';
+
+  @override
+  String get repoSheetLastCommits => 'Last %s commits';
+
+  @override
+  String get repoSheetShallowHelper => 'Faster and smaller. Older commits won\'t be in the history view, but syncing works as normal.';
+
+  @override
+  String get repoSheetFullHistoryHelper => 'Downloads every commit. Needed to browse the full history offline.';
+
+  @override
+  String get repoSheetBareCloneSubtitle => 'Git data only, no working files. You won\'t be able to edit files.';
+
+  @override
+  String get repoSheetGitRepoFound => 'Git repository found';
+
+  @override
+  String get repoSheetLocalNotGit =>
+      'This folder isn\'t a git repository yet. GitSync will set it up here and create a private repo if you\'re signed in.';
+
+  @override
+  String get repoSheetUseThisFolder => 'Use this folder';
+
+  @override
+  String get repoSheetSetUpRepoHere => 'Set up repo here';
+
+  @override
+  String get repoSheetAddButton => 'Add repository';
+
+  @override
+  String get repoSheetSetUpAndAdd => 'Set up & add';
+
+  @override
+  String get repoSheetNoReposFound => 'No repositories found';
+
+  @override
+  String get repoSheetCloning => 'Cloning…';
+
+  @override
+  String get repoSheetKeepOpen => 'Keep GitSync open until the clone finishes.';
+
+  @override
+  String get repoSheetReplaceRepo => '%s will switch to this repo.';
+
+  @override
+  String get repoSheetReplaceFolder => '%s will switch to this folder.';
+
+  @override
+  String get repoSheetCloneAndSwitch => 'Clone & switch';
+
+  @override
+  String get repoSheetSwitchToThisFolder => 'Switch to this folder';
+
+  @override
+  String get repoSheetSetUpAndSwitch => 'Set up & switch';
+
+  @override
   String get repositorySettings => 'Ajustes del repositorio';
 
   @override

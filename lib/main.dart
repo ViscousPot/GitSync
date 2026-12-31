@@ -69,7 +69,7 @@ import '../global.dart';
 import 'package:GitSync/api/colour_provider.dart';
 import '../ui/component/commit_select_action_bar.dart';
 import '../ui/component/item_commit.dart';
-import '../ui/page/clone_repo_main.dart';
+import '../ui/dialog/add_repository_sheet.dart';
 import 'package:GitSync/ui/page/expanded_commits.dart';
 import 'package:GitSync/ui/page/oauth_features_page.dart';
 import '../ui/page/settings_main.dart';
@@ -1015,33 +1015,25 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         });
   }
 
-  Future<void> _selectDirectory() async {
-    String? selectedDirectory;
-    if (await requestStoragePerm()) {
-      selectedDirectory = await pickDirectory();
-    }
-    if (selectedDirectory == null) return;
-
-    if (!mounted) return;
-    final isRepo = await validateOrInitGitDir(context, selectedDirectory);
-    if (!isRepo) return;
-
-    if (!mounted) return;
-    await setGitDirPathGetSubmodules(context, selectedDirectory, ref);
-    await reloadAll();
+  String _directoryLabel(String path) {
+    if (Platform.isIOS) return path.split("/").last;
+    const documents = '/storage/emulated/0/Documents/';
+    if (path.startsWith(documents)) return '…/${path.substring(documents.length)}';
+    const storage = '/storage/emulated/0/';
+    if (path.startsWith(storage)) return '…/${path.substring(storage.length)}';
+    return path;
   }
 
-  void _deselectDirectory() {
-    ref.read(gitDirPathProvider.notifier).set(null);
-    ref.read(branchNameProvider.notifier).set(null);
-    ref.read(remoteUrlLinkProvider.notifier).set(null);
-    ref.read(listRemotesProvider.notifier).set([]);
-    ref.read(recommendedActionProvider.notifier).set(null);
-    ref.read(branchNamesProvider.notifier).set({});
-    ref.read(hasGitFiltersProvider.notifier).set(false);
-    ref.read(recentCommitsProvider.notifier).set([]);
-    ref.read(conflictingFilesProvider.notifier).set([]);
-    if (mounted) setState(() {});
+  Future<void> _selectDirectory() async {
+    final hasDirectory = (await uiSettingsManager.getGitDirPath())?.$1 != null;
+    if (!mounted) return;
+    if (hasDirectory) {
+      final repoName = await repoManager.getRepoName(await repoManager.getInt(StorageKey.repoman_repoIndex));
+      if (!mounted) return;
+      await showCloneRepoPage(setup: false, replacing: repoName);
+    } else {
+      await showCloneRepoPage();
+    }
   }
 
   Future<void> reloadAll() async {
@@ -1742,9 +1734,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     }
   }
 
-  Future<void> showCloneRepoPage() async {
-    await _homeNavigatorKey.currentState?.push(createCloneRepoMainRoute());
-    reloadAll();
+  Future<void> showCloneRepoPage({bool setup = true, String? replacing}) async {
+    if (!mounted) return;
+    await showAddRepositorySheet(context, setup: setup, replacing: replacing);
+    if (mounted) reloadAll();
   }
 
   Widget _buildFilesTab() {
@@ -1768,17 +1761,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                   SizedBox(height: spaceLG),
                   TextButton.icon(
                     onPressed: () async {
-                      String? selectedDirectory;
-                      if (await requestStoragePerm()) {
-                        selectedDirectory = await pickDirectory();
-                      }
-                      if (selectedDirectory == null) return;
-                      if (!mounted) return;
-                      final isRepo = await validateOrInitGitDir(context, selectedDirectory);
-                      if (!isRepo) return;
-                      if (!mounted) return;
-                      await setGitDirPathGetSubmodules(context, selectedDirectory, ref);
-                      await reloadAll();
+                      await showCloneRepoPage();
                     },
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
@@ -3252,92 +3235,34 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                             ),
                                                             SizedBox(height: spaceMD),
 
-                                                            AnimatedBuilder(
-                                                              animation: _pulseAnimation,
-                                                              builder: (context, child) {
+                                                            Builder(
+                                                              builder: (context) {
                                                                 final directoryPath = gitDirPath?.$2;
                                                                 final hasDirectory = directoryPath != null;
                                                                 final displayPath = demo
                                                                     ? (Platform.isIOS
                                                                           ? "TestObsidianVault"
-                                                                          : "/storage/emulated/0/github/ViscousTests/TestObsidianVault")
+                                                                          : _directoryLabel("/storage/emulated/0/github/ViscousTests/TestObsidianVault"))
                                                                     : (directoryPath == null
                                                                           ? context.t.repoNotFound
-                                                                          : (Platform.isIOS ? directoryPath.split("/").last : directoryPath));
-                                                                return IntrinsicHeight(
-                                                                  child: Row(
-                                                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                                    children: [
-                                                                      Expanded(
-                                                                        child: UiLabeledField(
-                                                                          label: context.t.directory,
-                                                                          value: displayPath,
-                                                                          ellipsizeStart: true,
-                                                                          leading: FaIcon(
-                                                                            FontAwesomeIcons.solidFolderOpen,
-                                                                            size: textLG,
-                                                                            color: context.colours.primaryLight,
-                                                                          ),
-                                                                          valueColor: hasDirectory ? null : context.colours.secondaryLight,
-                                                                          onTap: _selectDirectory,
-                                                                          border: hasDirectory
-                                                                              ? null
-                                                                              : BorderSide(
-                                                                                  color: context.colours.tertiaryInfo.withAlpha(
-                                                                                    isAuthenticatedAsync.valueOrNull != true
-                                                                                        ? _pulseAnimation.value.toInt()
-                                                                                        : 120,
-                                                                                  ),
-                                                                                  width: 2,
-                                                                                ),
-                                                                          borderRadius: hasDirectory
-                                                                              ? BorderRadius.only(
-                                                                                  topLeft: cornerRadiusMD,
-                                                                                  bottomLeft: cornerRadiusMD,
-                                                                                  topRight: cornerRadiusSM,
-                                                                                  bottomRight: cornerRadiusSM,
-                                                                                )
-                                                                              : null,
-                                                                          trailing: Padding(
-                                                                            padding: EdgeInsets.only(right: spaceXS),
-                                                                            child: FaIcon(
-                                                                              FontAwesomeIcons.chevronRight,
-                                                                              size: textMD,
-                                                                              color: context.colours.secondaryLight,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                      if (hasDirectory) ...[
-                                                                        SizedBox(width: spaceSM),
-                                                                        IconButton(
-                                                                          onPressed: _deselectDirectory,
-                                                                          style: ButtonStyle(
-                                                                            backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-                                                                            padding: WidgetStatePropertyAll(
-                                                                              EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD),
-                                                                            ),
-                                                                            shape: WidgetStatePropertyAll(
-                                                                              RoundedRectangleBorder(
-                                                                                borderRadius: BorderRadius.only(
-                                                                                  bottomLeft: cornerRadiusSM,
-                                                                                  bottomRight: cornerRadiusMD,
-                                                                                  topLeft: cornerRadiusSM,
-                                                                                  topRight: cornerRadiusMD,
-                                                                                ),
-                                                                                side: BorderSide.none,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          icon: FaIcon(
-                                                                            FontAwesomeIcons.solidCircleXmark,
-                                                                            color: context.colours.primaryLight,
-                                                                            size: textLG - 2,
-                                                                            semanticLabel: context.t.deselectDirLabel,
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ],
+                                                                          : _directoryLabel(directoryPath));
+                                                                return UiLabeledField(
+                                                                  label: context.t.directory,
+                                                                  value: displayPath,
+                                                                  valueColor: hasDirectory ? null : context.colours.secondaryLight,
+                                                                  leading: FaIcon(
+                                                                    FontAwesomeIcons.solidFolderOpen,
+                                                                    size: textLG,
+                                                                    color: context.colours.primaryLight,
+                                                                  ),
+                                                                  onTap: _selectDirectory,
+                                                                  trailing: Padding(
+                                                                    padding: EdgeInsets.only(right: spaceXS),
+                                                                    child: FaIcon(
+                                                                      FontAwesomeIcons.chevronRight,
+                                                                      size: textMD,
+                                                                      color: context.colours.secondaryLight,
+                                                                    ),
                                                                   ),
                                                                 );
                                                               },
