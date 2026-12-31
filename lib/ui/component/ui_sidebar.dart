@@ -9,7 +9,7 @@ import 'package:showcaseview/showcaseview.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-enum UiSidebarSyncState { synced, ahead, behind, error, syncing }
+enum UiSidebarSyncState { synced, ahead, behind, syncing }
 
 class UiSidebarRepo {
   const UiSidebarRepo({required this.name, required this.branch, required this.lastSync, required this.state, this.detail = ''});
@@ -203,7 +203,6 @@ class _UiSidebarState extends State<UiSidebar> {
     UiSidebarSyncState.synced => context.colours.tertiaryPositive,
     UiSidebarSyncState.ahead => context.colours.tertiaryInfo,
     UiSidebarSyncState.behind => context.colours.tertiaryWarning,
-    UiSidebarSyncState.error => context.colours.tertiaryNegative,
     UiSidebarSyncState.syncing => context.colours.secondaryLight,
   };
 

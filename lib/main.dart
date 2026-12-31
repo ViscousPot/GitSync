@@ -1024,34 +1024,35 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     if (!mounted) return;
     final t = context.t;
     final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
-    int? errorIndex;
-    try {
-      final raw = await repoManager.getStringNullable(StorageKey.repoman_erroring);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map && decoded['repoIndex'] is int) errorIndex = decoded['repoIndex'] as int;
-      }
-    } catch (_) {}
     final repos = <UiSidebarRepo>[];
     for (var i = 0; i < names.length; i++) {
       final manager = await SettingsManager.scoped(i);
       final branch = await manager.getStringNullable(StorageKey.setman_branchName);
       final action = await manager.getIntNullable(StorageKey.setman_recommendedAction);
       final lastSyncMs = await manager.getIntNullable(StorageKey.setman_lastSyncTime);
+      final cachedCommits = await manager.getStringList(StorageKey.setman_recentCommits);
+      var unpushedCount = 0;
+      var unpulledCount = 0;
+      for (final item in cachedCommits) {
+        try {
+          final decoded = jsonDecode(utf8.fuse(base64).decode(item));
+          if (decoded is Map) {
+            if (decoded['unpushed'] == true) unpushedCount++;
+            if (decoded['unpulled'] == true) unpulledCount++;
+          }
+        } catch (_) {}
+      }
       var state = UiSidebarSyncState.synced;
       var detail = '';
-      if (errorIndex == i) {
-        state = UiSidebarSyncState.error;
-        detail = t.sidebarSyncFailed;
-      } else if (action == 0 || action == 1) {
+      if (action == 0 || action == 1) {
         state = UiSidebarSyncState.behind;
-        detail = t.sidebarToPull;
+        detail = unpulledCount > 0 ? sprintf(t.sidebarToPullCount, [unpulledCount]) : t.sidebarToPull;
       } else if (action == 2) {
         state = UiSidebarSyncState.ahead;
         detail = t.sidebarUncommitted;
       } else if (action == 3) {
         state = UiSidebarSyncState.ahead;
-        detail = t.sidebarToPush;
+        detail = unpushedCount > 0 ? sprintf(t.sidebarToPushCount, [unpushedCount]) : t.sidebarToPush;
       }
       repos.add(
         UiSidebarRepo(

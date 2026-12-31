@@ -1404,13 +1404,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sidebarToPull => 'To pull';
 
   @override
+  String get sidebarToPullCount => '%s to pull';
+
+  @override
   String get sidebarToPush => 'To push';
 
   @override
-  String get sidebarUncommitted => 'Uncommitted';
+  String get sidebarToPushCount => '%s to push';
 
   @override
-  String get sidebarSyncFailed => 'Sync failed';
+  String get sidebarUncommitted => 'Uncommitted';
 
   @override
   String get repoNotSynced => 'Not synced';

@@ -2884,23 +2884,29 @@ abstract class AppLocalizations {
   /// **'To pull'**
   String get sidebarToPull;
 
+  /// No description provided for @sidebarToPullCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s to pull'**
+  String get sidebarToPullCount;
+
   /// No description provided for @sidebarToPush.
   ///
   /// In en, this message translates to:
   /// **'To push'**
   String get sidebarToPush;
 
+  /// No description provided for @sidebarToPushCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s to push'**
+  String get sidebarToPushCount;
+
   /// No description provided for @sidebarUncommitted.
   ///
   /// In en, this message translates to:
   /// **'Uncommitted'**
   String get sidebarUncommitted;
-
-  /// No description provided for @sidebarSyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync failed'**
-  String get sidebarSyncFailed;
 
   /// No description provided for @repoNotSynced.
   ///
