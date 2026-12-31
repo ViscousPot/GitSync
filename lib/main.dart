@@ -2342,7 +2342,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                     padding: EdgeInsets.only(
                                       left: spaceMD,
                                       right: spaceMD,
-                                      bottom: MediaQuery.paddingOf(context).bottom + spaceXXL + spaceMD,
+                                      bottom: MediaQuery.paddingOf(context).bottom + spaceSM,
                                     ),
                                     child: Flex(
                                       direction: Axis.vertical,
