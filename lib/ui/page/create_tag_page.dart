@@ -44,6 +44,8 @@ class _CreateTagPageState extends State<CreateTagPage> {
 
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
+  bool get _canSubmit => _target != null && _nameController.text.trim().isNotEmpty;
+
   Future<void> _fetchBranches() async {
     final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
@@ -155,10 +157,10 @@ class _CreateTagPageState extends State<CreateTagPage> {
                   TagTargetField(target: _target, defaultBranch: _defaultBranch, onTap: _selectTarget),
                   SizedBox(height: spaceMD),
                   TextButton(
-                    onPressed: _submitting || _nameController.text.trim().isEmpty ? null : _submit,
+                    onPressed: _submitting || !_canSubmit ? null : _submit,
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(
-                        _submitting || _nameController.text.trim().isEmpty ? context.colours.tertiaryDark : context.colours.primaryPositive,
+                        _submitting || !_canSubmit ? context.colours.tertiaryDark : context.colours.primaryPositive,
                       ),
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
@@ -172,7 +174,7 @@ class _CreateTagPageState extends State<CreateTagPage> {
                         : Text(
                             context.t.createTag.toUpperCase(),
                             style: TextStyle(
-                              color: _nameController.text.trim().isEmpty ? context.colours.tertiaryLight : context.colours.tertiaryDark,
+                              color: !_canSubmit ? context.colours.tertiaryLight : context.colours.tertiaryDark,
                               fontSize: textMD,
                               fontWeight: FontWeight.bold,
                             ),
