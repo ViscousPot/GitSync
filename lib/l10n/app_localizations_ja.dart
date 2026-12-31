@@ -1519,6 +1519,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get repositorySettings => 'リポジトリ設定';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => '設定';
 
   @override

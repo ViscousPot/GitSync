@@ -1515,6 +1515,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repositorySettings => '仓库设置';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => '设置';
 
   @override

@@ -1523,6 +1523,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get repositorySettings => 'Настройки репозитория';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'Настройки';
 
   @override

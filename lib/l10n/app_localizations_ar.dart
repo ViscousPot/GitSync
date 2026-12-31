@@ -1516,6 +1516,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repositorySettings => 'إعدادات المستودع';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

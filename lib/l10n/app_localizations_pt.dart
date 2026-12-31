@@ -1526,6 +1526,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get repositorySettings => 'Configurações do Repositório';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'Configurações';
 
   @override

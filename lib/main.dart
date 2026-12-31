@@ -7,10 +7,8 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
-import 'package:GitSync/ui/component/remote_selector_button.dart';
-import 'package:GitSync/ui/component/repo_auth_button.dart';
+import 'package:GitSync/ui/component/home_connection_card.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
-import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/ui_sidebar.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
@@ -1000,12 +998,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
 
-  late final AnimationController _pulseController = AnimationController(vsync: this, duration: Duration(milliseconds: 2000))..repeat(reverse: true);
-  late final Animation<double> _pulseAnimation = Tween<double>(
-    begin: 30.0,
-    end: 120.0,
-  ).animate(CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut));
-
   final ValueNotifier<bool> _commitSelectMode = ValueNotifier(false);
   final ValueNotifier<Set<String>> _commitSelectedShas = ValueNotifier({});
 
@@ -1359,18 +1351,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     const storage = '/storage/emulated/0/';
     if (path.startsWith(storage)) return '…/${path.substring(storage.length)}';
     return path;
-  }
-
-  Future<void> _selectDirectory() async {
-    final hasDirectory = (await uiSettingsManager.getGitDirPath())?.$1 != null;
-    if (!mounted) return;
-    if (hasDirectory) {
-      final repoName = await repoManager.getRepoName(await repoManager.getInt(StorageKey.repoman_repoIndex));
-      if (!mounted) return;
-      await showCloneRepoPage(setup: false, replacing: repoName);
-    } else {
-      await showCloneRepoPage();
-    }
   }
 
   Future<void> reloadAll() async {
@@ -1962,7 +1942,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
     mergeConflictVisible.dispose();
 
-    _pulseController.dispose();
     _commitSelectMode.dispose();
     _commitSelectedShas.dispose();
     _sidebarQueueTimer?.cancel();
@@ -3253,110 +3232,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                         ShowcaseFeatureRow(icon: FontAwesomeIcons.link, text: context.t.showcaseRepoFeatureRemote),
                                                       ],
                                                     ),
-                                                    child: ProviderBuilder<(String, String)?>(
-                                                      provider: gitDirPathProvider,
-                                                      builder: (context, gitDirPathAsync) {
-                                                        final gitDirPath = gitDirPathAsync.valueOrNull;
-                                                        return Column(
-                                                          children: [
-                                                            IntrinsicHeight(
-                                                              child: Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                                children: [
-                                                                  Expanded(child: RemoteSelectorButton(onReload: reloadAll)),
-                                                                  SizedBox(width: gitDirPath?.$2 == null ? spaceSM : 0),
-                                                                  Visibility(
-                                                                    visible: gitDirPath?.$2 == null,
-                                                                    child: AnimatedBuilder(
-                                                                      animation: _pulseAnimation,
-                                                                      builder: (context, child) => TextButton.icon(
-                                                                        onPressed: () async {
-                                                                          await showCloneRepoPage();
-                                                                        },
-                                                                        style: ButtonStyle(
-                                                                          backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-                                                                          padding: WidgetStatePropertyAll(
-                                                                            EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceMD),
-                                                                          ),
-                                                                          shape: WidgetStatePropertyAll(
-                                                                            RoundedRectangleBorder(
-                                                                              borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                              side: gitDirPath?.$2 == null
-                                                                                  ? BorderSide(
-                                                                                      color: context.colours.tertiaryInfo.withAlpha(
-                                                                                        isAuthenticatedAsync.valueOrNull != true
-                                                                                            ? _pulseAnimation.value.toInt()
-                                                                                            : 120,
-                                                                                      ),
-                                                                                      width: 2,
-                                                                                      strokeAlign: BorderSide.strokeAlignInside,
-                                                                                    )
-                                                                                  : BorderSide.none,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                        icon: FaIcon(
-                                                                          FontAwesomeIcons.cloudArrowDown,
-                                                                          color: context.colours.primaryLight,
-                                                                          size: textLG - 2,
-                                                                        ),
-                                                                        iconAlignment: IconAlignment.start,
-                                                                        label: Padding(
-                                                                          padding: EdgeInsets.only(left: spaceXS),
-                                                                          child: Text(
-                                                                            context.t.clone.toUpperCase(),
-                                                                            style: TextStyle(
-                                                                              color: context.colours.primaryLight,
-                                                                              fontSize: textMD,
-                                                                              fontWeight: FontWeight.bold,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  SizedBox(width: spaceSM),
-                                                                  RepoAuthButton(onAuthChanged: _onAuthChanged),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: spaceMD),
-
-                                                            Builder(
-                                                              builder: (context) {
-                                                                final directoryPath = gitDirPath?.$2;
-                                                                final hasDirectory = directoryPath != null;
-                                                                final displayPath = demo
-                                                                    ? (Platform.isIOS
-                                                                          ? "TestObsidianVault"
-                                                                          : _directoryLabel("/storage/emulated/0/github/ViscousTests/TestObsidianVault"))
-                                                                    : (directoryPath == null
-                                                                          ? context.t.repoNotFound
-                                                                          : _directoryLabel(directoryPath));
-                                                                return UiLabeledField(
-                                                                  label: context.t.directory,
-                                                                  value: displayPath,
-                                                                  valueColor: hasDirectory ? null : context.colours.secondaryLight,
-                                                                  leading: FaIcon(
-                                                                    FontAwesomeIcons.solidFolderOpen,
-                                                                    size: textLG,
-                                                                    color: context.colours.primaryLight,
-                                                                  ),
-                                                                  onTap: _selectDirectory,
-                                                                  trailing: Padding(
-                                                                    padding: EdgeInsets.only(right: spaceXS),
-                                                                    child: FaIcon(
-                                                                      FontAwesomeIcons.chevronRight,
-                                                                      size: textMD,
-                                                                      color: context.colours.secondaryLight,
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ),
-                                                          ],
-                                                        );
-                                                      },
+                                                    child: HomeConnectionCard(
+                                                      onEdit: () => _openSettingsMain(),
+                                                      onReload: reloadAll,
+                                                      onAuthChanged: _onAuthChanged,
+                                                      formatDirectory: _directoryLabel,
                                                     ),
                                                   ),
 

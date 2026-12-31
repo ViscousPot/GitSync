@@ -1527,6 +1527,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get repositorySettings => 'Paramètres du dépôt';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'Paramètres';
 
   @override

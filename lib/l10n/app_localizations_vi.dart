@@ -1524,6 +1524,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get repositorySettings => 'Cài đặt kho lưu trữ';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

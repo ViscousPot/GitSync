@@ -566,6 +566,8 @@
 
     "@@x-SETTINGS_PAGE": "",
     "repositorySettings": "Repository Settings",
+    "repositoryCard": "Repository",
+    "edit": "Edit",
     "settings": "Settings",
     "signedCommitsLabel": "Signed Commits",
     "signedCommitsDescription": "sign commits to verify your identity",

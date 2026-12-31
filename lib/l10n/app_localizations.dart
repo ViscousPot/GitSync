@@ -3112,6 +3112,18 @@ abstract class AppLocalizations {
   /// **'Repository Settings'**
   String get repositorySettings;
 
+  /// No description provided for @repositoryCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get repositoryCard;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
