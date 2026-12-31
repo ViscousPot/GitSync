@@ -327,6 +327,7 @@ void onServiceStart(ServiceInstance service) async {
       (progress) => service.invoke("cloneProgressCallback", {"progress": progress}),
       depth: event["depth"] as int?,
       bare: event["bare"] as bool? ?? false,
+      branch: event["branch"] as String?,
     );
 
     return {"result": result};

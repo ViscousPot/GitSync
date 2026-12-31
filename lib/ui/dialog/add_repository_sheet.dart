@@ -11,7 +11,9 @@ import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/auth_profile.dart';
+import 'package:GitSync/type/repo_summary.dart';
 import 'package:GitSync/ui/component/auth_method_icon.dart';
+import 'package:GitSync/ui/component/branch_picker.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
@@ -26,15 +28,17 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class AddRepoSelection {
-  const AddRepoSelection({required this.name, this.cloneUrl = '', this.owner = '', this.localFolder});
+  const AddRepoSelection({required this.name, this.cloneUrl = '', this.owner = '', this.localFolder, this.defaultBranch});
 
   final String name;
   final String cloneUrl;
   final String owner;
   final String? localFolder;
+  final String? defaultBranch;
 
   bool get isLocal => localFolder != null;
 }
@@ -113,7 +117,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
   final _searchController = TextEditingController();
   final _urlController = TextEditingController();
   final _reposScrollController = ScrollController();
-  final Map<String, String> _repos = {};
+  final List<RepoSummary> _repos = [];
 
   AuthProfile? _profile;
   bool _authLoaded = false;
@@ -229,7 +233,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
         _loadingMore = false;
         _hasRepos = true;
         for (final repo in repos) {
-          _repos[repo.$1] = repo.$2;
+          if (_repos.every((existing) => existing.cloneUrl != repo.cloneUrl)) _repos.add(repo);
         }
         setState(() {});
       },
@@ -511,8 +515,8 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
   }
 
   Widget _reposTab(BuildContext context) {
-    final entries = _repos.entries.toList();
-    final countLabel = sprintf(context.t.repoSheetRepositoriesCount, [entries.length]);
+    final repos = List<RepoSummary>.from(_repos);
+    final countLabel = sprintf(context.t.repoSheetRepositoriesCount, [repos.length]);
     final account = _profile?.account ?? '';
     final header = account.isEmpty ? countLabel : '$countLabel · $account';
     return Column(
@@ -556,7 +560,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
         Expanded(
           child: _loadingRepos && !_hasRepos
               ? Center(child: CircularProgressIndicator(color: context.colours.primaryLight))
-              : entries.isEmpty
+              : repos.isEmpty
               ? Center(
                   child: Padding(
                     padding: EdgeInsets.all(spaceMD),
@@ -570,10 +574,10 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
               : ListView.separated(
                   controller: _reposScrollController,
                   padding: EdgeInsets.only(bottom: spaceMD),
-                  itemCount: entries.length + (_loadingMore ? 1 : 0),
+                  itemCount: repos.length + (_loadingMore ? 1 : 0),
                   separatorBuilder: (_, _) => SizedBox(height: spaceXS),
                   itemBuilder: (context, index) {
-                    if (index >= entries.length) {
+                    if (index >= repos.length) {
                       return Padding(
                         padding: EdgeInsets.all(spaceXS),
                         child: Center(
@@ -585,8 +589,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
                         ),
                       );
                     }
-                    final entry = entries[index];
-                    return _repoRow(context, entry.key, entry.value);
+                    return _repoRow(context, repos[index]);
                   },
                 ),
         ),
@@ -594,14 +597,20 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     );
   }
 
-  Widget _repoRow(BuildContext context, String name, String cloneUrl) {
-    final owner = _ownerFromUrl(cloneUrl);
+  Widget _repoRow(BuildContext context, RepoSummary repo) {
+    final owner = repo.owner.isNotEmpty ? repo.owner : _ownerFromUrl(repo.cloneUrl);
+    final description = repo.description?.trim();
+    final pills = <Widget>[
+      if (repo.defaultBranch != null && repo.defaultBranch!.isNotEmpty) _repoPill(context, repo.defaultBranch!, icon: FontAwesomeIcons.codeBranch),
+      if (repo.sizeKb != null && repo.sizeKb! > 0) _repoPill(context, '${(repo.sizeKb! / 1024).ceil()} MB'),
+      if (repo.updatedAt != null) _repoPill(context, _relativeUpdated(repo.updatedAt!), icon: FontAwesomeIcons.clock),
+    ];
     return Material(
       color: context.colours.secondaryDark,
       borderRadius: BorderRadius.all(cornerRadiusMD),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _select(AddRepoSelection(name: name, cloneUrl: cloneUrl, owner: owner)),
+        onTap: () => _select(AddRepoSelection(name: repo.name, cloneUrl: repo.cloneUrl, owner: owner, defaultBranch: repo.defaultBranch)),
         child: Padding(
           padding: EdgeInsets.all(spaceSM),
           child: Row(
@@ -610,31 +619,44 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          if (owner.isNotEmpty)
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text.rich(
                             TextSpan(
-                              text: '$owner/',
-                              style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.w500),
+                              children: [
+                                if (owner.isNotEmpty)
+                                  TextSpan(
+                                    text: '$owner/',
+                                    style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.w500),
+                                  ),
+                                TextSpan(
+                                  text: repo.name,
+                                  style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                                ),
+                              ],
                             ),
-                          TextSpan(
-                            text: name,
-                            style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: textMD),
                           ),
+                        ),
+                        if (repo.isPrivate) ...[
+                          SizedBox(width: spaceXXS),
+                          FaIcon(FontAwesomeIcons.lock, size: textSM, color: context.colours.tertiaryLight),
                         ],
+                      ],
+                    ),
+                    if (description != null && description.isNotEmpty) ...[
+                      SizedBox(height: spaceXXXXS),
+                      Text(
+                        description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: textMD),
-                    ),
-                    SizedBox(height: spaceXXXXS),
-                    Text(
-                      cloneUrl,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM),
-                    ),
+                    ],
+                    if (pills.isNotEmpty) ...[SizedBox(height: spaceXXS), Wrap(spacing: spaceXXXS, runSpacing: spaceXXXS, children: pills)],
                   ],
                 ),
               ),
@@ -645,6 +667,26 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
         ),
       ),
     );
+  }
+
+  Widget _repoPill(BuildContext context, String text, {FaIconData? icon}) => Container(
+    padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXXS),
+    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[FaIcon(icon, size: textSM, color: context.colours.secondaryLight), SizedBox(width: spaceXXXS)],
+        Text(
+          text.toUpperCase(),
+          style: TextStyle(color: context.colours.secondaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+        ),
+      ],
+    ),
+  );
+
+  String _relativeUpdated(DateTime date) {
+    final formatted = timeago.format(date, locale: 'en_short');
+    return formatted == 'now' ? formatted : '$formatted ago';
   }
 
   Widget _signInCard(BuildContext context) => Align(
@@ -867,14 +909,23 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
   String? _localFolder;
   bool? _isLocalGit;
   bool _submittingLocal = false;
+  List<String> _branches = const [];
+  String? _defaultBranch;
+  String? _selectedBranch;
+  bool _branchesLoaded = false;
 
   bool get _cloneBusy => _preparingClone || _cloning;
 
   @override
   void initState() {
     super.initState();
+    _defaultBranch = widget.repo.defaultBranch;
     _localFolder = widget.repo.localFolder;
-    if (_localFolder != null) _checkLocalGit();
+    if (_localFolder != null) {
+      _checkLocalGit();
+    } else {
+      _loadBranches();
+    }
   }
 
   @override
@@ -888,6 +939,48 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     final base = _selectedDirectory;
     if (base == null) return null;
     return _createSubfolder ? _nestedPath(base, widget.repo.name) : base;
+  }
+
+  Future<void> _loadBranches() async {
+    if (widget.repo.owner.isEmpty) {
+      if (mounted) setState(() => _branchesLoaded = true);
+      return;
+    }
+    try {
+      final profile = await uiSettingsManager.getActiveAuthProfile();
+      if (profile == null || !profile.provider.isOAuthProvider) {
+        if (mounted) setState(() => _branchesLoaded = true);
+        return;
+      }
+      final manager = GitProviderManager.getGitProviderManager(profile.provider, profile.scopedOauth);
+      if (manager == null) {
+        if (mounted) setState(() => _branchesLoaded = true);
+        return;
+      }
+      final token = (await uiSettingsManager.getGitHttpAuthCredentialsForProfile(profile)).$2;
+      final result = await manager.getRepoBranches(token, widget.repo.owner, widget.repo.name);
+      if (!mounted) return;
+      setState(() {
+        _branches = result.$1.where((branch) => branch.isNotEmpty).toList();
+        _defaultBranch = result.$2 ?? _defaultBranch;
+        _selectedBranch = _defaultBranch ?? (_branches.isNotEmpty ? _branches.first : _selectedBranch);
+        _branchesLoaded = true;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _branchesLoaded = true);
+    }
+  }
+
+  Future<void> _pickBranch() async {
+    if (_branches.isEmpty) return;
+    final branch = await showBranchSheet(
+      context,
+      title: context.t.branchesSheetTitle,
+      branches: _branches,
+      defaultBranch: _defaultBranch,
+      selected: _selectedBranch,
+    );
+    if (branch != null && mounted) setState(() => _selectedBranch = branch);
   }
 
   Future<void> _pickCloneFolder() async {
@@ -922,8 +1015,7 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
   }
 
   Future<void> _renameReplacingContainer() async {
-    final replacing = widget.replacing;
-    if (replacing == null || replacing == widget.repo.name) return;
+    if (!widget.setup && widget.replacing == null) return;
     try {
       final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
       final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
@@ -1017,6 +1109,7 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
         "repoPath": target,
         "depth": _shallow ? _depth : null,
         "bare": _bare,
+        "branch": _selectedBranch,
       });
     } catch (e) {
       result = '$e';
@@ -1182,6 +1275,19 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
             SizedBox(height: spaceXS),
             _note(context, FontAwesomeIcons.triangleExclamation, context.t.repoSheetDirectFolderWarning, context.colours.tertiaryWarning),
           ],
+        ]),
+        _section(context, context.t.repoSheetBranch, [
+          UiLabeledField(
+            label: context.t.repoSheetCheckOut,
+            value: !_branchesLoaded ? context.t.loadingElipsis : (_selectedBranch ?? _defaultBranch ?? context.t.defaultBranch),
+            color: _fieldColour,
+            leading: FaIcon(FontAwesomeIcons.codeBranch, size: textMD, color: context.colours.secondaryLight),
+            trailing: Padding(
+              padding: EdgeInsets.only(right: spaceXS),
+              child: FaIcon(FontAwesomeIcons.caretDown, size: textMD, color: context.colours.secondaryLight),
+            ),
+            onTap: _branches.isNotEmpty ? _pickBranch : null,
+          ),
         ]),
         _section(context, context.t.repoSheetHistory, [
           _segmented(context, [context.t.repoSheetFullHistory, context.t.repoSheetRecentOnly], _shallow ? 1 : 0, (index) {

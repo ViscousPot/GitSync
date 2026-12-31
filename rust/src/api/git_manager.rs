@@ -863,6 +863,7 @@ pub async fn clone_repository(
     author: (String, String),
     depth: Option<i32>,
     bare: bool,
+    branch: Option<String>,
     clone_task_callback: impl Fn(String) -> DartFnFuture<()> + Send + Sync + 'static,
     clone_progress_callback: impl Fn(i32) -> DartFnFuture<()> + Send + Sync + 'static,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
@@ -919,6 +920,9 @@ pub async fn clone_repository(
     }
 
     builder.fetch_options(fo);
+    if let Some(ref branch_name) = branch {
+        builder.branch(branch_name.as_str());
+    }
     let path = Path::new(path_string.as_str());
     let repo = if bare {
         builder.bare(true);

@@ -1300,6 +1300,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repoSheetBareCloneSubtitle => 'Git data only, no working files. You won\'t be able to edit files.';
 
   @override
+  String get repoSheetBranch => 'Branch';
+
+  @override
+  String get repoSheetCheckOut => 'Check out';
+
+  @override
   String get repoSheetGitRepoFound => 'Git repository found';
 
   @override

@@ -492,6 +492,8 @@
     "repoSheetShallowHelper": "Faster and smaller. Older commits won't be in the history view, but syncing works as normal.",
     "repoSheetFullHistoryHelper": "Downloads every commit. Needed to browse the full history offline.",
     "repoSheetBareCloneSubtitle": "Git data only, no working files. You won't be able to edit files.",
+    "repoSheetBranch": "Branch",
+    "repoSheetCheckOut": "Check out",
     "repoSheetGitRepoFound": "Git repository found",
     "repoSheetLocalNotGit": "This folder isn't a git repository yet. GitSync will set it up here and create a private repo if you're signed in.",
     "repoSheetUseThisFolder": "Use this folder",

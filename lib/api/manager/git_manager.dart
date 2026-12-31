@@ -401,6 +401,7 @@ class GitManager {
     Function(int) cloneProgressCallback, {
     int? depth,
     bool bare = false,
+    String? branch,
   }) async {
     if (await isLocked() != null) return operationInProgressError;
 
@@ -418,6 +419,7 @@ class GitManager {
           author: await _author(),
           depth: depth,
           bare: bare,
+          branch: branch,
           cloneTaskCallback: cloneTaskCallback,
           cloneProgressCallback: cloneProgressCallback,
           log: _logWrapper,

@@ -2686,6 +2686,18 @@ abstract class AppLocalizations {
   /// **'Git data only, no working files. You won\'t be able to edit files.'**
   String get repoSheetBareCloneSubtitle;
 
+  /// No description provided for @repoSheetBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get repoSheetBranch;
+
+  /// No description provided for @repoSheetCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out'**
+  String get repoSheetCheckOut;
+
   /// No description provided for @repoSheetGitRepoFound.
   ///
   /// In en, this message translates to:

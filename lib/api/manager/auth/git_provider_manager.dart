@@ -8,6 +8,7 @@ import 'package:GitSync/type/pr_detail.dart';
 import 'package:GitSync/type/pull_request.dart';
 import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/repo_commit.dart';
+import 'package:GitSync/type/repo_summary.dart';
 import 'package:GitSync/type/release.dart';
 import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/tag.dart';
@@ -111,7 +112,7 @@ class GitProviderManager {
   Future<void> getRepos(
     String accessToken,
     String searchString,
-    Function(List<(String, String)>) updateCallback,
+    Function(List<RepoSummary>) updateCallback,
     Function(Function()?) nextPageCallback,
   ) async {}
 

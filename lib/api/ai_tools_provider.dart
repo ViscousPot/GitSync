@@ -5,6 +5,7 @@ import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/type/repo_summary.dart';
 import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/pr_detail.dart';
@@ -947,12 +948,12 @@ class ListReposTool extends AiTool {
     if (ctx == null) return err('OAuth not configured for this repository');
 
     final search = (input['search'] as String?) ?? '';
-    final completer = Completer<List<(String, String)>>();
+    final completer = Completer<List<RepoSummary>>();
     await ctx.manager.getRepos(ctx.accessToken, search, (repos) {
       if (!completer.isCompleted) completer.complete(repos);
     }, (_) {});
     final repos = await completer.future.timeout(const Duration(seconds: 30), onTimeout: () => []);
-    return ok(repos.take(30).map((r) => {'name': r.$1, 'clone_url': r.$2}).toList());
+    return ok(repos.take(30).map((r) => {'name': r.name, 'clone_url': r.cloneUrl}).toList());
   }
 }
 

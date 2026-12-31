@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/constant/reactions.dart';
+import 'package:GitSync/type/repo_summary.dart';
 import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/issue_detail.dart';
@@ -119,7 +120,7 @@ class GitlabManager extends GitProviderManager {
   Future<void> getRepos(
     String accessToken,
     String searchString,
-    Function(List<(String, String)>) updateCallback,
+    Function(List<RepoSummary>) updateCallback,
     Function(Function()?) nextPageCallback,
   ) async {
     await _getReposRequest(
@@ -127,7 +128,7 @@ class GitlabManager extends GitProviderManager {
       "https://$_domain/api/v4/projects?membership=true&per_page=100",
       searchString == ""
           ? updateCallback
-          : (list) => updateCallback(list.where((item) => item.$1.toLowerCase().contains(searchString.toLowerCase())).toList()),
+          : (list) => updateCallback(list.where((item) => item.name.toLowerCase().contains(searchString.toLowerCase())).toList()),
       searchString == "" ? nextPageCallback : (_) => {},
     );
   }
@@ -135,7 +136,7 @@ class GitlabManager extends GitProviderManager {
   Future<void> _getReposRequest(
     String accessToken,
     String url,
-    Function(List<(String, String)>) updateCallback,
+    Function(List<RepoSummary>) updateCallback,
     Function(Function()?) nextPageCallback,
   ) async {
     try {
@@ -143,7 +144,25 @@ class GitlabManager extends GitProviderManager {
 
       if (response.statusCode == 200) {
         final List<dynamic> jsonArray = json.decode(utf8.decode(response.bodyBytes));
-        final List<(String, String)> repoList = jsonArray.map((repo) => ("${repo["name"]}", "${repo["http_url_to_repo"]}")).toList();
+        final List<RepoSummary> repoList = jsonArray.map((repo) {
+          final path = "${repo["path_with_namespace"] ?? ""}";
+          final pathParts = path.split("/").where((part) => part.isNotEmpty).toList();
+          final owner = pathParts.length > 1 ? pathParts.sublist(0, pathParts.length - 1).join("/") : "${repo["namespace"] is Map ? repo["namespace"]["full_path"] ?? "" : ""}";
+          final stats = repo["statistics"] is Map ? repo["statistics"] as Map : null;
+          final repositorySize = stats?["repository_size"];
+          final updated = repo["last_activity_at"] ?? repo["updated_at"];
+          final visibility = "${repo["visibility"] ?? ""}";
+          return RepoSummary(
+            name: "${repo["name"]}",
+            cloneUrl: "${repo["http_url_to_repo"]}",
+            owner: owner,
+            description: repo["description"] is String ? repo["description"] as String : null,
+            isPrivate: visibility.isNotEmpty && visibility != "public",
+            defaultBranch: repo["default_branch"] is String ? repo["default_branch"] as String : null,
+            sizeKb: repositorySize is num ? (repositorySize / 1024).round() : null,
+            updatedAt: updated is String ? DateTime.tryParse(updated) : null,
+          );
+        }).toList();
 
         updateCallback(repoList);
 

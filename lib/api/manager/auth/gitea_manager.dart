@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/logger.dart';
+import 'package:GitSync/type/repo_summary.dart';
 import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/issue_detail.dart';
@@ -128,7 +129,7 @@ class GiteaManager extends GitProviderManager {
   Future<void> getRepos(
     String accessToken,
     String searchString,
-    Function(List<(String, String)>) updateCallback,
+    Function(List<RepoSummary>) updateCallback,
     Function(Function()?) nextPageCallback,
   ) async {
     await _getReposRequest(
@@ -136,7 +137,7 @@ class GiteaManager extends GitProviderManager {
       searchString == "" ? "https://$domain/api/v1/user/repos" : "https://$domain/api/v1/user/repos?limit=100",
       searchString == ""
           ? updateCallback
-          : (list) => updateCallback(list.where((item) => item.$1.toLowerCase().contains(searchString.toLowerCase())).toList()),
+          : (list) => updateCallback(list.where((item) => item.name.toLowerCase().contains(searchString.toLowerCase())).toList()),
       searchString == "" ? nextPageCallback : (_) => {},
     );
   }
@@ -144,7 +145,7 @@ class GiteaManager extends GitProviderManager {
   Future<void> _getReposRequest(
     String accessToken,
     String url,
-    Function(List<(String, String)>) updateCallback,
+    Function(List<RepoSummary>) updateCallback,
     Function(Function()?) nextPageCallback,
   ) async {
     try {
@@ -152,7 +153,25 @@ class GiteaManager extends GitProviderManager {
 
       if (response.statusCode == 200) {
         final List<dynamic> jsonArray = json.decode(utf8.decode(response.bodyBytes));
-        final List<(String, String)> repoList = jsonArray.map((repo) => ("${repo["name"]}", "${repo["clone_url"]}")).toList();
+        final List<RepoSummary> repoList = jsonArray.map((repo) {
+          final fullName = "${repo["full_name"] ?? ""}";
+          final fullParts = fullName.split("/").where((part) => part.isNotEmpty).toList();
+          final owner = repo["owner"] is Map
+              ? repo["owner"]["login"]?.toString() ?? repo["owner"]["username"]?.toString() ?? ""
+              : (fullParts.length > 1 ? fullParts.sublist(0, fullParts.length - 1).join("/") : "");
+          final size = repo["size"];
+          final updated = repo["updated_at"];
+          return RepoSummary(
+            name: "${repo["name"]}",
+            cloneUrl: "${repo["clone_url"]}",
+            owner: owner,
+            description: repo["description"] is String ? repo["description"] as String : null,
+            isPrivate: repo["private"] == true,
+            defaultBranch: repo["default_branch"] is String ? repo["default_branch"] as String : null,
+            sizeKb: size is num ? size.toInt() : null,
+            updatedAt: updated is String ? DateTime.tryParse(updated) : null,
+          );
+        }).toList();
 
         updateCallback(repoList);
 
