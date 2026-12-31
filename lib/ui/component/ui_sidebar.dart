@@ -34,6 +34,8 @@ class UiSidebar extends StatefulWidget {
     this.onHelp,
     this.onUnlock,
     this.onAddRepo,
+    this.onBack,
+    this.appSettingsIsBack = false,
     this.addingRepo = false,
     this.addRepoGuideKey,
     this.appSettingsGuideKey,
@@ -49,6 +51,8 @@ class UiSidebar extends StatefulWidget {
   final VoidCallback? onHelp;
   final VoidCallback? onUnlock;
   final VoidCallback? onAddRepo;
+  final VoidCallback? onBack;
+  final bool appSettingsIsBack;
   final bool addingRepo;
   final GlobalKey? addRepoGuideKey;
   final GlobalKey? appSettingsGuideKey;
@@ -131,10 +135,10 @@ class _UiSidebarState extends State<UiSidebar> {
               Expanded(
                 child: _footerButton(
                   context,
-                  FontAwesomeIcons.gear,
-                  context.t.sidebarAppSettings,
-                  onPressed: widget.onAppSettings,
-                  guideKey: widget.appSettingsGuideKey,
+                  widget.appSettingsIsBack ? FontAwesomeIcons.arrowLeft : FontAwesomeIcons.gear,
+                  widget.appSettingsIsBack ? context.t.backLabel : context.t.sidebarAppSettings,
+                  onPressed: widget.appSettingsIsBack ? widget.onBack : widget.onAppSettings,
+                  guideKey: widget.appSettingsIsBack ? null : widget.appSettingsGuideKey,
                 ),
               ),
               Expanded(

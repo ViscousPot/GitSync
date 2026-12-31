@@ -886,22 +886,67 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     onPresent: (navigator, arguments) {
       return navigator.restorablePush(createGlobalSettingsMainRoute, arguments: arguments);
     },
-    onComplete: (result) async {
-      if (result == "guided_setup") {
-        _restorableOnboardingSetup.present({});
-      } else if (result == "ui_guide") {
-        _triggerUiGuideShowcase();
-      }
-      await reloadAll();
-      widget.reloadLocale();
-    },
+    onComplete: _handleGlobalSettingsResult,
   );
 
+  Future<void> _handleGlobalSettingsResult(String? result) async {
+    if (result == "guided_setup") {
+      _restorableOnboardingSetup.present({});
+    } else if (result == "ui_guide") {
+      _triggerUiGuideShowcase();
+    }
+    await reloadAll();
+    widget.reloadLocale();
+  }
+
+  Future<T?> _pushWithSidebar<T>(Route<T> route) {
+    if (route is! PageRoute<T> || MediaQuery.orientationOf(context) != Orientation.landscape) {
+      return Navigator.of(context, rootNavigator: true).push<T>(route);
+    }
+    final sidebarWidth = (MediaQuery.sizeOf(context).width * 0.34).clamp(260.0, 320.0).toDouble();
+    return Navigator.of(context, rootNavigator: true).push<T>(
+      PageRouteBuilder<T>(
+        settings: route.settings,
+        transitionDuration: route.transitionDuration,
+        reverseTransitionDuration: route.reverseTransitionDuration,
+        pageBuilder: (routeContext, animation, secondaryAnimation) {
+          final page = Builder(builder: (pageContext) => route.buildPage(pageContext, animation, secondaryAnimation));
+          final transitionedPage = Builder(builder: (pageContext) => route.buildTransitions(pageContext, animation, secondaryAnimation, page));
+          final activeRepo = ref.read(repoIndexProvider).valueOrNull ?? 0;
+          final appSettingsIsBack = route.settings.name == global_settings_main;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: Material(color: routeContext.colours.primaryDark, child: transitionedPage)),
+              SizedBox(
+                width: sidebarWidth,
+                child: ValueListenableBuilder<List<UiSidebarRepo>>(
+                  valueListenable: _sidebarReposNotifier,
+                  builder: (context, sidebarRepos, _) => ValueListenableBuilder<bool?>(
+                    valueListenable: premiumManager.hasPremiumNotifier,
+                    builder: (context, premium, _) => _buildSidebar(
+                      context,
+                      docked: true,
+                      premium: premium == true,
+                      activeRepo: activeRepo,
+                      repos: sidebarRepos,
+                      includeGuideKeys: false,
+                      appSettingsIsBack: appSettingsIsBack,
+                      onBack: () => Navigator.of(routeContext).maybePop(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) => child,
+      ),
+    );
+  }
+
   Future<void> _openSettingsMain({bool showcaseAuthorDetails = false}) async {
-    await Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push<String?>(createSettingsMainRoute(context, {"showcaseAuthorDetails": showcaseAuthorDetails}));
+    await _pushWithSidebar<String?>(createSettingsMainRoute(context, {"showcaseAuthorDetails": showcaseAuthorDetails}));
     reloadAll();
   }
 
@@ -948,6 +993,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   double _sidebarDragOffset = 0;
   bool _sidebarAddingRepo = false;
   List<UiSidebarRepo> _sidebarRepos = const [];
+  final _sidebarReposNotifier = ValueNotifier<List<UiSidebarRepo>>(const []);
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
   late final _autoSyncOptionsKey = GlobalKey();
@@ -1066,6 +1112,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     }
     if (!mounted) return;
     setState(() => _sidebarRepos = repos);
+    _sidebarReposNotifier.value = repos;
   }
 
   String _formatLastSync(int? milliseconds, AppLocalizations t) {
@@ -1079,12 +1126,17 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     await uiSettingsManager.reinit();
     _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
     _filesNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
     await reloadAll();
   }
 
-  void _openAppSettingsFromSidebar() {
-    setState(() => _sidebarOpen = false);
-    _restorableGlobalSettings.present({});
+  Future<void> _openAppSettingsFromSidebar() async {
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      final result = await _pushWithSidebar<String?>(createGlobalSettingsMainRoute(context, {}));
+      await _handleGlobalSettingsResult(result);
+    } else {
+      _restorableGlobalSettings.present({});
+    }
   }
 
   void _openRepoSettingsFromSidebar() {
@@ -1097,9 +1149,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     launchUrl(Uri.parse(documentationLink));
   }
 
-  void _unlockPremiumFromSidebar() {
+  Future<void> _unlockPremiumFromSidebar() async {
     setState(() => _sidebarOpen = false);
-    _restorableUnlockPremium.present({});
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      await _pushWithSidebar<bool?>(createUnlockPremiumRoute(context, {}));
+      await reloadAll();
+    } else {
+      _restorableUnlockPremium.present({});
+    }
   }
 
   Future<void> _addRepoFromSidebar() async {
@@ -1210,10 +1267,19 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     );
   }
 
-  Widget _buildSidebar(BuildContext context, {required bool docked, required bool premium, required int activeRepo}) => UiSidebar(
+  Widget _buildSidebar(
+    BuildContext context, {
+    required bool docked,
+    required bool premium,
+    required int activeRepo,
+    List<UiSidebarRepo>? repos,
+    bool includeGuideKeys = true,
+    bool appSettingsIsBack = false,
+    VoidCallback? onBack,
+  }) => UiSidebar(
     premium: premium,
     docked: docked,
-    repos: _sidebarRepos,
+    repos: repos ?? _sidebarRepos,
     activeRepo: activeRepo,
     onRepoChanged: _switchRepo,
     onRepoSettings: _openRepoSettingsFromSidebar,
@@ -1221,9 +1287,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     onHelp: _openHelpDocsFromSidebar,
     onUnlock: _unlockPremiumFromSidebar,
     onAddRepo: _addRepoFromSidebar,
+    onBack: onBack,
+    appSettingsIsBack: appSettingsIsBack,
     addingRepo: _sidebarAddingRepo,
-    addRepoGuideKey: docked ? _addMoreKey : null,
-    appSettingsGuideKey: _globalSettingsKey,
+    addRepoGuideKey: includeGuideKeys && docked ? _addMoreKey : null,
+    appSettingsGuideKey: includeGuideKeys ? _globalSettingsKey : null,
   );
 
   String _directoryLabel(String path) {
@@ -1838,6 +1906,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     _pulseController.dispose();
     _commitSelectMode.dispose();
     _commitSelectedShas.dispose();
+    _sidebarReposNotifier.dispose();
 
     switchToAiTab = null;
     autoRefreshTimer?.cancel();
