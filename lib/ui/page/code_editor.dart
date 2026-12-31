@@ -348,12 +348,21 @@ class _CodeEditor extends State<CodeEditor> {
 }
 
 class Editor extends ConsumerStatefulWidget {
-  const Editor({super.key, this.verticalScrollController, this.text, this.path, this.type = EditorType.DEFAULT, this.readOnly = false});
+  const Editor({
+    super.key,
+    this.verticalScrollController,
+    this.text,
+    this.path,
+    this.type = EditorType.DEFAULT,
+    this.readOnly = false,
+    this.margin,
+  });
 
   final String? text;
   final String? path;
   final EditorType type;
   final bool readOnly;
+  final EdgeInsets? margin;
   final ScrollController? verticalScrollController;
 
   @override
@@ -585,7 +594,7 @@ class _EditorState extends ConsumerState<Editor> with WidgetsBindingObserver, Si
             borderRadius: BorderRadius.all(cornerRadiusMD),
             color: widget.type == EditorType.DIFF ? Colors.transparent : context.colours.tertiaryDark,
           ),
-          margin: widget.type == EditorType.DIFF ? EdgeInsets.zero : EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceLG),
+          margin: widget.margin ?? (widget.type == EditorType.DIFF ? EdgeInsets.zero : EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceLG)),
           padding: widget.type == EditorType.DIFF ? EdgeInsets.zero : EdgeInsets.only(right: spaceXS, top: spaceXXXXS),
           clipBehavior: Clip.hardEdge,
           child: widget.type == EditorType.LOGS && !logsCollapsed

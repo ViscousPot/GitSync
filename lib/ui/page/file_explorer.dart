@@ -90,7 +90,8 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
             padding: EdgeInsets.symmetric(horizontal: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceXS : spaceMD),
             child: ListView.builder(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceSM : MediaQuery.paddingOf(context).bottom,
+                top: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceXS : 0,
+                bottom: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceSM : MediaQuery.paddingOf(context).bottom + spaceSM,
               ),
               itemCount: entities.length,
               itemBuilder: (context, index) {
@@ -463,7 +464,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
   }
 
   Widget _buildLandscapeFiles(BuildContext context) => Padding(
-    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: MediaQuery.paddingOf(context).bottom),
+    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceMD, bottom: MediaQuery.paddingOf(context).bottom + spaceMD),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final sidebarWidth = (constraints.maxWidth * 0.38).clamp(220.0, 300.0);
@@ -473,7 +474,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
             SizedBox(
               width: sidebarWidth,
               child: Container(
-                padding: EdgeInsets.only(left: spaceXXS, right: spaceXXS, top: spaceXXXS, bottom: spaceXXS),
+                padding: EdgeInsets.all(spaceXXS),
                 decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
                 clipBehavior: Clip.antiAlias,
                 child: _fileManagerWidget,
@@ -503,7 +504,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
               )
             : imageExtensions.any((item) => previewPath.toLowerCase().endsWith(item))
             ? Center(child: Padding(padding: EdgeInsets.all(spaceSM), child: Image.file(File(previewPath), fit: BoxFit.contain)))
-            : Editor(path: previewPath, type: EditorType.DEFAULT, readOnly: true),
+            : Editor(path: previewPath, type: EditorType.DEFAULT, readOnly: true, margin: EdgeInsets.all(spaceSM)),
       );
     },
   );
@@ -982,11 +983,17 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
                             ),
                             child: openFile == null
                                 ? const SizedBox.shrink(key: ValueKey('no-editor'))
-                                : Container(
-                                    key: ValueKey('editor-inner:$openFile:$_editorReloadVersion'),
-                                    color: context.colours.primaryDark,
+                                : Padding(
                                     padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-                                    child: Editor(path: openFile, type: EditorType.DEFAULT),
+                                    child: Container(
+                                      key: ValueKey('editor-inner:$openFile:$_editorReloadVersion'),
+                                      color: context.colours.primaryDark,
+                                      child: Editor(
+                                        path: openFile,
+                                        type: EditorType.DEFAULT,
+                                        margin: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceSM),
+                                      ),
+                                    ),
                                   ),
                           ),
                         ),
