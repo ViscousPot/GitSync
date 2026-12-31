@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -380,6 +381,13 @@ class CustomAlertDialog extends AlertDialog {
     Widget dialogChild = IntrinsicWidth(
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: columnChildren),
     );
+
+    if (!expanded) {
+      dialogChild = ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: uiDialogWidth(context)),
+        child: dialogChild,
+      );
+    }
 
     if (label != null) {
       dialogChild = Semantics(scopesRoute: true, explicitChildNodes: true, namesRoute: true, label: label, child: dialogChild);
