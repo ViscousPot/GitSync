@@ -944,6 +944,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   late final _addMoreKey = GlobalKey();
   final _sidebarPillLink = LayerLink();
   bool _sidebarOpen = false;
+  bool _sidebarDragging = false;
+  double _sidebarDragOffset = 0;
   bool _sidebarAddingRepo = false;
   List<UiSidebarRepo> _sidebarRepos = const [];
   late final _controlKey = GlobalKey();
@@ -1154,7 +1156,13 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       borderRadius: BorderRadius.all(cornerRadiusMax),
       child: InkWell(
         borderRadius: BorderRadius.all(cornerRadiusMax),
-        onTap: interactive ? () => setState(() => _sidebarOpen = !_sidebarOpen) : null,
+        onTap: interactive
+            ? () => setState(() {
+                _sidebarOpen = !_sidebarOpen;
+                _sidebarDragging = false;
+                _sidebarDragOffset = 0;
+              })
+            : null,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
           child: open
@@ -3538,26 +3546,59 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               child: GestureDetector(
                 onTap: () => setState(() => _sidebarOpen = false),
                 child: AnimatedContainer(
-                  duration: animFast,
-                  color: Colors.black.withValues(alpha: _sidebarOpen ? 0.55 : 0),
+                  duration: _sidebarDragging ? Duration.zero : animFast,
+                  color: Colors.black.withValues(
+                    alpha: _sidebarOpen ? (0.55 * (1 - (_sidebarDragOffset / overlaySidebarWidth).clamp(0.0, 1.0))) : 0,
+                  ),
                 ),
               ),
             ),
           ),
           AnimatedPositioned(
-            duration: animMedium,
+            duration: _sidebarDragging ? Duration.zero : animMedium,
             curve: Curves.easeOutCubic,
             top: safePadding.top + spaceXXXS,
             bottom: 0,
-            right: _sidebarOpen ? 0 : -overlaySidebarWidth - spaceXL,
+            right: _sidebarOpen ? -_sidebarDragOffset : -overlaySidebarWidth - spaceXL,
             width: overlaySidebarWidth,
-            child: ValueListenableBuilder<bool?>(
-              valueListenable: premiumManager.hasPremiumNotifier,
-              builder: (context, premium, _) => _buildSidebar(
-                context,
-                docked: false,
-                premium: premium == true,
-                activeRepo: activeRepoIndex,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: _sidebarOpen
+                  ? (_) => setState(() {
+                      _sidebarDragging = true;
+                      _sidebarDragOffset = 0;
+                    })
+                  : null,
+              onHorizontalDragUpdate: _sidebarOpen
+                  ? (details) => setState(() {
+                      _sidebarDragOffset = (_sidebarDragOffset + details.delta.dx).clamp(0.0, overlaySidebarWidth);
+                    })
+                  : null,
+              onHorizontalDragEnd: _sidebarOpen
+                  ? (details) {
+                      final velocity = details.velocity.pixelsPerSecond.dx;
+                      final dismiss = _sidebarDragOffset > overlaySidebarWidth * 0.25 || velocity > 350;
+                      setState(() {
+                        _sidebarOpen = !dismiss;
+                        _sidebarDragging = false;
+                        _sidebarDragOffset = 0;
+                      });
+                    }
+                  : null,
+              onHorizontalDragCancel: _sidebarOpen
+                  ? () => setState(() {
+                      _sidebarDragging = false;
+                      _sidebarDragOffset = 0;
+                    })
+                  : null,
+              child: ValueListenableBuilder<bool?>(
+                valueListenable: premiumManager.hasPremiumNotifier,
+                builder: (context, premium, _) => _buildSidebar(
+                  context,
+                  docked: false,
+                  premium: premium == true,
+                  activeRepo: activeRepoIndex,
+                ),
               ),
             ),
           ),
