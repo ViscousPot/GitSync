@@ -1,6 +1,6 @@
-import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/auth_profile.dart';
@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<bool> pickRepoAuth(BuildContext context, WidgetRef ref, {int? repoIndex}) async {
-  await AuthProfileManager.ensureMigrated();
+  await runStorageMigrations();
   final profiles = await ref.refresh(authProfilesProvider.future);
   if (!context.mounted) return false;
 

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
-import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
+import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/remote_selector_button.dart';
@@ -107,6 +107,8 @@ Future<void> main() async {
       if (!RustLib.instance.initialized) await RustLib.init();
       await GitManager.initializeLibgit2();
       await GitManager.clearLocks();
+      await runStorageMigrations();
+      await uiSettingsManager.reinit();
       initAsync(() async {
         await gitSyncService.initialise(onServiceStart, callbackDispatcher);
         if (await FlutterBackgroundService().isRunning()) {
@@ -116,8 +118,6 @@ Future<void> main() async {
         await requestStoragePerm(false);
       });
       initLogger("${(await getTemporaryDirectory()).path}/logs", maxFileCount: 50, maxFileLength: 1 * 1024 * 1024);
-      await uiSettingsManager.reinit();
-      await AuthProfileManager.ensureMigrated();
       initAsync(() async => await premiumManager.init());
       final container = ProviderContainer();
 

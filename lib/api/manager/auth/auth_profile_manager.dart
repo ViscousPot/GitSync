@@ -56,48 +56,6 @@ class AuthProfileManager {
     return updated;
   }
 
-  static Future<void> ensureMigrated() async {
-    final repoNames = await repoManager.getStringList(StorageKey.repoman_repoNames);
-    for (var index = 0; index < repoNames.length; index++) {
-      final manager = await SettingsManager.scoped(index);
-      final existingMap = await manager.getRemoteAuthProfiles();
-      if (existingMap.isNotEmpty) continue;
-
-      final legacy = await manager.readLegacyAuthCredentials();
-      final hasAuth = legacy.provider == GitProvider.SSH ? legacy.sshKey.isNotEmpty : legacy.token.isNotEmpty;
-      if (!hasAuth) continue;
-
-      final authorName = await manager.getAuthorName();
-      final authorEmail = await manager.getAuthorEmail();
-      final account = legacy.provider == GitProvider.SSH
-          ? 'id_ed25519'
-          : legacy.username.isNotEmpty
-          ? legacy.username
-          : authorEmail.isNotEmpty
-          ? authorEmail
-          : authorName.isNotEmpty
-          ? authorName
-          : legacy.provider.name.toLowerCase();
-
-      final candidate = AuthProfile(
-        id: AuthProfileStore.newId(),
-        provider: legacy.provider,
-        account: account,
-        username: legacy.provider == GitProvider.SSH ? '' : legacy.username,
-        email: legacy.provider == GitProvider.SSH ? '' : authorEmail,
-        token: legacy.provider == GitProvider.SSH ? '' : legacy.token,
-        scopedOauth: legacy.provider == GitProvider.GITHUB && legacy.scopedOauth,
-        sshPrivateKey: legacy.provider == GitProvider.SSH ? legacy.sshKey : '',
-        sshPassphrase: legacy.provider == GitProvider.SSH ? legacy.sshPassphrase : '',
-      );
-
-      final stored = await AuthProfileStore.addOrReuse(candidate);
-      existingMap['*'] = stored.id;
-      await manager.setRemoteAuthProfiles(existingMap);
-      await manager.clearLegacyAuthCredentials();
-    }
-  }
-
   static Future<void> assignToRepo(
     SettingsManager manager,
     AuthProfile profile, {
