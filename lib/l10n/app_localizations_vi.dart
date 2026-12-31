@@ -2873,6 +2873,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createPrFailed => 'Tạo yêu cầu kéo thất bại';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => 'Nhánh gốc';
 
   @override

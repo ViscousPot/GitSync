@@ -2851,6 +2851,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createPrFailed => 'فشل إنشاء طلب السحب';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => 'الأساس (Base)';
 
   @override

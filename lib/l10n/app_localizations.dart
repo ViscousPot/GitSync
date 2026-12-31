@@ -5770,6 +5770,12 @@ abstract class AppLocalizations {
   /// **'Failed to create pull request'**
   String get createPrFailed;
 
+  /// No description provided for @createPrLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load branches and templates'**
+  String get createPrLoadFailed;
+
   /// No description provided for @createPrBaseBranch.
   ///
   /// In en, this message translates to:

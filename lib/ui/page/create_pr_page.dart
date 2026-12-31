@@ -39,6 +39,7 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
   String? _baseBranch;
   String? _headBranch;
   bool _loadingBranches = true;
+  bool _loadError = false;
   bool _submitting = false;
   bool _draft = false;
 
@@ -61,39 +62,58 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
   Future<void> _fetchData() async {
+    if (mounted) {
+      setState(() {
+        _loadingBranches = true;
+        _loadError = false;
+      });
+    }
     final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) {
-      if (mounted) setState(() => _loadingBranches = false);
+      if (mounted) {
+        setState(() {
+          _loadingBranches = false;
+          _loadError = true;
+        });
+      }
       return;
     }
-    final results = await Future.wait([
-      manager.getRepoBranches(widget.accessToken, owner, repo),
-      GitManager.getBranchName(),
-      manager.getPrTemplates(widget.accessToken, owner, repo),
-    ]);
-    if (!mounted) return;
-    final (branches, defaultBranch) = results[0] as (List<String>, String?);
-    final currentBranch = results[1] as String?;
-    final templates = results[2] as List<IssueTemplate>;
-    String? headBranch;
-    if (currentBranch != null && currentBranch != 'main' && currentBranch != 'master' && branches.contains(currentBranch)) {
-      headBranch = currentBranch;
+    try {
+      final results = await Future.wait([
+        manager.getRepoBranches(widget.accessToken, owner, repo),
+        GitManager.getBranchName(),
+        manager.getPrTemplates(widget.accessToken, owner, repo),
+      ]);
+      if (!mounted) return;
+      final (branches, defaultBranch) = results[0] as (List<String>, String?);
+      final currentBranch = results[1] as String?;
+      final templates = results[2] as List<IssueTemplate>;
+      String? headBranch;
+      if (currentBranch != null && currentBranch != 'main' && currentBranch != 'master' && branches.contains(currentBranch)) {
+        headBranch = currentBranch;
+      }
+      IssueTemplate? selectedTemplate;
+      if (templates.length == 1) {
+        selectedTemplate = templates.first;
+        _bodyController.text = selectedTemplate.body ?? '';
+      }
+      setState(() {
+        _branches = branches;
+        _templates = templates;
+        _selectedTemplate = selectedTemplate;
+        _defaultBranch = defaultBranch;
+        _baseBranch = defaultBranch ?? (branches.isNotEmpty ? branches.first : null);
+        _headBranch = headBranch;
+        _loadingBranches = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadingBranches = false;
+        _loadError = true;
+      });
     }
-    IssueTemplate? selectedTemplate;
-    if (templates.length == 1) {
-      selectedTemplate = templates.first;
-      _bodyController.text = selectedTemplate.body ?? '';
-    }
-    setState(() {
-      _branches = branches;
-      _templates = templates;
-      _selectedTemplate = selectedTemplate;
-      _defaultBranch = defaultBranch;
-      _baseBranch = defaultBranch ?? (branches.isNotEmpty ? branches.first : null);
-      _headBranch = headBranch;
-      _loadingBranches = false;
-    });
   }
 
   void _selectTemplate(IssueTemplate? template) {
@@ -303,6 +323,32 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
         child: _loadingBranches
             ? Center(
                 child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+              )
+            : _loadError
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.t.createPrLoadFailed.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textMD),
+                    ),
+                    SizedBox(height: spaceSM),
+                    TextButton(
+                      onPressed: _fetchData,
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
+                        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+                      ),
+                      child: Text(
+                        context.t.retry.toUpperCase(),
+                        style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
               )
             : _form(context),
       ),

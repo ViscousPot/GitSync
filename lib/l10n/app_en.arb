@@ -1054,6 +1054,7 @@
     "createPrSubmit": "Create Pull Request",
     "createPrSuccess": "Pull request created",
     "createPrFailed": "Failed to create pull request",
+    "createPrLoadFailed": "Could not load branches and templates",
     "createPrBaseBranch": "Base",
     "createPrHeadBranch": "Compare",
     "createPrSelectBranch": "Select branch",

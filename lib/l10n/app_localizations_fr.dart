@@ -2877,6 +2877,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createPrFailed => 'Échec de la création de la pull request';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => 'Base';
 
   @override

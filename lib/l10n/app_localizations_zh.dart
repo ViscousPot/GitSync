@@ -2851,6 +2851,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createPrFailed => '创建拉取请求失败';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => '基础';
 
   @override

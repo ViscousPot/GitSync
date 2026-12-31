@@ -2870,6 +2870,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createPrFailed => 'Не удалось создать pull request';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => 'База';
 
   @override

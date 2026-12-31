@@ -2860,6 +2860,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createPrFailed => 'プルリクエストの作成に失敗しました';
 
   @override
+  String get createPrLoadFailed => 'Could not load branches and templates';
+
+  @override
   String get createPrBaseBranch => 'ベース';
 
   @override
