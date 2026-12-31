@@ -26,6 +26,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
   bool _accessibilityEnabled = false;
   bool _opened = false;
   bool _closed = false;
+  int _appSyncDebounceSeconds = 60;
   Set<String> _apps = {};
   bool _scheduleEnabled = false;
   String _scheduleUnit = 'min';
@@ -58,6 +59,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
     final accessibilityEnabled = Platform.isIOS ? true : await AccessibilityServiceHelper.isAccessibilityServiceEnabled();
     final opened = await manager.getBool(StorageKey.setman_syncOnAppOpened);
     final closed = await manager.getBool(StorageKey.setman_syncOnAppClosed);
+    final appSyncDebounceSeconds = await manager.getInt(StorageKey.setman_appSyncDebounceSeconds);
     final apps = await manager.getApplicationPackages();
     final schedule = await manager.getString(StorageKey.setman_schedule);
     final parts = schedule.split('|');
@@ -73,6 +75,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
       _accessibilityEnabled = accessibilityEnabled;
       _opened = opened;
       _closed = closed;
+      _appSyncDebounceSeconds = appSyncDebounceSeconds;
       _apps = apps;
       _scheduleEnabled = scheduleEnabled;
       _scheduleUnit = scheduleUnit;
@@ -88,6 +91,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
     opened: _opened,
     closed: _closed,
     apps: _apps,
+    debounceSeconds: _appSyncDebounceSeconds,
     onChanged: _load,
   );
 

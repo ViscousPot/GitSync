@@ -60,6 +60,7 @@ enum StorageKey<T> {
   setman_packageNames<List<String>>(name: "packageNames", defaultValue: []),
   setman_syncOnAppOpened<bool>(name: "syncOnAppOpened", defaultValue: false),
   setman_syncOnAppClosed<bool>(name: "syncOnAppClosed", defaultValue: false),
+  setman_appSyncDebounceSeconds<int>(name: "appSyncDebounceSeconds", defaultValue: 60),
   setman_lastSyncMethod<String>(name: "lastSyncMethod", defaultValue: ""),
   setman_lastSyncTime<int?>(name: "lastSyncTime", defaultValue: null),
   setman_gitCommitSigningKey<String?>(name: "gitCommitSigningKey", defaultValue: null),

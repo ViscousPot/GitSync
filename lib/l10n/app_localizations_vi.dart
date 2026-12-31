@@ -1011,6 +1011,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appSyncSummaryOpenClose => 'On app open and close';
 
   @override
+  String get appSyncDebounceSection => 'Debounce';
+
+  @override
+  String get appSyncDebounceLabel => 'At most one sync per';
+
+  @override
+  String get appSyncDebounceDescriptionOff => 'Syncs every time an app opens or closes.';
+
+  @override
+  String get appSyncDebounceDescription => 'Switching apps quickly won\'t trigger repeated syncs. GitSync syncs at most once every %s.';
+
+  @override
   String get permissionRequired => 'Permission required';
 
   @override

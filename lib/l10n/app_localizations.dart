@@ -2104,6 +2104,30 @@ abstract class AppLocalizations {
   /// **'On app open and close'**
   String get appSyncSummaryOpenClose;
 
+  /// No description provided for @appSyncDebounceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Debounce'**
+  String get appSyncDebounceSection;
+
+  /// No description provided for @appSyncDebounceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'At most one sync per'**
+  String get appSyncDebounceLabel;
+
+  /// No description provided for @appSyncDebounceDescriptionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncs every time an app opens or closes.'**
+  String get appSyncDebounceDescriptionOff;
+
+  /// No description provided for @appSyncDebounceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching apps quickly won\'t trigger repeated syncs. GitSync syncs at most once every %s.'**
+  String get appSyncDebounceDescription;
+
   /// No description provided for @permissionRequired.
   ///
   /// In en, this message translates to:

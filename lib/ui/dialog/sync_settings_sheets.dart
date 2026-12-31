@@ -230,6 +230,7 @@ Future<void> showAppSyncSheet(
   required bool opened,
   required bool closed,
   required Set<String> apps,
+  required int debounceSeconds,
   required VoidCallback onChanged,
 }) => showUiSheet<void>(
   context,
@@ -239,6 +240,7 @@ Future<void> showAppSyncSheet(
     opened: opened,
     closed: closed,
     apps: apps,
+    debounceSeconds: debounceSeconds,
     onChanged: onChanged,
   ),
 );
@@ -251,6 +253,7 @@ class AppSyncSheet extends StatefulWidget {
     required this.opened,
     required this.closed,
     required this.apps,
+    required this.debounceSeconds,
     required this.onChanged,
   });
 
@@ -259,6 +262,7 @@ class AppSyncSheet extends StatefulWidget {
   final bool opened;
   final bool closed;
   final Set<String> apps;
+  final int debounceSeconds;
   final VoidCallback onChanged;
 
   @override
@@ -270,8 +274,10 @@ class _AppSyncSheetState extends State<AppSyncSheet> with WidgetsBindingObserver
   late bool _opened = widget.opened;
   late bool _closed = widget.closed;
   late final Set<String> _apps = {...widget.apps};
+  late int _debounce = widget.debounceSeconds;
   final Map<String, Future<String>> _labelFutures = {};
   final Map<String, Future<Uint8List?>> _iconFutures = {};
+  static const _debounceOptions = [0, 15, 30, 60, 300];
 
   @override
   void initState() {
@@ -337,6 +343,93 @@ class _AppSyncSheetState extends State<AppSyncSheet> with WidgetsBindingObserver
     if (!mounted) return;
     widget.onChanged();
   }
+
+  Future<void> _setDebounce(int seconds) async {
+    setState(() => _debounce = seconds);
+    final manager = await SettingsManager.scoped(widget.repoIndex);
+    await manager.setInt(StorageKey.setman_appSyncDebounceSeconds, seconds);
+    if (!mounted) return;
+    widget.onChanged();
+  }
+
+  String _debounceLabel(BuildContext context, int seconds) => switch (seconds) {
+    0 => context.t.statusOff,
+    15 => '15s',
+    30 => '30s',
+    60 => '1m',
+    300 => '5m',
+    _ => '${seconds}s',
+  };
+
+  Widget _debounceSelector(BuildContext context) => Container(
+    padding: EdgeInsets.all(spaceSM),
+    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: textXL,
+              child: FaIcon(
+                FontAwesomeIcons.hourglassHalf,
+                size: textLG,
+                color: _debounce > 0 ? context.colours.tertiaryInfo : context.colours.secondaryLight,
+              ),
+            ),
+            SizedBox(width: spaceSM),
+            Expanded(
+              child: Text(
+                context.t.appSyncDebounceLabel.toUpperCase(),
+                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: spaceXS),
+        Container(
+          padding: EdgeInsets.all(spaceXXXS),
+          decoration: BoxDecoration(color: context.colours.primaryDark.withAlpha(150), borderRadius: BorderRadius.all(cornerRadiusSM)),
+          child: Row(
+            children: [
+              for (var i = 0; i < _debounceOptions.length; i++) ...[
+                if (i > 0) SizedBox(width: spaceXXXS),
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => _setDebounce(_debounceOptions[i]),
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        _debounceOptions[i] == _debounce ? context.colours.tertiaryInfo : Colors.transparent,
+                      ),
+                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceXS)),
+                      minimumSize: WidgetStatePropertyAll(Size.zero),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
+                    ),
+                    child: Text(
+                      _debounceLabel(context, _debounceOptions[i]).toUpperCase(),
+                      style: TextStyle(
+                        color: _debounceOptions[i] == _debounce ? context.colours.primaryDark : context.colours.secondaryLight,
+                        fontSize: textXS,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: spaceXS),
+        Text(
+          _debounce == 0
+              ? context.t.appSyncDebounceDescriptionOff
+              : sprintf(context.t.appSyncDebounceDescription, [_debounceLabel(context, _debounce)]),
+          style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, height: 1.35),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _openAppPicker() async {
     final result = await showUiSheet<Set<String>>(
@@ -505,6 +598,10 @@ class _AppSyncSheetState extends State<AppSyncSheet> with WidgetsBindingObserver
                     ),
                   ),
                 ],
+                SizedBox(height: spaceMD),
+                _tinyLabel(context, context.t.appSyncDebounceSection),
+                SizedBox(height: spaceXS),
+                _debounceSelector(context),
               ],
             ),
     );

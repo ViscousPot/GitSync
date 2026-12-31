@@ -119,6 +119,7 @@ class GitsyncService {
   );
 
   final Set<int> scheduledIndices = {};
+  final Map<int, DateTime> _lastAppSyncAt = {};
   bool isSyncing = false;
 
   static const String _widgetStatusKey = 'forceSyncWidget_status';
@@ -479,6 +480,20 @@ class GitsyncService {
   String lastOpenPackageName = conflictSeparator;
   String lastOpenPackageNameExcludingInputs = conflictSeparator;
 
+  Future<void> triggerAppSync(int repomanRepoindex, SettingsManager settingsManager) async {
+    final debounceSeconds = await settingsManager.getInt(StorageKey.setman_appSyncDebounceSeconds);
+    if (debounceSeconds > 0) {
+      final now = DateTime.now();
+      final last = _lastAppSyncAt[repomanRepoindex];
+      if (last != null && now.difference(last) < Duration(seconds: debounceSeconds)) {
+        Logger.gmLog(type: LogType.AccessibilityService, "App Sync Debounced $repomanRepoindex");
+        return;
+      }
+      _lastAppSyncAt[repomanRepoindex] = now;
+    }
+    await debouncedSync(repomanRepoindex);
+  }
+
   void accessibilityEvent(String packageName, List<String> enabledInputMethods) async {
     enabledInputMethods = [...enabledInputMethods];
     final repoNamesLength = (await repoManager.getStringList(StorageKey.repoman_repoNames)).length;
@@ -497,7 +512,7 @@ class GitsyncService {
           !enabledInputMethods.contains(packageName)) {
         Logger.gmLog(type: LogType.AccessibilityService, "Application Closed $packageName $index");
         if (syncClosed) {
-          debouncedSync(index);
+          await triggerAppSync(index, settingsManager);
         }
       }
 
@@ -506,7 +521,7 @@ class GitsyncService {
           !enabledInputMethods.contains(packageName)) {
         Logger.gmLog(type: LogType.AccessibilityService, "Application Opened $packageName $index");
         if (syncOpened) {
-          debouncedSync(index);
+          await triggerAppSync(index, settingsManager);
         }
       }
     }

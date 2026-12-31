@@ -2014,7 +2014,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
         if (!syncSetting) continue;
 
-        gitSyncService.debouncedSync(index);
+        await gitSyncService.triggerAppSync(index, settingsManager);
       }
     } catch (e) {}
   }
