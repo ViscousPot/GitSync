@@ -2256,39 +2256,23 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                         onGenerateRoute: (_) => MaterialPageRoute(
                           builder: (context) => BetterOrientationBuilder(
                             builder: (context, orientation) => SingleChildScrollView(
-                              scrollDirection: orientation == Orientation.portrait ? Axis.vertical : Axis.horizontal,
+                              scrollDirection: Axis.vertical,
                               child: ProviderBuilder<bool>(
                                 provider: clientModeEnabledProvider,
                                 builder: (context, clientModeEnabledAsync) {
                                   final clientModeEnabledValue = clientModeEnabledAsync.valueOrNull;
                                   return Container(
-                                    width: orientation == Orientation.portrait
-                                        ? null
-                                        : MediaQuery.of(context).size.width -
-                                              (MediaQuery.of(context).systemGestureInsets.right > 0 ||
-                                                      MediaQuery.of(context).systemGestureInsets.left > 0
-                                                  ? (MediaQuery.of(context).systemGestureInsets.left >
-                                                            MediaQuery.of(context).systemGestureInsets.right
-                                                        ? (MediaQuery.of(context).systemGestureInsets.left -
-                                                              MediaQuery.of(context).systemGestureInsets.right)
-                                                        : (MediaQuery.of(context).systemGestureInsets.right -
-                                                              MediaQuery.of(context).systemGestureInsets.left))
-                                                  : 0),
                                     padding: EdgeInsets.only(
                                       left: spaceMD,
                                       right: spaceMD,
-                                      bottom: orientation == Orientation.portrait
-                                          ? MediaQuery.paddingOf(context).bottom + spaceXXL + spaceMD
-                                          : spaceSM,
+                                      bottom: MediaQuery.paddingOf(context).bottom + spaceXXL + spaceMD,
                                     ),
                                     child: Flex(
-                                      direction: orientation == Orientation.portrait ? Axis.vertical : Axis.horizontal,
+                                      direction: Axis.vertical,
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: <Widget>[
-                                        Expanded(
-                                          flex: orientation == Orientation.portrait ? 0 : 1,
-                                          child: CustomShowcase(
+                                        CustomShowcase(
                                             globalKey: _controlKey,
                                             cornerRadius: cornerRadiusMD,
                                             richContent: ShowcaseTooltipContent(
@@ -3180,28 +3164,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                               ),
                                             ),
                                           ),
-                                        ),
-                                        SizedBox(height: spaceLG, width: spaceMD),
+                                        SizedBox(height: spaceLG),
 
-                                        Expanded(
-                                          flex: orientation == Orientation.portrait ? 0 : 1,
-                                          child: ProviderBuilder<bool>(
+                                        ProviderBuilder<bool>(
                                             provider: isAuthenticatedProvider,
-                                            builder: (context, isAuthenticatedAsync) =>
-                                                (orientation == Orientation.portrait
-                                                ? (List<Widget> children) => Column(children: children)
-                                                : (List<Widget> children) => ShaderMask(
-                                                    shaderCallback: (Rect rect) {
-                                                      return LinearGradient(
-                                                        begin: Alignment.topCenter,
-                                                        end: Alignment.bottomCenter,
-                                                        colors: [Colors.transparent, Colors.transparent, Colors.transparent, Colors.black],
-                                                        stops: [0, 0.05, 0.95, 1.0],
-                                                      ).createShader(rect);
-                                                    },
-                                                    blendMode: BlendMode.dstOut,
-                                                    child: SingleChildScrollView(child: ListBody(children: children)),
-                                                  ))([
+                                            builder: (context, isAuthenticatedAsync) => Column(children: [
                                                   CustomShowcase(
                                                     cornerRadius: cornerRadiusMD,
                                                     globalKey: _configKey,
@@ -3560,7 +3527,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                   SizedBox(height: spaceMD),
                                                 ]),
                                           ),
-                                        ),
                                       ],
                                     ),
                                   );
