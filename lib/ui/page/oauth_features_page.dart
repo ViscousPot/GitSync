@@ -99,6 +99,9 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> with Sing
 
   @override
   void dispose() {
+    OAuthFeatureListCache.clear();
+    OAuthFeatureListQueryStore.clear();
+    OAuthFeatureSuggestionStore.clear();
     _detailAnimation.dispose();
     _detailController.dispose();
     super.dispose();

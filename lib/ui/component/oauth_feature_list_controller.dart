@@ -168,6 +168,8 @@ class OAuthFeatureListCache {
       }
     }
   }
+
+  static void clear() => _controllers.clear();
 }
 
 
@@ -188,6 +190,8 @@ class OAuthFeatureListQueryStore {
   static void save(ShowcaseFeature feature, String remoteWebUrl, {required String filter, required String search}) {
     _queries[_key(feature, remoteWebUrl)] = OAuthFeatureListQuery(filter: filter, search: search);
   }
+
+  static void clear() => _queries.clear();
 }
 
 
@@ -208,6 +212,11 @@ class OAuthFeatureSuggestionStore {
   static List<String> authors(String remoteWebUrl) => ['@me', ...?_authors[remoteWebUrl]];
 
   static List<String> labels(String remoteWebUrl) => _labels[remoteWebUrl]?.toList() ?? const [];
+
+  static void clear() {
+    _authors.clear();
+    _labels.clear();
+  }
 }
 
 class OAuthFeatureListView<T> extends StatefulWidget {
