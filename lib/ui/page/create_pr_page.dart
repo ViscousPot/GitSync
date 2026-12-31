@@ -11,12 +11,13 @@ import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/type/issue_template.dart';
+import 'package:GitSync/ui/component/branch_picker.dart';
+import 'package:GitSync/ui/component/oauth_create_fields.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
 import 'package:GitSync/ui/component/ai_wand_field.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
-import 'package:GitSync/ui/component/ui_pill.dart';
-import 'package:GitSync/ui/component/ui_settings.dart';
-import 'package:GitSync/ui/component/ui_sheet.dart';
 
 class CreatePrPage extends ConsumerStatefulWidget {
   const CreatePrPage({super.key, required this.gitProvider, required this.remoteWebUrl, required this.accessToken, required this.githubAppOauth});
@@ -57,15 +58,10 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
-
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
   Future<void> _fetchData() async {
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) {
       if (mounted) setState(() => _loadingBranches = false);
@@ -136,7 +132,7 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
     if (!_canSubmit || _submitting) return;
     final t = context.t;
     setState(() => _submitting = true);
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) {
       setState(() => _submitting = false);
@@ -169,29 +165,17 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
     }
   }
 
-  Widget _templateChip(BuildContext context, String label, bool selected, VoidCallback onTap) => TextButton(
-    onPressed: onTap,
-    style: ButtonStyle(
-      backgroundColor: WidgetStatePropertyAll(selected ? context.colours.primaryLight : context.colours.secondaryDark),
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
-      minimumSize: WidgetStatePropertyAll(Size.zero),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMax))),
-    ),
-    child: Text(
-      label.toUpperCase(),
-      style: TextStyle(color: selected ? context.colours.primaryDark : context.colours.primaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
-    ),
-  );
-
   Widget _branchSelector(BuildContext context, String label, String? selected, ValueChanged<String> onSelect) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900)),
+      Text(
+        label.toUpperCase(),
+        style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
+      ),
       SizedBox(height: spaceXXS),
       TextButton(
         onPressed: () async {
-          final branch = await _showBranchSheet(context, label, selected);
+          final branch = await showBranchSheet(context, title: label, branches: _branches, defaultBranch: _defaultBranch, selected: selected);
           if (branch != null) onSelect(branch);
         },
         style: ButtonStyle(
@@ -209,7 +193,11 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
                 selected ?? context.t.createPrSelectBranch,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: selected != null ? context.colours.primaryLight : context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: selected != null ? context.colours.primaryLight : context.colours.tertiaryLight,
+                  fontSize: textSM,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             FaIcon(FontAwesomeIcons.chevronDown, size: textSM, color: context.colours.tertiaryLight),
@@ -219,48 +207,6 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
     ],
   );
 
-  Future<String?> _showBranchSheet(BuildContext context, String label, String? selected) {
-    return showUiSheet<String>(
-      context,
-      builder: (sheetContext) => UiSheetFrame(
-        title: label,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final branch in _branches)
-              Padding(
-                padding: EdgeInsets.only(bottom: spaceXXXS),
-                child: TextButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(branch),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(branch == selected ? context.colours.tertiaryDark : context.colours.secondaryDark),
-                    alignment: Alignment.centerLeft,
-                    padding: WidgetStatePropertyAll(EdgeInsets.all(spaceMD)),
-                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                  ),
-                  child: Row(
-                    children: [
-                      FaIcon(FontAwesomeIcons.codeBranch, size: textMD, color: branch == selected ? context.colours.primaryLight : context.colours.secondaryLight),
-                      SizedBox(width: spaceSM),
-                      Expanded(
-                        child: Text(
-                          branch,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      if (branch == _defaultBranch) UiPill(sheetContext.t.defaultBranch),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _form(BuildContext context) => ListView(
     padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceXXL),
     children: [
@@ -269,9 +215,8 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
           spacing: spaceXS,
           runSpacing: spaceXS,
           children: [
-            _templateChip(context, context.t.createIssueBlankIssue, _selectedTemplate == null, () => _selectTemplate(null)),
-            for (final template in _templates)
-              _templateChip(context, template.name, _selectedTemplate == template, () => _selectTemplate(template)),
+            OAuthTemplateChip(label: context.t.createIssueBlankIssue, selected: _selectedTemplate == null, onTap: () => _selectTemplate(null)),
+            for (final template in _templates) OAuthTemplateChip(label: template.name, selected: _selectedTemplate == template, onTap: () => _selectTemplate(template)),
           ],
         ),
         SizedBox(height: spaceSM),
@@ -288,21 +233,7 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
         ],
       ),
       SizedBox(height: spaceMD),
-      Container(
-        padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-        decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.t.prCreateDraft.toUpperCase(),
-                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-              ),
-            ),
-            UiSettingsSwitch(value: _draft, onChanged: (value) => setState(() => _draft = value)),
-          ],
-        ),
-      ),
+      OAuthSwitchRow(label: context.t.prCreateDraft, value: _draft, onChanged: (value) => setState(() => _draft = value)),
       SizedBox(height: spaceMD),
       Text(
         context.t.createPrTitle.toUpperCase(),
@@ -334,13 +265,7 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
         style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
       ),
       SizedBox(height: spaceXXS),
-      PrMarkdownEditor(
-        controller: _bodyController,
-        hint: context.t.createPrBodyHint,
-        minLines: 8,
-        maxLines: 12,
-        onChanged: (_) => setState(() {}),
-      ),
+      PrMarkdownEditor(controller: _bodyController, hint: context.t.createPrBodyHint, minLines: 8, maxLines: 12, onChanged: (_) => setState(() {})),
       SizedBox(height: spaceMD),
       TextButton(
         onPressed: _submitting || !_canSubmit ? null : _submitPr,
@@ -350,10 +275,18 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
         ),
         child: _submitting
-            ? SizedBox(width: textMD, height: textMD, child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS))
+            ? SizedBox(
+                width: textMD,
+                height: textMD,
+                child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+              )
             : Text(
                 context.t.createPrSubmit.toUpperCase(),
-                style: TextStyle(color: _canSubmit ? context.colours.tertiaryDark : context.colours.tertiaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: _canSubmit ? context.colours.tertiaryDark : context.colours.tertiaryLight,
+                  fontSize: textMD,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
       ),
     ],
@@ -361,21 +294,16 @@ class _CreatePrPageState extends ConsumerState<CreatePrPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: context.colours.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
-        ),
-        title: Text(context.t.createPr, style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL)),
-      ),
+    return OAuthFeaturePageScaffold(
+      gitProvider: widget.gitProvider,
+      feature: ShowcaseFeature.pullRequests,
+      title: context.t.createPr,
       body: SafeArea(
         top: false,
         child: _loadingBranches
-            ? Center(child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS))
+            ? Center(
+                child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+              )
             : _form(context),
       ),
     );
@@ -388,10 +316,9 @@ Route createCreatePrPageRoute({
   required String accessToken,
   required bool githubAppOauth,
 }) {
-  return PageRouteBuilder(
+  return oauthFeaturePageRoute(
     settings: const RouteSettings(name: create_pr_page),
-    pageBuilder: (context, animation, secondaryAnimation) =>
-        CreatePrPage(gitProvider: gitProvider, remoteWebUrl: remoteWebUrl, accessToken: accessToken, githubAppOauth: githubAppOauth),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
+    pageBuilder: (context) => CreatePrPage(gitProvider: gitProvider, remoteWebUrl: remoteWebUrl, accessToken: accessToken, githubAppOauth: githubAppOauth),
+    
   );
 }

@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/api/ai_completion_service.dart';
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/showcase_feature.dart';
+import 'package:GitSync/type/tag_target.dart';
 import 'package:GitSync/type/release.dart';
 import 'package:GitSync/type/tag.dart';
+import 'package:GitSync/ui/component/oauth_create_fields.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
+import 'package:GitSync/ui/component/tag_target_picker.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
-import 'package:GitSync/ui/component/ui_settings.dart';
 
 class CreateReleasePage extends ConsumerStatefulWidget {
   const CreateReleasePage({
@@ -43,13 +46,19 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
   late bool _prerelease = widget.existingRelease?.isPrerelease ?? false;
   bool _submitting = false;
   List<Tag> _tags = [];
+  List<String> _branches = [];
+  String? _defaultBranch;
+  TagTarget? _target;
 
   bool get _editing => widget.existingRelease != null;
 
   @override
   void initState() {
     super.initState();
-    if (!_editing) _loadTags();
+    if (!_editing) {
+      _loadTags();
+      _loadTargets();
+    }
   }
 
   @override
@@ -60,20 +69,41 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
-
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
   Future<void> _loadTags() async {
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) return;
     await manager.getTags(widget.accessToken, owner, repo, (tags) {
       if (mounted) setState(() => _tags = tags);
     }, (_) {});
+  }
+
+  Future<void> _loadTargets() async {
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final manager = _manager;
+    if (manager == null) return;
+    final (branches, defaultBranch) = await manager.getRepoBranches(widget.accessToken, owner, repo);
+    if (!mounted) return;
+    setState(() {
+      _branches = branches;
+      _defaultBranch = defaultBranch;
+      _target = defaultTagTarget(branches: branches, defaultBranch: defaultBranch);
+    });
+  }
+
+  Future<void> _selectTarget() async {
+    final target = await pickTagTarget(
+      context,
+      manager: _manager,
+      accessToken: widget.accessToken,
+      remoteWebUrl: widget.remoteWebUrl,
+      branches: _branches,
+      defaultBranch: _defaultBranch,
+      selected: _target,
+    );
+    if (target != null && mounted) setState(() => _target = target);
   }
 
   Future<String?> _generateNotes() async {
@@ -87,7 +117,7 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
   Future<void> _submit() async {
     if (_submitting || _tagController.text.trim().isEmpty) return;
     setState(() => _submitting = true);
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) {
       setState(() => _submitting = false);
@@ -121,7 +151,27 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
         );
       }
     } else {
-      final result = await manager.createRelease(widget.accessToken, owner, repo, tag, title, body, draft: _draft, prerelease: _prerelease);
+      var targetCommitish = _target?.fullValue;
+      if (_target != null && !_target!.isBranch && _target!.commit!.sha.length != 40) {
+        targetCommitish = await manager.resolveCommitSha(widget.accessToken, owner, repo, _target!.commit!.sha);
+        if (!mounted) return;
+        if (targetCommitish == null) {
+          setState(() => _submitting = false);
+          Fluttertoast.showToast(msg: context.t.createReleaseFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
+          return;
+        }
+      }
+      final result = await manager.createRelease(
+        widget.accessToken,
+        owner,
+        repo,
+        tag,
+        title,
+        body,
+        draft: _draft,
+        prerelease: _prerelease,
+        targetCommitish: targetCommitish,
+      );
       if (!mounted) return;
       if (result != null && result.isSuccess) {
         Fluttertoast.showToast(msg: context.t.releaseCreated, toastLength: Toast.LENGTH_SHORT, gravity: null);
@@ -140,40 +190,22 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
 
   Widget _label(BuildContext context, String label) => Text(label.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900));
 
-  Widget _switchRow(BuildContext context, String label, bool value, ValueChanged<bool> onChanged) => Container(
-    padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-    child: Row(
-      children: [
-        Expanded(child: Text(label.toUpperCase(), style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold))),
-        UiSettingsSwitch(value: value, onChanged: onChanged),
-      ],
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: context.colours.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
-        ),
-        title: Text(
-          _editing ? context.t.editRelease : context.t.createRelease,
-          style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
-        ),
-      ),
+    return OAuthFeaturePageScaffold(
+      gitProvider: widget.gitProvider,
+      feature: ShowcaseFeature.releases,
+      title: _editing ? context.t.editRelease : context.t.createRelease,
       body: SafeArea(
         top: false,
         child: ListView(
           padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceXXL),
           children: [
             if (!_editing && _tags.isNotEmpty) ...[
-              Text(context.t.releaseTag.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900)),
+              Text(
+                context.t.releaseTag.toUpperCase(),
+                style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
+              ),
               SizedBox(height: spaceXXS),
               Wrap(
                 spacing: spaceXS,
@@ -183,7 +215,9 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
                     TextButton(
                       onPressed: () => setState(() => _tagController.text = tag.name),
                       style: ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(_tagController.text.trim() == tag.name ? context.colours.primaryLight : context.colours.secondaryDark),
+                        backgroundColor: WidgetStatePropertyAll(
+                          _tagController.text.trim() == tag.name ? context.colours.primaryLight : context.colours.secondaryDark,
+                        ),
                         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
                         minimumSize: WidgetStatePropertyAll(Size.zero),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -220,6 +254,12 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
                 contentPadding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
               ),
             ),
+            if (!_editing) ...[
+              SizedBox(height: spaceMD),
+              _label(context, context.t.tagTarget),
+              SizedBox(height: spaceXXS),
+              TagTargetField(target: _target, defaultBranch: _defaultBranch, onTap: _selectTarget),
+            ],
             SizedBox(height: spaceMD),
             _label(context, context.t.releaseTitle),
             SizedBox(height: spaceXXS),
@@ -241,27 +281,27 @@ class _CreateReleasePageState extends ConsumerState<CreateReleasePage> {
             SizedBox(height: spaceMD),
             _label(context, context.t.releaseNotes),
             SizedBox(height: spaceXXS),
-            PrMarkdownEditor(
-              controller: _bodyController,
-              hint: context.t.releaseNotesHint,
-              minLines: 6,
-              maxLines: 10,
-              onAiDraft: _generateNotes,
-            ),
+            PrMarkdownEditor(controller: _bodyController, hint: context.t.releaseNotesHint, minLines: 6, maxLines: 10, onAiDraft: _generateNotes),
             SizedBox(height: spaceMD),
-            _switchRow(context, context.t.draft, _draft, (v) => setState(() => _draft = v)),
+            OAuthSwitchRow(label: context.t.draft, value: _draft, onChanged: (v) => setState(() => _draft = v)),
             SizedBox(height: spaceXS),
-            _switchRow(context, context.t.preRelease, _prerelease, (v) => setState(() => _prerelease = v)),
+            OAuthSwitchRow(label: context.t.preRelease, value: _prerelease, onChanged: (v) => setState(() => _prerelease = v)),
             SizedBox(height: spaceMD),
             TextButton(
               onPressed: _submitting || _tagController.text.trim().isEmpty ? null : _submit,
               style: ButtonStyle(
-                backgroundColor: WidgetStatePropertyAll(_submitting || _tagController.text.trim().isEmpty ? context.colours.tertiaryDark : context.colours.primaryPositive),
+                backgroundColor: WidgetStatePropertyAll(
+                  _submitting || _tagController.text.trim().isEmpty ? context.colours.tertiaryDark : context.colours.primaryPositive,
+                ),
                 padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
                 shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
               ),
               child: _submitting
-                  ? SizedBox(width: textMD, height: textMD, child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS))
+                  ? SizedBox(
+                      width: textMD,
+                      height: textMD,
+                      child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+                    )
                   : Text(
                       (_editing ? context.t.save : context.t.createRelease).toUpperCase(),
                       style: TextStyle(
@@ -286,9 +326,9 @@ Route createCreateReleasePageRoute({
   String? initialTagName,
   Release? existingRelease,
 }) {
-  return PageRouteBuilder(
+  return oauthFeaturePageRoute(
     settings: const RouteSettings(name: "create_release_page"),
-    pageBuilder: (context, animation, secondaryAnimation) => CreateReleasePage(
+    pageBuilder: (context) => CreateReleasePage(
       gitProvider: gitProvider,
       remoteWebUrl: remoteWebUrl,
       accessToken: accessToken,
@@ -296,6 +336,6 @@ Route createCreateReleasePageRoute({
       initialTagName: initialTagName,
       existingRelease: existingRelease,
     ),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
+    
   );
 }
