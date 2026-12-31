@@ -997,6 +997,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String get useForWidgetManualSync => 'Für manuelles Sync-Widget verwenden';
 
   @override
+  String get syncSection => 'Sync';
+
+  @override
+  String get appSync => 'App sync';
+
+  @override
+  String get appSyncSummaryOpen => 'On app open';
+
+  @override
+  String get appSyncSummaryClose => 'On app close';
+
+  @override
+  String get appSyncSummaryOpenClose => 'On app open and close';
+
+  @override
+  String get permissionRequired => 'Permission required';
+
+  @override
+  String get accessibilityService => 'Accessibility service';
+
+  @override
+  String get accessibilityServiceRequired => 'Accessibility service required';
+
+  @override
+  String get accessibilityServiceDescription =>
+      'Um Ihre Erfahrung zu verbessern, verwendet GitSync Androids Barrierefreiheitsdienst, um zu erkennen, wann Apps geöffnet oder geschlossen werden. Dies hilft uns, maßgeschneiderte Funktionen bereitzustellen, ohne Daten zu speichern oder zu teilen. \n\n Wichtige Punkte: \n Zweck: Wir verwenden diesen Dienst ausschließlich zur Verbesserung Ihrer App-Erfahrung. \n Datenschutz: Keine Daten werden gespeichert oder anderweitig gesendet. \n Kontrolle: Sie können diese Berechtigungen jederzeit in Ihren Geräteeinstellungen deaktivieren.';
+
+  @override
+  String get enableAccessibilityService => 'Bitte aktivieren Sie GitSync unter \"Installierte Apps\"';
+
+  @override
+  String get appsLabel => 'Apps';
+
+  @override
+  String get noApplicationsFound => 'No applications found';
+
+  @override
+  String get quickSync => 'Quick sync';
+
+  @override
+  String get quickSyncOnCount => '%s on';
+
+  @override
+  String get otherSyncSettingsSubtitle => 'Explore additional sync methods for your platform';
+
+  @override
+  String get syncMinute => 'minute';
+
+  @override
+  String get syncMinutes => 'minutes';
+
+  @override
+  String get syncHour => 'hour';
+
+  @override
+  String get syncHours => 'hours';
+
+  @override
+  String get syncDay => 'day';
+
+  @override
+  String get syncDays => 'days';
+
+  @override
+  String get syncWeek => 'week';
+
+  @override
+  String get syncWeeks => 'weeks';
+
+  @override
   String get remoteAuthMismatchTitle => 'Auth funktioniert nicht mit diesem Remote';
 
   @override

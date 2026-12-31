@@ -36,6 +36,8 @@ class UiSettingsRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.status,
+    this.statusColor,
+    this.statusTextColor,
     this.iconColour,
     this.backgroundColor,
     this.foregroundColor,
@@ -47,6 +49,8 @@ class UiSettingsRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? status;
+  final Color? statusColor;
+  final Color? statusTextColor;
   final Color? iconColour;
   final Color? backgroundColor;
   final Color? foregroundColor;
@@ -91,7 +95,7 @@ class UiSettingsRow extends StatelessWidget {
           if (trailing != null)
             trailing!
           else ...[
-            if (status != null) UiPill(status!),
+            if (status != null) UiPill(status!, color: statusColor, textColor: statusTextColor),
             SizedBox(width: spaceXS),
             FaIcon(FontAwesomeIcons.chevronRight, size: textSM, color: foregroundColor ?? context.colours.tertiaryLight),
           ],

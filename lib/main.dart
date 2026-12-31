@@ -13,7 +13,6 @@ import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/ui_sidebar.dart';
-import 'package:GitSync/ui/component/group_sync_settings.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
 import 'package:GitSync/api/manager/storage.dart';
@@ -26,7 +25,6 @@ import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/provider_builder.dart';
 import 'package:GitSync/ui/page/global_settings_main.dart';
 import 'package:GitSync/ui/page/onboarding_setup.dart';
-import 'package:GitSync/ui/page/sync_settings_main.dart';
 import 'package:anchor_scroll_controller/anchor_scroll_controller.dart';
 import 'package:animated_reorderable_list/animated_reorderable_list.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -1001,7 +999,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   final _sidebarReposNotifier = ValueNotifier<List<UiSidebarRepo>>(const []);
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
-  late final _autoSyncOptionsKey = GlobalKey();
 
   late final AnimationController _pulseController = AnimationController(vsync: this, duration: Duration(milliseconds: 2000))..repeat(reverse: true);
   late final Animation<double> _pulseAnimation = Tween<double>(
@@ -1670,7 +1667,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   Future<void> _triggerUiGuideShowcase() async {
     final initialClientModeEnabled = ref.read(clientModeEnabledProvider).valueOrNull ?? false;
     ref.read(clientModeEnabledProvider.notifier).set(false);
-    ShowCaseWidget.of(context).startShowCase([_configKey, _autoSyncOptionsKey, _controlKey, _globalSettingsKey, _syncProgressKey, _addMoreKey]);
+    ShowCaseWidget.of(context).startShowCase([_configKey, _controlKey, _globalSettingsKey, _syncProgressKey, _addMoreKey]);
     while (!ShowCaseWidget.of(context).isShowCaseCompleted) {
       await Future.delayed(Duration(milliseconds: 100));
     }
@@ -3432,113 +3429,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                     },
                                                   ),
 
-                                                  SizedBox(height: spaceLG),
-                                                  ...clientModeEnabledValue == true
-                                                      ? [
-                                                          TextButton.icon(
-                                                            onPressed: () async {
-                                                              _homeNavigatorKey.currentState
-                                                                  ?.push(createSyncSettingsMainRoute())
-                                                                  .then((_) => reloadAll());
-                                                            },
-                                                            iconAlignment: IconAlignment.end,
-                                                            style: ButtonStyle(
-                                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                              padding: WidgetStatePropertyAll(
-                                                                EdgeInsets.symmetric(horizontal: spaceLG, vertical: spaceMD),
-                                                              ),
-                                                              shape: WidgetStatePropertyAll(
-                                                                RoundedRectangleBorder(
-                                                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                  side: BorderSide.none,
-                                                                ),
-                                                              ),
-                                                              backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-                                                            ),
-                                                            icon: IconButton(
-                                                              padding: EdgeInsets.zero,
-                                                              style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                                              constraints: BoxConstraints(),
-                                                              onPressed: () async {
-                                                                launchUrl(Uri.parse(syncOptionsDocsLink));
-                                                              },
-                                                              icon: FaIcon(
-                                                                FontAwesomeIcons.circleQuestion,
-                                                                color: context.colours.primaryLight,
-                                                                size: textLG,
-                                                              ),
-                                                            ),
-                                                            label: Row(
-                                                              children: [
-                                                                FaIcon(FontAwesomeIcons.rightLeft, color: context.colours.primaryLight, size: textLG),
-                                                                SizedBox(width: spaceSM),
-                                                                Expanded(
-                                                                  child: Text(
-                                                                    context.t.syncSettings,
-                                                                    style: TextStyle(
-                                                                      fontFeatures: [FontFeature.enable('smcp')],
-                                                                      color: context.colours.primaryLight,
-                                                                      fontSize: textLG,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          SizedBox(height: spaceMD),
-                                                        ]
-                                                      : [
-                                                          CustomShowcase(
-                                                            globalKey: _autoSyncOptionsKey,
-                                                            cornerRadius: cornerRadiusMD,
-                                                            richContent: ShowcaseTooltipContent(
-                                                              title: context.t.showcaseAutoSyncTitle,
-                                                              subtitle: context.t.showcaseAutoSyncSubtitle,
-                                                              featureRows: [
-                                                                ShowcaseFeatureRow(
-                                                                  icon: FontAwesomeIcons.solidBell,
-                                                                  text: context.t.showcaseAutoSyncFeatureApp,
-                                                                ),
-                                                                ShowcaseFeatureRow(
-                                                                  icon: FontAwesomeIcons.clockRotateLeft,
-                                                                  text: context.t.showcaseAutoSyncFeatureSchedule,
-                                                                ),
-                                                                ShowcaseFeatureRow(
-                                                                  icon: FontAwesomeIcons.barsStaggered,
-                                                                  text: context.t.showcaseAutoSyncFeatureQuick,
-                                                                ),
-                                                                ShowcaseFeatureRow(
-                                                                  icon: FontAwesomeIcons.solidGem,
-                                                                  text: context.t.showcaseAutoSyncFeaturePremium,
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            targetPadding: EdgeInsets.all(spaceSM),
-                                                            customTooltipActions: [
-                                                              TooltipActionButton(
-                                                                backgroundColor: context.colours.secondaryInfo,
-                                                                textStyle: TextStyle(
-                                                                  fontWeight: FontWeight.bold,
-                                                                  fontSize: textSM,
-                                                                  color: context.colours.primaryLight,
-                                                                ),
-                                                                leadIcon: ActionButtonIcon(
-                                                                  icon: FaIcon(
-                                                                    FontAwesomeIcons.solidFileLines,
-                                                                    color: context.colours.primaryLight,
-                                                                    size: textSM,
-                                                                  ),
-                                                                ),
-                                                                name: context.t.learnMore.toUpperCase(),
-                                                                onTap: () => launchUrl(Uri.parse(syncOptionsBGDocsLink)),
-                                                                type: null,
-                                                                borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                                                              ),
-                                                            ],
-                                                            child: GroupSyncSettings(),
-                                                          ),
-                                                        ],
                                                   SizedBox(height: spaceMD),
                                                 ]),
                                           ),

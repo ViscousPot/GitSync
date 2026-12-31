@@ -2041,7 +2041,7 @@ abstract class AppLocalizations {
   /// No description provided for @useForTileSync.
   ///
   /// In en, this message translates to:
-  /// **'Use for Sync Tile '**
+  /// **'Use for Sync Tile'**
   String get useForTileSync;
 
   /// No description provided for @useForTileManualSync.
@@ -2073,6 +2073,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use for Manual Sync Widget'**
   String get useForWidgetManualSync;
+
+  /// No description provided for @syncSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncSection;
+
+  /// No description provided for @appSync.
+  ///
+  /// In en, this message translates to:
+  /// **'App sync'**
+  String get appSync;
+
+  /// No description provided for @appSyncSummaryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'On app open'**
+  String get appSyncSummaryOpen;
+
+  /// No description provided for @appSyncSummaryClose.
+  ///
+  /// In en, this message translates to:
+  /// **'On app close'**
+  String get appSyncSummaryClose;
+
+  /// No description provided for @appSyncSummaryOpenClose.
+  ///
+  /// In en, this message translates to:
+  /// **'On app open and close'**
+  String get appSyncSummaryOpenClose;
+
+  /// No description provided for @permissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission required'**
+  String get permissionRequired;
+
+  /// No description provided for @accessibilityService.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility service'**
+  String get accessibilityService;
+
+  /// No description provided for @accessibilityServiceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility service required'**
+  String get accessibilityServiceRequired;
+
+  /// No description provided for @accessibilityServiceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync uses Android\'s Accessibility Service to detect when your selected apps are opened or closed.'**
+  String get accessibilityServiceDescription;
+
+  /// No description provided for @enableAccessibilityService.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable accessibility service'**
+  String get enableAccessibilityService;
+
+  /// No description provided for @appsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get appsLabel;
+
+  /// No description provided for @noApplicationsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No applications found'**
+  String get noApplicationsFound;
+
+  /// No description provided for @quickSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sync'**
+  String get quickSync;
+
+  /// No description provided for @quickSyncOnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s on'**
+  String get quickSyncOnCount;
+
+  /// No description provided for @otherSyncSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore additional sync methods for your platform'**
+  String get otherSyncSettingsSubtitle;
+
+  /// No description provided for @syncMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'minute'**
+  String get syncMinute;
+
+  /// No description provided for @syncMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get syncMinutes;
+
+  /// No description provided for @syncHour.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get syncHour;
+
+  /// No description provided for @syncHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get syncHours;
+
+  /// No description provided for @syncDay.
+  ///
+  /// In en, this message translates to:
+  /// **'day'**
+  String get syncDay;
+
+  /// No description provided for @syncDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get syncDays;
+
+  /// No description provided for @syncWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'week'**
+  String get syncWeek;
+
+  /// No description provided for @syncWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'weeks'**
+  String get syncWeeks;
 
   /// No description provided for @remoteAuthMismatchTitle.
   ///

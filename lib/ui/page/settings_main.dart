@@ -7,6 +7,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:GitSync/ui/component/remote_selector_button.dart';
 import 'package:GitSync/ui/component/repo_auth_button.dart';
+import 'package:GitSync/ui/component/repo_sync_settings.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_mode_toggle.dart';
 import 'package:GitSync/ui/component/ui_page.dart';
@@ -372,6 +373,7 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
               },
             ),
           ],
+          RepoSyncSettings(),
           if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
           UiSectionLabel(context.t.commitSectionTitle),
           _authorRow(context, authorName, authorEmail),

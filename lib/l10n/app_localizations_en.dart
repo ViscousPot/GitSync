@@ -975,7 +975,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherSyncSettings => 'Other Sync Settings';
 
   @override
-  String get useForTileSync => 'Use for Sync Tile ';
+  String get useForTileSync => 'Use for Sync Tile';
 
   @override
   String get useForTileManualSync => 'Use for Manual Sync Tile';
@@ -991,6 +991,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useForWidgetManualSync => 'Use for Manual Sync Widget';
+
+  @override
+  String get syncSection => 'Sync';
+
+  @override
+  String get appSync => 'App sync';
+
+  @override
+  String get appSyncSummaryOpen => 'On app open';
+
+  @override
+  String get appSyncSummaryClose => 'On app close';
+
+  @override
+  String get appSyncSummaryOpenClose => 'On app open and close';
+
+  @override
+  String get permissionRequired => 'Permission required';
+
+  @override
+  String get accessibilityService => 'Accessibility service';
+
+  @override
+  String get accessibilityServiceRequired => 'Accessibility service required';
+
+  @override
+  String get accessibilityServiceDescription =>
+      'GitSync uses Android\'s Accessibility Service to detect when your selected apps are opened or closed.';
+
+  @override
+  String get enableAccessibilityService => 'Enable accessibility service';
+
+  @override
+  String get appsLabel => 'Apps';
+
+  @override
+  String get noApplicationsFound => 'No applications found';
+
+  @override
+  String get quickSync => 'Quick sync';
+
+  @override
+  String get quickSyncOnCount => '%s on';
+
+  @override
+  String get otherSyncSettingsSubtitle => 'Explore additional sync methods for your platform';
+
+  @override
+  String get syncMinute => 'minute';
+
+  @override
+  String get syncMinutes => 'minutes';
+
+  @override
+  String get syncHour => 'hour';
+
+  @override
+  String get syncHours => 'hours';
+
+  @override
+  String get syncDay => 'day';
+
+  @override
+  String get syncDays => 'days';
+
+  @override
+  String get syncWeek => 'week';
+
+  @override
+  String get syncWeeks => 'weeks';
 
   @override
   String get remoteAuthMismatchTitle => 'Auth won\'t work with this remote';

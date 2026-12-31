@@ -993,6 +993,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String get useForWidgetManualSync => '手動同期ウィジェットに使用';
 
   @override
+  String get syncSection => 'Sync';
+
+  @override
+  String get appSync => 'App sync';
+
+  @override
+  String get appSyncSummaryOpen => 'On app open';
+
+  @override
+  String get appSyncSummaryClose => 'On app close';
+
+  @override
+  String get appSyncSummaryOpenClose => 'On app open and close';
+
+  @override
+  String get permissionRequired => 'Permission required';
+
+  @override
+  String get accessibilityService => 'Accessibility service';
+
+  @override
+  String get accessibilityServiceRequired => 'Accessibility service required';
+
+  @override
+  String get accessibilityServiceDescription =>
+      'ユーザー体験を向上させるため、GitSyncはAndroidのユーザー補助サービスを使用してアプリの開閉を検出します。これにより、データを保存または共有することなく、カスタマイズされた機能を提供できます。\n\n 要点: \n 目的: アプリ体験の向上のためにのみこのサービスを使用します。\n プライバシー: データが保存されたり外部に送信されたりすることはありません。\n コントロール: デバイスの設定からいつでもこれらの権限を無効にできます。';
+
+  @override
+  String get enableAccessibilityService => '「インストール済みのアプリ」からGitSyncを有効にしてください';
+
+  @override
+  String get appsLabel => 'Apps';
+
+  @override
+  String get noApplicationsFound => 'No applications found';
+
+  @override
+  String get quickSync => 'Quick sync';
+
+  @override
+  String get quickSyncOnCount => '%s on';
+
+  @override
+  String get otherSyncSettingsSubtitle => 'Explore additional sync methods for your platform';
+
+  @override
+  String get syncMinute => 'minute';
+
+  @override
+  String get syncMinutes => 'minutes';
+
+  @override
+  String get syncHour => 'hour';
+
+  @override
+  String get syncHours => 'hours';
+
+  @override
+  String get syncDay => 'day';
+
+  @override
+  String get syncDays => 'days';
+
+  @override
+  String get syncWeek => 'week';
+
+  @override
+  String get syncWeeks => 'weeks';
+
+  @override
   String get remoteAuthMismatchTitle => 'このリモートでは認証が機能しません';
 
   @override
