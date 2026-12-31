@@ -118,7 +118,7 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
               context.t.commitsTitle,
               style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
             ),
-            centerTitle: true,
+            centerTitle: false,
             actions: [
               if (!selecting)
                 Padding(

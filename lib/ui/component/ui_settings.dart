@@ -14,7 +14,7 @@ class UiSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: spaceMD, bottom: spaceXS),
+    padding: EdgeInsets.only(left: spaceSM, right: spaceSM, top: spaceMD, bottom: spaceXS),
     child: Row(
       children: [
         Expanded(

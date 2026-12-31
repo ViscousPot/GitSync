@@ -1,19 +1,25 @@
+import 'dart:io';
+
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/type/git_provider.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
+import 'package:GitSync/ui/component/remote_selector_button.dart';
+import 'package:GitSync/ui/component/repo_auth_button.dart';
+import 'package:GitSync/ui/component/ui_labeled_field.dart';
+import 'package:GitSync/ui/component/ui_mode_toggle.dart';
+import 'package:GitSync/ui/component/ui_page.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:showcaseview/showcaseview.dart';
-import '../../../api/helper.dart';
 import '../../../api/manager/git_manager.dart';
 import '../../../constant/dimens.dart';
 import '../../../constant/strings.dart';
 import '../../../global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
+import 'package:GitSync/ui/dialog/add_repository_sheet.dart';
 import 'package:GitSync/ui/dialog/confirm_untrack_all.dart';
 import 'package:GitSync/ui/dialog/remove_container.dart' as RemoveContainerDialog;
 import 'package:GitSync/ui/dialog/settings_sheets.dart';
@@ -265,6 +271,42 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
     );
   }
 
+  Future<void> _reloadRemote() async {
+    ref.invalidate(remotesProvider);
+    ref.invalidate(listRemotesProvider);
+    ref.invalidate(remoteNameProvider);
+    ref.invalidate(remoteUrlLinkProvider);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _onAuthChanged() async {
+    ref.invalidate(gitProviderProvider);
+    ref.invalidate(isAuthenticatedProvider);
+    ref.invalidate(githubScopedOauthProvider);
+    if (mounted) setState(() {});
+  }
+
+  String _directoryLabel(String path) {
+    if (Platform.isIOS) return path.split("/").last;
+    const documents = '/storage/emulated/0/Documents/';
+    if (path.startsWith(documents)) return '…/${path.substring(documents.length)}';
+    const storage = '/storage/emulated/0/';
+    if (path.startsWith(storage)) return '…/${path.substring(storage.length)}';
+    return path;
+  }
+
+  Future<void> _openDirectorySheet(bool hasDirectory, String repoName) async {
+    await showAddRepositorySheet(context, setup: !hasDirectory, replacing: hasDirectory ? repoName : null);
+    if (!mounted) return;
+    ref.invalidate(gitDirPathProvider);
+    ref.invalidate(branchNameProvider);
+    ref.invalidate(listRemotesProvider);
+    ref.invalidate(remoteNameProvider);
+    ref.invalidate(remoteUrlLinkProvider);
+    ref.invalidate(remotesProvider);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final authorName = ref.watch(authorNameProvider).valueOrNull ?? "";
@@ -274,25 +316,47 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
     final provider = ref.watch(gitProviderProvider).valueOrNull;
     final isOAuth = provider?.isOAuthProvider ?? false;
     final postFooter = ref.watch(postFooterProvider).valueOrNull ?? "";
-    return Scaffold(
-      backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: context.colours.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        leading: getBackButton(context, () => Navigator.of(context).canPop() ? Navigator.pop(context) : null),
-        title: Text(
-          context.t.settings,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-      ),
-      body: ListView(
+    final clientModeEnabled = ref.watch(clientModeEnabledProvider).valueOrNull ?? false;
+    final repoNames = ref.watch(repoNamesProvider).valueOrNull ?? const <String>[];
+    final repoIndex = ref.watch(repoIndexProvider).valueOrNull ?? 0;
+    final repoName = repoIndex >= 0 && repoIndex < repoNames.length ? repoNames[repoIndex] : context.t.settings;
+    final hasDirectory = gitDirPath?.$2 != null;
+    return UiPage(
+      title: repoName,
+      onBack: () => Navigator.of(context).canPop() ? Navigator.pop(context) : null,
+      child: ListView(
         key: Key('settings'),
         padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceXL),
         children: [
-          SyncClientModeToggle(),
+          UiModeToggle(
+            clientModeEnabled: clientModeEnabled,
+            onChanged: (value) => ref.read(clientModeEnabledProvider.notifier).set(value),
+          ),
+          UiSectionLabel(context.t.connectionSection),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: RemoteSelectorButton(onReload: _reloadRemote)),
+                SizedBox(width: spaceXS),
+                RepoAuthButton(onAuthChanged: _onAuthChanged),
+              ],
+            ),
+          ),
+          SizedBox(height: spaceXS),
+          UiLabeledField(
+            label: context.t.directory,
+            value: hasDirectory ? _directoryLabel(gitDirPath!.$2) : context.t.repoNotFound,
+            valueColor: hasDirectory ? null : context.colours.secondaryLight,
+            leading: FaIcon(FontAwesomeIcons.solidFolderOpen, size: textLG, color: context.colours.primaryLight),
+            onTap: () => _openDirectorySheet(hasDirectory, repoName),
+            trailing: Padding(
+              padding: EdgeInsets.only(right: spaceXS),
+              child: FaIcon(FontAwesomeIcons.chevronRight, size: textMD, color: context.colours.secondaryLight),
+            ),
+          ),
           if (gitDirPath != null) ...[
-            UiSectionLabel(context.t.connectionSection),
+            SizedBox(height: spaceXS),
             FutureBuilder(
               future: getDisableSsl,
               builder: (context, snapshot) {
@@ -308,11 +372,11 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
               },
             ),
           ],
+          if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
           UiSectionLabel(context.t.commitSectionTitle),
           _authorRow(context, authorName, authorEmail),
           _syncMessageRow(context, syncMessage),
           _commitSigningRow(context),
-          if (isOAuth) ...[UiSectionLabel(context.t.oauthFeaturesSection), _postFooterRow(context, postFooter)],
           if (gitDirPath != null) ...[
             UiSectionLabel(context.t.filesSection),
             UiSettingsRow(
@@ -342,9 +406,8 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
             title: context.t.removeFromGitSync,
             subtitle: context.t.removeFromGitSyncSubtitle,
             iconColour: context.colours.tertiaryNegative,
-            onTap: (ref.watch(repoNamesProvider).valueOrNull?.length ?? 1) > 1 ? _removeRepository : null,
+            onTap: repoNames.length > 1 ? _removeRepository : null,
           ),
-          SizedBox(height: spaceXL),
         ],
       ),
     );
