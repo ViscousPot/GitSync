@@ -89,7 +89,9 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceXS : spaceMD),
             child: ListView.builder(
-              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.orientationOf(context) == Orientation.landscape ? spaceSM : MediaQuery.paddingOf(context).bottom,
+              ),
               itemCount: entities.length,
               itemBuilder: (context, index) {
                 final isHidden = FileManager.basename(entities[index]) == "" || FileManager.basename(entities[index]).startsWith('.');
@@ -461,7 +463,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
   }
 
   Widget _buildLandscapeFiles(BuildContext context) => Padding(
-    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceMD),
+    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: MediaQuery.paddingOf(context).bottom),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final sidebarWidth = (constraints.maxWidth * 0.38).clamp(220.0, 300.0);
@@ -983,6 +985,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
                                 : Container(
                                     key: ValueKey('editor-inner:$openFile:$_editorReloadVersion'),
                                     color: context.colours.primaryDark,
+                                    padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
                                     child: Editor(path: openFile, type: EditorType.DEFAULT),
                                   ),
                           ),

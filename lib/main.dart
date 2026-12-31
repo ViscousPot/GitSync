@@ -2062,9 +2062,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   }
 
   Widget _buildFilesTab() {
-    return ProviderBuilder<(String, String)?>(
-      provider: gitDirPathProvider,
-      builder: (context, gitDirPathAsync) {
+    return Builder(
+      builder: (context) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom + spaceSM)),
+          child: ProviderBuilder<(String, String)?>(
+            provider: gitDirPathProvider,
+            builder: (context, gitDirPathAsync) {
         final path = gitDirPathAsync.valueOrNull?.$2;
         if (path == null) {
           return Container(
@@ -2142,6 +2147,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                 },
               ),
             ),
+          ),
+        );
+      },
           ),
         );
       },
@@ -2294,7 +2302,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                           builder: (context) {
                             final media = MediaQuery.of(context);
                             return MediaQuery(
-                              data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom + spaceXXL + spaceMD)),
+                              data: media.copyWith(padding: media.padding.copyWith(bottom: media.padding.bottom + spaceSM)),
                               child: AiFeaturesPage(),
                             );
                           },
