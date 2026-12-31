@@ -9,65 +9,79 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/showcase_feature.dart';
+import 'package:GitSync/ui/component/oauth_feature_list_controller.dart';
+import 'package:GitSync/ui/component/oauth_search_bar.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/page/action_run_detail_page.dart';
 
 class ActionsList extends ConsumerStatefulWidget {
-  const ActionsList({super.key, required this.gitProvider, required this.remoteWebUrl, required this.accessToken, required this.githubAppOauth});
+  const ActionsList({
+    super.key,
+    required this.gitProvider,
+    required this.remoteWebUrl,
+    required this.accessToken,
+    required this.githubAppOauth,
+    this.embedded = false,
+    this.selectedRunId,
+    this.onSelect,
+    this.onFeatureSelected,
+  });
 
   final GitProvider gitProvider;
   final String remoteWebUrl;
   final String accessToken;
   final bool githubAppOauth;
+  final bool embedded;
+  final int? selectedRunId;
+  final ValueChanged<ActionRun>? onSelect;
+  final ValueChanged<ShowcaseFeature>? onFeatureSelected;
 
   @override
   ConsumerState<ActionsList> createState() => _ActionsListState();
 }
 
 class _ActionsListState extends ConsumerState<ActionsList> {
-  final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
-  final List<ActionRun> _runs = [];
-  bool _loading = true;
-  bool _error = false;
-  Function()? _loadNextPage;
+  late OAuthFeatureListController<ActionRun> _controller;
   String _stateFilter = "all";
-  int _fetchGeneration = 0;
-  Timer? _debounceTimer;
+
+  List<ActionRun> get _runs => _controller.items;
+  bool get _error => _controller.error;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
-    _fetchRuns();
+    final saved = OAuthFeatureListQueryStore.read(ShowcaseFeature.actions, widget.remoteWebUrl);
+    if (saved != null) {
+      _stateFilter = saved.filter.isEmpty ? 'all' : saved.filter;
+      _searchController.text = saved.search;
+    }
+    _controller = _attachController();
+    _controller.ensureLoaded();
   }
+
+  void _saveQuery() => OAuthFeatureListQueryStore.save(
+    ShowcaseFeature.actions,
+    widget.remoteWebUrl,
+    filter: _stateFilter,
+    search: _searchController.text,
+  );
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
-    _debounceTimer?.cancel();
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
+  String get _listKey => OAuthFeatureListCache.key(ShowcaseFeature.actions, widget.remoteWebUrl, _stateFilter);
 
-  void _fetchRuns() {
-    final generation = ++_fetchGeneration;
-    setState(() {
-      _runs.clear();
-      _loading = true;
-      _error = false;
-      _loadNextPage = null;
-    });
-    final (owner, repo) = _parseOwnerRepo();
+  void _loadPage(OAuthPageCallbacks<ActionRun> callbacks) {
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
     if (manager == null) {
-      setState(() => _loading = false);
+      callbacks.onError();
       return;
     }
     manager.getActionRuns(
@@ -75,62 +89,36 @@ class _ActionsListState extends ConsumerState<ActionsList> {
       owner,
       repo,
       _stateFilter,
-      (runs) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _runs.addAll(runs);
-          _loading = false;
-        });
-      },
-      (nextPage) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _loadNextPage = nextPage;
-          _loading = false;
-        });
-        if (nextPage != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || generation != _fetchGeneration) return;
-            if (!_scrollController.hasClients) return;
-            if (_scrollController.position.maxScrollExtent <= 0 && _loadNextPage != null) {
-              final next = _loadNextPage;
-              _loadNextPage = null;
-              setState(() => _loading = true);
-              next?.call();
-            }
-          });
-        }
-      },
-      onError: () {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _error = true;
-          _loading = false;
-        });
-      },
+      callbacks.onPage,
+      callbacks.onNext,
+      onError: callbacks.onError,
     );
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      if (_loadNextPage != null) {
-        final next = _loadNextPage;
-        _loadNextPage = null;
-        setState(() => _loading = true);
-        next?.call();
-      }
-    }
+  OAuthFeatureListController<ActionRun> _attachController() => OAuthFeatureListCache.get<ActionRun>(
+    key: _listKey,
+    feature: ShowcaseFeature.actions,
+    loader: _loadPage,
+  );
+
+  void _applyQuery() {
+    _saveQuery();
+    final next = _attachController();
+    next.ensureLoaded();
+    if (!identical(next, _controller)) setState(() => _controller = next);
   }
 
-  void _onSearchChanged() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 250), () {
-      if (mounted) setState(() {});
-    });
+  Future<void> _refresh() async {
+    _controller.refresh();
+    await Future.delayed(const Duration(milliseconds: 500));
   }
 
   Future<void> _openRun(ActionRun run) async {
-    await Navigator.of(context, rootNavigator: true).push(
+    if (widget.onSelect != null) {
+      widget.onSelect!(run);
+      return;
+    }
+    final result = await Navigator.of(context, rootNavigator: true).push(
       createActionRunDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -140,7 +128,9 @@ class _ActionsListState extends ConsumerState<ActionsList> {
       ),
     );
     if (!mounted) return;
-    _fetchRuns();
+    if (result is ShowcaseFeature) {
+      widget.onFeatureSelected?.call(result);
+    }
   }
 
   List<ActionRun> get _visibleRuns {
@@ -153,45 +143,13 @@ class _ActionsListState extends ConsumerState<ActionsList> {
         .toList();
   }
 
-  Widget _searchBar(BuildContext context) => Container(
-    height: 44,
-    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-    alignment: Alignment.center,
-    child: TextField(
-      contextMenuBuilder: globalContextMenuBuilder,
-      controller: _searchController,
-      maxLines: 1,
-      style: TextStyle(color: context.colours.primaryLight, fontSize: textSM),
-      decoration: InputDecoration(
-        filled: false,
-        border: InputBorder.none,
-        hintText: context.t.searchActions,
-        hintStyle: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-        prefixIcon: Padding(
-          padding: EdgeInsets.only(left: spaceSM, right: spaceXS),
-          child: FaIcon(FontAwesomeIcons.magnifyingGlass, size: textSM, color: context.colours.tertiaryLight),
-        ),
-        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        suffixIcon: _searchController.text.isEmpty
-            ? null
-            : IconButton(
-                padding: EdgeInsets.only(right: spaceSM),
-                constraints: BoxConstraints(),
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {});
-                },
-                icon: FaIcon(FontAwesomeIcons.xmark, size: textSM, color: context.colours.tertiaryLight),
-              ),
-        suffixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        contentPadding: EdgeInsets.zero,
-        isDense: true,
-      ),
-      onChanged: (_) {
-        setState(() {});
-        _onSearchChanged();
-      },
-    ),
+  Widget _searchBar(BuildContext context) => OAuthSearchBar(
+    controller: _searchController,
+    hintText: context.t.searchActions,
+    onChanged: (_) {
+      _saveQuery();
+      setState(() {});
+    },
   );
 
   Widget _segmented(BuildContext context) {
@@ -207,7 +165,8 @@ class _ActionsListState extends ConsumerState<ActionsList> {
               onPressed: () {
                 if (_stateFilter == value) return;
                 setState(() => _stateFilter = value);
-                _fetchRuns();
+                _saveQuery();
+                _applyQuery();
               },
               style: ButtonStyle(
                 backgroundColor: WidgetStatePropertyAll(_stateFilter == value ? context.colours.tertiaryDark : Colors.transparent),
@@ -230,14 +189,19 @@ class _ActionsListState extends ConsumerState<ActionsList> {
     );
   }
 
-  Widget _runTile(BuildContext context, ActionRun run) {
+  Widget _runTile(BuildContext context, ActionRun run, {bool selected = false}) {
     final colour = actionStatusColour(context, run.status);
     return TextButton(
       onPressed: () => _openRun(run),
       style: ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+        backgroundColor: WidgetStatePropertyAll(selected ? context.colours.tertiaryDark : context.colours.secondaryDark),
         padding: WidgetStatePropertyAll(EdgeInsets.all(spaceSM)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(cornerRadiusMD),
+            side: BorderSide(color: selected ? context.colours.tertiaryInfo : Colors.transparent, width: 1.5),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +251,7 @@ class _ActionsListState extends ConsumerState<ActionsList> {
                   Text(context.t.actionsNotFound.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textMD)),
                   SizedBox(height: spaceSM),
                   TextButton(
-                    onPressed: _fetchRuns,
+                    onPressed: _controller.refresh,
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
@@ -304,9 +268,13 @@ class _ActionsListState extends ConsumerState<ActionsList> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _visibleRuns;
     return Padding(
-      padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
+      padding: EdgeInsets.only(
+        left: spaceMD,
+        right: spaceMD,
+        top: spaceSM,
+        bottom: spaceMD,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -315,28 +283,12 @@ class _ActionsListState extends ConsumerState<ActionsList> {
           Align(alignment: Alignment.centerLeft, child: _segmented(context)),
           SizedBox(height: spaceSM),
           Expanded(
-            child: RefreshIndicator(
-              color: context.colours.tertiaryDark,
-              onRefresh: () async {
-                _fetchRuns();
-                await Future.delayed(const Duration(milliseconds: 500));
-              },
-              child: visible.isEmpty && !_loading
-                  ? LayoutBuilder(builder: (context, constraints) => _emptyState(context, constraints))
-                  : ListView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: visible.length + (_loading || _loadNextPage != null ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index >= visible.length) {
-                          return Padding(
-                            padding: EdgeInsets.all(spaceMD),
-                            child: Center(child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS)),
-                          );
-                        }
-                        return Padding(padding: EdgeInsets.only(bottom: spaceXS), child: _runTile(context, visible[index]));
-                      },
-                    ),
+            child: OAuthFeatureListView<ActionRun>(
+              controller: _controller,
+              onRefresh: _refresh,
+              itemBuilder: (context, run) => _runTile(context, run, selected: widget.selectedRunId == run.id),
+              emptyBuilder: (context, constraints) => _emptyState(context, constraints),
+              filter: (_) => _visibleRuns,
             ),
           ),
         ],
