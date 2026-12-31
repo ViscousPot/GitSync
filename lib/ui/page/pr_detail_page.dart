@@ -20,11 +20,15 @@ import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/type/issue_detail.dart';
 import 'package:GitSync/type/pr_detail.dart';
 import 'package:GitSync/type/pull_request.dart';
+import 'package:GitSync/type/showcase_feature.dart';
 import 'package:GitSync/ui/component/item_commit.dart';
+import 'package:GitSync/ui/component/oauth_feature_list_controller.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
 import 'package:GitSync/ui/component/post_footer_indicator.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
+import 'package:GitSync/ui/page/oauth_features_page.dart';
 
 class PrDetailPage extends ConsumerStatefulWidget {
   const PrDetailPage({
@@ -56,10 +60,13 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
   final Set<int> _expandedFiles = {};
   final ScrollController _scrollController = ScrollController();
   bool _fetchingRemoteCommits = false;
+  bool _remoteFetchAttempted = false;
+  int _currentNumber = 0;
 
   @override
   void initState() {
     super.initState();
+    _currentNumber = widget.prNumber;
     _fetchDetail();
   }
 
@@ -69,15 +76,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
-
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
   Future<void> _fetchDetail({bool silent = false}) async {
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) {
       if (mounted) setState(() => _loading = false);
@@ -89,7 +91,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         _error = false;
       });
     }
-    final detail = await manager.getPrDetail(widget.accessToken, owner, repo, widget.prNumber);
+    final detail = await manager.getPrDetail(widget.accessToken, owner, repo, _currentNumber);
     if (!mounted) return;
     setState(() {
       _detail = detail;
@@ -99,13 +101,11 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         _expandedFiles.add(0);
       }
     });
-    if (detail != null && detail.commits.isNotEmpty) {
-      unawaited(_ensureRemoteCommits());
-    }
   }
 
-  Future<void> _ensureRemoteCommits() async {
-    if (_fetchingRemoteCommits) return;
+  Future<void> _ensureRemoteCommits({bool force = false}) async {
+    if (_fetchingRemoteCommits || (_remoteFetchAttempted && !force)) return;
+    _remoteFetchAttempted = true;
     _fetchingRemoteCommits = true;
     try {
       await GitManager.fetchRemote();
@@ -113,6 +113,11 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     } finally {
       _fetchingRemoteCommits = false;
     }
+  }
+
+  void _selectTab(int index) {
+    setState(() => _tab = index);
+    if (index == 1) unawaited(_ensureRemoteCommits());
   }
 
   Future<void> _openUrl(String? url) async {
@@ -124,12 +129,12 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     final t = context.t;
     final body = rawBody.trim();
     if (body.isEmpty) return false;
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) return false;
     final footer = ref.read(postFooterProvider).valueOrNull ?? '';
     final bodyWithFooter = footer.trim().isEmpty ? body : '$body\n$footer';
-    final comment = await manager.addIssueComment(widget.accessToken, owner, repo, widget.prNumber, bodyWithFooter);
+    final comment = await manager.addIssueComment(widget.accessToken, owner, repo, _currentNumber, bodyWithFooter);
     if (!mounted) return false;
     if (comment == null) {
       Fluttertoast.showToast(msg: t.prCommentFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
@@ -139,6 +144,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
       final newItem = PrTimelineItem(type: PrTimelineItemType.comment, comment: comment, createdAt: comment.createdAt);
       _detail = _detail?.copyWith(timelineItems: [..._detail!.timelineItems, newItem]);
     });
+    OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
     Fluttertoast.showToast(msg: t.prCommentAdded, toastLength: Toast.LENGTH_SHORT, gravity: null);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scrollController.hasClients) {
@@ -153,10 +159,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     if (detail == null) return;
     await showUiSheet<void>(
       context,
-      builder: (_) => _CommentComposerSheet(
-        onSubmit: _submitComment,
-        onAiDraft: _commentAiDraft,
-      ),
+      builder: (_) => _CommentComposerSheet(onSubmit: _submitComment, onAiDraft: _commentAiDraft),
     );
   }
 
@@ -164,9 +167,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     final detail = _detail;
     if (detail == null) return null;
     final labels = detail.labels.map((l) => l.name).join(', ');
-    final recentComments = detail.timelineItems
-        .where((item) => item.type == PrTimelineItemType.comment && item.comment != null)
-        .toList();
+    final recentComments = detail.timelineItems.where((item) => item.type == PrTimelineItemType.comment && item.comment != null).toList();
     final lastComments = recentComments.length > 5 ? recentComments.sublist(recentComments.length - 5) : recentComments;
     final commentText = lastComments.map((item) => '@${item.comment!.authorUsername}: ${item.comment!.body}').join('\n');
     final patchText = StringBuffer();
@@ -186,20 +187,17 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         'Changed files:\n$patchText\n\n'
         'Body:\n${detail.body}\n\n'
         'Recent comments:\n$commentText';
-    final result = await aiComplete(
-      systemPrompt: "Draft a helpful comment for this pull request. Be concise and relevant.",
-      userPrompt: prompt,
-    );
+    final result = await aiComplete(systemPrompt: "Draft a helpful comment for this pull request. Be concise and relevant.", userPrompt: prompt);
     return result?.trim();
   }
 
   Future<void> _toggleReaction(String targetId, String reaction, bool isComment, bool hasReacted) async {
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) return;
     final success = hasReacted
-        ? await manager.removeReaction(widget.accessToken, owner, repo, widget.prNumber, targetId, reaction, isComment)
-        : await manager.addReaction(widget.accessToken, owner, repo, widget.prNumber, targetId, reaction, isComment);
+        ? await manager.removeReaction(widget.accessToken, owner, repo, _currentNumber, targetId, reaction, isComment)
+        : await manager.addReaction(widget.accessToken, owner, repo, _currentNumber, targetId, reaction, isComment);
     if (!mounted) return;
     if (success) {
       await _fetchDetail(silent: true);
@@ -242,12 +240,12 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     final detail = _detail;
     final manager = _manager;
     if (detail == null || manager == null) return;
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final ok = await manager.updatePrDraftState(widget.accessToken, owner, repo, detail.id, draft);
     if (!mounted) return;
     if (ok) {
       Fluttertoast.showToast(msg: draft ? context.t.prDraftSuccess : context.t.prReadySuccess, toastLength: Toast.LENGTH_SHORT, gravity: null);
-      ref.invalidate(featureCountsProvider);
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
       await _fetchDetail(silent: true);
     } else {
       Fluttertoast.showToast(msg: context.t.prDraftFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
@@ -258,12 +256,17 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     final detail = _detail;
     final manager = _manager;
     if (detail == null || manager == null) return;
-    final (owner, repo) = _parseOwnerRepo();
-    final ok = await manager.updatePrState(widget.accessToken, owner, repo, widget.prNumber, detail.id, close);
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final ok = await manager.updatePrState(widget.accessToken, owner, repo, _currentNumber, detail.id, close);
     if (!mounted) return;
     if (ok) {
       Fluttertoast.showToast(msg: close ? context.t.prClosedSuccess : context.t.prReopenedSuccess, toastLength: Toast.LENGTH_SHORT, gravity: null);
-      ref.invalidate(featureCountsProvider);
+      if (close && detail.state == PrState.open) {
+        ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.pullRequests, -1);
+      } else if (!close && detail.state == PrState.closed) {
+        ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.pullRequests, 1);
+      }
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
       await _fetchDetail(silent: true);
     } else {
       Fluttertoast.showToast(msg: context.t.prUpdateFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
@@ -279,11 +282,12 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
       builder: (_) => _EditPrSheet(title: detail.title, body: detail.body),
     );
     if (result == null || !mounted) return;
-    final (owner, repo) = _parseOwnerRepo();
-    final ok = await manager.updatePullRequest(widget.accessToken, owner, repo, widget.prNumber, title: result.title, body: result.body);
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final ok = await manager.updatePullRequest(widget.accessToken, owner, repo, _currentNumber, title: result.title, body: result.body);
     if (!mounted) return;
     if (ok) {
       Fluttertoast.showToast(msg: context.t.prUpdated, toastLength: Toast.LENGTH_SHORT, gravity: null);
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
       await _fetchDetail(silent: true);
     } else {
       Fluttertoast.showToast(msg: context.t.prUpdateFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
@@ -296,15 +300,18 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     if (detail == null || manager == null) return;
     final method = await showUiSheet<String>(
       context,
-      builder: (_) => _MergeSheet(detail: detail, prNumber: widget.prNumber),
+      builder: (_) => _MergeSheet(detail: detail, prNumber: _currentNumber),
     );
     if (method == null || !mounted) return;
-    final (owner, repo) = _parseOwnerRepo();
-    final (ok, error) = await manager.mergePullRequest(widget.accessToken, owner, repo, widget.prNumber, method: method);
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final (ok, error) = await manager.mergePullRequest(widget.accessToken, owner, repo, _currentNumber, method: method);
     if (!mounted) return;
     if (ok) {
       Fluttertoast.showToast(msg: context.t.prMergedSuccess, toastLength: Toast.LENGTH_SHORT, gravity: null);
-      ref.invalidate(featureCountsProvider);
+      if (detail.state == PrState.open) {
+        ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.pullRequests, -1);
+      }
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
       await _fetchDetail(silent: true);
     } else {
       Fluttertoast.showToast(
@@ -319,13 +326,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     final detail = _detail;
     final manager = _manager;
     if (detail == null || manager == null) return;
-    final body = await showUiSheet<String>(
-      context,
-      builder: (_) => _ReviewSheet(event: event),
-    );
+    final body = await showUiSheet<String>(context, builder: (_) => _ReviewSheet(event: event));
     if (body == null || !mounted) return;
-    final (owner, repo) = _parseOwnerRepo();
-    final (ok, error) = await manager.submitPrReview(widget.accessToken, owner, repo, widget.prNumber, event, body: body);
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
+    final (ok, error) = await manager.submitPrReview(widget.accessToken, owner, repo, _currentNumber, event, body: body);
     if (!mounted) return;
     if (ok) {
       Fluttertoast.showToast(msg: context.t.prReviewSuccess, toastLength: Toast.LENGTH_SHORT, gravity: null);
@@ -342,7 +346,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
   void _onAction(String action) {
     switch (action) {
       case 'open':
-        _openUrl(widget.gitProvider.pullRequestUrl(widget.remoteWebUrl, widget.prNumber));
+        _openUrl(widget.gitProvider.pullRequestUrl(widget.remoteWebUrl, _currentNumber));
       case 'edit':
         _editPullRequest();
       case 'close':
@@ -368,7 +372,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
       children: [
         FaIcon(icon, size: textSM, color: colour ?? context.colours.primaryLight),
         SizedBox(width: spaceSM),
-        Text(label, style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+        ),
       ],
     ),
   );
@@ -380,7 +387,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
       children: [
         IconButton(
           tooltip: context.t.openInBrowser,
-          onPressed: () => _openUrl(widget.gitProvider.pullRequestUrl(widget.remoteWebUrl, widget.prNumber)),
+          onPressed: () => _openUrl(widget.gitProvider.pullRequestUrl(widget.remoteWebUrl, _currentNumber)),
           icon: FaIcon(FontAwesomeIcons.arrowUpRightFromSquare, size: textMD, color: context.colours.secondaryLight),
         ),
         PopupMenuButton<String>(
@@ -426,9 +433,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
       CheckStatus.pending => FontAwesomeIcons.solidClock,
       CheckStatus.none => FontAwesomeIcons.circleMinus,
     };
-    final checkLabel = totalChecks == 0
-        ? context.t.prChecksNotFound
-        : sprintf(context.t.prChecksCount, [passedChecks, totalChecks]);
+    final checkLabel = totalChecks == 0 ? context.t.prChecksNotFound : sprintf(context.t.prChecksCount, [passedChecks, totalChecks]);
 
     final (reviewColor, reviewIcon, reviewLabel) = switch (detail.reviewDecision) {
       PrReviewDecision.approved => (context.colours.tertiaryPositive, FontAwesomeIcons.userCheck, context.t.prApproved),
@@ -464,11 +469,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         padding: EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceXS),
         decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
         child: Row(
-          children: [
-            stat(checkIcon, checkColor, checkLabel),
-            stat(reviewIcon, reviewColor, reviewLabel),
-            stat(mergeIcon, mergeColor, mergeLabel),
-          ],
+          children: [stat(checkIcon, checkColor, checkLabel), stat(reviewIcon, reviewColor, reviewLabel), stat(mergeIcon, mergeColor, mergeLabel)],
         ),
       ),
     ];
@@ -491,7 +492,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
           children: [
             for (final (index, icon, label) in items)
               TextButton(
-                onPressed: () => setState(() => _tab = index),
+                onPressed: () => _selectTab(index),
                 style: ButtonStyle(
                   backgroundColor: WidgetStatePropertyAll(_tab == index ? context.colours.tertiaryDark : Colors.transparent),
                   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
@@ -546,7 +547,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         children: [
           Text(emoji, style: TextStyle(fontSize: textXS)),
           SizedBox(width: spaceXXXS),
-          Text('$count', style: TextStyle(color: context.colours.primaryLight, fontSize: textXXS, fontWeight: FontWeight.w900)),
+          Text(
+            '$count',
+            style: TextStyle(color: context.colours.primaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+          ),
         ],
       ),
     ),
@@ -600,7 +604,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
                 ),
               ),
               SizedBox(width: spaceXXS),
-              Text(', ${prRelativeTime(comment.createdAt)}', style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS)),
+              Text(
+                ', ${prRelativeTime(comment.createdAt)}',
+                style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS),
+              ),
             ],
           ),
           SizedBox(height: spaceXS),
@@ -659,7 +666,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: '$actor ', style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold)),
+                          TextSpan(
+                            text: '$actor ',
+                            style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+                          ),
                           TextSpan(text: text),
                         ],
                       ),
@@ -671,7 +681,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
                   if (sha != null) ...[SizedBox(width: spaceXS), UiPill(sha.toUpperCase())],
                   if (age != null) ...[
                     SizedBox(width: spaceXS),
-                    Text(prRelativeTime(age), style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS)),
+                    Text(
+                      prRelativeTime(age),
+                      style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS),
+                    ),
                   ],
                 ],
               ),
@@ -776,7 +789,13 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
     if (detail.body.trim().isNotEmpty || detail.reactions.isNotEmpty || detail.canComment)
       _commentCard(
         context,
-        IssueComment(id: detail.id, authorUsername: detail.authorUsername, body: detail.body, createdAt: detail.createdAt, reactions: detail.reactions),
+        IssueComment(
+          id: detail.id,
+          authorUsername: detail.authorUsername,
+          body: detail.body,
+          createdAt: detail.createdAt,
+          reactions: detail.reactions,
+        ),
         isDescription: true,
       ),
     if (detail.timelineItems.isEmpty)
@@ -848,7 +867,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
           gitProvider: widget.gitProvider,
           remoteWebUrl: widget.remoteWebUrl,
           onRefresh: () async {
-            await _ensureRemoteCommits();
+            await _ensureRemoteCommits(force: true);
             await _fetchDetail(silent: true);
           },
         ),
@@ -869,7 +888,7 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
         ),
       ];
     }
-    final checksUrl = '${widget.remoteWebUrl}/pull/${widget.prNumber}/checks';
+    final checksUrl = '${widget.remoteWebUrl}/pull/${_currentNumber}/checks';
     return [
       for (final check in detail.checkRuns)
         Padding(
@@ -914,7 +933,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
                     ),
                     if (_checkDuration(check) != null) ...[
                       SizedBox(width: spaceXS),
-                      Text(_checkDuration(check)!, style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS)),
+                      Text(
+                        _checkDuration(check)!,
+                        style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+                      ),
                     ],
                   ],
                 ),
@@ -996,9 +1018,15 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
                         style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
                       ),
                     ),
-                    Text('${file.additions} ++', style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textXS, fontWeight: FontWeight.w900)),
+                    Text(
+                      '${file.additions} ++',
+                      style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textXS, fontWeight: FontWeight.w900),
+                    ),
                     SizedBox(width: spaceXS),
-                    Text('${file.deletions} --', style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textXS, fontWeight: FontWeight.w900)),
+                    Text(
+                      '${file.deletions} --',
+                      style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textXS, fontWeight: FontWeight.w900),
+                    ),
                   ],
                 ),
               ),
@@ -1026,7 +1054,10 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
           onPressed: detail.canComment ? () => _setDraftState(false) : null,
         );
       }
-      final enabled = detail.mergeable != PrMergeable.conflicting && detail.viewerPermission != ViewerPermission.read && detail.viewerPermission != ViewerPermission.none;
+      final enabled =
+          detail.mergeable != PrMergeable.conflicting &&
+          detail.viewerPermission != ViewerPermission.read &&
+          detail.viewerPermission != ViewerPermission.none;
       return _ActionButton(
         label: context.t.merge,
         icon: FontAwesomeIcons.codeMerge,
@@ -1122,111 +1153,142 @@ class _PrDetailPageState extends ConsumerState<PrDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final detail = _detail;
+    if (MediaQuery.orientationOf(context) != Orientation.landscape) {
+      return Scaffold(backgroundColor: context.colours.primaryDark, appBar: _buildAppBar(context), body: _buildBody(context));
+    }
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: context.colours.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
+      appBar: _buildAppBar(context),
+      body: oauthFeatureSplitBody(
+        context: context,
+        sidebar: PullRequestsList(
+          gitProvider: widget.gitProvider,
+          remoteWebUrl: widget.remoteWebUrl,
+          accessToken: widget.accessToken,
+          githubAppOauth: widget.githubAppOauth,
+          embedded: true,
+          selectedNumber: _currentNumber,
+          onSelect: (pr) {
+            setState(() {
+              _currentNumber = pr.number;
+              _detail = null;
+              _loading = true;
+              _error = false;
+              _tab = 0;
+              _expandedFiles.clear();
+              _remoteFetchAttempted = false;
+            });
+            _fetchDetail();
+          },
         ),
-        title: Text(
-          '#${widget.prNumber}',
-          style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
-        ),
-        actions: [_appBarActions(context)],
+        body: _buildBody(context),
       ),
-      body: SafeArea(
-        top: false,
-        child: _loading
-            ? Center(child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS))
-            : (_error || detail == null)
-            ? Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.t.prNotFound.toUpperCase(),
-                      style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
-                    ),
-                    SizedBox(height: spaceSM),
-                    TextButton(
-                      onPressed: _fetchDetail,
-                      style: ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
-                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                      ),
-                      child: Text(
-                        context.t.retry.toUpperCase(),
-                        style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : Column(
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: context.colours.primaryDark,
+      surfaceTintColor: Colors.transparent,
+      leading: oauthBackButton(context),
+      title: Text(
+        '#${_currentNumber}',
+        style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
+      ),
+      actions: [_appBarActions(context)],
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final detail = _detail;
+    return SafeArea(
+      top: false,
+      child: _loading
+          ? Center(
+              child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+            )
+          : (_error || detail == null)
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: ListView(
-                      controller: _scrollController,
-                      padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceLG),
-                      children: [
-                        _statusHeader(context, detail),
-                        SizedBox(height: spaceXS),
-                        Text(
-                          detail.title,
-                          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: spaceXXXS),
-                        Wrap(
-                          spacing: spaceXS,
-                          runSpacing: spaceXXXS,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            UiPill(detail.headBranch, icon: FontAwesomeIcons.codeBranch, color: context.colours.secondaryInfo, textColor: context.colours.primaryLight),
-                            FaIcon(FontAwesomeIcons.arrowRight, size: textSM, color: context.colours.secondaryLight),
-                            UiPill(detail.baseBranch, icon: FontAwesomeIcons.codeBranch),
-                          ],
-                        ),
-                        SizedBox(height: spaceXS),
-                        Text(
-                          _metaLine(context, detail),
-                          style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(height: spaceSM),
-                        ..._summaryStats(context, detail),
-                        SizedBox(height: spaceSM),
-                        _segmentedTabs(context, detail),
-                        SizedBox(height: spaceSM),
-                        ...switch (_tab) {
-                          0 => _conversation(context, detail),
-                          1 => _commits(context, detail),
-                          2 => _checks(context, detail),
-                          _ => _files(context, detail),
-                        },
-                      ],
+                  Text(
+                    context.t.prNotFound.toUpperCase(),
+                    style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
+                  ),
+                  SizedBox(height: spaceSM),
+                  TextButton(
+                    onPressed: _fetchDetail,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
+                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+                    ),
+                    child: Text(
+                      context.t.retry.toUpperCase(),
+                      style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  _bottomBar(context, detail),
                 ],
               ),
-      ),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    controller: _scrollController,
+                    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceLG),
+                    children: [
+                      _statusHeader(context, detail),
+                      SizedBox(height: spaceXS),
+                      Text(
+                        detail.title,
+                        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                      ),
+                      SizedBox(height: spaceXXXS),
+                      Wrap(
+                        spacing: spaceXS,
+                        runSpacing: spaceXXXS,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          UiPill(
+                            detail.headBranch,
+                            icon: FontAwesomeIcons.codeBranch,
+                            color: context.colours.secondaryInfo,
+                            textColor: context.colours.primaryLight,
+                          ),
+                          FaIcon(FontAwesomeIcons.arrowRight, size: textSM, color: context.colours.secondaryLight),
+                          UiPill(detail.baseBranch, icon: FontAwesomeIcons.codeBranch),
+                        ],
+                      ),
+                      SizedBox(height: spaceXS),
+                      Text(
+                        _metaLine(context, detail),
+                        style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+                      ),
+                      SizedBox(height: spaceSM),
+                      ..._summaryStats(context, detail),
+                      SizedBox(height: spaceSM),
+                      _segmentedTabs(context, detail),
+                      SizedBox(height: spaceSM),
+                      ...switch (_tab) {
+                        0 => _conversation(context, detail),
+                        1 => _commits(context, detail),
+                        2 => _checks(context, detail),
+                        _ => _files(context, detail),
+                      },
+                    ],
+                  ),
+                ),
+                _bottomBar(context, detail),
+              ],
+            ),
     );
   }
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.icon,
-    required this.colour,
-    required this.textColour,
-    this.caret = false,
-    this.onPressed,
-  });
+  const _ActionButton({required this.label, required this.icon, required this.colour, required this.textColour, this.caret = false, this.onPressed});
 
   final String label;
   final FaIconData icon;
@@ -1250,7 +1312,10 @@ class _ActionButton extends StatelessWidget {
       children: [
         FaIcon(icon, size: textSM, color: textColour),
         SizedBox(width: spaceXS),
-        Text(label.toUpperCase(), style: TextStyle(color: textColour, fontSize: textSM, fontWeight: FontWeight.w900)),
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(color: textColour, fontSize: textSM, fontWeight: FontWeight.w900),
+        ),
         if (caret) ...[SizedBox(width: spaceXS), FaIcon(FontAwesomeIcons.caretDown, size: textSM, color: textColour)],
       ],
     ),
@@ -1312,9 +1377,18 @@ class _DiffRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXXS),
       child: Row(
         children: [
-          SizedBox(width: 26, child: Text('${oldLine ?? ''}', style: mono.copyWith(color: context.colours.tertiaryLight))),
-          SizedBox(width: 26, child: Text('${newLine ?? ''}', style: mono.copyWith(color: context.colours.tertiaryLight))),
-          SizedBox(width: spaceSM, child: Text(sign, style: mono)),
+          SizedBox(
+            width: 26,
+            child: Text('${oldLine ?? ''}', style: mono.copyWith(color: context.colours.tertiaryLight)),
+          ),
+          SizedBox(
+            width: 26,
+            child: Text('${newLine ?? ''}', style: mono.copyWith(color: context.colours.tertiaryLight)),
+          ),
+          SizedBox(
+            width: spaceSM,
+            child: Text(sign, style: mono),
+          ),
           Expanded(
             child: Text(
               text,
@@ -1515,13 +1589,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
         ),
       ),
-      child: PrMarkdownEditor(
-        controller: _body,
-        hint: context.t.prReviewBodyHint,
-        minLines: 4,
-        maxLines: 8,
-        onChanged: (_) => setState(() {}),
-      ),
+      child: PrMarkdownEditor(controller: _body, hint: context.t.prReviewBodyHint, minLines: 4, maxLines: 8, onChanged: (_) => setState(() {})),
     );
   }
 }
@@ -1616,10 +1684,11 @@ Route createPrDetailPageRoute({
   required bool githubAppOauth,
   required int prNumber,
   required String prTitle,
+  bool instant = false,
 }) {
-  return PageRouteBuilder(
+  return oauthFeaturePageRoute(
     settings: const RouteSettings(name: pr_detail_page),
-    pageBuilder: (context, animation, secondaryAnimation) => PrDetailPage(
+    pageBuilder: (context) => PrDetailPage(
       gitProvider: gitProvider,
       remoteWebUrl: remoteWebUrl,
       accessToken: accessToken,
@@ -1627,6 +1696,6 @@ Route createPrDetailPageRoute({
       prNumber: prNumber,
       prTitle: prTitle,
     ),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
+    instant: instant,
   );
 }

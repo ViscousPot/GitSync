@@ -13,10 +13,14 @@ import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/type/release.dart';
+import 'package:GitSync/type/showcase_feature.dart';
+import 'package:GitSync/ui/component/oauth_feature_list_controller.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/page/create_release_page.dart';
+import 'package:GitSync/ui/page/releases_page.dart';
 
 class ReleaseDetailPage extends ConsumerStatefulWidget {
   const ReleaseDetailPage({
@@ -42,11 +46,6 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
   late Release _release = widget.release;
   bool _busy = false;
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
-
   GitProviderManager? get _manager => GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
 
   String get _title => _release.name.isNotEmpty ? _release.name : _release.tagName;
@@ -62,10 +61,11 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
   }
 
   Future<void> _refresh() async {
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) return;
     await manager.getReleases(widget.accessToken, owner, repo, (list) {
+      OAuthFeatureListCache.replaceDefaultItems<Release>(ShowcaseFeature.releases, widget.remoteWebUrl, list);
       if (!mounted) return;
       final found = list.where((r) => (_release.id != 0 && r.id == _release.id) || r.tagName == _release.tagName).toList();
       if (found.isNotEmpty) setState(() => _release = found.first);
@@ -75,10 +75,14 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
   Future<void> _download(String url, String filename) async {
     Fluttertoast.showToast(msg: context.t.downloading, toastLength: Toast.LENGTH_SHORT, gravity: null);
     try {
-      final response = await http.get(
-        Uri.parse(url),
-        headers: widget.gitProvider == GitProvider.GITLAB ? {'Authorization': 'Bearer ${widget.accessToken}'} : {'Authorization': 'token ${widget.accessToken}'},
-      ).timeout(const Duration(seconds: 60));
+      final response = await http
+          .get(
+            Uri.parse(url),
+            headers: widget.gitProvider == GitProvider.GITLAB
+                ? {'Authorization': 'Bearer ${widget.accessToken}'}
+                : {'Authorization': 'token ${widget.accessToken}'},
+          )
+          .timeout(const Duration(seconds: 60));
       if (response.statusCode != 200) {
         if (mounted) Fluttertoast.showToast(msg: context.t.downloadFailed, toastLength: Toast.LENGTH_LONG, gravity: null);
         return;
@@ -101,9 +105,13 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
         existingRelease: _release,
       ),
     );
-    if (result == true && mounted) {
+    if (!mounted) return;
+    if (result is ShowcaseFeature) {
+      Navigator.of(context).pop(result);
+      return;
+    }
+    if (result == true) {
       await _refresh();
-      ref.invalidate(featureCountsProvider);
     }
   }
 
@@ -131,7 +139,10 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
                     ),
-                    child: Text(sheetContext.t.cancel.toUpperCase(), style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      sheetContext.t.cancel.toUpperCase(),
+                      style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
                 SizedBox(width: spaceXS),
@@ -143,7 +154,10 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
                       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
                     ),
-                    child: Text(sheetContext.t.delete.toUpperCase(), style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      sheetContext.t.delete.toUpperCase(),
+                      style: TextStyle(color: sheetContext.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ],
@@ -154,7 +168,7 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
     );
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
-    final (owner, repo) = _parseOwnerRepo();
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = _manager;
     if (manager == null) return;
     final (ok, error) = await manager.deleteRelease(widget.accessToken, owner, repo, _release.id);
@@ -162,7 +176,8 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
     setState(() => _busy = false);
     if (ok) {
       Fluttertoast.showToast(msg: context.t.releaseDeleted, toastLength: Toast.LENGTH_SHORT, gravity: null);
-      ref.invalidate(featureCountsProvider);
+      ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.releases, -1);
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.releases, widget.remoteWebUrl);
       Navigator.of(context).pop(true);
     } else {
       Fluttertoast.showToast(
@@ -179,140 +194,186 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
       children: [
         FaIcon(icon, size: textSM, color: colour ?? context.colours.primaryLight),
         SizedBox(width: spaceSM),
-        Text(label, style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: TextStyle(color: colour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+        ),
       ],
     ),
   );
 
-  Widget _assetRow(BuildContext context, {required String label, required String name, required FaIconData icon, required VoidCallback onDownload}) => Padding(
-    padding: EdgeInsets.only(bottom: spaceXXXS),
-    child: Container(
-      padding: EdgeInsets.only(left: spaceSM, right: spaceXS, top: spaceXS, bottom: spaceXS),
-      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-      child: Row(
-        children: [
-          FaIcon(icon, size: textLG, color: context.colours.secondaryLight),
-          SizedBox(width: spaceSM),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label.toUpperCase(), style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900)),
-                SizedBox(height: spaceXXXXS),
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: context.colours.primaryLight, fontSize: textMD)),
-              ],
-            ),
+  Widget _assetRow(BuildContext context, {required String label, required String name, required FaIconData icon, required VoidCallback onDownload}) =>
+      Padding(
+        padding: EdgeInsets.only(bottom: spaceXXXS),
+        child: Container(
+          padding: EdgeInsets.only(left: spaceSM, right: spaceXS, top: spaceXS, bottom: spaceXS),
+          decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+          child: Row(
+            children: [
+              FaIcon(icon, size: textLG, color: context.colours.secondaryLight),
+              SizedBox(width: spaceSM),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label.toUpperCase(),
+                      style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+                    ),
+                    SizedBox(height: spaceXXXXS),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: onDownload,
+                icon: FaIcon(FontAwesomeIcons.download, size: textMD, color: context.colours.tertiaryInfo),
+              ),
+            ],
           ),
-          IconButton(
-            onPressed: onDownload,
-            icon: FaIcon(FontAwesomeIcons.download, size: textMD, color: context.colours.tertiaryInfo),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final base = widget.remoteWebUrl.endsWith('.git') ? widget.remoteWebUrl.substring(0, widget.remoteWebUrl.length - 4) : widget.remoteWebUrl;
-    final repoName = _parseOwnerRepo().$2;
-    final encodedTag = Uri.encodeComponent(_release.tagName);
+    if (MediaQuery.orientationOf(context) != Orientation.landscape) {
+      return Scaffold(backgroundColor: context.colours.primaryDark, appBar: _buildAppBar(context), body: _buildBody(context));
+    }
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: context.colours.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(_busy),
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
+      appBar: _buildAppBar(context),
+      body: oauthFeatureSplitBody(
+        context: context,
+        sidebar: ReleasesList(
+          gitProvider: widget.gitProvider,
+          remoteWebUrl: widget.remoteWebUrl,
+          accessToken: widget.accessToken,
+          githubAppOauth: widget.githubAppOauth,
+          embedded: true,
+          selectedReleaseId: _release.id,
+          onSelect: (release) => setState(() => _release = release),
         ),
-        title: Text(context.t.release, style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL)),
-        actions: [
-          IconButton(
-            tooltip: context.t.openInBrowser,
-            onPressed: () => _openUrl(_releaseUrl),
-            icon: FaIcon(FontAwesomeIcons.arrowUpRightFromSquare, size: textMD, color: context.colours.secondaryLight),
-          ),
-          PopupMenuButton<String>(
-            color: context.colours.secondaryDark,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
-            position: PopupMenuPosition.under,
-            icon: FaIcon(FontAwesomeIcons.ellipsisVertical, size: textMD, color: context.colours.secondaryLight),
-            onSelected: (value) {
-              if (value == 'edit') _edit();
-              if (value == 'delete') _delete();
-              if (value == 'refresh') _refresh();
-              if (value == 'open') _openUrl(_releaseUrl);
-            },
-            itemBuilder: (context) => [
-              _menuItem(context, 'open', FontAwesomeIcons.arrowUpRightFromSquare, context.t.openInBrowser),
-              _menuItem(context, 'edit', FontAwesomeIcons.pen, context.t.editRelease),
-              _menuItem(context, 'delete', FontAwesomeIcons.trash, context.t.releaseDelete, colour: context.colours.tertiaryNegative),
-              _menuItem(context, 'refresh', FontAwesomeIcons.arrowsRotate, context.t.retry),
-            ],
-          ),
-        ],
+        body: _buildBody(context),
       ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceLG),
-          children: [
-            Wrap(
-              spacing: spaceXXXS,
-              runSpacing: spaceXXXS,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (_release.isLatest)
-                  OAuthStatusPill(label: context.t.latest, icon: FontAwesomeIcons.rocket, colour: context.colours.tertiaryPositive),
-                if (_release.isDraft)
-                  OAuthStatusPill(label: context.t.draft, icon: FontAwesomeIcons.pen, colour: context.colours.secondaryLight),
-                if (_release.isPrerelease)
-                  OAuthStatusPill(label: context.t.preRelease, icon: FontAwesomeIcons.flask, colour: context.colours.tertiaryWarning),
-                UiPill(_release.tagName, icon: FontAwesomeIcons.tag),
-              ],
-            ),
-            SizedBox(height: spaceXS),
-            Text(_title, style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold)),
-            SizedBox(height: spaceXXXS),
-            Text(
-              sprintf(context.t.releaseMeta, [_release.authorUsername, prRelativeTime(_release.createdAt)]),
-              style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: spaceSM),
-            if (_release.description.trim().isEmpty)
-              Text(context.t.prNoDescription, style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontStyle: FontStyle.italic))
-            else
-              Container(
-                padding: EdgeInsets.all(spaceSM),
-                decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                child: prMarkdown(context, _release.description),
-              ),
-            SizedBox(height: spaceMD),
-            Text(context.t.releaseAssets.toUpperCase(), style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900)),
-            SizedBox(height: spaceXS),
-            if (_release.assets.isEmpty)
-              Text(context.t.noAssets, style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontStyle: FontStyle.italic))
-            else
-              for (final asset in _release.assets)
-                _assetRow(
-                  context,
-                  label: asset.size != null
-                      ? '${formatBytes(asset.size!)}${asset.downloadCount != null ? ', ${sprintf(context.t.releaseDownloads, [asset.downloadCount])}' : ''}'
-                      : (asset.downloadCount != null ? sprintf(context.t.releaseDownloads, [asset.downloadCount]) : context.t.releaseAssets),
-                  name: asset.name,
-                  icon: FontAwesomeIcons.fileZipper,
-                  onDownload: () => _download(asset.downloadUrl, asset.name),
-                ),
-            _assetRow(
-              context,
-              label: context.t.sourceCode,
-              name: '$repoName-$encodedTag.zip',
-              icon: FontAwesomeIcons.fileCode,
-              onDownload: () => _download('$base/archive/refs/tags/$encodedTag.zip', '$repoName-${_release.tagName}.zip'),
-            ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: context.colours.primaryDark,
+      surfaceTintColor: Colors.transparent,
+      leading: oauthBackButton(context, onPressed: () => Navigator.of(context).maybePop(_busy)),
+      title: Text(
+        context.t.release,
+        style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
+      ),
+      actions: [
+        IconButton(
+          tooltip: context.t.openInBrowser,
+          onPressed: () => _openUrl(_releaseUrl),
+          icon: FaIcon(FontAwesomeIcons.arrowUpRightFromSquare, size: textMD, color: context.colours.secondaryLight),
+        ),
+        PopupMenuButton<String>(
+          color: context.colours.secondaryDark,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
+          position: PopupMenuPosition.under,
+          icon: FaIcon(FontAwesomeIcons.ellipsisVertical, size: textMD, color: context.colours.secondaryLight),
+          onSelected: (value) {
+            if (value == 'edit') _edit();
+            if (value == 'delete') _delete();
+            if (value == 'refresh') _refresh();
+            if (value == 'open') _openUrl(_releaseUrl);
+          },
+          itemBuilder: (context) => [
+            _menuItem(context, 'open', FontAwesomeIcons.arrowUpRightFromSquare, context.t.openInBrowser),
+            _menuItem(context, 'edit', FontAwesomeIcons.pen, context.t.editRelease),
+            _menuItem(context, 'delete', FontAwesomeIcons.trash, context.t.releaseDelete, colour: context.colours.tertiaryNegative),
+            _menuItem(context, 'refresh', FontAwesomeIcons.arrowsRotate, context.t.retry),
           ],
         ),
+      ],
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final base = widget.remoteWebUrl.endsWith('.git') ? widget.remoteWebUrl.substring(0, widget.remoteWebUrl.length - 4) : widget.remoteWebUrl;
+    final repoName = parseOwnerRepo(widget.remoteWebUrl).$2;
+    final encodedTag = Uri.encodeComponent(_release.tagName);
+    return SafeArea(
+      top: false,
+      child: ListView(
+        padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceLG),
+        children: [
+          Wrap(
+            spacing: spaceXXXS,
+            runSpacing: spaceXXXS,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (_release.isLatest)
+                OAuthStatusPill(label: context.t.latest, icon: FontAwesomeIcons.rocket, colour: context.colours.tertiaryPositive),
+              if (_release.isDraft) OAuthStatusPill(label: context.t.draft, icon: FontAwesomeIcons.pen, colour: context.colours.secondaryLight),
+              if (_release.isPrerelease)
+                OAuthStatusPill(label: context.t.preRelease, icon: FontAwesomeIcons.flask, colour: context.colours.tertiaryWarning),
+              UiPill(_release.tagName, icon: FontAwesomeIcons.tag),
+            ],
+          ),
+          SizedBox(height: spaceXS),
+          Text(
+            _title,
+            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: spaceXXXS),
+          Text(
+            sprintf(context.t.releaseMeta, [_release.authorUsername, prRelativeTime(_release.createdAt)]),
+            style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: spaceSM),
+          if (_release.description.trim().isEmpty)
+            Text(
+              context.t.prNoDescription,
+              style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontStyle: FontStyle.italic),
+            )
+          else
+            Container(
+              padding: EdgeInsets.all(spaceSM),
+              decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+              child: prMarkdown(context, _release.description),
+            ),
+          SizedBox(height: spaceMD),
+          Text(
+            context.t.releaseAssets.toUpperCase(),
+            style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
+          ),
+          SizedBox(height: spaceXS),
+          if (_release.assets.isEmpty)
+            Text(
+              context.t.noAssets,
+              style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontStyle: FontStyle.italic),
+            )
+          else
+            for (final asset in _release.assets)
+              _assetRow(
+                context,
+                label: asset.size != null
+                    ? '${formatBytes(asset.size!)}${asset.downloadCount != null ? ', ${sprintf(context.t.releaseDownloads, [asset.downloadCount])}' : ''}'
+                    : (asset.downloadCount != null ? sprintf(context.t.releaseDownloads, [asset.downloadCount]) : context.t.releaseAssets),
+                name: asset.name,
+                icon: FontAwesomeIcons.fileZipper,
+                onDownload: () => _download(asset.downloadUrl, asset.name),
+              ),
+          _assetRow(
+            context,
+            label: context.t.sourceCode,
+            name: '$repoName-$encodedTag.zip',
+            icon: FontAwesomeIcons.fileCode,
+            onDownload: () => _download('$base/archive/refs/tags/$encodedTag.zip', '$repoName-${_release.tagName}.zip'),
+          ),
+        ],
       ),
     );
   }
@@ -324,16 +385,17 @@ Route createReleaseDetailPageRoute({
   required String accessToken,
   required bool githubAppOauth,
   required Release release,
+  bool instant = false,
 }) {
-  return PageRouteBuilder(
+  return oauthFeaturePageRoute(
     settings: const RouteSettings(name: "release_detail_page"),
-    pageBuilder: (context, animation, secondaryAnimation) => ReleaseDetailPage(
+    pageBuilder: (context) => ReleaseDetailPage(
       gitProvider: gitProvider,
       remoteWebUrl: remoteWebUrl,
       accessToken: accessToken,
       githubAppOauth: githubAppOauth,
       release: release,
     ),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(opacity: animation, child: child),
+    instant: instant,
   );
 }

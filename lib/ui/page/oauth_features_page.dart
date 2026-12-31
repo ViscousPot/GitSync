@@ -10,17 +10,27 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
+import 'package:GitSync/type/action_run.dart';
 import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/type/issue.dart';
 import 'package:GitSync/type/pull_request.dart';
+import 'package:GitSync/type/release.dart';
 import 'package:GitSync/type/showcase_feature.dart';
+import 'package:GitSync/type/tag.dart';
 import 'package:GitSync/ui/component/oauth_feature_strip.dart';
+import 'package:GitSync/ui/component/oauth_feature_list_controller.dart';
+import 'package:GitSync/ui/component/oauth_search_bar.dart';
+import 'package:GitSync/ui/component/oauth_features_sidebar.dart';
 import 'package:GitSync/ui/component/pull_request_ui.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/page/create_pr_page.dart';
+import 'package:GitSync/ui/page/action_run_detail_page.dart';
 import 'package:GitSync/ui/page/actions_page.dart';
+import 'package:GitSync/ui/page/issue_detail_page.dart';
 import 'package:GitSync/ui/page/issues_page.dart';
 import 'package:GitSync/ui/page/pr_detail_page.dart';
+import 'package:GitSync/ui/page/release_detail_page.dart';
 import 'package:GitSync/ui/page/releases_page.dart';
 import 'package:GitSync/ui/page/tags_page.dart';
 
@@ -51,7 +61,6 @@ class HomeOAuthFeatureStrip extends ConsumerWidget {
               githubAppOauth: scoped,
             ),
           );
-          ref.invalidate(featureCountsProvider);
         },
       ),
     );
@@ -78,114 +87,241 @@ class OAuthFeaturesPage extends ConsumerStatefulWidget {
   ConsumerState<OAuthFeaturesPage> createState() => _OAuthFeaturesPageState();
 }
 
-class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
+class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> with SingleTickerProviderStateMixin {
   late ShowcaseFeature _feature = ShowcaseFeature.uiAvailable.contains(widget.initialFeature)
       ? widget.initialFeature
       : ShowcaseFeature.uiAvailable.first;
+  late final AnimationController _detailController = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
+  late final CurvedAnimation _detailAnimation = CurvedAnimation(parent: _detailController, curve: Curves.easeInOutCubic);
+  Object? _selectedItem;
+  bool _openingDetail = false;
+  bool _showDetailSpinner = false;
+
+  @override
+  void dispose() {
+    _detailAnimation.dispose();
+    _detailController.dispose();
+    super.dispose();
+  }
 
   void _selectFeature(ShowcaseFeature feature) => setState(() => _feature = feature);
 
-  Widget _sidebarItem(BuildContext context, ShowcaseFeature item, int? count) {
-    final selected = item == _feature;
-    return Padding(
-      padding: EdgeInsets.only(bottom: spaceXS),
-      child: Material(
-        color: selected ? context.colours.secondaryInfo.withAlpha(60) : context.colours.secondaryDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(cornerRadiusMD),
-          side: BorderSide(color: selected ? context.colours.tertiaryInfo : Colors.transparent, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _selectFeature(item),
-          child: Padding(
-            padding: EdgeInsets.all(spaceSM),
-            child: Row(
-              children: [
-                FaIcon(item.icon, size: textLG, color: selected ? context.colours.tertiaryInfo : context.colours.secondaryLight),
-                SizedBox(width: spaceSM),
-                Expanded(
-                  child: Text(
-                    item.labelForProvider(context, widget.gitProvider).toUpperCase(),
-                    style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                if (count != null) UiPill('$count'),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  Future<void> _openDetail({required Object selected, required Route<dynamic> Function() routeBuilder}) async {
+    if (_openingDetail) return;
+    _openingDetail = true;
+    setState(() {
+      _selectedItem = selected;
+      _showDetailSpinner = true;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    try {
+      await _detailController.forward(from: 0);
+    } catch (_) {
+      _openingDetail = false;
+      _showDetailSpinner = false;
+      return;
+    }
+    if (!mounted) return;
+    final result = await Navigator.of(context, rootNavigator: true).push(routeBuilder());
+    if (!mounted) return;
+    setState(() {
+      _selectedItem = null;
+      _showDetailSpinner = false;
+      if (result is ShowcaseFeature) _feature = result;
+    });
+    try {
+      await _detailController.reverse();
+    } catch (_) {}
+    _openingDetail = false;
   }
 
-  Widget _featureContent(BuildContext context) => switch (_feature) {
-    ShowcaseFeature.pullRequests => PullRequestsList(
-      gitProvider: widget.gitProvider,
-      remoteWebUrl: widget.remoteWebUrl,
-      accessToken: widget.accessToken,
-      githubAppOauth: widget.githubAppOauth,
-    ),
-    ShowcaseFeature.issues => IssuesList(
-      gitProvider: widget.gitProvider,
-      remoteWebUrl: widget.remoteWebUrl,
-      accessToken: widget.accessToken,
-      githubAppOauth: widget.githubAppOauth,
-    ),
-    ShowcaseFeature.actions => ActionsList(
-      gitProvider: widget.gitProvider,
-      remoteWebUrl: widget.remoteWebUrl,
-      accessToken: widget.accessToken,
-      githubAppOauth: widget.githubAppOauth,
-    ),
-    ShowcaseFeature.releases => ReleasesList(
-      gitProvider: widget.gitProvider,
-      remoteWebUrl: widget.remoteWebUrl,
-      accessToken: widget.accessToken,
-      githubAppOauth: widget.githubAppOauth,
-    ),
-    ShowcaseFeature.tags => TagsList(
-      gitProvider: widget.gitProvider,
-      remoteWebUrl: widget.remoteWebUrl,
-      accessToken: widget.accessToken,
-      githubAppOauth: widget.githubAppOauth,
-    ),
-  };
+  Widget _featureContent(BuildContext context, {bool landscape = false}) {
+    final feature = _feature;
+    final selected = _selectedItem;
+    return switch (feature) {
+      ShowcaseFeature.pullRequests => PullRequestsList(
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        accessToken: widget.accessToken,
+        githubAppOauth: widget.githubAppOauth,
+        selectedNumber: selected is PullRequest ? selected.number : null,
+        onSelect: landscape
+            ? (pr) => _openDetail(
+                selected: pr,
+                routeBuilder: () => createPrDetailPageRoute(
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  accessToken: widget.accessToken,
+                  githubAppOauth: widget.githubAppOauth,
+                  prNumber: pr.number,
+                  prTitle: pr.title,
+                  instant: MediaQuery.orientationOf(context) == Orientation.landscape,
+                ),
+              )
+            : null,
+        onFeatureSelected: _selectFeature,
+      ),
+      ShowcaseFeature.issues => IssuesList(
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        accessToken: widget.accessToken,
+        githubAppOauth: widget.githubAppOauth,
+        selectedNumber: selected is Issue ? selected.number : null,
+        onSelect: landscape
+            ? (issue) => _openDetail(
+                selected: issue,
+                routeBuilder: () => createIssueDetailPageRoute(
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  accessToken: widget.accessToken,
+                  githubAppOauth: widget.githubAppOauth,
+                  issueNumber: issue.number,
+                  issueTitle: issue.title,
+                  instant: MediaQuery.orientationOf(context) == Orientation.landscape,
+                ),
+              )
+            : null,
+        onFeatureSelected: _selectFeature,
+      ),
+      ShowcaseFeature.actions => ActionsList(
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        accessToken: widget.accessToken,
+        githubAppOauth: widget.githubAppOauth,
+        selectedRunId: selected is ActionRun ? selected.id : null,
+        onSelect: landscape
+            ? (run) => _openDetail(
+                selected: run,
+                routeBuilder: () => createActionRunDetailPageRoute(
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  accessToken: widget.accessToken,
+                  githubAppOauth: widget.githubAppOauth,
+                  run: run,
+                  instant: MediaQuery.orientationOf(context) == Orientation.landscape,
+                ),
+              )
+            : null,
+        onFeatureSelected: _selectFeature,
+      ),
+      ShowcaseFeature.releases => ReleasesList(
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        accessToken: widget.accessToken,
+        githubAppOauth: widget.githubAppOauth,
+        selectedReleaseId: selected is Release ? selected.id : null,
+        onSelect: landscape
+            ? (release) => _openDetail(
+                selected: release,
+                routeBuilder: () => createReleaseDetailPageRoute(
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  accessToken: widget.accessToken,
+                  githubAppOauth: widget.githubAppOauth,
+                  release: release,
+                  instant: MediaQuery.orientationOf(context) == Orientation.landscape,
+                ),
+              )
+            : null,
+        onFeatureSelected: _selectFeature,
+      ),
+      ShowcaseFeature.tags => TagsList(
+        gitProvider: widget.gitProvider,
+        remoteWebUrl: widget.remoteWebUrl,
+        accessToken: widget.accessToken,
+        githubAppOauth: widget.githubAppOauth,
+        selectedTagName: selected is Tag ? selected.name : null,
+        onSelect: landscape
+            ? (tag) => _openDetail(
+                selected: tag,
+                routeBuilder: () => createTagDetailPageRoute(
+                  gitProvider: widget.gitProvider,
+                  remoteWebUrl: widget.remoteWebUrl,
+                  accessToken: widget.accessToken,
+                  githubAppOauth: widget.githubAppOauth,
+                  tag: tag,
+                  instant: MediaQuery.orientationOf(context) == Orientation.landscape,
+                ),
+              )
+            : null,
+        onFeatureSelected: _selectFeature,
+      ),
+    };
+  }
+
+  Widget _landscapeBody(BuildContext context) {
+    final sidebar = OAuthFeaturesSidebar(gitProvider: widget.gitProvider, selected: _feature, onSelected: _selectFeature);
+    final list = _featureContent(context, landscape: true);
+    return AnimatedBuilder(
+      animation: _detailAnimation,
+      child: list,
+      builder: (context, listChild) {
+        final t = _detailAnimation.value;
+        final featureWidth = oauthFeaturesSidebarWidth(context);
+        final listWidth = oauthFeatureListSidebarWidth(context);
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final total = constraints.maxWidth;
+            final listLeft = featureWidth * (1 - t);
+            final listPaneWidth = ((total - featureWidth) * (1 - t)) + (listWidth * t);
+            return Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned(
+                  left: -featureWidth * t,
+                  top: 0,
+                  bottom: 0,
+                  width: featureWidth,
+                  child: IgnorePointer(
+                    ignoring: _openingDetail || t > 0.01,
+                    child: RepaintBoundary(child: sidebar),
+                  ),
+                ),
+                Positioned(
+                  left: listLeft,
+                  top: 0,
+                  bottom: 0,
+                  width: listPaneWidth,
+                  child: IgnorePointer(ignoring: _openingDetail, child: listChild),
+                ),
+                if (_showDetailSpinner)
+                  Positioned(
+                    left: listLeft + listPaneWidth,
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Opacity(
+                      opacity: t,
+                      child: Center(
+                        child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final counts = ref.watch(featureCountsProvider).valueOrNull ?? const <ShowcaseFeature, int?>{};
     return Scaffold(
       backgroundColor: context.colours.primaryDark,
       appBar: AppBar(
         backgroundColor: context.colours.primaryDark,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
-        ),
+        leading: oauthBackButton(context),
         title: Text(
           context.t.oauthFeaturesTitle,
           style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
         ),
       ),
       body: landscape
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: (MediaQuery.sizeOf(context).width * 0.30).clamp(220.0, 300.0),
-                  child: ListView(
-                    padding: EdgeInsets.only(left: spaceMD, right: spaceXS, top: spaceSM, bottom: spaceMD),
-                    children: [
-                      for (final item in ShowcaseFeature.uiAvailable) _sidebarItem(context, item, item.hasCount ? counts[item] : null),
-                    ],
-                  ),
-                ),
-                Expanded(child: _featureContent(context)),
-              ],
-            )
+          ? _landscapeBody(context)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -206,67 +342,83 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> {
 }
 
 class PullRequestsList extends ConsumerStatefulWidget {
-  const PullRequestsList({super.key, required this.gitProvider, required this.remoteWebUrl, required this.accessToken, required this.githubAppOauth});
+  const PullRequestsList({
+    super.key,
+    required this.gitProvider,
+    required this.remoteWebUrl,
+    required this.accessToken,
+    required this.githubAppOauth,
+    this.embedded = false,
+    this.selectedNumber,
+    this.onSelect,
+    this.onFeatureSelected,
+  });
 
   final GitProvider gitProvider;
   final String remoteWebUrl;
   final String accessToken;
   final bool githubAppOauth;
+  final bool embedded;
+  final int? selectedNumber;
+  final ValueChanged<PullRequest>? onSelect;
+  final ValueChanged<ShowcaseFeature>? onFeatureSelected;
 
   @override
   ConsumerState<PullRequestsList> createState() => _PullRequestsListState();
 }
 
 class _PullRequestsListState extends ConsumerState<PullRequestsList> {
-  final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
-  final List<PullRequest> _pullRequests = [];
-  bool _loading = true;
-  bool _error = false;
-  Function()? _loadNextPage;
+  late OAuthFeatureListController<PullRequest> _controller;
   String _stateFilter = "open";
-  int _fetchGeneration = 0;
   Timer? _debounceTimer;
+
+  bool get _error => _controller.error;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
-    _fetchPullRequests();
+    final saved = OAuthFeatureListQueryStore.read(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
+    if (saved != null) {
+      _stateFilter = saved.filter.isEmpty ? 'open' : saved.filter;
+      _searchController.text = saved.search;
+    }
+    _controller = _attachController();
+    _controller.ensureLoaded();
+  }
+
+  void _saveQuery() {
+    if (_searchIncomplete) return;
+    OAuthFeatureListQueryStore.save(
+      ShowcaseFeature.pullRequests,
+      widget.remoteWebUrl,
+      filter: _stateFilter,
+      search: _searchController.text,
+    );
   }
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _searchController.dispose();
     _debounceTimer?.cancel();
     super.dispose();
   }
 
-  (String, String) _parseOwnerRepo() {
-    final segments = Uri.parse(widget.remoteWebUrl).pathSegments;
-    return (segments[0], segments[1].replaceAll(RegExp(r'\.git$'), ''));
-  }
+  String get _listKey => OAuthFeatureListCache.key(
+    ShowcaseFeature.pullRequests,
+    widget.remoteWebUrl,
+    '$_stateFilter|${_searchController.text}',
+  );
 
-  void _fetchPullRequests() {
-    final generation = ++_fetchGeneration;
-    setState(() {
-      _pullRequests.clear();
-      _loading = true;
-      _error = false;
-      _loadNextPage = null;
-    });
-
-    final (owner, repo) = _parseOwnerRepo();
+  void _loadPage(OAuthPageCallbacks<PullRequest> callbacks) {
+    final (owner, repo) = parseOwnerRepo(widget.remoteWebUrl);
     final manager = GitProviderManager.getGitProviderManager(widget.gitProvider, widget.githubAppOauth);
     if (manager == null) {
-      setState(() => _loading = false);
+      callbacks.onError();
       return;
     }
-
     final state = _stateFilter == "mine" ? "all" : _stateFilter;
     final authorFilter = _stateFilter == "mine" ? "@me" : null;
-
     manager.getPullRequests(
       widget.accessToken,
       owner,
@@ -279,58 +431,37 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
       PrSortOption.newest.name,
       null,
       null,
-      (prs) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _pullRequests.addAll(prs);
-          _loading = false;
-        });
-      },
-      (nextPage) {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _loadNextPage = nextPage;
-          _loading = false;
-        });
-        if (nextPage != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || generation != _fetchGeneration) return;
-            if (!_scrollController.hasClients) return;
-            if (_scrollController.position.maxScrollExtent <= 0 && _loadNextPage != null) {
-              final next = _loadNextPage;
-              _loadNextPage = null;
-              setState(() => _loading = true);
-              next?.call();
-            }
-          });
-        }
-      },
-      onError: () {
-        if (!mounted || generation != _fetchGeneration) return;
-        setState(() {
-          _error = true;
-          _loading = false;
-        });
-      },
+      callbacks.onPage,
+      callbacks.onNext,
+      onError: callbacks.onError,
     );
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      if (_loadNextPage != null) {
-        final next = _loadNextPage;
-        _loadNextPage = null;
-        setState(() => _loading = true);
-        next?.call();
-      }
-    }
+  OAuthFeatureListController<PullRequest> _attachController() => OAuthFeatureListCache.get<PullRequest>(
+    key: _listKey,
+    feature: ShowcaseFeature.pullRequests,
+    loader: _loadPage,
+  );
+
+  void _applyQuery() {
+    _saveQuery();
+    final next = _attachController();
+    next.ensureLoaded();
+    if (!identical(next, _controller)) setState(() => _controller = next);
   }
+
+  bool get _searchIncomplete => oauthSearchIncomplete(_searchController.text);
 
   void _onFilterChanged() {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      if (mounted) _fetchPullRequests();
+      if (mounted && !_searchIncomplete) _applyQuery();
     });
+  }
+
+  Future<void> _refresh() async {
+    _controller.refresh();
+    await Future.delayed(const Duration(milliseconds: 500));
   }
 
   Future<void> _openCreatePr() async {
@@ -343,12 +474,22 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
       ),
     );
     if (!mounted) return;
-    if (result == true) _fetchPullRequests();
-    ref.invalidate(featureCountsProvider);
+    if (result is ShowcaseFeature) {
+      widget.onFeatureSelected?.call(result);
+      return;
+    }
+    if (result == true) {
+      ref.read(featureCountsProvider.notifier).bump(ShowcaseFeature.pullRequests, 1);
+      OAuthFeatureListCache.invalidateFeature(ShowcaseFeature.pullRequests, widget.remoteWebUrl);
+    }
   }
 
   Future<void> _openPullRequest(PullRequest pr) async {
-    await Navigator.of(context, rootNavigator: true).push(
+    if (widget.onSelect != null) {
+      widget.onSelect!(pr);
+      return;
+    }
+    final result = await Navigator.of(context, rootNavigator: true).push(
       createPrDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -359,50 +500,38 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
       ),
     );
     if (!mounted) return;
-    _fetchPullRequests();
-    ref.invalidate(featureCountsProvider);
+    if (result is ShowcaseFeature) {
+      widget.onFeatureSelected?.call(result);
+    }
   }
 
-  Widget _searchBar(BuildContext context) => Container(
-    height: 44,
-    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-    alignment: Alignment.center,
-    child: TextField(
-      contextMenuBuilder: globalContextMenuBuilder,
-      controller: _searchController,
-      maxLines: 1,
-      style: TextStyle(color: context.colours.primaryLight, fontSize: textSM),
-      decoration: InputDecoration(
-        filled: false,
-        border: InputBorder.none,
-        hintText: context.t.searchPullRequests,
-        hintStyle: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-        prefixIcon: Padding(
-          padding: EdgeInsets.only(left: spaceSM, right: spaceXS),
-          child: FaIcon(FontAwesomeIcons.magnifyingGlass, size: textSM, color: context.colours.tertiaryLight),
-        ),
-        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        suffixIcon: _searchController.text.isEmpty
-            ? null
-            : IconButton(
-                padding: EdgeInsets.only(right: spaceSM),
-                constraints: BoxConstraints(),
-                onPressed: () {
-                  _searchController.clear();
-                  _onFilterChanged();
-                  setState(() {});
-                },
-                icon: FaIcon(FontAwesomeIcons.xmark, size: textSM, color: context.colours.tertiaryLight),
-              ),
-        suffixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
-        contentPadding: EdgeInsets.zero,
-        isDense: true,
-      ),
-      onChanged: (_) {
-        setState(() {});
-        _onFilterChanged();
-      },
-    ),
+  List<String> _knownAuthors() => {
+    ...OAuthFeatureSuggestionStore.authors(widget.remoteWebUrl),
+    for (final pr in _controller.items)
+      if (pr.authorUsername.isNotEmpty) pr.authorUsername,
+  }.toList();
+
+  List<String> _knownLabels() => {
+    ...OAuthFeatureSuggestionStore.labels(widget.remoteWebUrl),
+    for (final pr in _controller.items)
+      for (final label in pr.labels) label.name,
+  }.toList();
+
+  List<OAuthSearchQualifier> _qualifiers(BuildContext context) => oauthPullRequestSearchQualifiers(
+    context,
+    authors: _knownAuthors,
+    labels: _knownLabels,
+  );
+
+  Widget _searchBar(BuildContext context) => OAuthSearchBar(
+    controller: _searchController,
+    hintText: context.t.searchPullRequests,
+    qualifiers: _qualifiers(context),
+    onChanged: (_) {
+      _saveQuery();
+      setState(() {});
+      _onFilterChanged();
+    },
   );
 
   Widget _newButton(BuildContext context) => UiDashedBorder(
@@ -442,7 +571,8 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
               onPressed: () {
                 if (_stateFilter == value) return;
                 setState(() => _stateFilter = value);
-                _fetchPullRequests();
+                _saveQuery();
+                _applyQuery();
               },
               style: ButtonStyle(
                 backgroundColor: WidgetStatePropertyAll(_stateFilter == value ? context.colours.tertiaryDark : Colors.transparent),
@@ -465,14 +595,19 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
     );
   }
 
-  Widget _prTile(BuildContext context, PullRequest pr) {
+  Widget _prTile(BuildContext context, PullRequest pr, {bool selected = false}) {
     final colour = prStateColour(context, pr.state, draft: pr.isDraft);
     return TextButton(
       onPressed: () => _openPullRequest(pr),
       style: ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
+        backgroundColor: WidgetStatePropertyAll(selected ? context.colours.tertiaryDark : context.colours.secondaryDark),
         padding: WidgetStatePropertyAll(EdgeInsets.all(spaceSM)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(cornerRadiusMD),
+            side: BorderSide(color: selected ? context.colours.tertiaryInfo : Colors.transparent, width: 1.5),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -574,7 +709,7 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
                   ),
                   SizedBox(height: spaceSM),
                   TextButton(
-                    onPressed: _fetchPullRequests,
+                    onPressed: _controller.refresh,
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(context.colours.secondaryDark),
                       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
@@ -598,7 +733,12 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
+      padding: EdgeInsets.only(
+        left: spaceMD,
+        right: spaceMD,
+        top: spaceSM,
+        bottom: spaceMD,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -613,33 +753,15 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
           Align(alignment: Alignment.centerLeft, child: _segmented(context)),
           SizedBox(height: spaceSM),
           Expanded(
-            child: RefreshIndicator(
-              color: context.colours.tertiaryDark,
-              onRefresh: () async {
-                _fetchPullRequests();
-                await Future.delayed(const Duration(milliseconds: 500));
+            child: OAuthFeatureListView<PullRequest>(
+              controller: _controller,
+              onRefresh: _refresh,
+              itemBuilder: (context, pr) => _prTile(context, pr, selected: widget.selectedNumber == pr.number),
+              emptyBuilder: (context, constraints) => _emptyState(context, constraints),
+              onItems: (items) {
+                OAuthFeatureSuggestionStore.addAuthors(widget.remoteWebUrl, items.map((pr) => pr.authorUsername));
+                OAuthFeatureSuggestionStore.addLabels(widget.remoteWebUrl, items.expand((pr) => pr.labels).map((label) => label.name));
               },
-              child: _pullRequests.isEmpty && !_loading
-                  ? LayoutBuilder(builder: (context, constraints) => _emptyState(context, constraints))
-                  : ListView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: _pullRequests.length + (_loading || _loadNextPage != null ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index >= _pullRequests.length) {
-                          return Padding(
-                            padding: EdgeInsets.all(spaceMD),
-                            child: Center(
-                              child: CircularProgressIndicator(color: context.colours.secondaryLight, strokeWidth: spaceXXXXS),
-                            ),
-                          );
-                        }
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: spaceXS),
-                          child: _prTile(context, _pullRequests[index]),
-                        );
-                      },
-                    ),
             ),
           ),
         ],
