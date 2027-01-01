@@ -1,8 +1,9 @@
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 Future<void> showDialog(BuildContext context, String commitSha, String commitMessage, Future<void> Function() callback) {
   bool loading = false;
@@ -10,20 +11,19 @@ Future<void> showDialog(BuildContext context, String commitSha, String commitMes
   return mat.showDialog(
     context: context,
     builder: (BuildContext context) => StatefulBuilder(
-      builder: (context, setState) => BaseAlertDialog(
+      builder: (context, setState) => UiAlertDialog(
         title: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Text(
-            context.t.revertCommit,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-          ),
+          width: uiDialogWidth(context),
+          child: Text(context.t.revertCommit, style: uiDialogTitleStyle(context)),
         ),
         content: SingleChildScrollView(
-          child: ListBody(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               RichText(
                 text: TextSpan(
-                  style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+                  style: uiDialogBodyStyle(context),
                   children: [
                     TextSpan(text: "${context.t.revertCommitMsg} "),
                     TextSpan(
@@ -49,36 +49,20 @@ Future<void> showDialog(BuildContext context, String commitSha, String commitMes
             ],
           ),
         ),
-        actions: <Widget>[
-          TextButton(
-            child: Text(
-              context.t.cancel.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-            ),
-            onPressed: () {
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-            },
-          ),
-          TextButton.icon(
-            label: Text(
-              context.t.revert.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryPositive, fontSize: textMD, fontWeight: FontWeight.bold),
-            ),
-            iconAlignment: IconAlignment.end,
-            icon: loading
-                ? SizedBox(
-                    height: spaceMD,
-                    width: spaceMD,
-                    child: CircularProgressIndicator(color: context.colours.primaryPositive),
-                  )
-                : SizedBox.shrink(),
+        actions: [
+          uiDialogActionButton(context, context.t.cancel),
+          uiDialogActionButton(
+            context,
+            context.t.revert,
+            icon: FontAwesomeIcons.rotateLeft,
+            colour: context.colours.primaryPositive,
+            textColour: context.colours.primaryDark,
+            loading: loading,
             onPressed: () async {
-              loading = true;
-              setState(() {});
+              setState(() => loading = true);
               await callback();
-              loading = false;
-              setState(() {});
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
             },
           ),
         ],

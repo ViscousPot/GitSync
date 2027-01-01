@@ -1,8 +1,9 @@
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 Future<void> showDialog(
   BuildContext context,
@@ -18,146 +19,74 @@ Future<void> showDialog(
   return mat.showDialog(
     context: context,
     builder: (BuildContext context) => StatefulBuilder(
-      builder: (context, setState) => BaseAlertDialog(
-        title: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Text(
-            context.t.cherryPickCommit,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+      builder: (context, setState) {
+        final canSubmit = selectedBranch != null;
+        return UiAlertDialog(
+          title: SizedBox(
+            width: uiDialogWidth(context),
+            child: Text(context.t.cherryPickCommit, style: uiDialogTitleStyle(context)),
           ),
-        ),
-        content: SingleChildScrollView(
-          child: ListBody(
-            children: [
-              RichText(
-                text: TextSpan(
-                  style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-                  children: [
-                    TextSpan(text: "${context.t.cherryPickCommitMsg} "),
-                    TextSpan(
-                      text: "[${commitSha.substring(0, 7).toUpperCase()}]",
-                      style: TextStyle(color: context.colours.tertiaryInfo),
-                    ),
-                    TextSpan(text: "."),
-                  ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    style: uiDialogBodyStyle(context),
+                    children: [
+                      TextSpan(text: "${context.t.cherryPickCommitMsg} "),
+                      TextSpan(
+                        text: "[${commitSha.substring(0, 7).toUpperCase()}]",
+                        style: TextStyle(color: context.colours.tertiaryInfo),
+                      ),
+                      TextSpan(text: "."),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: spaceXS),
-              Text(
-                commitMessage,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM),
-              ),
-              SizedBox(height: spaceMD),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.all(cornerRadiusSM), color: context.colours.secondaryDark),
-                    child: DropdownButton<String>(
-                      isDense: true,
-                      isExpanded: true,
-                      padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                      value: branchNames.contains(selectedBranch) ? selectedBranch : null,
-                      menuMaxHeight: 250,
-                      dropdownColor: context.colours.secondaryDark,
-                      borderRadius: BorderRadius.all(cornerRadiusSM),
-                      selectedItemBuilder: (context) => branchNames
-                          .map(
-                            (name) => Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  name.toUpperCase(),
-                                  style: TextStyle(fontSize: textMD, fontWeight: FontWeight.bold, color: context.colours.primaryLight),
-                                ),
-                              ],
-                            ),
-                          )
-                          .toList(),
-                      underline: const SizedBox.shrink(),
-                      onChanged: (value) {
-                        selectedBranch = value;
-                        setState(() {});
-                      },
-                      items: branchNames
-                          .map(
-                            (item) => DropdownMenuItem(
-                              value: item,
-                              child: Text(
-                                item.toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: textSM,
-                                  color: context.colours.primaryLight,
-                                  fontWeight: FontWeight.bold,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                  Positioned(
-                    top: -spaceXS,
-                    left: spaceMD,
-                    child: Text(
-                      context.t.cherryPickTargetBranch.toUpperCase(),
-                      style: TextStyle(color: context.colours.secondaryLight, fontSize: textXXS, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: spaceSM),
-              Text(
-                context.t.cherryPickCommitWarning,
-                style: TextStyle(color: context.colours.tertiaryWarning, fontWeight: FontWeight.bold, fontSize: textSM),
-              ),
-            ],
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            child: Text(
-              context.t.cancel.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                SizedBox(height: spaceXS),
+                Text(
+                  commitMessage,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM),
+                ),
+                SizedBox(height: spaceMD),
+                uiDialogBranchSelector(
+                  context,
+                  label: context.t.cherryPickTargetBranch,
+                  value: selectedBranch,
+                  branches: branchNames,
+                  onSelected: (branch) => setState(() => selectedBranch = branch),
+                ),
+                SizedBox(height: spaceSM),
+                Text(
+                  context.t.cherryPickCommitWarning,
+                  style: TextStyle(color: context.colours.tertiaryWarning, fontWeight: FontWeight.bold, fontSize: textSM),
+                ),
+              ],
             ),
-            onPressed: () {
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-            },
           ),
-          TextButton.icon(
-            label: Text(
-              context.t.cherryPick.toUpperCase(),
-              style: TextStyle(
-                color: selectedBranch != null ? context.colours.primaryPositive : context.colours.secondaryPositive,
-                fontSize: textMD,
-                fontWeight: FontWeight.bold,
-              ),
+          actions: [
+            uiDialogActionButton(context, context.t.cancel),
+            uiDialogActionButton(
+              context,
+              context.t.cherryPick,
+              icon: FontAwesomeIcons.codeBranch,
+              colour: canSubmit ? context.colours.primaryPositive : context.colours.tertiaryDark,
+              textColour: canSubmit ? context.colours.primaryDark : context.colours.tertiaryLight,
+              loading: loading,
+              onPressed: () async {
+                if (!canSubmit) return;
+                setState(() => loading = true);
+                await callback(selectedBranch!);
+                if (!context.mounted) return;
+                Navigator.of(context).pop();
+              },
             ),
-            iconAlignment: IconAlignment.end,
-            icon: loading
-                ? SizedBox(
-                    height: spaceMD,
-                    width: spaceMD,
-                    child: CircularProgressIndicator(color: context.colours.primaryPositive),
-                  )
-                : SizedBox.shrink(),
-            onPressed: selectedBranch != null
-                ? () async {
-                    loading = true;
-                    setState(() {});
-                    await callback(selectedBranch!);
-                    loading = false;
-                    setState(() {});
-                    Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-                  }
-                : null,
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     ),
   );
 }

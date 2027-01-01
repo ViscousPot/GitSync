@@ -20,7 +20,7 @@ Widget uiDialogTextField(
   BuildContext context, {
   required TextEditingController controller,
   required String label,
-  required String hint,
+  String? hint,
   bool autofocus = false,
   bool obscure = false,
   ValueChanged<String>? onChanged,
@@ -53,27 +53,90 @@ Widget uiDialogTextField(
   ],
 );
 
+Widget uiDialogBranchSelector(
+  BuildContext context, {
+  required String label,
+  required String? value,
+  required List<String> branches,
+  required ValueChanged<String> onSelected,
+}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    Text(label.toUpperCase(), style: uiTinyLabelStyle(context)),
+    SizedBox(height: spaceXXS),
+    PopupMenuButton<String>(
+      enabled: branches.isNotEmpty,
+      color: context.colours.secondaryDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final branch in branches)
+          PopupMenuItem(
+            value: branch,
+            child: Text(
+              branch,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+            ),
+          ),
+      ],
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
+        decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                value ?? context.t.detachedHead,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: value == null ? context.colours.secondaryLight : context.colours.primaryLight,
+                  fontSize: textSM,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            FaIcon(FontAwesomeIcons.caretDown, size: textSM, color: context.colours.secondaryLight),
+          ],
+        ),
+      ),
+    ),
+  ],
+);
+
 Widget uiDialogActionButton(
   BuildContext context,
   String label, {
   FaIconData? icon,
   Color? colour,
   Color? textColour,
+  bool loading = false,
   VoidCallback? onPressed,
-}) => TextButton.icon(
-  onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
-  style: ButtonStyle(
-    alignment: Alignment.center,
-    backgroundColor: WidgetStatePropertyAll(colour ?? Colors.transparent),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-  ),
-  icon: icon == null ? null : FaIcon(icon, size: textSM, color: textColour ?? context.colours.primaryLight),
-  label: Text(
-    label.toUpperCase(),
-    style: TextStyle(color: textColour ?? context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
-  ),
-);
+}) {
+  final foreground = textColour ?? context.colours.primaryLight;
+  return TextButton.icon(
+    onPressed: loading ? null : (onPressed ?? () => Navigator.of(context).maybePop()),
+    style: ButtonStyle(
+      alignment: Alignment.center,
+      backgroundColor: WidgetStatePropertyAll(colour ?? Colors.transparent),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+    ),
+    icon: loading
+        ? SizedBox(
+            width: textSM,
+            height: textSM,
+            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+          )
+        : (icon == null ? null : FaIcon(icon, size: textSM, color: foreground)),
+    label: Text(
+      label.toUpperCase(),
+      style: TextStyle(color: foreground, fontSize: textSM, fontWeight: FontWeight.bold),
+    ),
+  );
+}
 
 Widget uiWideActionButton(
   BuildContext context,
