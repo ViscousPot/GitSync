@@ -1731,6 +1731,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       children: [
         if (_uiGuideSettingsOpen)
           Positioned.fill(
+            key: const ValueKey('ui-guide-settings'),
             child: GlobalSettingsMain(
               embedded: true,
               onBack: _finishUiGuide,
@@ -1740,6 +1741,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           ),
         if (_uiGuideActive)
           Positioned.fill(
+            key: const ValueKey('ui-guide-overlay'),
             child: UiGuideOverlay(steps: _uiGuideSteps, onFinished: _finishUiGuide, onStepChanged: _onUiGuideStep),
           ),
       ],
