@@ -1046,22 +1046,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           createExpandedCommitsRoute(
             gitProvider: provider,
             remoteWebUrl: ref.read(remoteUrlLinkProvider).valueOrNull?.$2,
-            onBranchChanged: (newBranch) async {
-              await runGitOperation(LogType.CheckoutBranch, (event) => event, {"branchName": newBranch});
-              await reloadAll();
-            },
-            onCreateBranch: (branchNameValue, basedOn) async {
-              await runGitOperation(LogType.CreateBranch, (event) => event, {"branchName": branchNameValue, "basedOn": basedOn});
-              await syncOptionCompletionCallback();
-            },
-            onRenameBranch: (oldName, newName) async {
-              await runGitOperation(LogType.RenameBranch, (event) => event, {"oldName": oldName, "newName": newName});
-              await reloadAll();
-            },
-            onDeleteBranch: (branchName) async {
-              await runGitOperation(LogType.DeleteBranch, (event) => event, {"branchName": branchName});
-              await reloadAll();
-            },
             isClientMode: ref.read(clientModeEnabledProvider).valueOrNull ?? false,
             onReloadAll: () async => await reloadAll(),
             initialScrollOffset: initialScrollOffset,
