@@ -4144,4 +4144,619 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get firstSyncJoinApps => '%s or %s';
+
+  @override
+  String get onboardingSourceReddit => 'Reddit';
+
+  @override
+  String get onboardingSourceYoutube => 'YouTube';
+
+  @override
+  String get onboardingSourceSearch => 'Search';
+
+  @override
+  String get onboardingSourceAppStore => 'App store';
+
+  @override
+  String get onboardingSourceFriend => 'A friend';
+
+  @override
+  String get onboardingSourceOther => 'Other';
+
+  @override
+  String get onboardingQuickSyncTileSync => 'Sync tile';
+
+  @override
+  String get onboardingQuickSyncManualTile => 'Manual tile';
+
+  @override
+  String get onboardingQuickSyncShortcutSync => 'Sync shortcut';
+
+  @override
+  String get onboardingQuickSyncManualShortcut => 'Manual shortcut';
+
+  @override
+  String get onboardingQuickSyncWidgetSync => 'Sync widget';
+
+  @override
+  String get onboardingQuickSyncManualWidget => 'Manual widget';
+
+  @override
+  String get onboardingHostDeviceOnly => 'this phone only';
+
+  @override
+  String get onboardingNowSuffix => ' · now';
+
+  @override
+  String get onboardingNow => ' · now';
+
+  @override
+  String get onboardingAChangeNeedsYouToPickAVersion => 'A change needs you to pick a version';
+
+  @override
+  String get onboardingAOneMinuteShortcutsAutomation => 'A one-minute Shortcuts automation';
+
+  @override
+  String get onboardingAddQuickSyncShortcuts => 'Add Quick Sync shortcuts?';
+
+  @override
+  String get onboardingAddTheGitSyncSyncActionAndSetIt => 'Add the GitSync \"Sync\" action and set it to Run Immediately';
+
+  @override
+  String get onboardingAlertsOff => 'Alerts off';
+
+  @override
+  String get onboardingAlertsOnlyWhenSomethingNeedsYou => 'Alerts only when something needs you';
+
+  @override
+  String get onboardingAllSet => 'All set';
+
+  @override
+  String get onboardingAllowAccess => 'Allow access';
+
+  @override
+  String get onboardingAllowBackgroundSync => 'Allow background sync';
+
+  @override
+  String get onboardingAllowNotifications => 'Allow notifications';
+
+  @override
+  String get onboardingAndroidCallsThisAllFilesAccessGitSyncOnly =>
+      'Android calls this \"All files access\". GitSync only touches the folders you choose.';
+
+  @override
+  String get onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo =>
+      'Android needs Accessibility turned on for GitSync to know when your selected apps open or close.';
+
+  @override
+  String get onboardingAnyGitHostOverHTTPSOrSSH => 'Any Git host, over HTTPS or SSH';
+
+  @override
+  String get onboardingAppSync => 'App sync';
+
+  @override
+  String get onboardingAutoCommitPush => 'Auto commit & push';
+
+  @override
+  String get onboardingBackgroundOperation => 'Background operation';
+
+  @override
+  String get onboardingBranchManagement => 'Branch management';
+
+  @override
+  String get onboardingBringYourAutomationsBack => 'Bring your automations back';
+
+  @override
+  String get onboardingBrowseYourReposPasteAURLOrPick => 'Browse your repos, paste a URL, or pick a folder on this phone';
+
+  @override
+  String get onboardingChange => 'Change';
+
+  @override
+  String get onboardingChooseARepositoryOrFolder => 'Choose a repository or folder';
+
+  @override
+  String get onboardingChooseARepositoryPasteAURLOrStart => 'Choose a repository, paste a URL, or start with a folder on this phone.';
+
+  @override
+  String get onboardingClientModeManualCommitAndPush => 'Client Mode · manual commit and push';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingCreateSwitchAndMergeBranchesFromYourPhone => 'Create, switch and merge branches from your phone.';
+
+  @override
+  String get onboardingDiffViewer => 'Diff viewer';
+
+  @override
+  String get onboardingEMAIL => 'EMAIL';
+
+  @override
+  String get onboardingEasyConflictResolution => 'Easy conflict resolution';
+
+  @override
+  String get onboardingEditsMergeInsteadOfOverwriting => 'Edits merge instead of overwriting';
+
+  @override
+  String get onboardingEveryChangeIsSaved => 'Every change is saved';
+
+  @override
+  String get onboardingEveryDeviceOneHistory => 'Every device, one history.';
+
+  @override
+  String get onboardingEverySoOftenInTheBackground => 'Every so often in the background';
+
+  @override
+  String get onboardingEverythingIsReadyYouCanChangeAnyOf => 'Everything is ready. You can change any of this later in settings.';
+
+  @override
+  String get onboardingFORSOMEONEWHOWANTSITAUTOMATIC => 'FOR SOMEONE WHO WANTS IT AUTOMATIC';
+
+  @override
+  String get onboardingFORSOMEONEWHOWANTSMORECONTROL => 'FOR SOMEONE WHO WANTS MORE CONTROL';
+
+  @override
+  String get onboardingFreePrivateRepositoriesThirdPartySignInNo => 'Free private repositories. Third-party sign in, no affiliation implied.';
+
+  @override
+  String get onboardingFromNowOnEverySyncSavesYourChanges => 'From now on every sync saves your changes, and you can go back to any saved version.';
+
+  @override
+  String get onboardingGitSyncOnlyChecksWhichAppIsOpenIt =>
+      'GitSync only checks which app is open. It never reads your screen, and nothing is collected or shared.';
+
+  @override
+  String get onboardingGitSyncOnlyNotifiesYouWhenSyncNeedsYou =>
+      'GitSync only notifies you when sync needs you: a merge conflict, a stuck sync, or a failed run.';
+
+  @override
+  String get onboardingGitSyncSavesAndUploadsYourChangesForYou => 'GitSync saves and uploads your changes for you.';
+
+  @override
+  String get onboardingHowDidYouFindUs => 'How did you find us?';
+
+  @override
+  String get onboardingHowDoYouWantToWork => 'How do you want to work?';
+
+  @override
+  String get onboardingHowShouldGitSyncKeepUp => 'How should GitSync keep up?';
+
+  @override
+  String get onboardingHowShouldYourChangesBeSigned => 'How should your changes be signed?';
+
+  @override
+  String get onboardingIKnowGit => 'I know Git';
+
+  @override
+  String get onboardingIVeAddedThem => 'I\'ve added them';
+
+  @override
+  String get onboardingIVeSetItUp => 'I\'ve set it up';
+
+  @override
+  String get onboardingInShortcutsTapAutomationThenNewAutomation => 'In Shortcuts, tap Automation, then New Automation';
+
+  @override
+  String get onboardingJustThisDeviceForNow => 'Just this device for now';
+
+  @override
+  String get onboardingKeepYourHistoryOnThisPhoneConnectA => 'Keep your history on this phone. Connect a server any time.';
+
+  @override
+  String get onboardingKnowWhenASyncNeedsYouOrGets => 'Know when a sync needs you or gets stuck';
+
+  @override
+  String get onboardingLetGitSyncNoticeYourApps => 'Let GitSync notice your apps';
+
+  @override
+  String get onboardingLetYourOtherAppsSeeTheseFiles => 'Let your other apps see these files';
+
+  @override
+  String get onboardingLetSSetItUp => 'Let\'s set it up';
+
+  @override
+  String get onboardingManualCommitPush => 'Manual commit & push';
+
+  @override
+  String get onboardingMultiRepoSupportIsNowPartOfA => 'Multi-repo support is now part of a small one-time upgrade that helps fund development.';
+
+  @override
+  String get onboardingMyOwnServer => 'My own server';
+
+  @override
+  String get onboardingNAME => 'NAME';
+
+  @override
+  String get onboardingNoMore => 'No more ';
+
+  @override
+  String get onboardingNoNoiseForNormalSyncs => 'No noise for normal syncs';
+
+  @override
+  String get onboardingNoNoiseForNormalSyncsYouCanChange => 'No noise for normal syncs. You can change alerts later in each repository.';
+
+  @override
+  String get onboardingNotNow => 'Not now';
+
+  @override
+  String get onboardingNotificationsNotGranted => 'Notifications not granted';
+
+  @override
+  String get onboardingONLINESIGNINWITHONETAP => 'ONLINE · SIGN IN WITH ONE TAP';
+
+  @override
+  String get onboardingOTHER => 'OTHER';
+
+  @override
+  String get onboardingOn => 'On';
+
+  @override
+  String get onboardingOneLastThing => 'One last thing';
+
+  @override
+  String get onboardingOneTapHelpsUsReachMorePeopleLike => 'One tap helps us reach more people like you.';
+
+  @override
+  String get onboardingOnlyWhenYouSyncManually => 'Only when you sync manually';
+
+  @override
+  String get onboardingOpenGitSync => 'Open GitSync';
+
+  @override
+  String get onboardingOpenShortcuts => 'Open Shortcuts';
+
+  @override
+  String get onboardingOpensShortcuts => 'Opens Shortcuts';
+
+  @override
+  String get onboardingOptional => 'Optional';
+
+  @override
+  String get onboardingPickAsManyAsYouLikeYouCan => 'Pick as many as you like. You can change these any time.';
+
+  @override
+  String get onboardingPickTheInterfaceThatFitsYouYouCan => 'Pick the interface that fits you. You can change this later in settings.';
+
+  @override
+  String get onboardingPickWhatToKeepWithoutUsingTheTerminal => 'Pick what to keep without using the terminal.';
+
+  @override
+  String get onboardingPickWhatToSync => 'Pick what to sync';
+
+  @override
+  String get onboardingQuickSync => 'Quick sync';
+
+  @override
+  String get onboardingQuickTileWidgetOrShortcut => 'Quick tile, widget or shortcut';
+
+  @override
+  String get onboardingReady => 'Ready';
+
+  @override
+  String get onboardingRecommended => 'Recommended';
+
+  @override
+  String get onboardingReconnectYourAccounts => 'Reconnect your accounts';
+
+  @override
+  String get onboardingRestoreABackup => 'Restore a backup';
+
+  @override
+  String get onboardingRestoreScheduledSync => 'Restore scheduled sync?';
+
+  @override
+  String get onboardingReviewChangesWriteTheMessageAndPushYourself => 'Review changes, write the message and push yourself.';
+
+  @override
+  String get onboardingRunsOnAScheduleOrWhenYourNotes => 'Runs on a schedule or when your notes app closes.';
+
+  @override
+  String get onboardingSETUP => 'SET UP';
+
+  @override
+  String get onboardingSIGNIN => 'SIGN IN';
+
+  @override
+  String get onboardingScheduledSync => 'Scheduled sync';
+
+  @override
+  String get onboardingSeeEveryChangedLineBeforeYouCommit => 'See every changed line before you commit.';
+
+  @override
+  String get onboardingSetUp => 'Set up';
+
+  @override
+  String get onboardingSetUpTheRemainingOptions => 'Set up the remaining options';
+
+  @override
+  String get onboardingShortcut => 'Shortcut';
+
+  @override
+  String get onboardingSignInAgain => 'Sign in again';
+
+  @override
+  String get onboardingSignInToYourServer => 'Sign in to your server';
+
+  @override
+  String get onboardingSignInsStayOnTheDeviceThatMade => 'Sign-ins stay on the device that made the backup. Nothing is uploaded.';
+
+  @override
+  String get onboardingSoObsidianAndYourOtherAppsCanOpen => 'So Obsidian and your other apps can open what GitSync syncs.';
+
+  @override
+  String get onboardingSyncAlerts => 'Sync alerts';
+
+  @override
+  String get onboardingSyncAlertsTurnedOn => 'Sync alerts turned on';
+
+  @override
+  String get onboardingSyncIsStuckAndCanTFixItself => 'Sync is stuck and can\'t fix itself';
+
+  @override
+  String get onboardingSyncRunsQuietlyInTheBackgroundAlertsAre =>
+      'Sync runs quietly in the background. Alerts are how you know it\'s working, and when it needs you.';
+
+  @override
+  String get onboardingSyncsAsYouStartAndFinishWriting => 'Syncs as you start and finish writing';
+
+  @override
+  String get onboardingThanksForStickingWithUs => 'Thanks for sticking with us :)';
+
+  @override
+  String get onboardingThisIsTheNameAndEmailAttachedTo => 'This is the name and email attached to every change you save.';
+
+  @override
+  String get onboardingThisIsWhereYourHistoryIsKeptSo => 'This is where your history is kept so every device can sync to it.';
+
+  @override
+  String get onboardingTile => 'Tile';
+
+  @override
+  String get onboardingTurnOnAlerts => 'Turn on alerts';
+
+  @override
+  String get onboardingTurnOnInSettings => 'Turn on in settings';
+
+  @override
+  String get onboardingTurnOnSyncAlerts => 'Turn on sync alerts?';
+
+  @override
+  String get onboardingWantAHeadsUpWhenSomethingNeedsYou => 'Want a heads-up when something needs you?';
+
+  @override
+  String get onboardingWeRebuiltTheAppFromTheGroundUp =>
+      'We rebuilt the app from the ground up. Your old settings can\'t come across, but setting up again takes about a minute.';
+
+  @override
+  String get onboardingWelcomeToTheNewGitSync => 'Welcome to the new GitSync';
+
+  @override
+  String get onboardingWhenIOpenCloseAnApp => 'When I open & close an app';
+
+  @override
+  String get onboardingWhenITap => 'When I tap';
+
+  @override
+  String get onboardingWhenYourAppsOpenOrClose => 'When your apps open or close';
+
+  @override
+  String get onboardingWhereShouldYourFilesLive => 'Where should your files live?';
+
+  @override
+  String get onboardingWidget => 'Widget';
+
+  @override
+  String get onboardingWidgetControlCenterOrShortcut => 'Widget, Control Center or Shortcut';
+
+  @override
+  String get onboardingWorksOffline => 'Works offline';
+
+  @override
+  String get onboardingYouCanChangeThisLaterInAppSettings => 'You can change this later in App settings.';
+
+  @override
+  String get onboardingYouCanGoBackToAnyOfThose => 'You can go back to any of those saved versions.';
+
+  @override
+  String get onboardingYouReAllSet => 'You\'re all set';
+
+  @override
+  String get onboardingYourBackupRemembersTheseSyncOptionsButDevice =>
+      'Your backup remembers these sync options, but device permissions and home screen shortcuts have to be set up again on this device.';
+
+  @override
+  String get onboardingYourFilesLiveWhereYouChooseNotIn => 'Your files live where you choose, not in our cloud';
+
+  @override
+  String get onboardingAllOffline => 'all offline';
+
+  @override
+  String get onboardingIOSDoesThisThroughAShortcutsAutomationIt => 'iOS does this through a Shortcuts automation. It takes about a minute.';
+
+  @override
+  String get onboardingInTheBackground => 'in the background';
+
+  @override
+  String get onboardingSavedVersion => 'saved version';
+
+  @override
+  String get onboardingSavedVersions => 'saved versions';
+
+  @override
+  String get onboardingWhenYouTap => 'when you tap';
+
+  @override
+  String get onboardingWhenYourAppsOpenOrClose2 => 'when your apps open or close';
+
+  @override
+  String get onboardingAppsOr => '%s or %s';
+
+  @override
+  String get onboardingRepoTargetProvider => '%s · %s';
+
+  @override
+  String get onboardingRepoTargetHost => '%s/%s';
+
+  @override
+  String get onboardingDocumentsPath => 'Documents/%s';
+
+  @override
+  String get onboardingRepoFolderTarget => 'Documents/%s → %s';
+
+  @override
+  String get onboardingRepoDocumentsTarget => '%s → Documents/%s';
+
+  @override
+  String get onboardingSyncWhenAppsOpenClose => 'when your apps open or close';
+
+  @override
+  String get onboardingSyncWhenAppCloses => 'when %s closes';
+
+  @override
+  String get onboardingSyncEveryShort => 'every %s';
+
+  @override
+  String get onboardingSyncWhenManual => 'when you tap';
+
+  @override
+  String get onboardingSyncsSummary => 'Syncs %s';
+
+  @override
+  String get onboardingSignedInAgainOne => 'Signed in again · %s repository reconnected';
+
+  @override
+  String get onboardingSignedInAgainMany => 'Signed in again · %s repositories reconnected';
+
+  @override
+  String get onboardingReconnectedProgress => '%s OF %s RECONNECTED';
+
+  @override
+  String get onboardingUsedBy => 'Used by %s';
+
+  @override
+  String get onboardingSignInMore => 'Sign in to %s more';
+
+  @override
+  String get onboardingLetNoticeApps => 'Let GitSync notice %s';
+
+  @override
+  String get onboardingLetNoticeAppOpens => 'Let GitSync notice when %s opens';
+
+  @override
+  String get onboardingAccessibilityApp => 'Android needs Accessibility turned on for GitSync to know when %s opens or closes.';
+
+  @override
+  String get onboardingYourApp => 'your app';
+
+  @override
+  String get onboardingAppSyncRestored => 'App sync restored for %s';
+
+  @override
+  String get onboardingEveryLower => 'every %s';
+
+  @override
+  String get onboardingRestoreScheduledBody => '%s for %s. Allow GitSync to run it in the background and tell you when it needs attention.';
+
+  @override
+  String get onboardingRestoreScheduledFineprint => 'You can change the schedule any time in %s settings.';
+
+  @override
+  String get onboardingScheduledRestoredToast => 'Scheduled sync restored · %s for %s';
+
+  @override
+  String get onboardingQuickRestoreBody =>
+      'Home screen tiles, widgets and shortcuts don\'t transfer in a backup. Add %s for %s from your home screen.';
+
+  @override
+  String get onboardingQuickRestoreFineprint => 'They stay linked to %s once added.';
+
+  @override
+  String get onboardingQuickRestoredToast => 'Quick sync restored for %s';
+
+  @override
+  String get onboardingRestoreAuthBody =>
+      'Your backup restored %s repositories, but sign-ins stay on the device that made the backup. Sign in again for each account below.';
+
+  @override
+  String get onboardingOpenOrClose => 'open or close';
+
+  @override
+  String get onboardingOpensOrCloses => 'opens or closes';
+
+  @override
+  String get onboardingScheduledTaskSummary => 'Every %s in the background';
+
+  @override
+  String get onboardingRestoreSyncProgress => '%s OF %s SET UP';
+
+  @override
+  String get onboardingRepoOnPhone => '%s is on this phone';
+
+  @override
+  String get onboardingRepoOnPhoneShort => '%s · on this phone';
+
+  @override
+  String get onboardingFilesLabel => 'files';
+
+  @override
+  String get onboardingAppOpensOrCloses => 'When %s opens or closes';
+
+  @override
+  String get onboardingWhenIosAllows => 'When iOS allows · %s';
+
+  @override
+  String get onboardingSyncWhenAppOpensCloses => 'Sync when %s opens or closes';
+
+  @override
+  String get onboardingShortcutsInstruction => 'Choose App, pick %s, tick Is Opened and Is Closed';
+
+  @override
+  String get onboardingProviderOAuth => '%s OAuth';
+
+  @override
+  String get onboardingAuthorNameHint => 'Alex Smith';
+
+  @override
+  String get onboardingAuthorEmailHint => 'alex@example.com';
+
+  @override
+  String get onboardingExampleFileName => 'final-v2-REAL.md';
+
+  @override
+  String get onboardingWhenAppsVerb => 'When %s %s';
+
+  @override
+  String get onboardingAuthProfileSubtitle => '%s · %s';
+
+  @override
+  String get onboardingAuthGithubApp => 'GitHub App';
+
+  @override
+  String get onboardingAuthGithubOAuth => 'GitHub OAuth';
+
+  @override
+  String get onboardingAuthGitlabOAuth => 'GitLab OAuth';
+
+  @override
+  String get onboardingAuthGiteaOAuth => 'Gitea OAuth';
+
+  @override
+  String get onboardingAuthCodebergOAuth => 'Codeberg OAuth';
+
+  @override
+  String get onboardingAuthHttps => 'HTTPS';
+
+  @override
+  String get onboardingAuthSshKey => 'SSH key';
+
+  @override
+  String get onboardingMergeConflictPreviewTitle => 'Merge conflict in %s';
+
+  @override
+  String get onboardingMergeConflictPreviewBody => 'Daily/2026-12-25.md changed on two devices. Tap to choose what to keep.';
+
+  @override
+  String get onboardingReadyRepoTarget => '%s → %s';
 }

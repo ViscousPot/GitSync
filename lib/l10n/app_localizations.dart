@@ -8337,6 +8337,1218 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'%s or %s'**
   String get firstSyncJoinApps;
+
+  /// No description provided for @onboardingSourceReddit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reddit'**
+  String get onboardingSourceReddit;
+
+  /// No description provided for @onboardingSourceYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get onboardingSourceYoutube;
+
+  /// No description provided for @onboardingSourceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get onboardingSourceSearch;
+
+  /// No description provided for @onboardingSourceAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'App store'**
+  String get onboardingSourceAppStore;
+
+  /// No description provided for @onboardingSourceFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'A friend'**
+  String get onboardingSourceFriend;
+
+  /// No description provided for @onboardingSourceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get onboardingSourceOther;
+
+  /// No description provided for @onboardingQuickSyncTileSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync tile'**
+  String get onboardingQuickSyncTileSync;
+
+  /// No description provided for @onboardingQuickSyncManualTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual tile'**
+  String get onboardingQuickSyncManualTile;
+
+  /// No description provided for @onboardingQuickSyncShortcutSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync shortcut'**
+  String get onboardingQuickSyncShortcutSync;
+
+  /// No description provided for @onboardingQuickSyncManualShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual shortcut'**
+  String get onboardingQuickSyncManualShortcut;
+
+  /// No description provided for @onboardingQuickSyncWidgetSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync widget'**
+  String get onboardingQuickSyncWidgetSync;
+
+  /// No description provided for @onboardingQuickSyncManualWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual widget'**
+  String get onboardingQuickSyncManualWidget;
+
+  /// No description provided for @onboardingHostDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone only'**
+  String get onboardingHostDeviceOnly;
+
+  /// No description provided for @onboardingNowSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · now'**
+  String get onboardingNowSuffix;
+
+  /// No description provided for @onboardingNow.
+  ///
+  /// In en, this message translates to:
+  /// **' · now'**
+  String get onboardingNow;
+
+  /// No description provided for @onboardingAChangeNeedsYouToPickAVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'A change needs you to pick a version'**
+  String get onboardingAChangeNeedsYouToPickAVersion;
+
+  /// No description provided for @onboardingAOneMinuteShortcutsAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-minute Shortcuts automation'**
+  String get onboardingAOneMinuteShortcutsAutomation;
+
+  /// No description provided for @onboardingAddQuickSyncShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Quick Sync shortcuts?'**
+  String get onboardingAddQuickSyncShortcuts;
+
+  /// No description provided for @onboardingAddTheGitSyncSyncActionAndSetIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the GitSync \"Sync\" action and set it to Run Immediately'**
+  String get onboardingAddTheGitSyncSyncActionAndSetIt;
+
+  /// No description provided for @onboardingAlertsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts off'**
+  String get onboardingAlertsOff;
+
+  /// No description provided for @onboardingAlertsOnlyWhenSomethingNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts only when something needs you'**
+  String get onboardingAlertsOnlyWhenSomethingNeedsYou;
+
+  /// No description provided for @onboardingAllSet.
+  ///
+  /// In en, this message translates to:
+  /// **'All set'**
+  String get onboardingAllSet;
+
+  /// No description provided for @onboardingAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get onboardingAllowAccess;
+
+  /// No description provided for @onboardingAllowBackgroundSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow background sync'**
+  String get onboardingAllowBackgroundSync;
+
+  /// No description provided for @onboardingAllowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get onboardingAllowNotifications;
+
+  /// No description provided for @onboardingAndroidCallsThisAllFilesAccessGitSyncOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Android calls this \"All files access\". GitSync only touches the folders you choose.'**
+  String get onboardingAndroidCallsThisAllFilesAccessGitSyncOnly;
+
+  /// No description provided for @onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs Accessibility turned on for GitSync to know when your selected apps open or close.'**
+  String get onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo;
+
+  /// No description provided for @onboardingAnyGitHostOverHTTPSOrSSH.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Git host, over HTTPS or SSH'**
+  String get onboardingAnyGitHostOverHTTPSOrSSH;
+
+  /// No description provided for @onboardingAppSync.
+  ///
+  /// In en, this message translates to:
+  /// **'App sync'**
+  String get onboardingAppSync;
+
+  /// No description provided for @onboardingAutoCommitPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto commit & push'**
+  String get onboardingAutoCommitPush;
+
+  /// No description provided for @onboardingBackgroundOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Background operation'**
+  String get onboardingBackgroundOperation;
+
+  /// No description provided for @onboardingBranchManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch management'**
+  String get onboardingBranchManagement;
+
+  /// No description provided for @onboardingBringYourAutomationsBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your automations back'**
+  String get onboardingBringYourAutomationsBack;
+
+  /// No description provided for @onboardingBrowseYourReposPasteAURLOrPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse your repos, paste a URL, or pick a folder on this phone'**
+  String get onboardingBrowseYourReposPasteAURLOrPick;
+
+  /// No description provided for @onboardingChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get onboardingChange;
+
+  /// No description provided for @onboardingChooseARepositoryOrFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a repository or folder'**
+  String get onboardingChooseARepositoryOrFolder;
+
+  /// No description provided for @onboardingChooseARepositoryPasteAURLOrStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a repository, paste a URL, or start with a folder on this phone.'**
+  String get onboardingChooseARepositoryPasteAURLOrStart;
+
+  /// No description provided for @onboardingClientModeManualCommitAndPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Client Mode · manual commit and push'**
+  String get onboardingClientModeManualCommitAndPush;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingCreateSwitchAndMergeBranchesFromYourPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Create, switch and merge branches from your phone.'**
+  String get onboardingCreateSwitchAndMergeBranchesFromYourPhone;
+
+  /// No description provided for @onboardingDiffViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Diff viewer'**
+  String get onboardingDiffViewer;
+
+  /// No description provided for @onboardingEMAIL.
+  ///
+  /// In en, this message translates to:
+  /// **'EMAIL'**
+  String get onboardingEMAIL;
+
+  /// No description provided for @onboardingEasyConflictResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy conflict resolution'**
+  String get onboardingEasyConflictResolution;
+
+  /// No description provided for @onboardingEditsMergeInsteadOfOverwriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edits merge instead of overwriting'**
+  String get onboardingEditsMergeInsteadOfOverwriting;
+
+  /// No description provided for @onboardingEveryChangeIsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Every change is saved'**
+  String get onboardingEveryChangeIsSaved;
+
+  /// No description provided for @onboardingEveryDeviceOneHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Every device, one history.'**
+  String get onboardingEveryDeviceOneHistory;
+
+  /// No description provided for @onboardingEverySoOftenInTheBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Every so often in the background'**
+  String get onboardingEverySoOftenInTheBackground;
+
+  /// No description provided for @onboardingEverythingIsReadyYouCanChangeAnyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is ready. You can change any of this later in settings.'**
+  String get onboardingEverythingIsReadyYouCanChangeAnyOf;
+
+  /// No description provided for @onboardingFORSOMEONEWHOWANTSITAUTOMATIC.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR SOMEONE WHO WANTS IT AUTOMATIC'**
+  String get onboardingFORSOMEONEWHOWANTSITAUTOMATIC;
+
+  /// No description provided for @onboardingFORSOMEONEWHOWANTSMORECONTROL.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR SOMEONE WHO WANTS MORE CONTROL'**
+  String get onboardingFORSOMEONEWHOWANTSMORECONTROL;
+
+  /// No description provided for @onboardingFreePrivateRepositoriesThirdPartySignInNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Free private repositories. Third-party sign in, no affiliation implied.'**
+  String get onboardingFreePrivateRepositoriesThirdPartySignInNo;
+
+  /// No description provided for @onboardingFromNowOnEverySyncSavesYourChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on every sync saves your changes, and you can go back to any saved version.'**
+  String get onboardingFromNowOnEverySyncSavesYourChanges;
+
+  /// No description provided for @onboardingGitSyncOnlyChecksWhichAppIsOpenIt.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync only checks which app is open. It never reads your screen, and nothing is collected or shared.'**
+  String get onboardingGitSyncOnlyChecksWhichAppIsOpenIt;
+
+  /// No description provided for @onboardingGitSyncOnlyNotifiesYouWhenSyncNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync only notifies you when sync needs you: a merge conflict, a stuck sync, or a failed run.'**
+  String get onboardingGitSyncOnlyNotifiesYouWhenSyncNeedsYou;
+
+  /// No description provided for @onboardingGitSyncSavesAndUploadsYourChangesForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'GitSync saves and uploads your changes for you.'**
+  String get onboardingGitSyncSavesAndUploadsYourChangesForYou;
+
+  /// No description provided for @onboardingHowDidYouFindUs.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you find us?'**
+  String get onboardingHowDidYouFindUs;
+
+  /// No description provided for @onboardingHowDoYouWantToWork.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to work?'**
+  String get onboardingHowDoYouWantToWork;
+
+  /// No description provided for @onboardingHowShouldGitSyncKeepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'How should GitSync keep up?'**
+  String get onboardingHowShouldGitSyncKeepUp;
+
+  /// No description provided for @onboardingHowShouldYourChangesBeSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'How should your changes be signed?'**
+  String get onboardingHowShouldYourChangesBeSigned;
+
+  /// No description provided for @onboardingIKnowGit.
+  ///
+  /// In en, this message translates to:
+  /// **'I know Git'**
+  String get onboardingIKnowGit;
+
+  /// No description provided for @onboardingIVeAddedThem.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve added them'**
+  String get onboardingIVeAddedThem;
+
+  /// No description provided for @onboardingIVeSetItUp.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve set it up'**
+  String get onboardingIVeSetItUp;
+
+  /// No description provided for @onboardingInShortcutsTapAutomationThenNewAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'In Shortcuts, tap Automation, then New Automation'**
+  String get onboardingInShortcutsTapAutomationThenNewAutomation;
+
+  /// No description provided for @onboardingJustThisDeviceForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just this device for now'**
+  String get onboardingJustThisDeviceForNow;
+
+  /// No description provided for @onboardingKeepYourHistoryOnThisPhoneConnectA.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your history on this phone. Connect a server any time.'**
+  String get onboardingKeepYourHistoryOnThisPhoneConnectA;
+
+  /// No description provided for @onboardingKnowWhenASyncNeedsYouOrGets.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when a sync needs you or gets stuck'**
+  String get onboardingKnowWhenASyncNeedsYouOrGets;
+
+  /// No description provided for @onboardingLetGitSyncNoticeYourApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GitSync notice your apps'**
+  String get onboardingLetGitSyncNoticeYourApps;
+
+  /// No description provided for @onboardingLetYourOtherAppsSeeTheseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your other apps see these files'**
+  String get onboardingLetYourOtherAppsSeeTheseFiles;
+
+  /// No description provided for @onboardingLetSSetItUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s set it up'**
+  String get onboardingLetSSetItUp;
+
+  /// No description provided for @onboardingManualCommitPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual commit & push'**
+  String get onboardingManualCommitPush;
+
+  /// No description provided for @onboardingMultiRepoSupportIsNowPartOfA.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-repo support is now part of a small one-time upgrade that helps fund development.'**
+  String get onboardingMultiRepoSupportIsNowPartOfA;
+
+  /// No description provided for @onboardingMyOwnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'My own server'**
+  String get onboardingMyOwnServer;
+
+  /// No description provided for @onboardingNAME.
+  ///
+  /// In en, this message translates to:
+  /// **'NAME'**
+  String get onboardingNAME;
+
+  /// No description provided for @onboardingNoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'No more '**
+  String get onboardingNoMore;
+
+  /// No description provided for @onboardingNoNoiseForNormalSyncs.
+  ///
+  /// In en, this message translates to:
+  /// **'No noise for normal syncs'**
+  String get onboardingNoNoiseForNormalSyncs;
+
+  /// No description provided for @onboardingNoNoiseForNormalSyncsYouCanChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No noise for normal syncs. You can change alerts later in each repository.'**
+  String get onboardingNoNoiseForNormalSyncsYouCanChange;
+
+  /// No description provided for @onboardingNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get onboardingNotNow;
+
+  /// No description provided for @onboardingNotificationsNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications not granted'**
+  String get onboardingNotificationsNotGranted;
+
+  /// No description provided for @onboardingONLINESIGNINWITHONETAP.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLINE · SIGN IN WITH ONE TAP'**
+  String get onboardingONLINESIGNINWITHONETAP;
+
+  /// No description provided for @onboardingOTHER.
+  ///
+  /// In en, this message translates to:
+  /// **'OTHER'**
+  String get onboardingOTHER;
+
+  /// No description provided for @onboardingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get onboardingOn;
+
+  /// No description provided for @onboardingOneLastThing.
+  ///
+  /// In en, this message translates to:
+  /// **'One last thing'**
+  String get onboardingOneLastThing;
+
+  /// No description provided for @onboardingOneTapHelpsUsReachMorePeopleLike.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap helps us reach more people like you.'**
+  String get onboardingOneTapHelpsUsReachMorePeopleLike;
+
+  /// No description provided for @onboardingOnlyWhenYouSyncManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when you sync manually'**
+  String get onboardingOnlyWhenYouSyncManually;
+
+  /// No description provided for @onboardingOpenGitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitSync'**
+  String get onboardingOpenGitSync;
+
+  /// No description provided for @onboardingOpenShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Shortcuts'**
+  String get onboardingOpenShortcuts;
+
+  /// No description provided for @onboardingOpensShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens Shortcuts'**
+  String get onboardingOpensShortcuts;
+
+  /// No description provided for @onboardingOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get onboardingOptional;
+
+  /// No description provided for @onboardingPickAsManyAsYouLikeYouCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick as many as you like. You can change these any time.'**
+  String get onboardingPickAsManyAsYouLikeYouCan;
+
+  /// No description provided for @onboardingPickTheInterfaceThatFitsYouYouCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the interface that fits you. You can change this later in settings.'**
+  String get onboardingPickTheInterfaceThatFitsYouYouCan;
+
+  /// No description provided for @onboardingPickWhatToKeepWithoutUsingTheTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what to keep without using the terminal.'**
+  String get onboardingPickWhatToKeepWithoutUsingTheTerminal;
+
+  /// No description provided for @onboardingPickWhatToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what to sync'**
+  String get onboardingPickWhatToSync;
+
+  /// No description provided for @onboardingQuickSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sync'**
+  String get onboardingQuickSync;
+
+  /// No description provided for @onboardingQuickTileWidgetOrShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick tile, widget or shortcut'**
+  String get onboardingQuickTileWidgetOrShortcut;
+
+  /// No description provided for @onboardingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get onboardingReady;
+
+  /// No description provided for @onboardingRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get onboardingRecommended;
+
+  /// No description provided for @onboardingReconnectYourAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect your accounts'**
+  String get onboardingReconnectYourAccounts;
+
+  /// No description provided for @onboardingRestoreABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get onboardingRestoreABackup;
+
+  /// No description provided for @onboardingRestoreScheduledSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore scheduled sync?'**
+  String get onboardingRestoreScheduledSync;
+
+  /// No description provided for @onboardingReviewChangesWriteTheMessageAndPushYourself.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes, write the message and push yourself.'**
+  String get onboardingReviewChangesWriteTheMessageAndPushYourself;
+
+  /// No description provided for @onboardingRunsOnAScheduleOrWhenYourNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on a schedule or when your notes app closes.'**
+  String get onboardingRunsOnAScheduleOrWhenYourNotes;
+
+  /// No description provided for @onboardingSETUP.
+  ///
+  /// In en, this message translates to:
+  /// **'SET UP'**
+  String get onboardingSETUP;
+
+  /// No description provided for @onboardingSIGNIN.
+  ///
+  /// In en, this message translates to:
+  /// **'SIGN IN'**
+  String get onboardingSIGNIN;
+
+  /// No description provided for @onboardingScheduledSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled sync'**
+  String get onboardingScheduledSync;
+
+  /// No description provided for @onboardingSeeEveryChangedLineBeforeYouCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'See every changed line before you commit.'**
+  String get onboardingSeeEveryChangedLineBeforeYouCommit;
+
+  /// No description provided for @onboardingSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get onboardingSetUp;
+
+  /// No description provided for @onboardingSetUpTheRemainingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the remaining options'**
+  String get onboardingSetUpTheRemainingOptions;
+
+  /// No description provided for @onboardingShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut'**
+  String get onboardingShortcut;
+
+  /// No description provided for @onboardingSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get onboardingSignInAgain;
+
+  /// No description provided for @onboardingSignInToYourServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your server'**
+  String get onboardingSignInToYourServer;
+
+  /// No description provided for @onboardingSignInsStayOnTheDeviceThatMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins stay on the device that made the backup. Nothing is uploaded.'**
+  String get onboardingSignInsStayOnTheDeviceThatMade;
+
+  /// No description provided for @onboardingSoObsidianAndYourOtherAppsCanOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'So Obsidian and your other apps can open what GitSync syncs.'**
+  String get onboardingSoObsidianAndYourOtherAppsCanOpen;
+
+  /// No description provided for @onboardingSyncAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync alerts'**
+  String get onboardingSyncAlerts;
+
+  /// No description provided for @onboardingSyncAlertsTurnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync alerts turned on'**
+  String get onboardingSyncAlertsTurnedOn;
+
+  /// No description provided for @onboardingSyncIsStuckAndCanTFixItself.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is stuck and can\'t fix itself'**
+  String get onboardingSyncIsStuckAndCanTFixItself;
+
+  /// No description provided for @onboardingSyncRunsQuietlyInTheBackgroundAlertsAre.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync runs quietly in the background. Alerts are how you know it\'s working, and when it needs you.'**
+  String get onboardingSyncRunsQuietlyInTheBackgroundAlertsAre;
+
+  /// No description provided for @onboardingSyncsAsYouStartAndFinishWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncs as you start and finish writing'**
+  String get onboardingSyncsAsYouStartAndFinishWriting;
+
+  /// No description provided for @onboardingThanksForStickingWithUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for sticking with us :)'**
+  String get onboardingThanksForStickingWithUs;
+
+  /// No description provided for @onboardingThisIsTheNameAndEmailAttachedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the name and email attached to every change you save.'**
+  String get onboardingThisIsTheNameAndEmailAttachedTo;
+
+  /// No description provided for @onboardingThisIsWhereYourHistoryIsKeptSo.
+  ///
+  /// In en, this message translates to:
+  /// **'This is where your history is kept so every device can sync to it.'**
+  String get onboardingThisIsWhereYourHistoryIsKeptSo;
+
+  /// No description provided for @onboardingTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile'**
+  String get onboardingTile;
+
+  /// No description provided for @onboardingTurnOnAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alerts'**
+  String get onboardingTurnOnAlerts;
+
+  /// No description provided for @onboardingTurnOnInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on in settings'**
+  String get onboardingTurnOnInSettings;
+
+  /// No description provided for @onboardingTurnOnSyncAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sync alerts?'**
+  String get onboardingTurnOnSyncAlerts;
+
+  /// No description provided for @onboardingWantAHeadsUpWhenSomethingNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Want a heads-up when something needs you?'**
+  String get onboardingWantAHeadsUpWhenSomethingNeedsYou;
+
+  /// No description provided for @onboardingWeRebuiltTheAppFromTheGroundUp.
+  ///
+  /// In en, this message translates to:
+  /// **'We rebuilt the app from the ground up. Your old settings can\'t come across, but setting up again takes about a minute.'**
+  String get onboardingWeRebuiltTheAppFromTheGroundUp;
+
+  /// No description provided for @onboardingWelcomeToTheNewGitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the new GitSync'**
+  String get onboardingWelcomeToTheNewGitSync;
+
+  /// No description provided for @onboardingWhenIOpenCloseAnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'When I open & close an app'**
+  String get onboardingWhenIOpenCloseAnApp;
+
+  /// No description provided for @onboardingWhenITap.
+  ///
+  /// In en, this message translates to:
+  /// **'When I tap'**
+  String get onboardingWhenITap;
+
+  /// No description provided for @onboardingWhenYourAppsOpenOrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'When your apps open or close'**
+  String get onboardingWhenYourAppsOpenOrClose;
+
+  /// No description provided for @onboardingWhereShouldYourFilesLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should your files live?'**
+  String get onboardingWhereShouldYourFilesLive;
+
+  /// No description provided for @onboardingWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget'**
+  String get onboardingWidget;
+
+  /// No description provided for @onboardingWidgetControlCenterOrShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget, Control Center or Shortcut'**
+  String get onboardingWidgetControlCenterOrShortcut;
+
+  /// No description provided for @onboardingWorksOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get onboardingWorksOffline;
+
+  /// No description provided for @onboardingYouCanChangeThisLaterInAppSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later in App settings.'**
+  String get onboardingYouCanChangeThisLaterInAppSettings;
+
+  /// No description provided for @onboardingYouCanGoBackToAnyOfThose.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go back to any of those saved versions.'**
+  String get onboardingYouCanGoBackToAnyOfThose;
+
+  /// No description provided for @onboardingYouReAllSet.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all set'**
+  String get onboardingYouReAllSet;
+
+  /// No description provided for @onboardingYourBackupRemembersTheseSyncOptionsButDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup remembers these sync options, but device permissions and home screen shortcuts have to be set up again on this device.'**
+  String get onboardingYourBackupRemembersTheseSyncOptionsButDevice;
+
+  /// No description provided for @onboardingYourFilesLiveWhereYouChooseNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files live where you choose, not in our cloud'**
+  String get onboardingYourFilesLiveWhereYouChooseNotIn;
+
+  /// No description provided for @onboardingAllOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'all offline'**
+  String get onboardingAllOffline;
+
+  /// No description provided for @onboardingIOSDoesThisThroughAShortcutsAutomationIt.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS does this through a Shortcuts automation. It takes about a minute.'**
+  String get onboardingIOSDoesThisThroughAShortcutsAutomationIt;
+
+  /// No description provided for @onboardingInTheBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'in the background'**
+  String get onboardingInTheBackground;
+
+  /// No description provided for @onboardingSavedVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'saved version'**
+  String get onboardingSavedVersion;
+
+  /// No description provided for @onboardingSavedVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'saved versions'**
+  String get onboardingSavedVersions;
+
+  /// No description provided for @onboardingWhenYouTap.
+  ///
+  /// In en, this message translates to:
+  /// **'when you tap'**
+  String get onboardingWhenYouTap;
+
+  /// No description provided for @onboardingWhenYourAppsOpenOrClose2.
+  ///
+  /// In en, this message translates to:
+  /// **'when your apps open or close'**
+  String get onboardingWhenYourAppsOpenOrClose2;
+
+  /// No description provided for @onboardingAppsOr.
+  ///
+  /// In en, this message translates to:
+  /// **'%s or %s'**
+  String get onboardingAppsOr;
+
+  /// No description provided for @onboardingRepoTargetProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'%s · %s'**
+  String get onboardingRepoTargetProvider;
+
+  /// No description provided for @onboardingRepoTargetHost.
+  ///
+  /// In en, this message translates to:
+  /// **'%s/%s'**
+  String get onboardingRepoTargetHost;
+
+  /// No description provided for @onboardingDocumentsPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents/%s'**
+  String get onboardingDocumentsPath;
+
+  /// No description provided for @onboardingRepoFolderTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents/%s → %s'**
+  String get onboardingRepoFolderTarget;
+
+  /// No description provided for @onboardingRepoDocumentsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'%s → Documents/%s'**
+  String get onboardingRepoDocumentsTarget;
+
+  /// No description provided for @onboardingSyncWhenAppsOpenClose.
+  ///
+  /// In en, this message translates to:
+  /// **'when your apps open or close'**
+  String get onboardingSyncWhenAppsOpenClose;
+
+  /// No description provided for @onboardingSyncWhenAppCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'when %s closes'**
+  String get onboardingSyncWhenAppCloses;
+
+  /// No description provided for @onboardingSyncEveryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'every %s'**
+  String get onboardingSyncEveryShort;
+
+  /// No description provided for @onboardingSyncWhenManual.
+  ///
+  /// In en, this message translates to:
+  /// **'when you tap'**
+  String get onboardingSyncWhenManual;
+
+  /// No description provided for @onboardingSyncsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncs %s'**
+  String get onboardingSyncsSummary;
+
+  /// No description provided for @onboardingSignedInAgainOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in again · %s repository reconnected'**
+  String get onboardingSignedInAgainOne;
+
+  /// No description provided for @onboardingSignedInAgainMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in again · %s repositories reconnected'**
+  String get onboardingSignedInAgainMany;
+
+  /// No description provided for @onboardingReconnectedProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'%s OF %s RECONNECTED'**
+  String get onboardingReconnectedProgress;
+
+  /// No description provided for @onboardingUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by %s'**
+  String get onboardingUsedBy;
+
+  /// No description provided for @onboardingSignInMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to %s more'**
+  String get onboardingSignInMore;
+
+  /// No description provided for @onboardingLetNoticeApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GitSync notice %s'**
+  String get onboardingLetNoticeApps;
+
+  /// No description provided for @onboardingLetNoticeAppOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Let GitSync notice when %s opens'**
+  String get onboardingLetNoticeAppOpens;
+
+  /// No description provided for @onboardingAccessibilityApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs Accessibility turned on for GitSync to know when %s opens or closes.'**
+  String get onboardingAccessibilityApp;
+
+  /// No description provided for @onboardingYourApp.
+  ///
+  /// In en, this message translates to:
+  /// **'your app'**
+  String get onboardingYourApp;
+
+  /// No description provided for @onboardingAppSyncRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'App sync restored for %s'**
+  String get onboardingAppSyncRestored;
+
+  /// No description provided for @onboardingEveryLower.
+  ///
+  /// In en, this message translates to:
+  /// **'every %s'**
+  String get onboardingEveryLower;
+
+  /// No description provided for @onboardingRestoreScheduledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'%s for %s. Allow GitSync to run it in the background and tell you when it needs attention.'**
+  String get onboardingRestoreScheduledBody;
+
+  /// No description provided for @onboardingRestoreScheduledFineprint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change the schedule any time in %s settings.'**
+  String get onboardingRestoreScheduledFineprint;
+
+  /// No description provided for @onboardingScheduledRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled sync restored · %s for %s'**
+  String get onboardingScheduledRestoredToast;
+
+  /// No description provided for @onboardingQuickRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen tiles, widgets and shortcuts don\'t transfer in a backup. Add %s for %s from your home screen.'**
+  String get onboardingQuickRestoreBody;
+
+  /// No description provided for @onboardingQuickRestoreFineprint.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay linked to %s once added.'**
+  String get onboardingQuickRestoreFineprint;
+
+  /// No description provided for @onboardingQuickRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sync restored for %s'**
+  String get onboardingQuickRestoredToast;
+
+  /// No description provided for @onboardingRestoreAuthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup restored %s repositories, but sign-ins stay on the device that made the backup. Sign in again for each account below.'**
+  String get onboardingRestoreAuthBody;
+
+  /// No description provided for @onboardingOpenOrClose.
+  ///
+  /// In en, this message translates to:
+  /// **'open or close'**
+  String get onboardingOpenOrClose;
+
+  /// No description provided for @onboardingOpensOrCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'opens or closes'**
+  String get onboardingOpensOrCloses;
+
+  /// No description provided for @onboardingScheduledTaskSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every %s in the background'**
+  String get onboardingScheduledTaskSummary;
+
+  /// No description provided for @onboardingRestoreSyncProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'%s OF %s SET UP'**
+  String get onboardingRestoreSyncProgress;
+
+  /// No description provided for @onboardingRepoOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'%s is on this phone'**
+  String get onboardingRepoOnPhone;
+
+  /// No description provided for @onboardingRepoOnPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'%s · on this phone'**
+  String get onboardingRepoOnPhoneShort;
+
+  /// No description provided for @onboardingFilesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'files'**
+  String get onboardingFilesLabel;
+
+  /// No description provided for @onboardingAppOpensOrCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'When %s opens or closes'**
+  String get onboardingAppOpensOrCloses;
+
+  /// No description provided for @onboardingWhenIosAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'When iOS allows · %s'**
+  String get onboardingWhenIosAllows;
+
+  /// No description provided for @onboardingSyncWhenAppOpensCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync when %s opens or closes'**
+  String get onboardingSyncWhenAppOpensCloses;
+
+  /// No description provided for @onboardingShortcutsInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose App, pick %s, tick Is Opened and Is Closed'**
+  String get onboardingShortcutsInstruction;
+
+  /// No description provided for @onboardingProviderOAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'%s OAuth'**
+  String get onboardingProviderOAuth;
+
+  /// No description provided for @onboardingAuthorNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alex Smith'**
+  String get onboardingAuthorNameHint;
+
+  /// No description provided for @onboardingAuthorEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'alex@example.com'**
+  String get onboardingAuthorEmailHint;
+
+  /// No description provided for @onboardingExampleFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'final-v2-REAL.md'**
+  String get onboardingExampleFileName;
+
+  /// No description provided for @onboardingWhenAppsVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'When %s %s'**
+  String get onboardingWhenAppsVerb;
+
+  /// No description provided for @onboardingAuthProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'%s · %s'**
+  String get onboardingAuthProfileSubtitle;
+
+  /// No description provided for @onboardingAuthGithubApp.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub App'**
+  String get onboardingAuthGithubApp;
+
+  /// No description provided for @onboardingAuthGithubOAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub OAuth'**
+  String get onboardingAuthGithubOAuth;
+
+  /// No description provided for @onboardingAuthGitlabOAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'GitLab OAuth'**
+  String get onboardingAuthGitlabOAuth;
+
+  /// No description provided for @onboardingAuthGiteaOAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Gitea OAuth'**
+  String get onboardingAuthGiteaOAuth;
+
+  /// No description provided for @onboardingAuthCodebergOAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Codeberg OAuth'**
+  String get onboardingAuthCodebergOAuth;
+
+  /// No description provided for @onboardingAuthHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS'**
+  String get onboardingAuthHttps;
+
+  /// No description provided for @onboardingAuthSshKey.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH key'**
+  String get onboardingAuthSshKey;
+
+  /// No description provided for @onboardingMergeConflictPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge conflict in %s'**
+  String get onboardingMergeConflictPreviewTitle;
+
+  /// No description provided for @onboardingMergeConflictPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily/2026-12-25.md changed on two devices. Tap to choose what to keep.'**
+  String get onboardingMergeConflictPreviewBody;
+
+  /// No description provided for @onboardingReadyRepoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'%s → %s'**
+  String get onboardingReadyRepoTarget;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

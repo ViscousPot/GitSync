@@ -2,3687 +2,1599 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:GitSync/api/helper.dart';
-import 'package:GitSync/api/manager/auth/auth_profile_manager.dart';
+import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
+import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
-import 'package:GitSync/type/git_provider.dart';
 import 'package:GitSync/type/auth_profile.dart';
-import 'package:GitSync/ui/component/https_auth_form.dart';
-import 'package:GitSync/ui/component/ssh_auth_form.dart';
+import 'package:GitSync/type/git_provider.dart';
+import 'package:GitSync/ui/component/auth_method_icon.dart';
+import 'package:GitSync/ui/component/scheduled_sync_settings.dart' show registerScheduledSync;
+import 'package:GitSync/ui/component/ui_labeled_field.dart';
+import 'package:GitSync/ui/component/ui_pill.dart';
+import 'package:GitSync/ui/component/ui_sheet.dart';
+import 'package:GitSync/ui/dialog/add_repository_sheet.dart';
+import 'package:GitSync/ui/dialog/auth_sheet.dart';
+import 'package:GitSync/ui/dialog/backup_restore_sheets.dart';
+import 'package:GitSync/ui/dialog/prominent_disclosure.dart' as ProminentDisclosureDialog;
+import 'package:GitSync/ui/dialog/sync_settings_sheets.dart';
+import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:GitSync/api/manager/auth/github_manager.dart';
-import 'package:GitSync/api/manager/auth/github_app_manager.dart';
-import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
-import 'package:GitSync/ui/component/provider_icons.dart';
-import 'package:GitSync/api/accessibility_service_helper.dart';
-import 'package:GitSync/ui/component/auto_sync_settings.dart';
-import 'package:GitSync/ui/component/scheduled_sync_settings.dart';
-import 'package:GitSync/ui/component/quick_sync_settings.dart';
-import 'package:GitSync/ui/dialog/github_scoped_guide.dart' as github_scoped_guide;
-import 'package:GitSync/ui/dialog/prominent_disclosure.dart' as ProminentDisclosureDialog;
-import 'package:GitSync/api/logger.dart';
-import 'package:GitSync/ui/dialog/add_repository_sheet.dart';
-import 'package:GitSync/ui/page/unlock_premium.dart';
 
-class RightAngleLinePainter extends CustomPainter {
-  final double animationValue;
-  final Color colour;
-  final Color shadowColour;
-  final double curveDimen;
+enum _OnboardingStep { legacy, why, host, author, pick, firstWin, mode, keepUp, headsUp, ready, restoreAuth, restoreSync }
 
-  RightAngleLinePainter(this.animationValue, this.colour, this.shadowColour, [this.curveDimen = 200]);
+enum _OnboardingHost { provider, ownServer, device }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = colour
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG;
+enum _OnboardingSheet { allFiles, appPicker, accessibility, shortcuts }
 
-    final shadowPaint = Paint()
-      ..color = shadowColour.withValues(alpha: 0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG + 2
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.0);
-
-    final fullPath = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, curveDimen)
-      ..arcTo(Rect.fromPoints(Offset(0, curveDimen), Offset(curveDimen, 0)), math.pi, math.pi / 2, false)
-      ..lineTo(size.width, 0);
-
-    final metrics = fullPath.computeMetrics().first;
-    final path = metrics.extractPath(0, metrics.length * animationValue);
-
-    canvas.drawPath(path, shadowPaint);
-    canvas.drawPath(path, paint);
+Widget _authMethodIcon(BuildContext context, String method, {double size = textLG, Color? badgeColour}) {
+  final lower = method.toLowerCase();
+  if (lower.contains('gitlab')) return authMethodIcon(context, provider: GitProvider.GITLAB, size: size);
+  if (lower.contains('gitea')) return authMethodIcon(context, provider: GitProvider.GITEA, size: size);
+  if (lower.contains('codeberg')) return authMethodIcon(context, provider: GitProvider.CODEBERG, size: size);
+  if (lower.contains('github app')) {
+    return authMethodIcon(context, provider: GitProvider.GITHUB, scopedOauth: true, size: size, badgeColour: badgeColour);
   }
-
-  @override
-  bool shouldRepaint(covariant RightAngleLinePainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue || oldDelegate.colour != colour || oldDelegate.shadowColour != shadowColour;
-  }
+  if (lower.contains('github')) return authMethodIcon(context, provider: GitProvider.GITHUB, size: size);
+  if (lower.contains('https')) return authMethodIcon(context, provider: GitProvider.HTTPS, size: size);
+  if (lower.contains('ssh')) return authMethodIcon(context, provider: GitProvider.SSH, size: size);
+  return FaIcon(FontAwesomeIcons.key, size: size, color: context.colours.primaryLight);
 }
 
-class ParallelBendLinePainter extends CustomPainter {
-  final double animationValue;
-  final Color colour;
-  final Color shadowColour;
-  final double curveDimen;
+class _ModeToggle extends StatelessWidget {
+  const _ModeToggle({required this.clientModeEnabled, required this.onChanged});
 
-  ParallelBendLinePainter(this.animationValue, this.colour, this.shadowColour, [this.curveDimen = 400]);
+  final bool clientModeEnabled;
+  final ValueChanged<bool> onChanged;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = colour
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG;
-
-    final shadowPaint = Paint()
-      ..color = shadowColour.withValues(alpha: 0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG + 2
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.0);
-
-    final fullPath = Path()
-      ..moveTo(0, size.height / 2)
-      ..lineTo((size.width / 2) - curveDimen, size.height / 2)
-      ..arcTo(
-        Rect.fromPoints(Offset((size.width / 2) - curveDimen, size.height / 2), Offset((size.width / 2), (size.height / 2) + curveDimen)),
-        -math.pi / 2,
-        math.pi / 4,
-        false,
-      )
-      ..arcTo(
-        Rect.fromPoints(
-          Offset((size.width / 2) + curveDimen / 4, (size.height / 2) - (curveDimen / 2) + (curveDimen / 4)),
-          Offset((size.width / 2) + curveDimen * 1.25, (size.height / 2) + (curveDimen / 2) + (curveDimen / 4)),
+  Widget _portraitSegment(
+    BuildContext context, {
+    required String title,
+    required String description,
+    required FaIconData icon,
+    required bool selected,
+    required VoidCallback onPressed,
+    required BorderRadius borderRadius,
+    bool iconAtEnd = false,
+  }) => TextButton.icon(
+    onPressed: onPressed,
+    iconAlignment: iconAtEnd ? IconAlignment.end : IconAlignment.start,
+    style: ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
+      backgroundColor: WidgetStatePropertyAll(selected ? context.colours.tertiaryInfo : context.colours.tertiaryDark),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: borderRadius,
+          side: selected ? BorderSide.none : BorderSide(width: 3, color: context.colours.tertiaryInfo),
         ),
-        3 * math.pi / 4,
-        -math.pi / 4,
-        false,
-      )
-      ..lineTo(size.width, size.height / 2 + (curveDimen / 2) + (curveDimen / 4));
+      ),
+    ),
+    icon: FaIcon(icon, color: selected ? context.colours.primaryDark : context.colours.primaryLight, size: textMD),
+    label: SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? context.colours.primaryDark : context.colours.primaryLight,
+              fontSize: textMD,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: spaceXXXXS),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? context.colours.primaryDark : context.colours.primaryLight,
+              fontSize: textXS,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
-    final metrics = fullPath.computeMetrics().first;
-    final path = metrics.extractPath(0, metrics.length * animationValue);
-
-    canvas.drawPath(path, shadowPaint);
-    canvas.drawPath(path, paint);
+  Widget _landscapeSegment(
+    BuildContext context, {
+    required String title,
+    required String description,
+    required FaIconData icon,
+    required bool selected,
+    required VoidCallback onPressed,
+    required BorderRadius borderRadius,
+    bool iconAtEnd = false,
+  }) {
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: selected ? context.colours.primaryDark : context.colours.primaryLight,
+            fontSize: textMD,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: spaceXXXXS),
+        Text(
+          description,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: selected ? context.colours.primaryDark : context.colours.primaryLight,
+            fontSize: textXS,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+    final iconWidget = FaIcon(icon, color: selected ? context.colours.primaryDark : context.colours.primaryLight, size: textLG);
+    return TextButton(
+      onPressed: onPressed,
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM, horizontal: spaceMD)),
+        backgroundColor: WidgetStatePropertyAll(selected ? context.colours.tertiaryInfo : context.colours.tertiaryDark),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: borderRadius,
+            side: selected ? BorderSide.none : BorderSide(width: 3, color: context.colours.tertiaryInfo),
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (!iconAtEnd) ...[iconWidget, SizedBox(width: spaceLG + spaceXS), Flexible(child: content)],
+          if (iconAtEnd) ...[Flexible(child: content), SizedBox(width: spaceLG + spaceXS), iconWidget],
+        ],
+      ),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant ParallelBendLinePainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue || oldDelegate.colour != colour || oldDelegate.shadowColour != shadowColour;
+  Widget build(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    Widget segment({required bool client, required VoidCallback onPressed, required BorderRadius borderRadius, required bool iconAtEnd}) {
+      final title = client ? context.t.clientMode : context.t.syncMode;
+      final description = client ? context.t.clientModeDescription : context.t.syncModeDescription;
+      final icon = client ? FontAwesomeIcons.codeCompare : FontAwesomeIcons.arrowsRotate;
+      final selected = client ? clientModeEnabled : !clientModeEnabled;
+      return landscape
+          ? _landscapeSegment(
+              context,
+              title: title,
+              description: description,
+              icon: icon,
+              selected: selected,
+              onPressed: onPressed,
+              borderRadius: borderRadius,
+              iconAtEnd: iconAtEnd,
+            )
+          : _portraitSegment(
+              context,
+              title: title,
+              description: description,
+              icon: icon,
+              selected: selected,
+              onPressed: onPressed,
+              borderRadius: borderRadius,
+              iconAtEnd: iconAtEnd,
+            );
+    }
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: segment(
+              client: false,
+              onPressed: () => onChanged(false),
+              borderRadius: BorderRadius.only(topLeft: cornerRadiusMD, bottomLeft: cornerRadiusMD),
+              iconAtEnd: false,
+            ),
+          ),
+          Expanded(
+            child: segment(
+              client: true,
+              onPressed: () => onChanged(true),
+              borderRadius: BorderRadius.only(topRight: cornerRadiusMD, bottomRight: cornerRadiusMD),
+              iconAtEnd: true,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
-class GentleArchLinePainter extends CustomPainter {
-  final double animationValue;
-  final Color colour;
-  final Color shadowColour;
-  final double curveDimen;
+class _RestoredRepo {
+  const _RestoredRepo(
+    this.name,
+    this.authMethod,
+    this.authAccount, {
+    this.appSyncApps = const {},
+    this.scheduleUnit,
+    this.scheduleRate,
+    this.quickSync = const {},
+  });
 
-  GentleArchLinePainter(this.animationValue, this.colour, this.shadowColour, [this.curveDimen = 200]);
+  final String name;
+  final String authMethod;
+  final String authAccount;
+  final Set<String> appSyncApps;
+  final String? scheduleUnit;
+  final int? scheduleRate;
+  final Set<String> quickSync;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = colour
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG;
-
-    final shadowPaint = Paint()
-      ..color = shadowColour.withValues(alpha: 0.5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = spaceLG + 2
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.0);
-
-    final fullPath = Path()
-      ..moveTo(0, size.height)
-      ..quadraticBezierTo(size.width / 2, size.height - curveDimen, size.width, size.height);
-
-    final metrics = fullPath.computeMetrics().first;
-    final path = metrics.extractPath(0, metrics.length * animationValue);
-
-    canvas.drawPath(path, shadowPaint);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant GentleArchLinePainter oldDelegate) {
-    return oldDelegate.animationValue != animationValue || oldDelegate.colour != colour || oldDelegate.shadowColour != shadowColour;
-  }
-}
-
-enum Screen {
-  LegacyAppUser,
-  Welcome,
-  HowYouFoundUs,
-  ClientSyncMode,
-  BrowseAndEdit,
-  EnableNotifications,
-  EnableAllFilesAccess,
-  AlmostThere,
-  Authenticate,
-  SyncSettings,
+  String get authKey => '$authMethod · $authAccount';
+  bool get hasAppSync => appSyncApps.isNotEmpty;
+  bool get hasScheduledSync => scheduleUnit != null && scheduleRate != null;
+  bool get hasQuickSync => quickSync.isNotEmpty;
+  bool get hasAutomation => hasAppSync || hasScheduledSync || hasQuickSync;
 }
 
 class OnboardingSetup extends ConsumerStatefulWidget {
   const OnboardingSetup({super.key, this.legacy = false});
 
-  final legacy;
+  final bool legacy;
 
   @override
-  ConsumerState<OnboardingSetup> createState() => _OnboardingSetup();
+  ConsumerState<OnboardingSetup> createState() => _OnboardingSetupState();
 }
 
-class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindingObserver, RestorationMixin, TickerProviderStateMixin {
-  late AnimationController _controller = AnimationController(vsync: this, duration: animationDuration, reverseDuration: reverseAnimationDuration)
-    ..forward();
-  late final Animation<double> _curvedAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeOut, reverseCurve: Curves.easeIn);
-
-  late final AnimationController _wiggleController = AnimationController(vsync: this, duration: animMedium)..repeat(reverse: true);
-  late final Animation<double> _wiggleAnimation = Tween<double>(
-    begin: -10 * math.pi / 180,
-    end: 10 * math.pi / 180,
-  ).animate(CurvedAnimation(parent: _wiggleController, curve: Curves.easeInOut));
-
-  late final buttonWidth = (MediaQuery.of(context).size.width - (spaceSM * 6)) / 3;
-  final animationValue = ValueNotifier<double>(0.0);
-  final screenIndex = ValueNotifier<Screen>(Screen.Welcome);
-  final clientModeEnabled = ValueNotifier<bool>(false);
-  String? selectedSources;
-  final otherTextController = TextEditingController();
-  final showOtherField = ValueNotifier<bool>(false);
-  bool _isSubmitting = false;
-
-  List<(String, String)> get _discoverySources => [
-    ("reddit", context.t.sourceReddit),
-    ("obsidian", context.t.sourceObsidian),
-    ("youtube", context.t.sourceYoutube),
-    ("discord", context.t.sourceDiscord),
-    ("medium", context.t.sourceMedium),
-    ("google", context.t.sourceGoogle),
-    ("ai_search", context.t.sourceAiSearch),
-    ("github_fdroid", context.t.sourceGithubFdroid),
-    ("store", context.t.sourceStore),
-    ("advertisements", context.t.sourceAdvertisements),
-    ("word_of_mouth", context.t.sourceWordOfMouth),
-    ("other", context.t.sourceOther),
+class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTickerProviderStateMixin {
+  static const _foundUsOptions = <(String, FaIconData)>[
+    ('reddit', FontAwesomeIcons.redditAlien),
+    ('youtube', FontAwesomeIcons.youtube),
+    ('search', FontAwesomeIcons.magnifyingGlass),
+    ('app_store', FontAwesomeIcons.store),
+    ('friend', FontAwesomeIcons.userGroup),
+    ('other', FontAwesomeIcons.ellipsis),
   ];
 
-  final animationDuration = Duration(seconds: 2);
-  final reverseAnimationDuration = Duration(milliseconds: 800);
-
-  bool hasSkipped = false;
-
-  final expandedProtocol = ValueNotifier<GitProvider?>(null);
-  final _authLoading = ValueNotifier<bool>(false);
-  final _syncSettingsPage = ValueNotifier<int>(0);
-  final _syncPageController = PageController();
-  final _expandedSyncCard = ValueNotifier<int>(-1); // -1 = none expanded
-
-  final clientSyncModeScrollController = ScrollController();
-
-  @override
-  String? get restorationId => 'onboarding_setup';
-
-  bool _cloneSheetOpen = false;
-
-  Future<void> _showCloneRepoPage() async {
-    if (_cloneSheetOpen || !mounted) return;
-    _cloneSheetOpen = true;
-    try {
-      await showAddRepositorySheet(context, setup: true);
-    } finally {
-      _cloneSheetOpen = false;
-    }
-    if (!mounted) return;
-    final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
-    if (step == 4) {
-      screenIndex.value = Screen.SyncSettings;
-    } else {
-      Navigator.of(context).pop();
-    }
-  }
-
-  bool _isBackNavigating = false;
-  bool _notificationsScreenWasShown = false;
-
-  Future<void> _afterAuth() async {
-    if ((await uiSettingsManager.getGitDirPath())?.$1 != null) {
-      await repoManager.setOnboardingStep(4);
-      if (!mounted) return;
-      screenIndex.value = Screen.SyncSettings;
-      return;
-    }
-    await repoManager.setOnboardingStep(3);
-    _showCloneRepoPage();
-  }
-
-  Future<void> _completeOnboardingAuth(AuthProfile draft, {String? authorName, String? authorEmail}) async {
-    final notifier = ref.read(authProfilesProvider.notifier);
-    final profile = await notifier.addOrReuse(draft);
-    await notifier.assignToCurrentRepo(
-      profile,
-      allRemotes: true,
-      remoteNames: const [],
-      activeRemote: await uiSettingsManager.getRemote(),
-    );
-    if (authorName != null) await uiSettingsManager.setStringNullable(StorageKey.setman_authorName, authorName.trim());
-    if (authorEmail != null) await uiSettingsManager.setStringNullable(StorageKey.setman_authorEmail, authorEmail.trim());
-  }
-
-  Future<void> _completeOAuthAuth((String, String, String) credentials, GitProvider provider, {bool scopedOauth = false}) async {
-    await _completeOnboardingAuth(
-      AuthProfileManager.oauthProfile(provider, credentials, scopedOauth: scopedOauth),
-      authorName: credentials.$1,
-      authorEmail: credentials.$2,
-    );
-    // If a repo dir is already set and has no remotes, offer remote creation
-    final dirPath = (await uiSettingsManager.getGitDirPath())?.$1;
-    if (dirPath != null) {
-      final remotes = await GitManager.listRemotes();
-      if (remotes.isEmpty && mounted) {
-        await offerCreateRemoteForExistingRepo(context, dirPath);
-      }
-    }
-    await _afterAuth();
-  }
+  late _OnboardingStep _step = widget.legacy ? _OnboardingStep.legacy : _OnboardingStep.why;
+  bool _fastLane = false;
+  bool _restored = false;
+  _OnboardingHost _host = _OnboardingHost.provider;
+  bool _fromFolder = false;
+  _OnboardingSheet? _sheet;
+  final Set<String> _selectedApps = {};
+  final Map<String, String> _appLabels = {};
+  bool _accessibilityAllowed = Platform.isIOS;
+  final Set<String> _syncChoices = {'app', 'scheduled', 'manual'};
+  bool _clientMode = false;
+  bool _notifications = true;
+  String? _foundUs;
+  String _provider = 'GitHub';
+  String _repoName = 'repository';
+  String _repoOwner = '';
+  String _remoteHost = 'git.example.com';
+  String _scheduleUnit = 'min';
+  int _scheduleRate = 15;
+  Set<String> _quickSyncSelected = {'tileSync', 'widgetSync'};
+  List<_RestoredRepo> _restoredRepos = [];
+  final _history = <_OnboardingStep>[];
+  final _authorNameController = TextEditingController();
+  final _authorEmailController = TextEditingController();
+  final Set<String> _restoredAuthsDone = {};
+  final Set<String> _restoredSyncDone = {};
+  late final AnimationController _intro;
+  final _lines = <_OnboardingLinesState>{};
+  bool _leaving = false;
+  int _repoFileCount = 0;
+  int _repoCommitCount = 0;
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
-    if (widget.legacy) {
-      screenIndex.value = Screen.LegacyAppUser;
-    } else {
-      _resumeFromStep();
-    }
-
-    otherTextController.addListener(() {
-      if (mounted) setState(() {});
-    });
-
-    screenIndex.addListener(() async {
-      _controller.forward();
-
-      if (screenIndex.value == Screen.ClientSyncMode) {
-        clientModeEnabled.value = ref.read(clientModeEnabledProvider).valueOrNull ?? false;
-        if (clientSyncModeScrollController.hasClients) {
-          clientSyncModeScrollController.animateTo(
-            clientModeEnabled.value ? 0 : clientSyncModeScrollController.position.maxScrollExtent,
-            duration: animFast,
-            curve: Curves.easeInOut,
-          );
-        }
-      }
-    });
+    _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..forward();
+    _loadInitialState();
   }
 
-  Future<void> _resumeFromStep() async {
-    final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
-    if (!mounted) return;
-    if (step == 3) {
-      if ((await uiSettingsManager.getGitDirPath())?.$1 != null) {
-        await repoManager.setOnboardingStep(4);
-        if (!mounted) return;
-        screenIndex.value = Screen.SyncSettings;
-      } else {
-        _showCloneRepoPage();
+  Future<void> _loadInitialState() async {
+    try {
+      final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+      final manager = await SettingsManager.scoped(index);
+      final name = index >= 0 && index < names.length ? names[index] : await repoManager.getRepoName(index);
+      final authorName = await manager.getAuthorName();
+      final authorEmail = await manager.getAuthorEmail();
+      final clientMode = await manager.getClientModeEnabled();
+      final opened = await manager.getBool(StorageKey.setman_syncOnAppOpened);
+      final closed = await manager.getBool(StorageKey.setman_syncOnAppClosed);
+      final packages = await manager.getApplicationPackages();
+      final schedule = await manager.getString(StorageKey.setman_schedule);
+      final parts = schedule.split('|');
+      final frequency = parts.isNotEmpty ? parts.first : 'never';
+      final rate = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+      final scheduleOn = frequency != 'never' && rate > 0;
+      final unit = ['min', 'hour', 'day', 'week'].contains(frequency) ? frequency : 'min';
+      final quick = await loadQuickSyncSelection(index);
+      final remote = await GitManager.getRemoteUrlLink(repoIndex: index);
+      final labels = <String, String>{};
+      for (final package in packages) {
+        try {
+          labels[package] = await AccessibilityServiceHelper.getApplicationLabel(package);
+        } catch (_) {
+          labels[package] = package;
+        }
       }
-    } else if (step == 4) {
-      screenIndex.value = Screen.SyncSettings;
-    } else if (step > 0) {
-      screenIndex.value = onboardingStepToScreen(step);
-    }
+      if (!mounted) return;
+      setState(() {
+        _repoName = name;
+        _clientMode = clientMode;
+        if (authorName.isNotEmpty) _authorNameController.text = authorName;
+        if (authorEmail.isNotEmpty) _authorEmailController.text = authorEmail;
+        _selectedApps
+          ..clear()
+          ..addAll(packages);
+        _appLabels
+          ..clear()
+          ..addAll(labels);
+        if (packages.isNotEmpty || opened || closed) {
+          _syncChoices.add('app');
+        }
+        if (scheduleOn) {
+          _syncChoices.add('scheduled');
+          _scheduleUnit = unit;
+          _scheduleRate = rate;
+        }
+        if (quick.isNotEmpty) _quickSyncSelected = quick.map((option) => option.name).toSet();
+        if (remote != null) {
+          _repoOwner = _ownerFromUrl(remote.$1);
+          final uri = Uri.tryParse(remote.$1);
+          if (uri != null && uri.host.isNotEmpty) {
+            _remoteHost = uri.host;
+            _provider = switch (uri.host.toLowerCase()) {
+              'github.com' => 'GitHub',
+              'gitlab.com' => 'GitLab',
+              'codeberg.org' => 'Codeberg',
+              'gitea.com' => 'Gitea',
+              _ => _provider,
+            };
+          }
+        }
+      });
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-    _controller.dispose();
-    _wiggleController.dispose();
-    _syncSettingsPage.dispose();
-    _syncPageController.dispose();
-    _expandedSyncCard.dispose();
-    _authLoading.dispose();
-    otherTextController.dispose();
-    showOtherField.dispose();
+    _authorNameController.dispose();
+    _authorEmailController.dispose();
+    _intro.dispose();
     super.dispose();
   }
 
-  @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {}
+  List<_OnboardingStep> get _progressSteps => _restored
+      ? [_OnboardingStep.restoreAuth, _OnboardingStep.restoreSync]
+      : [
+          _OnboardingStep.host,
+          if (_host != _OnboardingHost.provider) _OnboardingStep.author,
+          _OnboardingStep.pick,
+          _OnboardingStep.firstWin,
+          _OnboardingStep.mode,
+          _OnboardingStep.keepUp,
+          _OnboardingStep.headsUp,
+          _OnboardingStep.ready,
+        ];
 
-  void _handleSystemBack() {
-    if (_isBackNavigating) return;
-    _isBackNavigating = true;
+  String _restoredAuthKey(String method, String account) => '$method · $account';
 
-    switch (screenIndex.value) {
-      case Screen.Welcome:
-      case Screen.LegacyAppUser:
-        _isBackNavigating = false;
-
-      case Screen.HowYouFoundUs:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = Screen.Welcome;
-          _isBackNavigating = false;
-        });
-
-      case Screen.ClientSyncMode:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = Screen.Welcome;
-          _isBackNavigating = false;
-        });
-
-      case Screen.BrowseAndEdit:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = Screen.ClientSyncMode;
-          _isBackNavigating = false;
-        });
-
-      case Screen.EnableNotifications:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = hasSkipped ? Screen.ClientSyncMode : Screen.BrowseAndEdit;
-          _isBackNavigating = false;
-        });
-
-      case Screen.EnableAllFilesAccess:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = _notificationsScreenWasShown ? Screen.EnableNotifications : (hasSkipped ? Screen.ClientSyncMode : Screen.BrowseAndEdit);
-          _isBackNavigating = false;
-        });
-
-      case Screen.AlmostThere:
-        _controller.reverse().then((_) {
-          if (!mounted) return;
-          screenIndex.value = Screen.BrowseAndEdit;
-          _isBackNavigating = false;
-        });
-
-      case Screen.Authenticate:
-        if (expandedProtocol.value != null) {
-          expandedProtocol.value = null;
-          _isBackNavigating = false;
-        } else {
-          _controller.reverse().then((_) {
-            if (!mounted) return;
-            screenIndex.value = Screen.AlmostThere;
-            _isBackNavigating = false;
-          });
-        }
-
-      case Screen.SyncSettings:
-        _isBackNavigating = false;
+  List<({String method, String account, List<String> repos})> get _restoredAuthGroups {
+    final grouped = <String, ({String method, String account, List<String> repos})>{};
+    for (final repo in _restoredRepos) {
+      if (repo.authMethod.isEmpty) continue;
+      final key = repo.authKey;
+      final existing = grouped[key];
+      if (existing == null) {
+        grouped[key] = (method: repo.authMethod, account: repo.authAccount, repos: [repo.name]);
+      } else {
+        existing.repos.add(repo.name);
+      }
     }
+    return grouped.values.toList();
   }
 
-  Screen onboardingStepToScreen(int step) {
-    switch (step) {
-      case 0:
-        return Screen.Welcome;
-      case 1:
-        return Screen.AlmostThere;
-      case 2:
-        return Screen.Authenticate;
-      default:
-        return Screen.Welcome;
+  bool get _restoredNeedsAlerts => _restoredRepos.any((repo) => repo.hasAppSync || repo.hasScheduledSync);
+
+  int get _restoredSyncTotal {
+    var count = 0;
+    for (final repo in _restoredRepos) {
+      if (repo.hasAppSync) count++;
+      if (repo.hasScheduledSync) count++;
+      if (repo.hasQuickSync) count++;
     }
+    if (_restoredNeedsAlerts) count++;
+    return count;
   }
 
-  List<Shadow> get _bgTextShadow => [Shadow(blurRadius: 10.0, color: context.colours.primaryDark, offset: Offset.zero)];
-
-  Widget get legacyAppUser => Stack(
-    children: [
-      Positioned(
-        top: -spaceXXL,
-        left: -spaceXXL * 2,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipX: true,
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        top: -spaceXXL * 2,
-        left: -spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipX: true,
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        top: -spaceXXL * 3,
-        left: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipX: true,
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                  Padding(
-                    padding: EdgeInsets.only(right: MediaQuery.of(context).size.width / 5),
-                    child: Text(
-                      context.t.legacyAppUserDialogTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(left: MediaQuery.of(context).size.width / 4),
-                    child: Text(
-                      context.t.legacyAppUserDialogMessagePart1,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontWeight: FontWeight.bold,
-                        fontSize: textXS * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: spaceXL),
-                  Text(
-                    context.t.legacyAppUserDialogMessagePart2,
-                    style: TextStyle(
-                      color: context.colours.secondaryLight,
-                      fontWeight: FontWeight.bold,
-                      fontSize: textMD,
-                      fontFamily: "AtkinsonHyperlegible",
-                      shadows: _bgTextShadow,
-                    ),
-                  ),
-                  SizedBox(height: spaceSM),
-                  Text(
-                    context.t.legacyAppUserDialogMessagePart3,
-                    style: TextStyle(
-                      color: context.colours.secondaryLight,
-                      fontWeight: FontWeight.bold,
-                      fontSize: textMD,
-                      fontFamily: "AtkinsonHyperlegible",
-                      shadows: _bgTextShadow,
-                    ),
-                  ),
-                  SizedBox(height: spaceXL),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width / 3,
-                        child: TextButton(
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(cornerRadiusMD),
-                                side: BorderSide(
-                                  width: spaceXXXS,
-                                  color: context.colours.secondaryPositive,
-                                  strokeAlign: BorderSide.strokeAlignCenter,
-                                ),
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            context.t.setUp.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.secondaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                          onPressed: () async {
-                            await AccessibilityServiceHelper.deleteLegacySettings();
-                            await _controller.reverse();
-                            screenIndex.value = onboardingStepToScreen(await repoManager.getInt(StorageKey.repoman_onboardingStep));
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spaceLG),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Future<void> showNotificationsOrNext() async {
-    if (!await Permission.notification.isGranted) {
-      _notificationsScreenWasShown = true;
-      await _controller.reverse();
-      screenIndex.value = Screen.EnableNotifications;
-    } else {
-      await uiSettingsManager.setBool(StorageKey.setman_syncMessageEnabled, true);
-      await showAllFilesAccessOrNext();
-    }
+  String _joinAppNames(Iterable<String> apps) {
+    final list = apps.toList();
+    if (list.isEmpty) return 'Obsidian';
+    if (list.length == 1) return list.first;
+    if (list.length == 2) return sprintf(context.t.onboardingAppsOr, [list[0], list[1]]);
+    return sprintf(context.t.onboardingAppsOr, [list.sublist(0, list.length - 1).join(', '), list.last]);
   }
 
-  Future<bool> showAllFilesAccessOrNext() async {
-    if (!(Platform.isIOS || await requestStoragePerm(false))) {
-      await _controller.reverse();
-      screenIndex.value = Screen.EnableAllFilesAccess;
-      return true;
-    }
+  String get _appLabel => _joinAppNames(_selectedApps.map((app) => _appLabels[app] ?? app));
 
-    await showAlmostThereOrSkip();
-    return false;
+  String get _hostLabel => switch (_host) {
+    _OnboardingHost.provider => _provider,
+    _OnboardingHost.ownServer => _remoteHost,
+    _OnboardingHost.device => context.t.onboardingHostDeviceOnly,
+  };
+
+  String get _scheduleSummary => sprintf(context.t.scheduledEvery, [syncIntervalSummary(context, _scheduleUnit, _scheduleRate)]);
+
+  String get _quickSyncSummary {
+    if (_quickSyncSelected.isEmpty) return context.t.onboardingOn;
+    final parts = <String>[];
+    if (_quickSyncSelected.any((id) => id.startsWith('tile'))) parts.add(context.t.onboardingTile);
+    if (_quickSyncSelected.any((id) => id.startsWith('widget'))) parts.add(context.t.onboardingWidget);
+    if (_quickSyncSelected.any((id) => id.startsWith('shortcut'))) parts.add(context.t.onboardingShortcut);
+    return parts.isEmpty ? context.t.onboardingOn : parts.join(' · ');
   }
 
-  Future<void> showAlmostThereOrSkip() async {
-    await repoManager.setOnboardingStep(1);
-    if (hasSkipped) {
-      if (mounted) Navigator.of(context).pop();
+  String get _repoTarget {
+    final target = _host == _OnboardingHost.provider
+        ? sprintf(context.t.onboardingRepoTargetProvider, [_provider, _repoOwner.isEmpty ? _repoName : '$_repoOwner/$_repoName'])
+        : sprintf(context.t.onboardingRepoTargetHost, [_hostLabel, _repoName]);
+    if (_fromFolder) {
+      return _host == _OnboardingHost.device
+          ? sprintf(context.t.onboardingDocumentsPath, [_repoName])
+          : sprintf(context.t.onboardingRepoFolderTarget, [_repoName, target]);
+    }
+    return sprintf(context.t.onboardingRepoDocumentsTarget, [target, _repoName]);
+  }
+
+  String get _syncSummary {
+    final parts = <String>[
+      if (_syncChoices.contains('app'))
+        _selectedApps.length > 1
+            ? context.t.onboardingSyncWhenAppsOpenClose
+            : sprintf(context.t.onboardingSyncWhenAppCloses, [_appLabel]),
+      if (_syncChoices.contains('scheduled'))
+        Platform.isIOS
+            ? context.t.onboardingInTheBackground
+            : sprintf(context.t.onboardingSyncEveryShort, [syncIntervalShort(_scheduleUnit, _scheduleRate)]),
+      if (_syncChoices.contains('manual')) context.t.onboardingWhenYouTap,
+    ];
+    if (parts.isEmpty) return context.t.onboardingOnlyWhenYouSyncManually;
+    final text = parts.join(' + ');
+    return sprintf(context.t.onboardingSyncsSummary, [text]);
+  }
+
+  String get _firstSyncMode {
+    if (_fastLane) return 'none';
+    if (_syncChoices.contains('app')) return 'app';
+    if (_syncChoices.contains('scheduled')) return 'scheduled';
+    return 'manual';
+  }
+
+  Future<bool> _leave() async {
+    if (_leaving) return false;
+    _leaving = true;
+    await Future.wait([for (final lines in _lines.toList()) lines.exit()]);
+    _leaving = false;
+    return mounted;
+  }
+
+  Future<bool> _go(_OnboardingStep step) async {
+    if (!await _leave()) return false;
+    setState(() {
+      _history.add(_step);
+      _step = step;
+      _sheet = null;
+      if (step == _OnboardingStep.why) _intro.forward(from: 0);
+    });
+    return true;
+  }
+
+  Future<void> _back() async {
+    if (_sheet != null) {
+      setState(() => _sheet = null);
       return;
     }
-    await _controller.reverse();
-    screenIndex.value = Screen.AlmostThere;
+    if (_history.isEmpty || !await _leave()) return;
+    setState(() => _step = _history.removeLast());
   }
 
-  Widget get welcome => Stack(
-    children: [
-      Positioned(
-        bottom: -spaceXXL * 2,
-        right: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width / 9 * 5,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width / 9 * 5, MediaQuery.of(context).size.height / 2),
-                  painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        bottom: 0,
-        right: -spaceXXL * 2,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width / 9 * 5,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width / 9 * 5, MediaQuery.of(context).size.height / 2),
-                  painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        bottom: -spaceXXL,
-        right: -spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width / 9 * 5,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width / 9 * 5, MediaQuery.of(context).size.height / 2),
-                  painter: RightAngleLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: spaceXXL, vertical: spaceXL),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(width: MediaQuery.of(context).size.width, height: spaceXXL * 2.5),
-                      Text(
-                        context.t.onboardingWelcomeTitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: context.colours.primaryLight,
-                          fontSize: textXXL,
-                          fontFamily: "AtkinsonHyperlegible",
-                          fontWeight: FontWeight.bold,
-                          shadows: _bgTextShadow,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: spaceXL),
-                  width: double.infinity,
-                  child: RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textXS * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        shadows: _bgTextShadow,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: context.t.onboardingWelcomeDescWorks,
-                          style: TextStyle(color: context.colours.tertiaryNegative, fontWeight: FontWeight.bold, fontFamily: "AtkinsonHyperlegible"),
-                        ),
-                        TextSpan(text: context.t.onboardingWelcomeDescBackground),
-                        TextSpan(
-                          text: context.t.onboardingWelcomeDescYourWork,
-                          style: TextStyle(color: context.colours.tertiaryNegative, fontWeight: FontWeight.bold, fontFamily: "AtkinsonHyperlegible"),
-                        ),
-                        TextSpan(text: context.t.onboardingWelcomeDescFocus),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: spaceLG),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  ValueListenableBuilder(
-                    valueListenable: animationValue,
-                    builder: (context, animation, child) => AnimatedPositioned(
-                      duration: animSlow,
-                      curve: Curves.easeInOut,
-                      top: -spaceXL * 1.5 * animation,
-                      left: spaceXL * 2,
-                      right: spaceXL * 2,
-                      child: AnimatedOpacity(
-                        duration: animSlow,
-                        curve: Curves.easeInOut,
-                        opacity: 1 * animation,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: context.colours.tertiaryDark,
-                            borderRadius: BorderRadius.all(cornerRadiusMax),
-                            border: BoxBorder.all(width: 2, color: context.colours.primaryLight),
-                            boxShadow: [
-                              BoxShadow(
-                                blurRadius: 100,
-                                blurStyle: BlurStyle.normal,
-                                color: context.colours.primaryDark,
-                                offset: Offset.zero,
-                                spreadRadius: 3,
-                              ),
-                            ],
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXXS),
-                          child: Text(
-                            context.t.welcomeSetupPrompt,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: textSM,
-                              color: context.colours.primaryLight,
-                              fontWeight: FontWeight.bold,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: spaceLG),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.primaryLight),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  side: BorderSide(width: spaceXXXS, color: context.colours.tertiaryDark, strokeAlign: BorderSide.strokeAlignCenter),
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              context.t.welcomeNegative.toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.tertiaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                            onPressed: () async {
-                              hasSkipped = true;
-                              await repoManager.setOnboardingStep(-1);
-                              await _controller.reverse();
-                              screenIndex.value = Screen.ClientSyncMode;
-                            },
-                          ),
-                        ),
-                        SizedBox(width: spaceMD + spaceSM),
-                        Expanded(
-                          child: TextButton(
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  side: BorderSide(
-                                    width: spaceXXXS,
-                                    color: context.colours.secondaryPositive,
-                                    strokeAlign: BorderSide.strokeAlignCenter,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              context.t.welcomePositive.toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.secondaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                            onPressed: () async {
-                              await _controller.reverse();
-                              screenIndex.value = Screen.HowYouFoundUs;
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // SizedBox(width: double.infinity),
-          ],
-        ),
-      ),
-    ],
-  );
+  void _next() {
+    const steps = [
+      _OnboardingStep.host,
+      _OnboardingStep.pick,
+      _OnboardingStep.firstWin,
+      _OnboardingStep.mode,
+      _OnboardingStep.keepUp,
+      _OnboardingStep.headsUp,
+      _OnboardingStep.ready,
+    ];
+    final index = steps.indexOf(_step);
+    _go(index >= 0 && index + 1 < steps.length ? steps[index + 1] : _OnboardingStep.ready);
+  }
 
-  Future<void> _submitDiscovery() async {
-    if (selectedSources == null || _isSubmitting) return;
-    _isSubmitting = true;
+  void _toast(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
 
+  String _ownerFromUrl(String url) {
+    var value = url.trim();
+    final scp = RegExp(r'^[^@]+@[^:]+:(.+)$').firstMatch(value);
+    if (scp != null) {
+      value = scp.group(1)!;
+    } else {
+      final uri = Uri.tryParse(value);
+      if (uri != null && uri.path.isNotEmpty) value = uri.path;
+    }
+    value = value.replaceAll(RegExp(r'^\.git$'), '').replaceAll(RegExp(r'\.git$'), '');
+    final parts = value.split('/').where((part) => part.isNotEmpty).toList();
+    return parts.length > 1 ? parts[parts.length - 2] : '';
+  }
+
+  String _quickSyncLabel(BuildContext context, String id) => switch (id) {
+    'tileSync' => context.t.onboardingQuickSyncTileSync,
+    'tileManual' => context.t.onboardingQuickSyncManualTile,
+    'shortcutSync' => context.t.onboardingQuickSyncShortcutSync,
+    'shortcutManual' => context.t.onboardingQuickSyncManualShortcut,
+    'widgetSync' => context.t.onboardingQuickSyncWidgetSync,
+    'widgetManual' => context.t.onboardingQuickSyncManualWidget,
+    _ => id,
+  };
+
+  String _authMethodLabel(AuthProfile? profile) {
+    if (profile == null) return '';
+    return switch (profile.provider) {
+      GitProvider.GITHUB => profile.scopedOauth ? context.t.onboardingAuthGithubApp : context.t.onboardingAuthGithubOAuth,
+      GitProvider.GITLAB => context.t.onboardingAuthGitlabOAuth,
+      GitProvider.GITEA => context.t.onboardingAuthGiteaOAuth,
+      GitProvider.CODEBERG => context.t.onboardingAuthCodebergOAuth,
+      GitProvider.HTTPS => context.t.onboardingAuthHttps,
+      GitProvider.SSH => context.t.onboardingAuthSshKey,
+    };
+  }
+
+  GitProvider _providerFromMethod(String method) {
+    final lower = method.toLowerCase();
+    if (lower.contains('gitlab')) return GitProvider.GITLAB;
+    if (lower.contains('gitea')) return GitProvider.GITEA;
+    if (lower.contains('codeberg')) return GitProvider.CODEBERG;
+    if (lower.contains('ssh')) return GitProvider.SSH;
+    if (lower.contains('https')) return GitProvider.HTTPS;
+    return GitProvider.GITHUB;
+  }
+
+  bool _authProvidesAuthor(AuthProfile profile) => profile.provider.isOAuthProvider;
+
+  Future<void> _startFast() async {
+    if (_step == _OnboardingStep.legacy) {
+      try {
+        await AccessibilityServiceHelper.deleteLegacySettings();
+      } catch (_) {}
+    }
+    _fastLane = true;
+    _restored = false;
+    _go(_OnboardingStep.host);
+  }
+
+  Future<void> _startRestore() async {
+    final restored = await showRestoreSheet(context);
+    if (restored != true || !mounted) return;
+    await uiSettingsManager.reinit();
     try {
-      final res = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/discovery'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'app_type': isOssBuild ? 'oss' : 'store',
-          'source': selectedSources,
-          if (selectedSources == "other" && otherTextController.text.trim().isNotEmpty) 'other_text': otherTextController.text.trim(),
-        }),
+      await ref.read(authProfilesProvider.notifier).refreshProfiles();
+    } catch (_) {}
+    final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+    final repos = <_RestoredRepo>[];
+    for (var i = 0; i < names.length; i++) {
+      final manager = SettingsManager.forRepoName(names[i]);
+      final profile = await manager.getActiveAuthProfile();
+      final opened = await manager.getBool(StorageKey.setman_syncOnAppOpened);
+      final closed = await manager.getBool(StorageKey.setman_syncOnAppClosed);
+      final packages = await manager.getApplicationPackages();
+      final schedule = await manager.getString(StorageKey.setman_schedule);
+      final parts = schedule.split('|');
+      final frequency = parts.isNotEmpty ? parts.first : 'never';
+      final rate = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+      final scheduleOn = frequency != 'never' && rate > 0;
+      final quick = await loadQuickSyncSelection(i);
+      repos.add(
+        _RestoredRepo(
+          names[i],
+          _authMethodLabel(profile),
+          profile?.account ?? '',
+          appSyncApps: (opened || closed) && packages.isNotEmpty ? packages : const {},
+          scheduleUnit: scheduleOn ? frequency : null,
+          scheduleRate: scheduleOn ? rate : null,
+          quickSync: quick.map((option) => option.name).toSet(),
+        ),
       );
-      Logger.log(res.body, type: LogType.TEST);
-    } catch (e) {
-      Logger.log(e, type: LogType.TEST);
-    } finally {
-      _isSubmitting = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _restored = true;
+      _fastLane = true;
+      _restoredRepos = repos;
+      _history.clear();
+      _step = _OnboardingStep.restoreAuth;
+      _sheet = null;
+      _restoredAuthsDone.clear();
+      _restoredSyncDone.clear();
+      _selectedApps
+        ..clear()
+        ..addAll({for (final repo in _restoredRepos) ...repo.appSyncApps});
+      _syncChoices
+        ..clear()
+        ..addAll({'app', 'scheduled', 'manual'});
+      _notifications = false;
+    });
+  }
+
+  Future<void> _reconnectRestoredAuth(({String method, String account, List<String> repos}) group) async {
+    final result = await showAuthSheet(
+      context,
+      initialProvider: _providerFromMethod(group.method),
+      title: context.t.onboardingSignInAgain,
+      subtitle: sprintf(context.t.onboardingAuthProfileSubtitle, [group.method, group.account]),
+    );
+    if (result == null || !mounted) return;
+    final stored = await ref.read(authProfilesProvider.notifier).addOrReuse(result);
+    final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+    for (final repoName in group.repos) {
+      final index = names.indexOf(repoName);
+      if (index < 0) continue;
+      await ref
+          .read(authProfilesProvider.notifier)
+          .assignToCurrentRepo(stored, allRemotes: true, remoteNames: const [], activeRemote: 'origin', repoIndex: index);
+    }
+    if (!mounted) return;
+    setState(() => _restoredAuthsDone.add(_restoredAuthKey(group.method, group.account)));
+    final count = group.repos.length;
+    _toast(sprintf(count == 1 ? context.t.onboardingSignedInAgainOne : context.t.onboardingSignedInAgainMany, [count]));
+  }
+
+  Future<bool> _showRestorePermissionSheet({
+    required FaIconData icon,
+    required String title,
+    required String body,
+    String? fineprint,
+    required String allow,
+  }) async {
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: false,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      constraints: BoxConstraints(maxWidth: uiSheetMaxWidth(context)),
+      builder: (ctx) => _permissionSheet(
+        ctx,
+        icon: icon,
+        title: title,
+        body: body,
+        fineprint: fineprint,
+        allow: allow,
+        onAllow: () => Navigator.of(ctx).pop(true),
+        onLater: () => Navigator.of(ctx).pop(false),
+      ),
+    );
+    return result == true;
+  }
+
+  Future<void> _restoreAppSync(_RestoredRepo repo) async {
+    final appLabel = _joinAppNames(repo.appSyncApps);
+    final allowed = await _showRestorePermissionSheet(
+      icon: FontAwesomeIcons.universalAccess,
+      title: repo.appSyncApps.length > 1
+          ? sprintf(context.t.onboardingLetNoticeApps, [appLabel])
+          : sprintf(context.t.onboardingLetNoticeAppOpens, [appLabel]),
+      body: repo.appSyncApps.length > 1
+          ? context.t.onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo
+          : sprintf(context.t.onboardingAccessibilityApp, [appLabel]),
+      fineprint: context.t.onboardingGitSyncOnlyChecksWhichAppIsOpenIt,
+      allow: context.t.onboardingTurnOnInSettings,
+    );
+    if (!allowed || !mounted) return;
+    if (!Platform.isIOS) {
+      await ProminentDisclosureDialog.showDialog(context, () async {
+        await AccessibilityServiceHelper.openAccessibilitySettings();
+      });
+    }
+    if (!mounted) return;
+    setState(() => _restoredSyncDone.add('${repo.name}|app'));
+    _toast(sprintf(context.t.onboardingAppSyncRestored, [repo.name]));
+  }
+
+  Future<void> _restoreScheduledSync(_RestoredRepo repo) async {
+    final interval = syncIntervalSummary(context, repo.scheduleUnit!, repo.scheduleRate!);
+    final allowed = await _showRestorePermissionSheet(
+      icon: FontAwesomeIcons.clock,
+      title: context.t.onboardingRestoreScheduledSync,
+      body: sprintf(context.t.onboardingRestoreScheduledBody, [sprintf(context.t.scheduledEvery, [interval]), repo.name]),
+      fineprint: sprintf(context.t.onboardingRestoreScheduledFineprint, [repo.name]),
+      allow: context.t.onboardingAllowBackgroundSync,
+    );
+    if (!allowed || !mounted) return;
+    if (Platform.isAndroid) {
+      final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+      final index = names.indexOf(repo.name);
+      if (index >= 0) {
+        try {
+          await registerScheduledSync(index, '${repo.scheduleUnit}|${repo.scheduleRate}');
+        } catch (_) {}
+      }
+    }
+    if (!mounted) return;
+    setState(() => _restoredSyncDone.add('${repo.name}|scheduled'));
+    _toast(sprintf(context.t.onboardingScheduledRestoredToast, [interval, repo.name]));
+  }
+
+  Future<void> _restoreQuickSync(_RestoredRepo repo) async {
+    final labels = repo.quickSync.map((id) => _quickSyncLabel(context, id)).join(', ');
+    final done = await _showRestorePermissionSheet(
+      icon: FontAwesomeIcons.tableCellsLarge,
+      title: context.t.onboardingAddQuickSyncShortcuts,
+      body: sprintf(context.t.onboardingQuickRestoreBody, [labels.toLowerCase(), repo.name]),
+      fineprint: sprintf(context.t.onboardingQuickRestoreFineprint, [repo.name]),
+      allow: context.t.onboardingIVeAddedThem,
+    );
+    if (!done || !mounted) return;
+    setState(() => _restoredSyncDone.add('${repo.name}|quick'));
+    _toast(sprintf(context.t.onboardingQuickRestoredToast, [repo.name]));
+  }
+
+  Future<void> _restoreAlerts() async {
+    final allowed = await _showRestorePermissionSheet(
+      icon: FontAwesomeIcons.solidBell,
+      title: context.t.onboardingTurnOnSyncAlerts,
+      body: context.t.onboardingGitSyncOnlyNotifiesYouWhenSyncNeedsYou,
+      fineprint: context.t.onboardingNoNoiseForNormalSyncsYouCanChange,
+      allow: context.t.onboardingAllowNotifications,
+    );
+    if (!allowed || !mounted) return;
+    final granted = await Permission.notification.request().isGranted;
+    if (granted) {
+      await uiSettingsManager.setBool(StorageKey.setman_syncMessageEnabled, true);
+    }
+    if (!mounted) return;
+    setState(() {
+      _notifications = granted;
+      _restoredSyncDone.add('alerts');
+    });
+    _toast(granted ? context.t.onboardingSyncAlertsTurnedOn : context.t.onboardingNotificationsNotGranted);
+  }
+
+  Future<void> _loadRepoReady() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final names = await repoManager.getStringList(StorageKey.repoman_repoNames);
+    final manager = await SettingsManager.scoped(index);
+    final name = index >= 0 && index < names.length ? names[index] : await repoManager.getRepoName(index);
+    final remote = await GitManager.getRemoteUrlLink(repoIndex: index);
+    final directory = (await manager.getGitDirPath())?.$2;
+    var owner = '';
+    var host = '';
+    var provider = _provider;
+    if (remote != null) {
+      owner = _ownerFromUrl(remote.$1);
+      final uri = Uri.tryParse(remote.$1);
+      if (uri != null && uri.host.isNotEmpty) {
+        host = uri.host;
+        provider = switch (host.toLowerCase()) {
+          'github.com' => 'GitHub',
+          'gitlab.com' => 'GitLab',
+          'codeberg.org' => 'Codeberg',
+          'gitea.com' => 'Gitea',
+          _ => provider,
+        };
+      }
+    }
+    var files = 0;
+    if (directory != null) {
+      try {
+        await for (final entity in Directory(directory).list(recursive: true, followLinks: false)) {
+          if (entity is File && !entity.path.contains('${Platform.pathSeparator}.git${Platform.pathSeparator}')) files++;
+          if (files >= 100000) break;
+        }
+      } catch (_) {}
+    }
+    var commits = 0;
+    try {
+      commits = (await manager.getStringList(StorageKey.setman_recentCommits)).length;
+    } catch (_) {}
+    if (!mounted || !await _leave()) return;
+    setState(() {
+      _repoName = name;
+      _repoOwner = owner;
+      if (host.isNotEmpty) _remoteHost = host;
+      _provider = provider;
+      _fromFolder = remote == null;
+      _repoFileCount = files;
+      _repoCommitCount = commits;
+      _step = _OnboardingStep.firstWin;
+      _sheet = null;
+    });
+  }
+
+  Future<void> _openCloneSetup({bool preferLocal = false}) async {
+    final completed = await showAddRepositorySheet(context, setup: true, preferLocal: preferLocal);
+    if (!mounted || completed != true) return;
+    await _loadRepoReady();
+  }
+
+  Future<void> _storeAndAssignProfile(AuthProfile profile) async {
+    final stored = await ref.read(authProfilesProvider.notifier).addOrReuse(profile);
+    final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+    final remote = await manager.getRemote();
+    final remoteNames = await manager.getStringList(StorageKey.setman_remotes);
+    await ref
+        .read(authProfilesProvider.notifier)
+        .assignToCurrentRepo(
+          stored,
+          allRemotes: true,
+          remoteNames: remoteNames,
+          activeRemote: remote.isEmpty ? 'origin' : remote,
+        );
+    if (stored.username.isNotEmpty && (await manager.getAuthorName()).isEmpty) {
+      await manager.setStringNullable(StorageKey.setman_authorName, stored.username);
+    }
+    if (stored.email.isNotEmpty && (await manager.getAuthorEmail()).isEmpty) {
+      await manager.setStringNullable(StorageKey.setman_authorEmail, stored.email);
     }
   }
 
-  Widget get howYouFoundUs => Stack(
-    children: [
-      Positioned(
-        right: spaceXXL,
-        top: spaceXXL,
-        child: Transform.rotate(
-          angle: -math.pi / 1.5,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        right: 0,
-        top: spaceXXL * 0.5,
-        child: Transform.rotate(
-          angle: -math.pi / 1.5,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        right: -spaceXXL,
-        top: 0,
-        child: Transform.rotate(
-          angle: -math.pi / 1.5,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                    Text(
-                      context.t.onboardingHowYouFoundUsTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceXS),
-                    Text(
-                      context.t.onboardingHowYouFoundUsSubtitle,
-                      style: TextStyle(
-                        color: context.colours.secondaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceMD),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ..._discoverySources.map((source) => _discoverySourceItem(source.$1, source.$2)),
-                            ValueListenableBuilder<bool>(
-                              valueListenable: showOtherField,
-                              builder: (context, show, _) {
-                                if (!show) return SizedBox.shrink();
-                                return Padding(
-                                  padding: EdgeInsets.only(top: spaceSM, left: spaceMD + spaceSM + spaceSM),
-                                  child: TextField(
-                                    controller: otherTextController,
-                                    style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontFamily: "AtkinsonHyperlegible"),
-                                    decoration: InputDecoration(
-                                      hintText: context.t.sourceOtherHint,
-                                      hintStyle: TextStyle(
-                                        color: context.colours.secondaryLight,
-                                        fontSize: textSM,
-                                        fontFamily: "AtkinsonHyperlegible",
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(cornerRadiusMD),
-                                        borderSide: BorderSide(color: context.colours.tertiaryLight),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(cornerRadiusMD),
-                                        borderSide: BorderSide(color: context.colours.tertiaryLight),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(cornerRadiusMD),
-                                        borderSide: BorderSide(color: context.colours.tertiaryInfo, width: 2),
-                                      ),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                    ),
-                                    maxLines: 2,
-                                    maxLength: 500,
-                                    buildCounter: (context, {required int currentLength, required bool isFocused, required int? maxLength}) => null,
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            await _controller.reverse();
-                            screenIndex.value = Screen.Welcome;
-                          },
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                          ),
-                          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.secondaryDark, size: textSM),
-                          label: Text(
-                            context.t.backLabel.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.primaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                        ),
-                      ),
-                      ValueListenableBuilder(
-                        valueListenable: showOtherField,
-                        builder: (context, showOther, _) {
-                          final hasSelection = selectedSources != null;
-                          final otherEmpty = showOther && otherTextController.text.trim().isEmpty;
-                          final isContinue = hasSelection;
-                          final disabled = (isContinue && otherEmpty) || _isSubmitting;
-                          return TextButton(
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(
-                                disabled ? context.colours.tertiaryDark.withValues(alpha: 0.5) : context.colours.tertiaryPositive,
-                              ),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  side: disabled
-                                      ? BorderSide.none
-                                      : BorderSide(
-                                          width: spaceXXXS,
-                                          color: context.colours.secondaryPositive,
-                                          strokeAlign: BorderSide.strokeAlignCenter,
-                                        ),
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              (isContinue ? context.t.continueLabel : context.t.skip).toUpperCase(),
-                              style: TextStyle(
-                                color: disabled ? context.colours.secondaryLight : context.colours.secondaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                            onPressed: isContinue
-                                ? (disabled
-                                      ? null
-                                      : () async {
-                                          await _submitDiscovery();
-                                          await _controller.reverse();
-                                          screenIndex.value = Screen.ClientSyncMode;
-                                        })
-                                : () async {
-                                    await _controller.reverse();
-                                    screenIndex.value = Screen.ClientSyncMode;
-                                  },
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spaceLG),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _discoverySourceItem(String key, String label) {
-    final checked = selectedSources == key;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: spaceXXXS),
-      child: SizedBox(
-        width: double.infinity,
-        child: TextButton.icon(
-          onPressed: () {
-            setState(() {
-              selectedSources = checked ? null : key;
-              showOtherField.value = key == "other" && !checked;
-            });
-          },
-          style: ButtonStyle(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-            backgroundColor: WidgetStatePropertyAll(checked ? context.colours.tertiaryDark.withValues(alpha: 0.8) : context.colours.tertiaryDark),
-            alignment: Alignment.centerLeft,
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(cornerRadiusMD),
-                side: checked ? BorderSide(width: 2, color: context.colours.tertiaryPositive) : BorderSide.none,
-              ),
-            ),
-          ),
-          icon: FaIcon(
-            checked ? FontAwesomeIcons.solidCircleCheck : FontAwesomeIcons.circle,
-            color: checked ? context.colours.tertiaryPositive : context.colours.secondaryLight,
-            size: textSM,
-          ),
-          label: Text(
-            label,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontFamily: "AtkinsonHyperlegible", fontWeight: FontWeight.bold),
-          ),
-        ),
-      ),
-    );
+  Future<void> _chooseProvider(String provider) async {
+    _provider = provider;
+    _host = _OnboardingHost.provider;
+    final initial = switch (provider) {
+      'GitLab' => GitProvider.GITLAB,
+      'Codeberg' => GitProvider.CODEBERG,
+      'Gitea' => GitProvider.GITEA,
+      _ => GitProvider.GITHUB,
+    };
+    final profile = await showAuthSheet(context, initialProvider: initial);
+    if (profile == null || !mounted) return;
+    await _storeAndAssignProfile(profile);
+    if (!mounted || !await _go(_OnboardingStep.pick)) return;
+    await _openCloneSetup();
   }
 
-  Widget get clientSyncMode => Stack(
-    children: [
-      Positioned(
-        left: -spaceXXL * 2.5,
-        right: 0,
-        // top: spaceXXL * 2.5,
-        top: -spaceXXL * 3,
-        bottom: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 3.5,
-        right: 0,
-        top: -spaceXXL,
-        bottom: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 4.5,
-        right: 0,
-        top: spaceXXL,
-        bottom: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: ValueListenableBuilder(
-            valueListenable: clientModeEnabled,
-            builder: (context, isClientMode, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                      Text(
-                        context.t.onboardingChooseYourFocus,
-                        style: TextStyle(
-                          color: context.colours.primaryLight,
-                          fontSize: textMD * 2,
-                          fontFamily: "AtkinsonHyperlegible",
-                          fontWeight: FontWeight.bold,
-                          shadows: _bgTextShadow,
-                        ),
-                      ),
-                      SizedBox(height: spaceXS),
-                      Text(
-                        context.t.onboardingChangeLaterInSettings,
-                        style: TextStyle(
-                          color: context.colours.secondaryLight,
-                          fontSize: textSM,
-                          fontFamily: "AtkinsonHyperlegible",
-                          fontWeight: FontWeight.bold,
-                          shadows: _bgTextShadow,
-                        ),
-                      ),
-                      SizedBox(height: spaceMD),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) => SingleChildScrollView(
-                            controller: clientSyncModeScrollController,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        clientModeEnabled.value = true;
-                                        if (clientSyncModeScrollController.hasClients) {
-                                          clientSyncModeScrollController.animateTo(
-                                            clientModeEnabled.value ? 0 : clientSyncModeScrollController.position.maxScrollExtent,
-                                            duration: animFast,
-                                            curve: Curves.easeInOut,
-                                          );
-                                        }
-                                        ref.read(clientModeEnabledProvider.notifier).set(true);
-                                      },
-                                      child: Padding(
-                                        padding: EdgeInsets.all(spaceMD).add(EdgeInsets.only(top: spaceMD)),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: animFast,
-                                              padding: EdgeInsets.only(
-                                                left: spaceSM + spaceXS,
-                                                right: spaceSM + spaceXS,
-                                                bottom: spaceXXXS + spaceXXXS,
-                                                top: spaceXS + spaceXXXS,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: isClientMode ? context.colours.tertiaryDark : context.colours.tertiaryDark.withAlpha(204),
-                                                borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, topRight: cornerRadiusSM),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  AnimatedDefaultTextStyle(
-                                                    duration: animFast,
-                                                    style: TextStyle(
-                                                      color: isClientMode ? context.colours.tertiaryInfo : context.colours.primaryLight,
-                                                      fontWeight: FontWeight.bold,
-                                                      fontSize: textXL,
-                                                      fontFamily: "AtkinsonHyperlegible",
-                                                    ),
-                                                    child: Text(context.t.onboardingClientMode),
-                                                  ),
-                                                  SizedBox(width: spaceSM),
-                                                  FaIcon(
-                                                    FontAwesomeIcons.codeCompare,
-                                                    color: isClientMode ? context.colours.tertiaryInfo : context.colours.secondaryLight,
-                                                    size: textXL,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            AnimatedContainer(
-                                              duration: animFast,
-                                              padding: EdgeInsets.only(
-                                                left: spaceSM + spaceXS,
-                                                right: spaceSM + spaceXS,
-                                                top: spaceXS + spaceXXXS,
-                                                bottom: spaceXS + spaceXXXS,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: isClientMode ? context.colours.tertiaryDark : context.colours.tertiaryDark.withAlpha(204),
-                                                borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, bottomLeft: cornerRadiusSM),
-                                              ),
-                                              child: AnimatedDefaultTextStyle(
-                                                duration: animFast,
-                                                style: TextStyle(
-                                                  color: isClientMode ? context.colours.primaryLight : context.colours.secondaryLight,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: textSM,
-                                                  fontFamily: "AtkinsonHyperlegible",
-                                                ),
-                                                child: Text(context.t.onboardingClientModeDescription, textAlign: TextAlign.end),
-                                              ),
-                                            ),
-                                            Column(
-                                              crossAxisAlignment: CrossAxisAlignment.end,
-                                              children: [
-                                                _modeFeatureItem(FontAwesomeIcons.codeBranch, context.t.onboardingClientFeatureBranch, isClientMode),
-                                                _modeFeatureItem(
-                                                  FontAwesomeIcons.arrowUpFromBracket,
-                                                  context.t.onboardingClientFeatureCommit,
-                                                  isClientMode,
-                                                ),
-                                                _modeFeatureItem(
-                                                  FontAwesomeIcons.codePullRequest,
-                                                  context.t.onboardingClientFeatureDiff,
-                                                  isClientMode,
-                                                  false,
-                                                  true,
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: spaceMD),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        clientModeEnabled.value = false;
-                                        if (clientSyncModeScrollController.hasClients) {
-                                          clientSyncModeScrollController.animateTo(
-                                            clientModeEnabled.value ? 0 : clientSyncModeScrollController.position.maxScrollExtent,
-                                            duration: animFast,
-                                            curve: Curves.easeInOut,
-                                          );
-                                        }
-                                        ref.read(clientModeEnabledProvider.notifier).set(false);
-                                      },
-                                      child: Padding(
-                                        padding: EdgeInsets.all(spaceMD).add(EdgeInsets.only(bottom: spaceMD)),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: animFast,
-                                              padding: EdgeInsets.only(
-                                                left: spaceSM + spaceXS,
-                                                right: spaceSM + spaceXS,
-                                                bottom: spaceXXXS + spaceXXXS,
-                                                top: spaceXS + spaceXXXS,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: !isClientMode ? context.colours.tertiaryDark : context.colours.tertiaryDark.withAlpha(204),
-                                                borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, topRight: cornerRadiusSM),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  FaIcon(
-                                                    FontAwesomeIcons.arrowsRotate,
-                                                    color: !isClientMode ? context.colours.tertiaryInfo : context.colours.secondaryLight,
-                                                    size: textXL,
-                                                  ),
-                                                  SizedBox(width: spaceSM),
-                                                  AnimatedDefaultTextStyle(
-                                                    duration: animFast,
-                                                    style: TextStyle(
-                                                      color: !isClientMode ? context.colours.tertiaryInfo : context.colours.primaryLight,
-                                                      fontWeight: FontWeight.bold,
-                                                      fontSize: textXL,
-                                                      fontFamily: "AtkinsonHyperlegible",
-                                                    ),
-                                                    child: Text(context.t.onboardingSyncMode),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            AnimatedContainer(
-                                              duration: animFast,
-                                              padding: EdgeInsets.only(
-                                                left: spaceSM + spaceXS,
-                                                right: spaceSM + spaceXS,
-                                                top: spaceXS + spaceXXXS,
-                                                bottom: spaceXS + spaceXXXS,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: !isClientMode ? context.colours.tertiaryDark : context.colours.tertiaryDark.withAlpha(204),
-                                                borderRadius: BorderRadius.only(topRight: cornerRadiusSM, bottomRight: cornerRadiusSM),
-                                              ),
-                                              child: AnimatedDefaultTextStyle(
-                                                duration: animFast,
-                                                style: TextStyle(
-                                                  color: !isClientMode ? context.colours.primaryLight : context.colours.secondaryLight,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: textSM,
-                                                  fontFamily: "AtkinsonHyperlegible",
-                                                ),
-                                                child: Text(context.t.onboardingSyncModeDescription),
-                                              ),
-                                            ),
-                                            Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                _modeFeatureItem(
-                                                  FontAwesomeIcons.clockRotateLeft,
-                                                  context.t.onboardingSyncFeatureAutoCommit,
-                                                  !isClientMode,
-                                                  true,
-                                                ),
-                                                _modeFeatureItem(
-                                                  FontAwesomeIcons.gear,
-                                                  context.t.onboardingSyncFeatureBackground,
-                                                  !isClientMode,
-                                                  true,
-                                                ),
-                                                _modeFeatureItem(
-                                                  FontAwesomeIcons.triangleExclamation,
-                                                  context.t.onboardingSyncFeatureConflict,
-                                                  !isClientMode,
-                                                  true,
-                                                  true,
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    SizedBox(height: spaceLG),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          child: TextButton.icon(
-                            onPressed: () async {
-                              await _controller.reverse();
-                              screenIndex.value = Screen.HowYouFoundUs;
-                            },
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                              ),
-                            ),
-                            icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.secondaryDark, size: textSM),
-                            label: Text(
-                              context.t.backLabel.toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.primaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width / 3,
-                          child: TextButton(
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  side: BorderSide(
-                                    width: spaceXXXS,
-                                    color: context.colours.secondaryPositive,
-                                    strokeAlign: BorderSide.strokeAlignCenter,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              context.t.next.toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.secondaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                            onPressed: () async {
-                              await _controller.reverse();
-                              if (hasSkipped) {
-                                await showNotificationsOrNext();
-                              } else {
-                                screenIndex.value = Screen.BrowseAndEdit;
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: spaceLG),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget get browseAndEdit => Stack(
-    children: [
-      Positioned(
-        left: -spaceXXL * 3,
-        right: -spaceXXL * 3,
-        top: 0,
-        bottom: -spaceXXL * 3,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.rotate(
-            angle: -45 * math.pi / 180,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 2,
-        right: -spaceXXL * 1.5,
-        top: 0,
-        bottom: -spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.rotate(
-            angle: -45 * math.pi / 180,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 2.5,
-        right: -spaceXXL * 1.5,
-        top: 0,
-        bottom: spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.rotate(
-            angle: -45 * math.pi / 180,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                    Text(
-                      context.t.onboardingBrowseEditTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceXS),
-                    Text(
-                      context.t.onboardingBrowseEditSubtitle,
-                      style: TextStyle(
-                        color: context.colours.secondaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceMD),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) => SingleChildScrollView(
-                          controller: clientSyncModeScrollController,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.only(right: spaceXL, top: spaceLG),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceXXXS, top: spaceXS),
-                                        decoration: BoxDecoration(
-                                          color: context.colours.tertiaryDark,
-                                          borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, topRight: cornerRadiusSM),
-                                          border: BoxBorder.all(
-                                            width: spaceXS,
-                                            color: context.colours.tertiaryDark,
-                                            strokeAlign: BorderSide.strokeAlignOutside,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            FaIcon(FontAwesomeIcons.folderOpen, color: context.colours.tertiaryPositive, size: textXL),
-                                            SizedBox(width: spaceSM),
-                                            Text(
-                                              context.t.onboardingFileExplorer,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: textXL,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: EdgeInsets.only(left: spaceSM, right: spaceSM, top: spaceXS, bottom: spaceSM),
-                                        decoration: BoxDecoration(
-                                          color: context.colours.tertiaryDark,
-                                          borderRadius: BorderRadius.only(topRight: cornerRadiusSM, bottomRight: cornerRadiusSM),
-                                          border: BoxBorder.all(
-                                            width: spaceXS,
-                                            color: context.colours.tertiaryDark,
-                                            strokeAlign: BorderSide.strokeAlignOutside,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            _browseFeatureItem(FontAwesomeIcons.eyeSlash, context.t.onboardingBrowseFeatureHidden),
-                                            _browseFeatureItem(FontAwesomeIcons.clockRotateLeft, context.t.onboardingBrowseFeatureLog),
-                                            _browseFeatureItem(FontAwesomeIcons.ban, context.t.onboardingBrowseFeatureIgnore),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: spaceMD),
-                                // Expanded(child: SizedBox()),
-                                Padding(
-                                  padding: EdgeInsets.only(bottom: spaceLG),
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Container(
-                                              padding: EdgeInsets.only(left: spaceSM, right: spaceSM, bottom: spaceXXXS, top: spaceXS),
-                                              decoration: BoxDecoration(
-                                                color: context.colours.tertiaryDark,
-                                                borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, topRight: cornerRadiusSM),
-                                                border: BoxBorder.all(
-                                                  width: spaceXS,
-                                                  color: context.colours.tertiaryDark,
-                                                  strokeAlign: BorderSide.strokeAlignOutside,
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Text(
-                                                    context.t.onboardingCodeEditor,
-                                                    style: TextStyle(
-                                                      color: context.colours.primaryLight,
-                                                      fontWeight: FontWeight.bold,
-                                                      fontSize: textXL,
-                                                      fontFamily: "AtkinsonHyperlegible",
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: spaceSM),
-                                                  FaIcon(FontAwesomeIcons.code, color: context.colours.tertiaryNegative, size: textXL),
-                                                ],
-                                              ),
-                                            ),
-                                            Container(
-                                              padding: EdgeInsets.only(left: spaceSM, right: spaceSM, top: spaceXS, bottom: spaceSM),
-                                              decoration: BoxDecoration(
-                                                color: context.colours.tertiaryDark,
-                                                borderRadius: BorderRadius.only(topLeft: cornerRadiusSM, bottomLeft: cornerRadiusSM),
-                                                border: BoxBorder.all(
-                                                  width: spaceXS,
-                                                  color: context.colours.tertiaryDark,
-                                                  strokeAlign: BorderSide.strokeAlignOutside,
-                                                ),
-                                              ),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  _browseFeatureItem(FontAwesomeIcons.paintbrush, context.t.onboardingEditFeatureSyntax),
-                                                  _browseFeatureItem(FontAwesomeIcons.floppyDisk, context.t.onboardingEditFeatureAutosave),
-                                                  _browseFeatureItem(FontAwesomeIcons.flask, context.t.onboardingEditFeatureExperimental),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // SizedBox(height: spaceLG),
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            await _controller.reverse();
-                            screenIndex.value = Screen.ClientSyncMode;
-                          },
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                          ),
-                          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.secondaryDark, size: textSM),
-                          label: Text(
-                            context.t.backLabel.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.primaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        style: ButtonStyle(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM)),
-                          backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                          shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(cornerRadiusMD),
-                              side: BorderSide(width: spaceXXXS, color: context.colours.secondaryPositive, strokeAlign: BorderSide.strokeAlignCenter),
-                            ),
-                          ),
-                        ),
-                        child: Builder(
-                          builder: (context) {
-                            final hasPremium = ref.watch(premiumStatusProvider);
-                            return Text(
-                              (hasPremium == true ? context.t.continueLabel : context.t.onboardingPremiumFeatures).toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.secondaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            );
-                          },
-                        ),
-                        onPressed: () async {
-                          await _controller.reverse();
-                          if (context.mounted) {
-                            await Navigator.of(context).push(createUnlockPremiumRoute(context, {"onboarding": true}));
-                          }
-                          if (mounted) {
-                            await showNotificationsOrNext();
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spaceLG),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _modeFeatureItem(FaIconData icon, String text, bool isSelected, [bool right = false, bool last = false]) {
-    return AnimatedContainer(
-      duration: animFast,
-      padding: EdgeInsets.symmetric(horizontal: spaceSM + spaceXS, vertical: spaceXS + spaceXXXS),
-      decoration: BoxDecoration(
-        color: isSelected ? context.colours.tertiaryDark : context.colours.tertiaryDark.withAlpha(204),
-        borderRadius: BorderRadius.only(
-          topLeft: !right ? cornerRadiusSM : Radius.zero,
-          bottomLeft: right && last || !right ? cornerRadiusSM : Radius.zero,
-          topRight: right ? cornerRadiusSM : Radius.zero,
-          bottomRight: !right && last || right ? cornerRadiusSM : Radius.zero,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FaIcon(icon, color: isSelected ? context.colours.tertiaryInfo : context.colours.tertiaryLight, size: textSM),
-          SizedBox(width: spaceSM),
-          Text(
-            text,
-            style: TextStyle(
-              color: isSelected ? context.colours.primaryLight : context.colours.secondaryLight,
-              fontSize: textSM,
-              fontWeight: FontWeight.bold,
-              fontFamily: "AtkinsonHyperlegible",
-            ),
-          ),
-        ],
-      ),
-    );
+  Future<void> _chooseOwnServer() async {
+    final profile = await showAuthSheet(context, initialProvider: GitProvider.HTTPS, title: context.t.onboardingSignInToYourServer);
+    if (profile == null || !mounted) return;
+    await _storeAndAssignProfile(profile);
+    if (!mounted) return;
+    _host = _OnboardingHost.ownServer;
+    if (_authProvidesAuthor(profile)) {
+      if (!await _go(_OnboardingStep.pick)) return;
+      await _openCloneSetup();
+      return;
+    }
+    await _go(_OnboardingStep.author);
   }
 
-  Widget _browseFeatureItem(FaIconData icon, String text) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: spaceXXXS),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FaIcon(icon, color: context.colours.tertiaryInfo, size: textSM),
-          SizedBox(width: spaceSM),
-          Text(
-            text,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold, fontFamily: "AtkinsonHyperlegible"),
-          ),
-        ],
-      ),
-    );
+  Future<void> _chooseDevice() async {
+    _host = _OnboardingHost.device;
+    await _go(_OnboardingStep.author);
   }
 
-  Widget _notificationBulletItem(String text) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: spaceXXXS),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            "\u2022",
-            style: TextStyle(
-              color: context.colours.tertiaryLight,
-              fontSize: textSM,
-              fontWeight: FontWeight.bold,
-              fontFamily: "AtkinsonHyperlegible",
-              shadows: _bgTextShadow,
-            ),
-          ),
-          SizedBox(width: spaceSM),
-          Text(
-            text,
-            style: TextStyle(
-              color: context.colours.tertiaryLight,
-              fontSize: textSM,
-              fontWeight: FontWeight.bold,
-              fontFamily: "AtkinsonHyperlegible",
-              shadows: _bgTextShadow,
-            ),
-          ),
-        ],
-      ),
-    );
+  Future<void> _continueFromAuthor() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final manager = await SettingsManager.scoped(index);
+    final name = _authorNameController.text.trim();
+    final email = _authorEmailController.text.trim();
+    if (name.isNotEmpty) await manager.setStringNullable(StorageKey.setman_authorName, name);
+    if (email.isNotEmpty) await manager.setStringNullable(StorageKey.setman_authorEmail, email);
+    if (!mounted || !await _go(_OnboardingStep.pick)) return;
+    await _openCloneSetup(preferLocal: _host == _OnboardingHost.device);
   }
 
-  // Widget _almostThereCard(FaIconData icon, String text) {
-  //   return Container(
-  //     width: double.infinity,
-  //     padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-  //     decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-  //     child: Row(
-  //       children: [
-  //         FaIcon(icon, color: context.colours.tertiaryInfo, size: textSM),
-  //         SizedBox(width: spaceSM),
-  //         Expanded(
-  //           child: Text(
-  //             text,
-  //             style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold, fontFamily: "AtkinsonHyperlegible"),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
+  Future<void> _reloadSyncSettings() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final manager = await SettingsManager.scoped(index);
+    final opened = await manager.getBool(StorageKey.setman_syncOnAppOpened);
+    final closed = await manager.getBool(StorageKey.setman_syncOnAppClosed);
+    final schedule = await manager.getString(StorageKey.setman_schedule);
+    final parts = schedule.split('|');
+    final frequency = parts.isNotEmpty ? parts.first : 'never';
+    final rate = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    final scheduleOn = frequency != 'never' && rate > 0;
+    final packages = await manager.getApplicationPackages();
+    final labels = <String, String>{};
+    for (final package in packages) {
+      try {
+        labels[package] = await AccessibilityServiceHelper.getApplicationLabel(package);
+      } catch (_) {
+        labels[package] = package;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      if (packages.isNotEmpty) {
+        _selectedApps
+          ..clear()
+          ..addAll(packages);
+        _appLabels
+          ..clear()
+          ..addAll(labels);
+      }
+      if (opened || closed) _syncChoices.add('app');
+      if (scheduleOn) {
+        _syncChoices.add('scheduled');
+        if (['min', 'hour', 'day', 'week'].contains(frequency)) _scheduleUnit = frequency;
+        _scheduleRate = rate;
+      } else {
+        _syncChoices.remove('scheduled');
+      }
+    });
+  }
 
-  Widget get enableNotifications => Stack(
-    children: [
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        top: 0,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 200),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        top: spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 200),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        top: spaceXXL * 2,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: AnimatedBuilder(
-            animation: _curvedAnimation,
-            builder: (context, child) {
-              return RepaintBoundary(
-                child: CustomPaint(
-                  size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                  painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 200),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                    Text(
-                      context.t.notificationDialogTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceXS),
-                    Text(
-                      context.t.onboardingNotificationDescription,
-                      style: TextStyle(
-                        color: context.colours.tertiaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceSM),
-                    Padding(
-                      padding: EdgeInsets.only(left: spaceMD),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _notificationBulletItem(context.t.onboardingNotificationFeatureSync),
-                          _notificationBulletItem(context.t.onboardingNotificationFeatureConflict),
-                          _notificationBulletItem(context.t.onboardingNotificationFeatureBug),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: spaceSM),
-                    Text(
-                      context.t.onboardingNotificationDefault,
-                      style: TextStyle(
-                        color: context.colours.tertiaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: AnimatedBuilder(
-                    animation: _wiggleAnimation,
-                    builder: (context, child) {
-                      return Transform.rotate(angle: _wiggleAnimation.value, child: child);
-                    },
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                      constraints: BoxConstraints(),
-                      onPressed: () async {
-                        if (await Permission.notification.request().isGranted) {
-                          await uiSettingsManager.setBool(StorageKey.setman_syncMessageEnabled, true);
-                          await showAllFilesAccessOrNext();
-                        }
-                      },
-                      icon: FaIcon(
-                        semanticLabel: "tap to grant notifications",
-                        FontAwesomeIcons.solidBell,
-                        color: context.colours.tertiaryPositive,
-                        size: spaceXXL,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () async {
-                          await showAllFilesAccessOrNext();
-                        },
-                        style: ButtonStyle(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                          backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                          shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                          ),
-                        ),
-                        child: Text(
-                          context.t.skip.toUpperCase(),
-                          style: TextStyle(
-                            color: context.colours.primaryDark,
-                            fontWeight: FontWeight.bold,
-                            fontSize: textMD,
-                            fontFamily: "AtkinsonHyperlegible",
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spaceLG),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
+  Future<void> _openAppPicker() async {
+    final result = await showUiSheet<Set<String>>(
+      context,
+      builder: (_) => AppPickerSheet(selected: {..._selectedApps}),
+    );
+    if (result == null || !mounted) return;
+    final labels = <String, String>{};
+    for (final package in result) {
+      try {
+        labels[package] = await AccessibilityServiceHelper.getApplicationLabel(package);
+      } catch (_) {
+        labels[package] = package;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _selectedApps
+        ..clear()
+        ..addAll(result);
+      _appLabels
+        ..clear()
+        ..addAll(labels);
+      if (_selectedApps.isEmpty) _syncChoices.remove('app');
+    });
+    if (_selectedApps.isNotEmpty && !_accessibilityAllowed) {
+      await _requestAccessibility();
+    }
+  }
 
-  Widget get enableAllFilesAccess => Stack(
-    children: [
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        bottom: spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        bottom: spaceXXL * 2,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL,
-        right: -spaceXXL,
-        bottom: spaceXXL * 3,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: AnimatedBuilder(
-              animation: _curvedAnimation,
-              builder: (context, child) {
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                    painter: GentleArchLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 200),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                    Text(
-                      context.t.allFilesAccessDialogTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceXS),
-                    Text(
-                      context.t.onboardingFileAccessDescription,
-                      style: TextStyle(
-                        color: context.colours.tertiaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceSM),
-                    Padding(
-                      padding: EdgeInsets.only(left: spaceMD),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _notificationBulletItem(context.t.onboardingFileAccessFeatureSync),
-                          _notificationBulletItem(context.t.onboardingFileAccessFeatureReadWrite),
-                          _notificationBulletItem(context.t.onboardingFileAccessFeatureDirectory),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: AnimatedBuilder(
-                    animation: _wiggleAnimation,
-                    builder: (context, child) {
-                      return Transform.rotate(angle: _wiggleAnimation.value, child: child);
-                    },
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                      constraints: BoxConstraints(),
-                      onPressed: () async {
-                        if (await requestStoragePerm()) {
-                          await showAlmostThereOrSkip();
-                        }
-                      },
-                      icon: FaIcon(
-                        FontAwesomeIcons.folderOpen,
-                        semanticLabel: "tap to grant file access",
-                        color: context.colours.tertiaryPositive,
-                        size: spaceXXL,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget get almostThere => Stack(
-    children: [
-      Positioned(
-        left: -spaceXXL * 4,
-        right: -spaceXXL * 2.5,
-        top: spaceXXL,
-        bottom: -spaceXXL * 3,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: Transform.rotate(
-              angle: -45 * math.pi / 180,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 4,
-        right: -spaceXXL * 3,
-        top: spaceXXL,
-        bottom: -spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: Transform.rotate(
-              angle: -45 * math.pi / 180,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: -spaceXXL * 4,
-        right: -spaceXXL * 3.5,
-        top: spaceXXL,
-        bottom: spaceXXL,
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height / 2,
-          child: Transform.flip(
-            flipY: true,
-            child: Transform.rotate(
-              angle: -45 * math.pi / 180,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                    Text(
-                      context.t.onboardingAlmostThereTitle,
-                      style: TextStyle(
-                        color: context.colours.primaryLight,
-                        fontSize: textMD * 2,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceXS),
-                    Text(
-                      context.t.onboardingAlmostThereSubtitle,
-                      style: TextStyle(
-                        color: context.colours.tertiaryLight,
-                        fontSize: textSM,
-                        fontFamily: "AtkinsonHyperlegible",
-                        fontWeight: FontWeight.bold,
-                        shadows: _bgTextShadow,
-                      ),
-                    ),
-                    SizedBox(height: spaceLG),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) => SingleChildScrollView(
-                          controller: clientSyncModeScrollController,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  children: [
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                      margin: EdgeInsets.only(left: MediaQuery.of(context).size.width / 3),
-                                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(FontAwesomeIcons.rightToBracket, color: context.colours.tertiaryInfo, size: textSM),
-                                          SizedBox(width: spaceSM),
-                                          Expanded(
-                                            child: Text(
-                                              context.t.onboardingStepAuthenticate,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontSize: textMD,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(height: spaceXXS),
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                      margin: EdgeInsets.only(left: MediaQuery.of(context).size.width / 3),
-                                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(FontAwesomeIcons.codeBranch, color: context.colours.tertiaryInfo, size: textSM),
-                                          SizedBox(width: spaceSM),
-                                          Expanded(
-                                            child: Text(
-                                              context.t.onboardingStepClone,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontSize: textMD,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: spaceMD),
-                                // Expanded(child: SizedBox()),
-                                Column(
-                                  children: [
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                      margin: EdgeInsets.only(right: MediaQuery.of(context).size.width / 3),
-                                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(FontAwesomeIcons.gear, color: context.colours.tertiaryInfo, size: textSM),
-                                          SizedBox(width: spaceSM),
-                                          Expanded(
-                                            child: Text(
-                                              context.t.onboardingStepSyncSettings,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontSize: textMD,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(height: spaceXXS),
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                      margin: EdgeInsets.only(right: MediaQuery.of(context).size.width / 3),
-                                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.tertiaryInfo, size: textSM),
-                                          SizedBox(width: spaceSM),
-                                          Expanded(
-                                            child: Text(
-                                              context.t.onboardingStepWiki,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontSize: textMD,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(height: spaceXXS),
-                                    Container(
-                                      width: double.infinity,
-                                      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
-                                      margin: EdgeInsets.only(right: MediaQuery.of(context).size.width / 3),
-                                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(FontAwesomeIcons.solidCircleCheck, color: context.colours.tertiaryInfo, size: textSM),
-                                          SizedBox(width: spaceSM),
-                                          Expanded(
-                                            child: Text(
-                                              context.t.onboardingStepAllSet,
-                                              style: TextStyle(
-                                                color: context.colours.primaryLight,
-                                                fontSize: textMD,
-                                                fontWeight: FontWeight.bold,
-                                                fontFamily: "AtkinsonHyperlegible",
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: spaceLG),
-                  ],
-                ),
-              ),
-              Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            await _controller.reverse();
-                            screenIndex.value = Screen.BrowseAndEdit;
-                          },
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                          ),
-                          icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.secondaryDark, size: textSM),
-                          label: Text(
-                            context.t.backLabel.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.primaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          SizedBox(
-                            // width: MediaQuery.of(context).size.width / 3,
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                launchUrl(Uri.parse(documentationLink));
-                              },
-                              style: ButtonStyle(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                                shape: WidgetStatePropertyAll(
-                                  RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.all(cornerRadiusMD),
-                                    side: BorderSide(
-                                      width: spaceXXXS,
-                                      color: HSLColor.fromColor(context.colours.secondaryInfo).withLightness(0.35).toColor(),
-                                      strokeAlign: BorderSide.strokeAlignCenter,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              icon: FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.secondaryDark, size: textSM),
-                              label: Text(
-                                context.t.documentation.toUpperCase(),
-                                style: TextStyle(
-                                  color: context.colours.primaryDark,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: textMD,
-                                  fontFamily: "AtkinsonHyperlegible",
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: spaceSM),
-                          TextButton(
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  side: BorderSide(
-                                    width: spaceXXXS,
-                                    color: context.colours.secondaryPositive,
-                                    strokeAlign: BorderSide.strokeAlignCenter,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              "setup".toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.secondaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                            onPressed: () async {
-                              await repoManager.setOnboardingStep(2);
-                              await _controller.reverse();
-                              screenIndex.value = Screen.Authenticate;
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spaceLG),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget get authenticate => Stack(
-    children: [
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-        child: Padding(
-          padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-          child: ValueListenableBuilder<GitProvider?>(
-            valueListenable: expandedProtocol,
-            builder: (context, expanded, _) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                  Text(
-                    context.t.onboardingAuthTitle,
-                    style: TextStyle(
-                      color: context.colours.primaryLight,
-                      fontSize: textMD * 2,
-                      fontFamily: "AtkinsonHyperlegible",
-                      fontWeight: FontWeight.bold,
-                      shadows: _bgTextShadow,
-                    ),
-                  ),
-                  SizedBox(height: spaceXS),
-                  Text(
-                    context.t.onboardingAuthSubtitle,
-                    style: TextStyle(
-                      color: context.colours.tertiaryLight,
-                      fontSize: textSM,
-                      fontFamily: "AtkinsonHyperlegible",
-                      fontWeight: FontWeight.bold,
-                      shadows: _bgTextShadow,
-                    ),
-                  ),
-                  SizedBox(height: spaceLG),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            key: ValueKey('card-list'),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AnimatedSize(
-                                duration: animMedium,
-                                curve: Curves.easeInOut,
-                                child: SizedBox(
-                                  height: expanded == null ? null : 0,
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        context.t.oauthProviders.toUpperCase(),
-                                        style: TextStyle(
-                                          color: context.colours.secondaryLight,
-                                          fontSize: textSM,
-                                          fontFamily: "AtkinsonHyperlegible",
-                                          fontWeight: FontWeight.bold,
-                                          shadows: _bgTextShadow,
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceSM),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton.icon(
-                                          onPressed: () async {
-                                            _authLoading.value = true;
-                                            try {
-                                              final gitProviderManager = GitProviderManager.getGitProviderManager(GitProvider.CODEBERG, false);
-                                              if (gitProviderManager == null) return;
-                                              final result = await gitProviderManager.launchOAuthFlow();
-                                              if (result == null) return;
-                                              await _completeOAuthAuth(result, GitProvider.CODEBERG);
-                                            } finally {
-                                              _authLoading.value = false;
-                                            }
-                                          },
-                                          style: ButtonStyle(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                            alignment: Alignment.centerLeft,
-                                            shape: WidgetStatePropertyAll(
-                                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                            ),
-                                          ),
-                                          icon: gitProviderIcon(context, GitProvider.CODEBERG, size: textSM),
-                                          label: Text(
-                                            "CODEBERG",
-                                            style: TextStyle(
-                                              color: context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontFamily: "AtkinsonHyperlegible",
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceXXS),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton.icon(
-                                          onPressed: () async {
-                                            _authLoading.value = true;
-                                            try {
-                                              final gitProviderManager = GithubManager();
-
-                                              final result = await gitProviderManager.launchOAuthFlow();
-
-                                              if (result == null) return;
-
-                                              await _completeOAuthAuth(result, GitProvider.GITHUB);
-                                            } finally {
-                                              _authLoading.value = false;
-                                            }
-                                          },
-                                          style: ButtonStyle(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                            alignment: Alignment.centerLeft,
-                                            shape: WidgetStatePropertyAll(
-                                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                            ),
-                                          ),
-                                          icon: gitProviderIcon(context, GitProvider.GITHUB, size: textSM),
-                                          label: Text(
-                                            "GITHUB (ALL REPOS)",
-                                            style: TextStyle(
-                                              color: context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontFamily: "AtkinsonHyperlegible",
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceXXS),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton.icon(
-                                          onPressed: () async {
-                                            _authLoading.value = true;
-                                            try {
-                                              final gitProviderManager = GithubAppManager();
-
-                                              if (!await github_scoped_guide.showLoginGuide(context)) return;
-
-                                              final result = await gitProviderManager.launchOAuthFlow();
-
-                                              if (result == null) return;
-
-                                              final token = await gitProviderManager.getToken(result.$3, (_, _, _) async {});
-                                              if (token == null) return;
-
-                                              final githubAppInstallations = await gitProviderManager.getGitHubAppInstallations(token);
-
-                                              if (!await github_scoped_guide.showRepoSelectionGuide(context)) return;
-
-                                              if (githubAppInstallations.isEmpty) {
-                                                await launchUrl(Uri.parse(githubAppsLink), mode: LaunchMode.inAppBrowserView);
-                                              } else {
-                                                await launchUrl(
-                                                  Uri.parse(sprintf(githubInstallationsLink, [githubAppInstallations[0]["id"]])),
-                                                  mode: LaunchMode.inAppBrowserView,
-                                                );
-                                              }
-
-                                              await _completeOAuthAuth(result, GitProvider.GITHUB, scopedOauth: true);
-                                            } finally {
-                                              _authLoading.value = false;
-                                            }
-                                          },
-                                          style: ButtonStyle(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                            alignment: Alignment.centerLeft,
-                                            shape: WidgetStatePropertyAll(
-                                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                            ),
-                                          ),
-                                          icon: gitProviderIcon(context, GitProvider.GITHUB, size: textSM),
-                                          label: Text(
-                                            "GITHUB (SCOPED)",
-                                            style: TextStyle(
-                                              color: context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontFamily: "AtkinsonHyperlegible",
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceXXS),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton.icon(
-                                          onPressed: () async {
-                                            _authLoading.value = true;
-                                            try {
-                                              final gitProviderManager = GitProviderManager.getGitProviderManager(GitProvider.GITLAB, false);
-                                              if (gitProviderManager == null) return;
-                                              final result = await gitProviderManager.launchOAuthFlow();
-                                              if (result == null) return;
-                                              await _completeOAuthAuth(result, GitProvider.GITLAB);
-                                            } finally {
-                                              _authLoading.value = false;
-                                            }
-                                          },
-                                          style: ButtonStyle(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                            alignment: Alignment.centerLeft,
-                                            shape: WidgetStatePropertyAll(
-                                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                            ),
-                                          ),
-                                          icon: gitProviderIcon(context, GitProvider.GITLAB, size: textSM),
-                                          label: Text(
-                                            "GITLAB",
-                                            style: TextStyle(
-                                              color: context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontFamily: "AtkinsonHyperlegible",
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceXXS),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton.icon(
-                                          onPressed: () async {
-                                            _authLoading.value = true;
-                                            try {
-                                              final gitProviderManager = GitProviderManager.getGitProviderManager(GitProvider.GITEA, false);
-                                              if (gitProviderManager == null) return;
-                                              final result = await gitProviderManager.launchOAuthFlow();
-                                              if (result == null) return;
-                                              await _completeOAuthAuth(result, GitProvider.GITEA);
-                                            } finally {
-                                              _authLoading.value = false;
-                                            }
-                                          },
-                                          style: ButtonStyle(
-                                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                            alignment: Alignment.centerLeft,
-                                            shape: WidgetStatePropertyAll(
-                                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                            ),
-                                          ),
-                                          icon: gitProviderIcon(context, GitProvider.GITEA, size: textSM),
-                                          label: Text(
-                                            "GITEA",
-                                            style: TextStyle(
-                                              color: context.colours.primaryLight,
-                                              fontSize: textMD,
-                                              fontFamily: "AtkinsonHyperlegible",
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceSM),
-
-                                      Container(
-                                        height: 2,
-                                        margin: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                                        color: context.colours.tertiaryDark,
-                                      ),
-                                      SizedBox(height: spaceSM),
-                                      Text(
-                                        context.t.gitProtocols.toUpperCase(),
-                                        style: TextStyle(
-                                          color: context.colours.secondaryLight,
-                                          fontSize: textSM,
-                                          fontFamily: "AtkinsonHyperlegible",
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      SizedBox(height: spaceSM),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              AnimatedSize(
-                                duration: animMedium,
-                                curve: Curves.easeInOut,
-                                child: SizedBox(
-                                  height: expanded == null || expanded == GitProvider.HTTPS ? null : 0,
-                                  width: double.infinity,
-                                  child: TextButton.icon(
-                                    onPressed: () {
-                                      expandedProtocol.value = expandedProtocol.value == GitProvider.HTTPS ? null : GitProvider.HTTPS;
-                                    },
-                                    style: ButtonStyle(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                      backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                      alignment: Alignment.centerLeft,
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                      ),
-                                    ),
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.lock,
-                                      color: context.colours.primaryLight,
-                                      size: expanded == null || expanded == GitProvider.HTTPS ? textSM : 0,
-                                    ),
-                                    label: Text(
-                                      "HTTPS",
-                                      style: TextStyle(
-                                        color: context.colours.primaryLight,
-                                        fontSize: textMD,
-                                        fontFamily: "AtkinsonHyperlegible",
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: expanded == null ? spaceXXS : 0),
-                              AnimatedSize(
-                                duration: animMedium,
-                                curve: Curves.easeInOut,
-                                child: SizedBox(
-                                  height: expanded == null || expanded == GitProvider.SSH ? null : 0,
-                                  width: double.infinity,
-                                  child: TextButton.icon(
-                                    onPressed: () {
-                                      expandedProtocol.value = expandedProtocol.value == GitProvider.SSH ? null : GitProvider.SSH;
-                                    },
-                                    style: ButtonStyle(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                                      backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                                      alignment: Alignment.centerLeft,
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                      ),
-                                    ),
-                                    icon: FaIcon(
-                                      FontAwesomeIcons.terminal,
-                                      color: context.colours.primaryLight,
-                                      size: expanded == null || expanded == GitProvider.SSH ? textSM : 0,
-                                    ),
-                                    label: Text(
-                                      "SSH",
-                                      style: TextStyle(
-                                        color: context.colours.primaryLight,
-                                        fontSize: textMD,
-                                        fontFamily: "AtkinsonHyperlegible",
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          expanded == null
-                              ? SizedBox.shrink()
-                              : expanded == GitProvider.HTTPS
-                              ? Column(
-                                  key: ValueKey('https-form'),
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    HttpsAuthForm(
-                                      onAuthenticated: (username, token) async {
-                                        _authLoading.value = true;
-                                        try {
-                                          await _completeOnboardingAuth(
-                                            AuthProfileManager.httpsProfile(username, token),
-                                            authorName: username,
-                                            authorEmail: "",
-                                          );
-                                          await _afterAuth();
-                                        } finally {
-                                          _authLoading.value = false;
-                                        }
-                                      },
-                                    ),
-                                  ],
-                                )
-                              : Column(
-                                  key: ValueKey('ssh-form'),
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SshAuthForm(
-                                      parentContext: context,
-                                      onAuthenticated: (passphrase, privateKey) async {
-                                        _authLoading.value = true;
-                                        try {
-                                          await _completeOnboardingAuth(AuthProfileManager.sshProfile(passphrase, privateKey));
-                                          await _afterAuth();
-                                        } finally {
-                                          _authLoading.value = false;
-                                        }
-                                      },
-                                    ),
-                                  ],
-                                ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: spaceMD),
-                  Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                if (expandedProtocol.value != null) {
-                                  expandedProtocol.value = null;
-                                } else {
-                                  await _controller.reverse();
-                                  screenIndex.value = Screen.AlmostThere;
-                                }
-                              },
-                              style: ButtonStyle(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                                shape: WidgetStatePropertyAll(
-                                  RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                                ),
-                              ),
-                              icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.secondaryDark, size: textSM),
-                              label: Text(
-                                context.t.backLabel.toUpperCase(),
-                                style: TextStyle(
-                                  color: context.colours.primaryDark,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: textMD,
-                                  fontFamily: "AtkinsonHyperlegible",
-                                ),
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () async {
-                              _authLoading.value = true;
-                              try {
-                                await _afterAuth();
-                              } finally {
-                                _authLoading.value = false;
-                              }
-                            },
-                            style: ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                              backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                              shape: WidgetStatePropertyAll(
-                                RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                              ),
-                            ),
-                            child: Text(
-                              context.t.useOffline.toUpperCase(),
-                              style: TextStyle(
-                                color: context.colours.primaryDark,
-                                fontWeight: FontWeight.bold,
-                                fontSize: textMD,
-                                fontFamily: "AtkinsonHyperlegible",
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: spaceLG),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _onboardingSyncCard({
-    required int index,
-    required FaIconData icon,
-    required String title,
-    required String subtitle,
-    required List<(FaIconData, String)> features,
-    required Widget? settingsBody,
-    VoidCallback? onTap,
-    Future<bool> Function(BuildContext)? onBeforeExpand,
-  }) {
-    return ValueListenableBuilder<int>(
-      valueListenable: _expandedSyncCard,
-      builder: (context, expandedIndex, _) {
-        final isExpanded = expandedIndex == index;
-        return GestureDetector(
-          onTap: () async {
-            if (onTap != null) {
-              onTap();
-              return;
-            }
-            if (onBeforeExpand != null && !isExpanded) {
-              final canExpand = await onBeforeExpand(context);
-              if (!canExpand) return;
-            }
-            _expandedSyncCard.value = isExpanded ? -1 : index;
-          },
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: spaceXS),
-            padding: EdgeInsets.all(spaceMD),
-            decoration: BoxDecoration(
-              color: context.colours.secondaryDark,
-              borderRadius: BorderRadius.all(cornerRadiusMD),
-              border: Border.all(color: context.colours.tertiaryDark, width: spaceXXXS),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                FaIcon(icon, color: context.colours.tertiaryInfo, size: textMD * 2),
-                SizedBox(height: spaceSM),
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: context.colours.primaryLight,
-                    fontWeight: FontWeight.bold,
-                    fontSize: textMD,
-                    fontFamily: 'AtkinsonHyperlegible',
-                  ),
-                ),
-                SizedBox(height: spaceXXXS),
-                if (subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM, fontFamily: 'AtkinsonHyperlegible'),
-                  ),
-                SizedBox(height: spaceSM),
-                Container(
-                  height: spaceXXXS,
-                  decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusXS)),
-                ),
-                SizedBox(height: spaceSM),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      AnimatedCrossFade(
-                        duration: animFast,
-                        crossFadeState: isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                        firstChild: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ...features.map(
-                              (f) => Padding(
-                                padding: EdgeInsets.symmetric(vertical: spaceXXXS),
-                                child: Row(
-                                  children: [
-                                    FaIcon(f.$1, color: context.colours.tertiaryInfo, size: textSM),
-                                    SizedBox(width: spaceSM),
-                                    Expanded(
-                                      child: Text(
-                                        f.$2,
-                                        style: TextStyle(
-                                          color: context.colours.primaryLight,
-                                          fontSize: textSM,
-                                          fontWeight: FontWeight.bold,
-                                          fontFamily: 'AtkinsonHyperlegible',
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        secondChild: SingleChildScrollView(reverse: title == context.t.scheduledSyncSettings, child: settingsBody),
-                      ),
-                      AnimatedPositioned(
-                        duration: animFast,
-                        bottom: isExpanded ? -spaceXXL : 0,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(color: context.colours.tertiaryInfo, borderRadius: BorderRadius.all(cornerRadiusMax)),
-                              padding: EdgeInsets.symmetric(vertical: spaceXXS, horizontal: spaceXS),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  FaIcon(
-                                    settingsBody != null ? FontAwesomeIcons.chevronDown : FontAwesomeIcons.squareArrowUpRight,
-                                    color: context.colours.tertiaryLight,
-                                    size: textXS,
-                                  ),
-                                  SizedBox(width: spaceXXS),
-                                  Text(
-                                    settingsBody != null ? context.t.onboardingTapToConfigure : context.t.onboardingLaunchWiki,
-                                    style: TextStyle(
-                                      color: context.colours.tertiaryLight,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: textXS,
-                                      fontFamily: 'AtkinsonHyperlegible',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+  Future<void> _requestAccessibility() async {
+    if (Platform.isIOS) {
+      if (mounted) {
+        setState(() {
+          _accessibilityAllowed = true;
+          _syncChoices.add('app');
+        });
+      }
+      return;
+    }
+    final enabled = await AccessibilityServiceHelper.isAccessibilityServiceEnabled();
+    if (enabled) {
+      if (mounted) {
+        setState(() {
+          _accessibilityAllowed = true;
+          _syncChoices.add('app');
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: false,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      constraints: BoxConstraints(maxWidth: uiSheetMaxWidth(context)),
+      builder: (ctx) {
+        final names = _selectedApps.map((app) => _appLabels[app] ?? app).toList();
+        return _permissionSheet(
+          ctx,
+          icon: FontAwesomeIcons.universalAccess,
+          title: names.length > 1
+              ? context.t.onboardingLetGitSyncNoticeYourApps
+              : sprintf(context.t.onboardingLetNoticeAppOpens, [names.isEmpty ? context.t.onboardingYourApp : names.first]),
+          body: names.length > 1
+              ? context.t.onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo
+              : sprintf(context.t.onboardingAccessibilityApp, [names.isEmpty ? context.t.onboardingYourApp : names.first]),
+          fineprint: context.t.onboardingGitSyncOnlyChecksWhichAppIsOpenIt,
+          allow: context.t.onboardingTurnOnInSettings,
+          onAllow: () => Navigator.of(ctx).pop(true),
+          onLater: () => Navigator.of(ctx).pop(false),
         );
       },
     );
+    if (result != true || !mounted) return;
+    await ProminentDisclosureDialog.showDialog(context, () async {
+      await AccessibilityServiceHelper.openAccessibilitySettings();
+    });
+    final nowEnabled = await AccessibilityServiceHelper.isAccessibilityServiceEnabled();
+    if (nowEnabled && mounted) {
+      setState(() {
+        _accessibilityAllowed = true;
+        _syncChoices.add('app');
+      });
+    }
   }
 
-  Widget get syncSettings {
-    final syncCards = <Widget>[
-      if (Platform.isAndroid)
-        _onboardingSyncCard(
-          index: 0,
-          icon: FontAwesomeIcons.solidBell,
-          title: context.t.enableApplicationObserver,
-          subtitle: context.t.appSyncDescription,
-          features: [
-            (FontAwesomeIcons.rightToBracket, context.t.onboardingAppSyncFeatureOpen),
-            (FontAwesomeIcons.rightFromBracket, context.t.onboardingAppSyncFeatureClose),
-            (FontAwesomeIcons.list, context.t.onboardingAppSyncFeatureSelect),
-          ],
-          settingsBody: AutoSyncSettings(isOnboarding: true),
-          onBeforeExpand: (context) async {
-            if (await AccessibilityServiceHelper.isAccessibilityServiceEnabled()) {
-              return true;
-            }
-            await ProminentDisclosureDialog.showDialog(context, () async {
-              await AccessibilityServiceHelper.openAccessibilitySettings();
-            });
-            return await AccessibilityServiceHelper.isAccessibilityServiceEnabled();
-          },
-        ),
-      _onboardingSyncCard(
-        index: 1,
-        icon: FontAwesomeIcons.clockRotateLeft,
-        title: context.t.scheduledSyncSettings,
-        subtitle: context.t.scheduledSyncDescription,
-        features: [
-          (FontAwesomeIcons.clock, context.t.onboardingScheduledSyncFeatureFreq),
-          (FontAwesomeIcons.sliders, context.t.onboardingScheduledSyncFeatureCustom),
-          (FontAwesomeIcons.gear, context.t.onboardingScheduledSyncFeatureBg),
-        ],
-        settingsBody: ScheduledSyncSettings(isOnboarding: true),
-      ),
-      _onboardingSyncCard(
-        index: 2,
-        icon: FontAwesomeIcons.barsStaggered,
-        title: context.t.quickSyncSettings,
-        subtitle: context.t.quickSyncDescription,
-        features: [
-          (FontAwesomeIcons.tableCells, context.t.onboardingQuickSyncFeatureTile),
-          (FontAwesomeIcons.bolt, context.t.onboardingQuickSyncFeatureShortcut),
-          (FontAwesomeIcons.tableColumns, context.t.onboardingQuickSyncFeatureWidget),
-        ],
-        settingsBody: QuickSyncSettings(isOnboarding: true),
-      ),
-      _onboardingSyncCard(
-        index: 3,
-        icon: FontAwesomeIcons.ellipsis,
-        title: context.t.otherSyncSettings,
-        subtitle: context.t.onboardingOtherSyncDescription,
-        features: [
-          (FontAwesomeIcons.android, context.t.onboardingOtherSyncFeatureAndroid),
-          (FontAwesomeIcons.apple, context.t.onboardingOtherSyncFeatureIos),
-        ],
-        settingsBody: null,
-        onTap: () => launchUrl(Uri.parse(syncOptionsDocsLink)),
-      ),
-    ];
+  void _toggleSyncChoice(String id) {
+    if (id == 'manual') return;
+    if (id == 'app' && !_syncChoices.contains('app')) {
+      if (_selectedApps.isEmpty) {
+        _openAppPicker();
+        return;
+      }
+      if (!_accessibilityAllowed) {
+        if (Platform.isIOS) {
+          setState(() => _sheet = _OnboardingSheet.shortcuts);
+        } else {
+          _requestAccessibility();
+        }
+        return;
+      }
+    }
+    setState(() => _syncChoices.contains(id) ? _syncChoices.remove(id) : _syncChoices.add(id));
+  }
 
-    return Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: -spaceXXL * 3.5,
-          top: spaceXXL * 0.2,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: Transform.flip(
-              flipY: true,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.primaryLight, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+  Future<void> _persistSyncSettings() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final manager = await SettingsManager.scoped(index);
+    final appOn = _syncChoices.contains('app');
+    await manager.setBool(StorageKey.setman_syncOnAppOpened, appOn);
+    await manager.setBool(StorageKey.setman_syncOnAppClosed, appOn);
+    await manager.setStringList(StorageKey.setman_packageNames, _selectedApps.toList());
+    final scheduleOn = _syncChoices.contains('scheduled');
+    final schedule = scheduleOn ? '$_scheduleUnit|$_scheduleRate' : 'never|0';
+    await manager.setString(StorageKey.setman_schedule, schedule);
+    if (Platform.isAndroid) {
+      try {
+        await registerScheduledSync(index, schedule);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _continueFromKeepUp() async {
+    if (_syncChoices.contains('app') && _selectedApps.isEmpty) {
+      await _openAppPicker();
+      if (_selectedApps.isEmpty) return;
+    }
+    await _persistSyncSettings();
+    if (!mounted) return;
+    _next();
+  }
+
+  Future<void> _openScheduledSync() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final manager = await SettingsManager.scoped(index);
+    final schedule = await manager.getString(StorageKey.setman_schedule);
+    final parts = schedule.split('|');
+    final frequency = parts.isNotEmpty ? parts.first : 'never';
+    final rate = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    if (!mounted) return;
+    await showScheduledSyncSheet(
+      context,
+      repoIndex: index,
+      enabled: frequency != 'never' && rate > 0,
+      unit: _scheduleUnit,
+      rate: _scheduleRate,
+      onChanged: _reloadSyncSettings,
+    );
+    if (!mounted) return;
+    await _reloadSyncSettings();
+  }
+
+  Future<void> _openQuickSync() async {
+    final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final selected = await loadQuickSyncSelection(index);
+    if (!mounted) return;
+    await showQuickSyncSheet(
+      context,
+      repoIndex: index,
+      selected: selected,
+      onChanged: () {},
+    );
+    if (!mounted) return;
+    final updated = await loadQuickSyncSelection(index);
+    if (!mounted) return;
+    setState(() => _quickSyncSelected = updated.map((option) => option.name).toSet());
+  }
+
+  String _foundUsLabel(BuildContext context, String id) => switch (id) {
+    'reddit' => context.t.onboardingSourceReddit,
+    'youtube' => context.t.onboardingSourceYoutube,
+    'search' => context.t.onboardingSourceSearch,
+    'app_store' => context.t.onboardingSourceAppStore,
+    'friend' => context.t.onboardingSourceFriend,
+    _ => context.t.onboardingSourceOther,
+  };
+
+  Future<void> _submitDiscovery() async {
+    final key = switch (_foundUs) {
+      'reddit' => 'reddit',
+      'youtube' => 'youtube',
+      'search' => 'google',
+      'app_store' => 'store',
+      'friend' => 'word_of_mouth',
+      'other' => 'other',
+      _ => null,
+    };
+    if (key == null) return;
+    try {
+      await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/discovery'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'app_type': isOssBuild ? 'oss' : 'store', 'source': key}),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _continueFromReady(BuildContext context) async {
+    final hasPremium = ref.read(premiumStatusProvider) == true;
+    if (!hasPremium) {
+      await Navigator.of(context).push(createUnlockPremiumRoute(context, {"onboarding": true}));
+      if (!mounted) return;
+    }
+    await _submitDiscovery();
+    if (!mounted) return;
+    await _openHome(context);
+  }
+
+  Future<void> _openHome(BuildContext context) async {
+    if (!_restored) await ref.read(clientModeEnabledProvider.notifier).set(_clientMode);
+    if (!_restored) {
+      await _persistSyncSettings();
+      final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final manager = await SettingsManager.scoped(index);
+      final mode = _firstSyncMode;
+      final labels = _selectedApps.isEmpty ? const ['Obsidian'] : _selectedApps.map((app) => _appLabels[app] ?? app).toList();
+      await manager.setString(StorageKey.setman_firstSyncMode, mode);
+      await manager.setStringList(StorageKey.setman_firstSyncApps, labels);
+      await manager.setString(StorageKey.setman_firstSyncScheduleUnit, _scheduleUnit);
+      await manager.setInt(StorageKey.setman_firstSyncScheduleRate, _scheduleRate);
+    } else {
+      final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+      final manager = await SettingsManager.scoped(index);
+      await manager.setString(StorageKey.setman_firstSyncMode, 'none');
+    }
+    final startUiGuide = !_fastLane && !_restored;
+    final step = startUiGuide ? 5 : -1;
+    if (await repoManager.getInt(StorageKey.repoman_onboardingStep) != -1) {
+      await repoManager.setOnboardingStep(step);
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop(startUiGuide ? 'guided' : 'done');
+  }
+
+  Color _onPage(BuildContext context, Color colour) => Color.alphaBlend(colour, context.colours.primaryDark);
+
+  TextStyle _titleStyle(BuildContext context) =>
+      TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold, height: 1.2);
+
+  TextStyle _bodyStyle(BuildContext context) =>
+      TextStyle(color: context.colours.secondaryLight, fontSize: textMD, fontWeight: FontWeight.w500, height: 1.4);
+
+  Widget _title(BuildContext context, String text) => Text(text, style: _titleStyle(context));
+
+  Widget _body(BuildContext context, String text) => Padding(
+    padding: EdgeInsets.only(top: spaceXS),
+    child: Text(text, style: _bodyStyle(context)),
+  );
+
+  Widget _primary(BuildContext context, String label, VoidCallback? onPressed, {FaIconData? icon}) {
+    final enabled = onPressed != null;
+    final fg = enabled ? context.colours.primaryDark : context.colours.tertiaryLight;
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        style: ButtonStyle(
+          backgroundColor: WidgetStatePropertyAll(enabled ? context.colours.primaryPositive : context.colours.tertiaryDark),
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM + spaceXXXS)),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
         ),
-        Positioned(
-          left: 0,
-          right: -spaceXXL * 4.5,
-          top: spaceXXL * 1.2,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: Transform.flip(
-              flipY: true,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryNegative, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+        icon: icon == null ? null : FaIcon(icon, size: textMD, color: fg),
+        label: Text(
+          label.toUpperCase(),
+          style: TextStyle(color: fg, fontSize: textMD, fontWeight: FontWeight.bold),
         ),
-        Positioned(
-          left: 0,
-          right: -spaceXXL * 5.5,
-          top: spaceXXL * 2.2,
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height / 2,
-            child: Transform.flip(
-              flipY: true,
-              child: AnimatedBuilder(
-                animation: _curvedAnimation,
-                builder: (context, child) {
-                  return RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(MediaQuery.of(context).size.width, MediaQuery.of(context).size.height / 2),
-                      painter: ParallelBendLinePainter(_curvedAnimation.value, context.colours.tertiaryPositive, context.colours.tertiaryDark, 100),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-        FadeTransition(
-          opacity: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-          child: Padding(
-            padding: EdgeInsets.only(top: spaceSM * 2, left: spaceMD * 2, right: spaceMD * 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(width: MediaQuery.of(context).size.width, height: spaceLG + spaceXXL + spaceMD),
-                          Text(
-                            context.t.onboardingSyncSettingsTitle,
-                            style: TextStyle(
-                              color: context.colours.primaryLight,
-                              fontSize: textMD * 2,
-                              fontFamily: "AtkinsonHyperlegible",
-                              fontWeight: FontWeight.bold,
-                              shadows: _bgTextShadow,
-                            ),
+      ),
+    );
+  }
+
+  Widget _link(BuildContext context, String label, VoidCallback onPressed, {Color? colour}) => TextButton(
+    onPressed: onPressed,
+    style: ButtonStyle(
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
+      minimumSize: WidgetStatePropertyAll(Size.zero),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: colour ?? context.colours.tertiaryInfo, fontSize: textSM, fontWeight: FontWeight.bold),
+    ),
+  );
+
+  Widget _card(
+    BuildContext context, {
+    required Widget leading,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+    Widget? footer,
+    bool selected = false,
+    VoidCallback? onTap,
+    String? badge,
+    bool wrapTitle = false,
+  }) => Padding(
+    padding: EdgeInsets.only(bottom: spaceXS),
+    child: Material(
+      color: selected ? _onPage(context, context.colours.secondaryInfo.withAlpha(45)) : context.colours.secondaryDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        side: BorderSide(color: selected ? context.colours.tertiaryInfo : Colors.transparent, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(spaceSM),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  SizedBox(
+                    width: spaceLG,
+                    child: Center(child: leading),
+                  ),
+                  SizedBox(width: spaceSM),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (wrapTitle)
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: spaceXS,
+                            runSpacing: spaceXXXS,
+                            children: [
+                              Text(
+                                title,
+                                style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                              ),
+                              if (badge != null)
+                                UiPill(badge, color: context.colours.secondaryPositive.withAlpha(90), textColor: context.colours.tertiaryPositive),
+                            ],
+                          )
+                        else
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              if (badge != null) ...[
+                                SizedBox(width: spaceXS),
+                                UiPill(badge, color: context.colours.secondaryPositive.withAlpha(90), textColor: context.colours.tertiaryPositive),
+                              ],
+                            ],
                           ),
-                          SizedBox(height: spaceXS),
+                        if (subtitle != null) ...[
+                          SizedBox(height: spaceXXXXS),
                           Text(
-                            context.t.onboardingSyncSettingsSubtitle,
-                            style: TextStyle(
-                              color: context.colours.tertiaryLight,
-                              fontSize: textSM,
-                              fontFamily: "AtkinsonHyperlegible",
-                              fontWeight: FontWeight.bold,
-                              shadows: _bgTextShadow,
-                            ),
+                            subtitle,
+                            style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.w500),
                           ),
                         ],
-                      ),
-                      ValueListenableBuilder<int>(
-                        valueListenable: _syncSettingsPage,
-                        builder: (context, currentPage, _) => Column(
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height / 2),
-                              child: PageView(
-                                controller: _syncPageController,
-                                onPageChanged: (index) {
-                                  _syncSettingsPage.value = index;
-                                  _expandedSyncCard.value = -1;
-                                },
-                                children: syncCards,
-                              ),
-                            ),
-                            SizedBox(height: spaceSM),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(syncCards.length, (index) {
-                                final isActive = currentPage == index;
-                                return AnimatedContainer(
-                                  duration: animFast,
-                                  margin: EdgeInsets.symmetric(horizontal: spaceXXXS),
-                                  width: spaceXS,
-                                  height: spaceXS,
-                                  decoration: BoxDecoration(
-                                    color: isActive ? context.colours.tertiaryInfo : context.colours.tertiaryInfo.withValues(alpha: 0.3),
-                                    shape: BoxShape.circle,
-                                  ),
-                                );
-                              }),
-                            ),
-                            SizedBox(height: spaceLG),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                  if (trailing != null) ...[SizedBox(width: spaceXS), trailing],
+                ],
+              ),
+              if (footer != null) ...[SizedBox(height: spaceSM), footer],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _chevron(BuildContext context) => FaIcon(FontAwesomeIcons.chevronRight, size: textSM, color: context.colours.tertiaryLight);
+
+  Widget _multiCheck(BuildContext context, bool selected) => FaIcon(
+    selected ? FontAwesomeIcons.solidCircleCheck : FontAwesomeIcons.circle,
+    size: textLG,
+    color: selected ? context.colours.tertiaryInfo : context.colours.tertiaryLight,
+  );
+
+  Widget _icon(BuildContext context, FaIconData icon, {Color? colour}) => FaIcon(icon, size: textLG, color: colour ?? context.colours.primaryLight);
+
+  Widget _chip(BuildContext context, String label, {FaIconData? icon, VoidCallback? onTap, bool selected = false}) => Material(
+    color: selected ? context.colours.secondaryInfo.withAlpha(60) : context.colours.tertiaryDark,
+    borderRadius: BorderRadius.all(cornerRadiusMax),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXXS),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected) ...[FaIcon(FontAwesomeIcons.check, size: textSM, color: context.colours.tertiaryInfo), SizedBox(width: spaceXXXS)],
+            if (icon != null && !selected) ...[FaIcon(icon, size: textSM, color: context.colours.secondaryLight), SizedBox(width: spaceXXXS)],
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? context.colours.tertiaryInfo : context.colours.primaryLight,
+                fontSize: textSM,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _note(BuildContext context, FaIconData icon, String text, {Color? colour}) => Container(
+    padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+    decoration: BoxDecoration(
+      color: _onPage(context, (colour ?? context.colours.tertiaryInfo).withAlpha(30)),
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: spaceXXXXS),
+          child: FaIcon(icon, size: textSM, color: colour ?? context.colours.tertiaryInfo),
+        ),
+        SizedBox(width: spaceXS),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _progressBar(BuildContext context) {
+    final steps = _progressSteps;
+    final index = steps.indexOf(_step);
+    if (index < 0) return const SizedBox.shrink();
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          if (i > 0) SizedBox(width: spaceXXXS),
+          Expanded(
+            child: AnimatedContainer(
+              duration: animMedium,
+              height: 4,
+              decoration: BoxDecoration(
+                color: i <= index ? context.colours.tertiaryInfo : context.colours.tertiaryDark,
+                borderRadius: BorderRadius.all(cornerRadiusMax),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _header(BuildContext context, {required bool landscape}) => SizedBox(
+    height: 48,
+    child: Row(
+      children: [
+        SizedBox(
+          width: 48,
+          child: _history.isEmpty
+              ? null
+              : IconButton(
+                  onPressed: _back,
+                  icon: FaIcon(FontAwesomeIcons.arrowLeft, size: textLG, color: context.colours.primaryLight),
+                ),
+        ),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: landscape ? 360 : double.infinity),
+              child: _progressBar(context),
+            ),
+          ),
+        ),
+        SizedBox(width: spaceXL),
+      ],
+    ),
+  );
+
+  Widget _frame(
+    BuildContext context, {
+    required Widget hero,
+    List<Widget> content = const [],
+    List<Widget> footer = const [],
+    bool center = false,
+    bool centerLandscape = false,
+    int landscapeHeroFlex = 5,
+    int landscapeContentFlex = 6,
+    FaIconData? landscapeIcon,
+    _OnboardingLines? lines,
+    _OnboardingLines? landscapeLines,
+    bool landscapeLinesRight = false,
+  }) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final centerLandscapeLayout = center || centerLandscape;
+    final header = _header(context, landscape: landscape);
+    Widget footerBar({required double top, required double bottom}) => Padding(
+      padding: EdgeInsets.only(left: spaceMD + spaceXS, right: spaceMD + spaceXS, bottom: bottom, top: top),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: footer),
+    );
+    if (!landscape) {
+      Widget portrait([Widget? marker]) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: EdgeInsets.only(top: spaceMD, bottom: spaceMD),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: center ? (constraints.maxHeight - spaceMD * 2).clamp(0.0, double.infinity) : 0),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: spaceMD + spaceXS),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start,
+                      mainAxisSize: center ? MainAxisSize.min : MainAxisSize.max,
+                      children: [
+                        hero,
+                        if (content.isNotEmpty) ...[SizedBox(height: spaceMD), ...content],
+                        ?marker,
+                      ],
+                    ),
                   ),
                 ),
-                Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD), side: BorderSide.none),
-                            ),
-                          ),
-                          child: Text(
-                            context.t.skip.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.primaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
-                            ),
-                          ),
-                          onPressed: () async {
-                            await repoManager.setOnboardingStep(5);
-                            if (mounted) Navigator.of(context).pop();
-                          },
-                        ),
-                        TextButton(
-                          style: ButtonStyle(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                            backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryPositive),
-                            shape: WidgetStatePropertyAll(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.all(cornerRadiusMD),
-                                side: BorderSide(
-                                  width: spaceXXXS,
-                                  color: context.colours.secondaryPositive,
-                                  strokeAlign: BorderSide.strokeAlignCenter,
+              ),
+            ),
+          ),
+          if (footer.isNotEmpty) footerBar(top: spaceXS, bottom: spaceMD),
+        ],
+      );
+      if (lines == null) return portrait();
+      return _LinedPage(
+        lines: lines,
+        builder: (linesLayer, marker) => Stack(
+          children: [
+            Positioned(top: 48, left: 0, right: 0, bottom: 0, child: linesLayer),
+            portrait(marker),
+          ],
+        ),
+      );
+    }
+    final panelLines = !landscapeLinesRight;
+    Widget landscapeLayout([Widget? linesLayer, Widget? marker]) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: spaceMD + spaceXS),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: landscapeHeroFlex,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: spaceSM),
+                    child: Container(
+                      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (panelLines && linesLayer != null) linesLayer,
+                          Padding(
+                            padding: EdgeInsets.all(spaceMD + spaceXS),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) => SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      if (landscapeIcon != null) ...[
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Container(
+                                            width: 50,
+                                            height: 50,
+                                            decoration: BoxDecoration(color: context.colours.tertiaryDark, shape: BoxShape.circle),
+                                            child: Center(
+                                              child: FaIcon(landscapeIcon, size: textLG, color: context.colours.tertiaryInfo),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(height: spaceMD),
+                                      ],
+                                      hero,
+                                      if (panelLines) ?marker,
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                          child: Text(
-                            context.t.done.toUpperCase(),
-                            style: TextStyle(
-                              color: context.colours.secondaryDark,
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMD,
-                              fontFamily: "AtkinsonHyperlegible",
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: spaceMD),
+                Expanded(
+                  flex: landscapeContentFlex,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    clipBehavior: Clip.none,
+                    children: [
+                      if (!panelLines && linesLayer != null)
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          left: 0,
+                          right: -(spaceMD + spaceXS),
+                          child: ClipRect(child: linesLayer),
+                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) => SingleChildScrollView(
+                                padding: EdgeInsets.only(top: spaceSM, bottom: spaceSM),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: centerLandscapeLayout ? (constraints.maxHeight - spaceSM * 2).clamp(0.0, double.infinity) : 0,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    mainAxisAlignment: centerLandscapeLayout ? MainAxisAlignment.center : MainAxisAlignment.start,
+                                    mainAxisSize: centerLandscapeLayout ? MainAxisSize.min : MainAxisSize.max,
+                                    children: [...content, if (!panelLines) ?marker],
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          onPressed: () async {
-                            await repoManager.setOnboardingStep(5);
-                            if (mounted) Navigator.of(context).pop();
-                          },
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: spaceLG),
-                  ],
+                          if (footer.isNotEmpty) footerBar(top: spaceXS, bottom: spaceSM),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -3690,101 +1602,1776 @@ class _OnboardingSetup extends ConsumerState<OnboardingSetup> with WidgetsBindin
         ),
       ],
     );
+    if (landscapeLines == null) return landscapeLayout();
+    return _LinedPage(lines: landscapeLines, fitOnly: true, builder: landscapeLayout);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: screenIndex,
-      builder: (context, screenIndexValue, _) {
-        final isEntryScreen = screenIndexValue == Screen.Welcome || screenIndexValue == Screen.LegacyAppUser;
-        Widget child = welcome;
-        switch (screenIndexValue) {
-          case Screen.LegacyAppUser:
-            child = legacyAppUser;
-          case Screen.Welcome:
-            child = welcome;
-          case Screen.HowYouFoundUs:
-            child = howYouFoundUs;
-          case Screen.ClientSyncMode:
-            child = clientSyncMode;
-          case Screen.BrowseAndEdit:
-            child = browseAndEdit;
-          case Screen.EnableNotifications:
-            child = enableNotifications;
-          case Screen.EnableAllFilesAccess:
-            child = enableAllFilesAccess;
-          case Screen.AlmostThere:
-            child = almostThere;
-          case Screen.Authenticate:
-            child = authenticate;
-          case Screen.SyncSettings:
-            child = syncSettings;
-        }
-        return PopScope(
-          canPop: isEntryScreen,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _handleSystemBack();
-          },
-          child: Scaffold(
-            backgroundColor: context.colours.primaryDark,
-            body: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.light.copyWith(
-                statusBarColor: context.colours.primaryDark,
-                systemNavigationBarColor: context.colours.primaryDark,
-                statusBarIconBrightness: Brightness.light,
-                systemNavigationBarIconBrightness: Brightness.light,
+  Widget _legacy(BuildContext context) => _frame(
+    context,
+    lines: _legacyLines,
+    landscapeLines: _legacyLandscapeLines,
+    centerLandscape: true,
+    hero: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Align(
+          alignment: MediaQuery.orientationOf(context) == Orientation.landscape ? Alignment.centerLeft : Alignment.center,
+          child: FaIcon(FontAwesomeIcons.wandMagicSparkles, size: textLG, color: context.colours.tertiaryPositive),
+        ),
+        SizedBox(height: spaceLG),
+        _title(context, context.t.onboardingWelcomeToTheNewGitSync),
+      ],
+    ),
+    content: [
+      _body(context, context.t.onboardingWeRebuiltTheAppFromTheGroundUp),
+      _body(context, context.t.onboardingMultiRepoSupportIsNowPartOfA),
+      SizedBox(height: spaceMD),
+      Text(
+        context.t.onboardingThanksForStickingWithUs,
+        style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+      ),
+    ],
+    footer: [_primary(context, context.t.onboardingSetUp, () => _startFast(), icon: FontAwesomeIcons.arrowRight)],
+  );
+
+  Widget _whyPoint(BuildContext context, int index, FaIconData icon, String text) {
+    final start = 0.35 + index * 0.13;
+    final animation = CurvedAnimation(
+      parent: _intro,
+      curve: Interval(start, (start + 0.25).clamp(0, 1), curve: Curves.easeOut),
+    );
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.3), end: Offset.zero).animate(animation),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: spaceSM),
+          child: Row(
+            children: [
+              Container(
+                width: spaceLG,
+                height: spaceLG,
+                decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                child: Center(
+                  child: FaIcon(icon, size: textMD, color: context.colours.tertiaryPositive),
+                ),
               ),
-              child: Stack(
-                children: [
-                  child,
-                  AnimatedPositioned(
-                    duration: animSlow,
-                    curve: Curves.easeInOut,
-                    top: spaceSM * 2 + spaceLG,
-                    left: screenIndexValue == Screen.Welcome ? 1 : spaceMD * 2,
-                    right: screenIndexValue == Screen.Welcome ? 1 : MediaQuery.of(context).size.width - spaceXXL - (spaceMD * 2),
-                    child: Center(
-                      child: AnimatedContainer(
-                        duration: animSlow,
-                        curve: Curves.easeInOut,
-                        width: screenIndexValue == Screen.Welcome ? spaceXXL * 2.5 : spaceXXL,
-                        height: screenIndexValue == Screen.Welcome ? spaceXXL * 2.5 : spaceXXL,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(blurRadius: 0.0, color: context.colours.primaryDark, spreadRadius: 0.0)],
-                          ),
-                          child: Image.asset(
-                            'assets/app_icon.png',
-                            fit: BoxFit.cover,
-                            color: context.colours.darkMode ? null : context.colours.primaryLight,
-                          ),
-                        ),
-                      ),
-                    ),
+              SizedBox(width: spaceSM),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _why(BuildContext context) => _frame(
+    context,
+    centerLandscape: true,
+    hero: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 150,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: -(spaceMD + spaceXS),
+                right: -(spaceMD + spaceXS),
+                top: 0,
+                bottom: 0,
+                child: const _OnboardingLines.split(gap: _whyLogoSize / 2 + spaceMD),
+              ),
+              Image.asset(
+                'assets/app_icon.png',
+                width: _whyLogoSize,
+                height: _whyLogoSize,
+                color: context.colours.darkMode ? null : context.colours.primaryLight,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: spaceLG + spaceSM),
+        _title(context, context.t.onboardingEveryDeviceOneHistory),
+        Padding(
+          padding: EdgeInsets.only(top: spaceXS),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: context.t.onboardingNoMore),
+                TextSpan(
+                  text: context.t.onboardingExampleFileName,
+                  style: TextStyle(fontFamily: 'RobotoMono', color: context.colours.primaryLight),
+                ),
+              ],
+            ),
+            style: _bodyStyle(context),
+          ),
+        ),
+      ],
+    ),
+    content: [
+      _whyPoint(context, 0, FontAwesomeIcons.clockRotateLeft, context.t.onboardingEveryChangeIsSaved),
+      _whyPoint(context, 1, FontAwesomeIcons.codeMerge, context.t.onboardingEditsMergeInsteadOfOverwriting),
+      _whyPoint(context, 2, FontAwesomeIcons.plane, context.t.onboardingWorksOffline),
+      _whyPoint(context, 3, FontAwesomeIcons.houseLock, context.t.onboardingYourFilesLiveWhereYouChooseNotIn),
+    ],
+    footer: [
+      _primary(context, context.t.onboardingLetSSetItUp, () {
+        _fastLane = false;
+        _restored = false;
+        _go(_OnboardingStep.host);
+      }, icon: FontAwesomeIcons.arrowRight),
+      SizedBox(height: spaceXS),
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _link(context, context.t.onboardingIKnowGit, () => _startFast(), colour: context.colours.secondaryLight),
+          Text(
+            '·',
+            style: TextStyle(color: context.colours.tertiaryLight, fontSize: textSM),
+          ),
+          _link(context, context.t.onboardingRestoreABackup, _startRestore, colour: context.colours.secondaryLight),
+        ],
+      ),
+    ],
+  );
+
+  Widget _providerTile(BuildContext context, String provider) => Expanded(
+    child: Material(
+      color: context.colours.secondaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _chooseProvider(provider),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: spaceMD),
+          child: Column(
+            children: [
+              _authMethodIcon(context, sprintf(context.t.onboardingProviderOAuth, [provider]), size: textLG),
+              SizedBox(height: spaceXS),
+              Text(
+                provider,
+                style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _restoreAuthStep(BuildContext context) {
+    final groups = _restoredAuthGroups;
+    final doneCount = groups.where((group) => _restoredAuthsDone.contains(_restoredAuthKey(group.method, group.account))).length;
+    final allDone = doneCount == groups.length;
+    return _frame(
+      context,
+      centerLandscape: true,
+      lines: _hostLines,
+      landscapeLines: _hostLandscapeLines,
+      landscapeIcon: FontAwesomeIcons.key,
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(context, context.t.onboardingReconnectYourAccounts),
+          _body(
+            context,
+            sprintf(context.t.onboardingRestoreAuthBody, [_restoredRepos.length]),
+          ),
+        ],
+      ),
+      content: [
+        Row(
+          children: [
+            Text(sprintf(context.t.onboardingReconnectedProgress, [doneCount, groups.length]), style: uiTinyLabelStyle(context)),
+            Spacer(),
+            if (allDone) UiPill(context.t.onboardingAllSet, color: context.colours.secondaryPositive.withAlpha(90), textColor: context.colours.tertiaryPositive),
+          ],
+        ),
+        SizedBox(height: spaceXS),
+        for (final group in groups) ...[
+          _card(
+            context,
+            leading: SizedBox(
+              width: spaceLG,
+              child: Center(
+                child: _authMethodIcon(context, group.method, size: textLG, badgeColour: context.colours.secondaryDark),
+              ),
+            ),
+            title: sprintf(context.t.onboardingAuthProfileSubtitle, [group.method, group.account]),
+            subtitle: sprintf(context.t.onboardingUsedBy, [group.repos.join(', ')]),
+            trailing: _restoredAuthsDone.contains(_restoredAuthKey(group.method, group.account))
+                ? FaIcon(FontAwesomeIcons.solidCircleCheck, size: textLG, color: context.colours.primaryPositive)
+                : Text(
+                    context.t.onboardingSIGNIN,
+                    style: TextStyle(color: context.colours.tertiaryInfo, fontSize: textXS, fontWeight: FontWeight.w900),
                   ),
-                  ValueListenableBuilder<bool>(
-                    valueListenable: _authLoading,
-                    builder: (context, loading, _) {
-                      if (!loading) return SizedBox.shrink();
-                      return Positioned.fill(
-                        child: Container(
-                          color: context.colours.primaryDark.withValues(alpha: 0.85),
-                          child: Center(child: CircularProgressIndicator(color: context.colours.primaryLight)),
-                        ),
-                      );
-                    },
+            onTap: _restoredAuthsDone.contains(_restoredAuthKey(group.method, group.account)) ? null : () => _reconnectRestoredAuth(group),
+          ),
+        ],
+        SizedBox(height: spaceXS),
+        _note(context, FontAwesomeIcons.lock, context.t.onboardingSignInsStayOnTheDeviceThatMade),
+      ],
+      footer: [
+        _primary(
+          context,
+          allDone ? context.t.onboardingContinue : sprintf(context.t.onboardingSignInMore, [groups.length - doneCount]),
+          allDone ? () => _go(_OnboardingStep.restoreSync) : null,
+          icon: FontAwesomeIcons.arrowRight,
+        ),
+      ],
+    );
+  }
+
+  Widget _restoreTaskRow(
+    BuildContext context, {
+    required FaIconData icon,
+    required String title,
+    required String summary,
+    required bool done,
+    required VoidCallback onPressed,
+  }) => Padding(
+    padding: EdgeInsets.only(bottom: spaceXS),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: textXXL,
+          height: textXXL,
+          decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+          child: Center(
+            child: FaIcon(icon, size: textMD, color: done ? context.colours.tertiaryPositive : context.colours.tertiaryInfo),
+          ),
+        ),
+        SizedBox(width: spaceSM),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: spaceXXXXS),
+              Text(
+                summary,
+                style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, height: 1.35),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: spaceXS),
+        done
+            ? Padding(
+                padding: EdgeInsets.only(top: spaceXXS),
+                child: FaIcon(FontAwesomeIcons.solidCircleCheck, size: textLG, color: context.colours.primaryPositive),
+              )
+            : TextButton(
+                onPressed: onPressed,
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryInfo),
+                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS)),
+                  minimumSize: WidgetStatePropertyAll(Size.zero),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
+                ),
+                child: Text(
+                  context.t.onboardingSETUP,
+                  style: TextStyle(color: context.colours.tertiaryDark, fontSize: textXXS, fontWeight: FontWeight.w900),
+                ),
+              ),
+      ],
+    ),
+  );
+
+  Widget _restoreRepoAutomationCard(BuildContext context, _RestoredRepo repo) => Container(
+    margin: EdgeInsets.only(bottom: spaceXS),
+    padding: EdgeInsets.all(spaceSM),
+    decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          repo.name,
+          style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: spaceXS),
+        if (repo.hasAppSync)
+          _restoreTaskRow(
+            context,
+            icon: FontAwesomeIcons.mobileScreenButton,
+            title: context.t.onboardingAppSync,
+            summary: sprintf(context.t.onboardingWhenAppsVerb, [_joinAppNames(repo.appSyncApps), repo.appSyncApps.length > 1 ? context.t.onboardingOpenOrClose : context.t.onboardingOpensOrCloses]),
+            done: _restoredSyncDone.contains('${repo.name}|app'),
+            onPressed: () => _restoreAppSync(repo),
+          ),
+        if (repo.hasScheduledSync)
+          _restoreTaskRow(
+            context,
+            icon: FontAwesomeIcons.clock,
+            title: context.t.onboardingScheduledSync,
+            summary: sprintf(context.t.onboardingScheduledTaskSummary, [syncIntervalSummary(context, repo.scheduleUnit!, repo.scheduleRate!)]),
+            done: _restoredSyncDone.contains('${repo.name}|scheduled'),
+            onPressed: () => _restoreScheduledSync(repo),
+          ),
+        if (repo.hasQuickSync)
+          _restoreTaskRow(
+            context,
+            icon: FontAwesomeIcons.tableCellsLarge,
+            title: context.t.onboardingQuickSync,
+            summary: repo.quickSync.map((id) => _quickSyncLabel(context, id)).join(' · '),
+            done: _restoredSyncDone.contains('${repo.name}|quick'),
+            onPressed: () => _restoreQuickSync(repo),
+          ),
+      ],
+    ),
+  );
+
+  Widget _restoreSyncStep(BuildContext context) {
+    final done = _restoredSyncDone.length;
+    final total = _restoredSyncTotal;
+    final allDone = done >= total;
+    return _frame(
+      context,
+      centerLandscape: true,
+      lines: _keepUpLines,
+      landscapeLines: _keepUpLandscapeLines,
+      landscapeIcon: FontAwesomeIcons.arrowsRotate,
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(context, context.t.onboardingBringYourAutomationsBack),
+          _body(
+            context,
+            context.t.onboardingYourBackupRemembersTheseSyncOptionsButDevice,
+          ),
+        ],
+      ),
+      content: [
+        Row(
+          children: [
+            Text(sprintf(context.t.onboardingRestoreSyncProgress, [done, total]), style: uiTinyLabelStyle(context)),
+            Spacer(),
+            if (allDone) UiPill(context.t.onboardingReady, color: context.colours.secondaryPositive.withAlpha(90), textColor: context.colours.tertiaryPositive),
+          ],
+        ),
+        SizedBox(height: spaceXS),
+        for (final repo in _restoredRepos)
+          if (repo.hasAutomation) _restoreRepoAutomationCard(context, repo),
+        if (_restoredNeedsAlerts)
+          Container(
+            padding: EdgeInsets.all(spaceSM),
+            decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+            child: _restoreTaskRow(
+              context,
+              icon: FontAwesomeIcons.solidBell,
+              title: context.t.onboardingSyncAlerts,
+              summary: context.t.onboardingKnowWhenASyncNeedsYouOrGets,
+              done: _restoredSyncDone.contains('alerts'),
+              onPressed: _restoreAlerts,
+            ),
+          ),
+      ],
+      footer: [
+        _primary(context, allDone ? context.t.onboardingOpenGitSync : context.t.onboardingSetUpTheRemainingOptions, () => _openHome(context), icon: FontAwesomeIcons.arrowRight),
+      ],
+    );
+  }
+
+  Widget _hostStep(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final hero = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _title(context, context.t.onboardingWhereShouldYourFilesLive),
+        _body(context, context.t.onboardingThisIsWhereYourHistoryIsKeptSo),
+      ],
+    );
+    final ownServer = _card(
+      context,
+      leading: _icon(context, FontAwesomeIcons.server),
+      title: context.t.onboardingMyOwnServer,
+      subtitle: context.t.onboardingAnyGitHostOverHTTPSOrSSH,
+      trailing: _chevron(context),
+      onTap: _chooseOwnServer,
+    );
+    final device = _card(
+      context,
+      leading: _icon(context, FontAwesomeIcons.mobileScreen),
+      title: context.t.onboardingJustThisDeviceForNow,
+      subtitle: context.t.onboardingKeepYourHistoryOnThisPhoneConnectA,
+      trailing: _chevron(context),
+      onTap: _chooseDevice,
+    );
+    final providerLabel = Text(context.t.onboardingONLINESIGNINWITHONETAP, style: uiTinyLabelStyle(context));
+    final providerFineprint = Text(
+      context.t.onboardingFreePrivateRepositoriesThirdPartySignInNo,
+      style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS, fontWeight: FontWeight.w500),
+    );
+    if (landscape) {
+      return _frame(
+        context,
+        centerLandscape: true,
+        landscapeIcon: FontAwesomeIcons.cloud,
+        landscapeLines: _hostLandscapeLines,
+        hero: hero,
+        content: [
+          providerLabel,
+          SizedBox(height: spaceXS),
+          Row(
+            children: [
+              _providerTile(context, 'GitHub'),
+              SizedBox(width: spaceXS),
+              _providerTile(context, 'GitLab'),
+              SizedBox(width: spaceXS),
+              _providerTile(context, 'Codeberg'),
+              SizedBox(width: spaceXS),
+              _providerTile(context, 'Gitea'),
+            ],
+          ),
+          SizedBox(height: spaceXXS),
+          providerFineprint,
+          SizedBox(height: spaceMD),
+          Text(context.t.onboardingOTHER, style: uiTinyLabelStyle(context)),
+          SizedBox(height: spaceXS),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: ownServer),
+                SizedBox(width: spaceXS),
+                Expanded(child: device),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return _frame(
+      context,
+      lines: _hostLines,
+      hero: hero,
+      content: [
+        providerLabel,
+        SizedBox(height: spaceXS),
+        Row(
+          children: [
+            _providerTile(context, 'GitHub'),
+            SizedBox(width: spaceXS),
+            _providerTile(context, 'GitLab'),
+          ],
+        ),
+        SizedBox(height: spaceXS),
+        Row(
+          children: [
+            _providerTile(context, 'Codeberg'),
+            SizedBox(width: spaceXS),
+            _providerTile(context, 'Gitea'),
+          ],
+        ),
+        SizedBox(height: spaceXXS),
+        providerFineprint,
+        SizedBox(height: spaceLG),
+        Text(context.t.onboardingOTHER, style: uiTinyLabelStyle(context)),
+        SizedBox(height: spaceXS),
+        ownServer,
+        device,
+      ],
+    );
+  }
+
+  Widget _authorStep(BuildContext context) => _frame(
+    context,
+    lines: _authorLines,
+    landscapeLines: _authorLandscapeLines,
+    centerLandscape: true,
+    landscapeIcon: FontAwesomeIcons.userPen,
+    hero: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _title(context, context.t.onboardingHowShouldYourChangesBeSigned),
+        _body(context, context.t.onboardingThisIsTheNameAndEmailAttachedTo),
+      ],
+    ),
+    content: [
+      _authorField(context, context.t.onboardingNAME, context.t.onboardingAuthorNameHint, _authorNameController),
+      _authorField(context, context.t.onboardingEMAIL, context.t.onboardingAuthorEmailHint, _authorEmailController),
+      SizedBox(height: spaceXS),
+      _note(context, FontAwesomeIcons.circleInfo, context.t.onboardingYouCanChangeThisLaterInAppSettings),
+    ],
+    footer: [_primary(context, context.t.onboardingContinue, _continueFromAuthor, icon: FontAwesomeIcons.arrowRight)],
+  );
+
+  Widget _pickStep(BuildContext context) => _frame(
+    context,
+    lines: _pickLines,
+    landscapeLines: _pickLandscapeLines,
+    landscapeLinesRight: true,
+    centerLandscape: true,
+    landscapeIcon: FontAwesomeIcons.layerGroup,
+    hero: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_title(context, context.t.onboardingPickWhatToSync), _body(context, context.t.onboardingChooseARepositoryPasteAURLOrStart)],
+    ),
+    content: [
+      _card(
+        context,
+        leading: _icon(context, FontAwesomeIcons.layerGroup, colour: context.colours.tertiaryInfo),
+        title: context.t.onboardingChooseARepositoryOrFolder,
+        subtitle: context.t.onboardingBrowseYourReposPasteAURLOrPick,
+        trailing: _chevron(context),
+        onTap: () => _openCloneSetup(),
+      ),
+    ],
+  );
+
+  static const _legacyLines = _OnboardingLines([
+    [Offset(1.2, 0.3), Offset(0.3, 0.3), Offset(0.3, 1.2)],
+  ]);
+
+  static const _hostLines = _OnboardingLines([
+    [Offset(0.2, 1.2), Offset(0.2, 0.5), Offset(1.2, 0.5)],
+  ]);
+
+  static const _authorLines = _OnboardingLines([
+    [Offset(-0.2, 0.3), Offset(0.38, 0.3), Offset(0.59, 0.46), Offset(1.2, 0.46)],
+  ], radius: 80);
+
+  static const _pickLines = _OnboardingLines([
+    [Offset(-0.2, 0.33), Offset(0.7, 0.33), Offset(0.7, 1.2)],
+  ]);
+
+  static const _modeLines = _OnboardingLines([
+    [Offset(1.2, 0.3), Offset(0.62, 0.3), Offset(0.41, 0.6), Offset(-0.2, 0.6)],
+  ], radius: 80);
+
+  static const _keepUpLines = _OnboardingLines([
+    [Offset(0.8, 1.2), Offset(0.8, 0.39), Offset(-0.2, 0.39)],
+  ]);
+
+  static const _headsUpLines = _OnboardingLines([
+    [Offset(-0.2, 0.67), Offset(0.42, 0.67), Offset(0.63, 0.51), Offset(1.2, 0.51)],
+  ], radius: 80);
+
+  static const _heroIconSize = textLG;
+  static const _whyLogoSize = spaceXXL + spaceLG;
+
+  static const _legacyLandscapeLines = _OnboardingLines([
+    [Offset(1.2, 0.3), Offset(0.3, 0.3), Offset(0.3, 1.2)],
+  ]);
+
+  static const _hostLandscapeLines = _OnboardingLines([
+    [Offset(0.22, 1.2), Offset(0.22, 0.45), Offset(1.2, 0.45)],
+  ]);
+
+  static const _authorLandscapeLines = _OnboardingLines([
+    [Offset(-0.2, 0.3), Offset(0.32, 0.3), Offset(0.52, 0.62), Offset(1.2, 0.62)],
+  ], radius: 80);
+
+  static const _pickLandscapeLines = _OnboardingLines([
+    [Offset(1.2, 0.3), Offset(0.62, 0.3), Offset(0.45, 0.7), Offset(0.45, 1.2)],
+  ], radius: 80);
+
+  static const _modeLandscapeLines = _OnboardingLines([
+    [Offset(1.2, 0.3), Offset(0.68, 0.3), Offset(0.48, 0.62), Offset(-0.2, 0.62)],
+  ], radius: 80);
+
+  static const _keepUpLandscapeLines = _OnboardingLines([
+    [Offset(0.75, 1.2), Offset(0.75, 0.4), Offset(-0.2, 0.4)],
+  ]);
+
+  static const _headsUpLandscapeLines = _OnboardingLines([
+    [Offset(1.2, 0.25), Offset(0.25, 0.25), Offset(0.25, 1.2)],
+  ]);
+
+  Widget _arrivalIcon(BuildContext context, FaIconData icon, double size) {
+    final glyph = FaIcon(icon, size: size, color: context.colours.primaryPositive);
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      final overhang = math.max(0.0, _LinesPainter.halfBand * 2 + spaceXS - size) / 2;
+      return SizedBox(
+        width: double.infinity,
+        height: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: -(spaceMD + spaceXS),
+              top: -overhang,
+              bottom: -overhang,
+              child: _OnboardingLines.arrival(gap: size + spaceMD, oneSided: true),
+            ),
+            Align(alignment: Alignment.centerLeft, child: glyph),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      height: math.max(size, _LinesPainter.halfBand * 2 + spaceXS),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: -(spaceMD + spaceXS),
+            right: -(spaceMD + spaceXS),
+            top: 0,
+            bottom: 0,
+            child: _OnboardingLines.arrival(gap: size / 2 + spaceMD),
+          ),
+          glyph,
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(BuildContext context, String value, String label) => Expanded(
+    child: Container(
+      padding: EdgeInsets.symmetric(vertical: spaceSM),
+      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: spaceXXXXS),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _firstWinStep(BuildContext context) {
+    final name = _fromFolder ? _repoName : _repoName;
+    return _frame(
+      context,
+      centerLandscape: true,
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _arrivalIcon(context, FontAwesomeIcons.solidCircleCheck, _heroIconSize),
+          SizedBox(height: spaceLG),
+          _title(context, sprintf(context.t.onboardingRepoOnPhone, [name])),
+          _body(context, _repoTarget),
+        ],
+      ),
+      content: [
+        Row(
+          children: [
+            _stat(context, '$_repoFileCount', context.t.onboardingFilesLabel),
+            SizedBox(width: spaceXS),
+            _stat(context, '${_fromFolder ? (_repoCommitCount > 0 ? _repoCommitCount : 1) : _repoCommitCount}', _fromFolder ? context.t.onboardingSavedVersion : context.t.onboardingSavedVersions),
+            SizedBox(width: spaceXS),
+            Expanded(
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: spaceSM),
+                decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+                child: Column(
+                  children: [
+                    FaIcon(FontAwesomeIcons.plane, size: textLG, color: context.colours.primaryLight),
+                    SizedBox(height: spaceXXXXS),
+                    Text(
+                      context.t.onboardingAllOffline,
+                      style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: spaceMD),
+        _note(
+          context,
+          FontAwesomeIcons.clockRotateLeft,
+          _fromFolder
+              ? context.t.onboardingFromNowOnEverySyncSavesYourChanges
+              : context.t.onboardingYouCanGoBackToAnyOfThose,
+        ),
+      ],
+      footer: [_primary(context, context.t.onboardingContinue, _next, icon: FontAwesomeIcons.arrowRight)],
+    );
+  }
+
+  Widget _modeStep(BuildContext context) {
+    final features = _clientMode
+        ? [
+            (FontAwesomeIcons.codeBranch, context.t.onboardingBranchManagement, context.t.onboardingCreateSwitchAndMergeBranchesFromYourPhone),
+            (FontAwesomeIcons.arrowUpFromBracket, context.t.onboardingManualCommitPush, context.t.onboardingReviewChangesWriteTheMessageAndPushYourself),
+            (FontAwesomeIcons.codePullRequest, context.t.onboardingDiffViewer, context.t.onboardingSeeEveryChangedLineBeforeYouCommit),
+          ]
+        : [
+            (FontAwesomeIcons.clockRotateLeft, context.t.onboardingAutoCommitPush, context.t.onboardingGitSyncSavesAndUploadsYourChangesForYou),
+            (FontAwesomeIcons.gear, context.t.onboardingBackgroundOperation, context.t.onboardingRunsOnAScheduleOrWhenYourNotes),
+            (FontAwesomeIcons.triangleExclamation, context.t.onboardingEasyConflictResolution, context.t.onboardingPickWhatToKeepWithoutUsingTheTerminal),
+          ];
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    return _frame(
+      context,
+      center: true,
+      lines: _modeLines,
+      landscapeLines: _modeLandscapeLines,
+      landscapeIcon: FontAwesomeIcons.codeCompare,
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(context, context.t.onboardingHowDoYouWantToWork),
+          _body(context, context.t.onboardingPickTheInterfaceThatFitsYouYouCan),
+        ],
+      ),
+      content: [
+        _ModeToggle(clientModeEnabled: _clientMode, onChanged: (value) => setState(() => _clientMode = value)),
+        SizedBox(height: landscape ? spaceXS : spaceMD),
+        Container(
+          padding: EdgeInsets.all(landscape ? spaceSM : spaceMD),
+          decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  FaIcon(
+                    _clientMode ? FontAwesomeIcons.codeCompare : FontAwesomeIcons.arrowsRotate,
+                    size: textMD,
+                    color: context.colours.tertiaryInfo,
+                  ),
+                  SizedBox(width: spaceXS),
+                  Expanded(
+                    child: Text(
+                      _clientMode ? context.t.onboardingFORSOMEONEWHOWANTSMORECONTROL : context.t.onboardingFORSOMEONEWHOWANTSITAUTOMATIC,
+                      style: TextStyle(color: context.colours.tertiaryInfo, fontSize: textXS, fontWeight: FontWeight.w900),
+                    ),
                   ),
                 ],
               ),
+              SizedBox(height: landscape ? spaceSM : spaceMD),
+              for (var i = 0; i < features.length; i++) ...[
+                if (i > 0) SizedBox(height: landscape ? spaceXXS : spaceSM),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: textXXL,
+                      height: textXXL,
+                      decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                      child: Center(
+                        child: FaIcon(features[i].$1, size: textMD, color: context.colours.tertiaryInfo),
+                      ),
+                    ),
+                    SizedBox(width: spaceSM),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            features[i].$2,
+                            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                          ),
+                          SizedBox(height: spaceXXXXS),
+                          Text(
+                            features[i].$3,
+                            style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, height: 1.35),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+      footer: [_primary(context, context.t.onboardingContinue, _next, icon: FontAwesomeIcons.arrowRight)],
+    );
+  }
+
+  Widget _keepUpStep(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final appSelected = _syncChoices.contains('app');
+    final scheduledSelected = _syncChoices.contains('scheduled');
+    final manualSelected = _syncChoices.contains('manual');
+    final appCard = _card(
+      context,
+      leading: _icon(context, Platform.isIOS ? FontAwesomeIcons.wandMagicSparkles : FontAwesomeIcons.mobileScreenButton),
+      title: Platform.isIOS
+          ? (_selectedApps.length > 1 ? context.t.onboardingWhenYourAppsOpenOrClose : sprintf(context.t.onboardingAppOpensOrCloses, [_appLabel]))
+          : context.t.onboardingWhenIOpenCloseAnApp,
+      subtitle: Platform.isIOS ? context.t.onboardingAOneMinuteShortcutsAutomation : context.t.onboardingSyncsAsYouStartAndFinishWriting,
+      badge: context.t.onboardingRecommended,
+      selected: appSelected,
+      trailing: _multiCheck(context, appSelected),
+      onTap: () => _toggleSyncChoice('app'),
+      footer: appSelected && _selectedApps.isNotEmpty
+          ? Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: spaceXS,
+              runSpacing: spaceXS,
+              children: [
+                for (final app in _selectedApps) _chip(context, _appLabels[app] ?? app, icon: FontAwesomeIcons.scroll),
+                _link(context, context.t.onboardingChange, _openAppPicker),
+              ],
+            )
+          : null,
+      wrapTitle: landscape,
+    );
+    final scheduledCard = _card(
+      context,
+      leading: _icon(context, FontAwesomeIcons.solidClock),
+      title: context.t.onboardingEverySoOftenInTheBackground,
+      subtitle: Platform.isIOS ? sprintf(context.t.onboardingWhenIosAllows, [_scheduleSummary.toLowerCase()]) : _scheduleSummary,
+      selected: scheduledSelected,
+      trailing: _multiCheck(context, scheduledSelected),
+      onTap: () => _toggleSyncChoice('scheduled'),
+      footer: scheduledSelected
+          ? Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: spaceXS,
+              runSpacing: spaceXS,
+              children: [
+                _chip(context, _scheduleSummary, icon: FontAwesomeIcons.clock),
+                _link(context, context.t.onboardingChange, _openScheduledSync),
+              ],
+            )
+          : null,
+      wrapTitle: landscape,
+    );
+    final manualCard = _card(
+      context,
+      leading: _icon(context, FontAwesomeIcons.handPointer),
+      title: context.t.onboardingWhenITap,
+      subtitle: Platform.isIOS ? context.t.onboardingWidgetControlCenterOrShortcut : context.t.onboardingQuickTileWidgetOrShortcut,
+      selected: true,
+      trailing: _multiCheck(context, true),
+      onTap: null,
+      footer: manualSelected
+          ? Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: spaceXS,
+              runSpacing: spaceXS,
+              children: [
+                _chip(context, _quickSyncSummary, icon: FontAwesomeIcons.tableCellsLarge),
+                _link(context, context.t.onboardingSetUp, _openQuickSync),
+              ],
+            )
+          : null,
+      wrapTitle: landscape,
+    );
+    final continueButton = _primary(context, context.t.onboardingContinue, _syncChoices.isEmpty ? null : _continueFromKeepUp, icon: FontAwesomeIcons.arrowRight);
+    final hero = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_title(context, context.t.onboardingHowShouldGitSyncKeepUp), _body(context, context.t.onboardingPickAsManyAsYouLikeYouCan)],
+    );
+    if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      return _frame(
+        context,
+        centerLandscape: true,
+        landscapeHeroFlex: 4,
+        landscapeContentFlex: 7,
+        landscapeIcon: FontAwesomeIcons.arrowsRotate,
+        landscapeLines: _keepUpLandscapeLines,
+        hero: hero,
+        content: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 420) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [appCard, scheduledCard, manualCard]);
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  appCard,
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: scheduledCard),
+                        SizedBox(width: spaceXS),
+                        Expanded(child: manualCard),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+        footer: [continueButton],
+      );
+    }
+    return _frame(context, lines: _keepUpLines, hero: hero, content: [appCard, scheduledCard, manualCard], footer: [continueButton]);
+  }
+
+  Widget _mockNotification(BuildContext context) => Container(
+    padding: EdgeInsets.all(spaceSM),
+    decoration: BoxDecoration(
+      color: MediaQuery.orientationOf(context) == Orientation.landscape ? context.colours.tertiaryDark : context.colours.secondaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: spaceLG,
+          height: spaceLG,
+          decoration: BoxDecoration(color: context.colours.tertiaryDark, shape: BoxShape.circle),
+          child: Center(
+            child: FaIcon(FontAwesomeIcons.codeMerge, size: textSM, color: context.colours.tertiaryWarning),
+          ),
+        ),
+        SizedBox(width: spaceSM),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'GitSync',
+                    style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    context.t.onboardingNow,
+                    style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS),
+                  ),
+                ],
+              ),
+              SizedBox(height: spaceXXXXS),
+              Text(
+                sprintf(context.t.onboardingMergeConflictPreviewTitle, [_repoName]),
+                style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                context.t.onboardingMergeConflictPreviewBody,
+                style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _authorField(BuildContext context, String label, String hint, TextEditingController controller) => Padding(
+    padding: EdgeInsets.only(bottom: spaceXS),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: uiTinyLabelStyle(context)),
+        SizedBox(height: spaceXXS),
+        TextField(
+          controller: controller,
+          style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500),
+          cursorColor: context.colours.primaryLight,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(color: context.colours.tertiaryLight, fontSize: textMD),
+            filled: true,
+            fillColor: context.colours.secondaryDark,
+            border: const OutlineInputBorder(borderRadius: BorderRadius.all(cornerRadiusSM), borderSide: BorderSide.none),
+            isCollapsed: true,
+            contentPadding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _headsUpStep(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    return _frame(
+      context,
+      centerLandscape: true,
+      lines: _headsUpLines,
+      landscapeLines: _headsUpLandscapeLines,
+      landscapeLinesRight: true,
+      hero: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(context, context.t.onboardingWantAHeadsUpWhenSomethingNeedsYou),
+          _body(context, context.t.onboardingSyncRunsQuietlyInTheBackgroundAlertsAre),
+          SizedBox(height: landscape ? spaceMD : spaceLG),
+          _mockNotification(context),
+        ],
+      ),
+      content: [
+        for (final (icon, text, colour) in [
+          (FontAwesomeIcons.codeMerge, context.t.onboardingAChangeNeedsYouToPickAVersion, context.colours.tertiaryWarning),
+          (FontAwesomeIcons.ban, context.t.onboardingSyncIsStuckAndCanTFixItself, context.colours.tertiaryNegative),
+          (FontAwesomeIcons.bellSlash, context.t.onboardingNoNoiseForNormalSyncs, context.colours.secondaryLight),
+        ])
+          Padding(
+            padding: EdgeInsets.only(bottom: spaceSM),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: spaceLG,
+                  child: FaIcon(icon, size: textMD, color: colour),
+                ),
+                SizedBox(width: spaceXS),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
             ),
           ),
-        );
-      },
+      ],
+      footer: [
+        _primary(context, context.t.onboardingTurnOnAlerts, () {
+          setState(() => _notifications = true);
+          _next();
+        }, icon: FontAwesomeIcons.solidBell),
+        SizedBox(height: spaceXS),
+        _link(context, context.t.onboardingNotNow, () {
+          setState(() => _notifications = false);
+          _next();
+        }, colour: context.colours.secondaryLight),
+      ],
+    );
+  }
+
+  Widget _recapRow(BuildContext context, FaIconData icon, String text) => Padding(
+    padding: EdgeInsets.symmetric(vertical: spaceXS),
+    child: Row(
+      children: [
+        SizedBox(
+          width: spaceLG,
+          child: FaIcon(icon, size: textMD, color: context.colours.tertiaryInfo),
+        ),
+        SizedBox(width: spaceXS),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _foundUsOption(BuildContext context, String id, FaIconData icon) {
+    final selected = _foundUs == id;
+    final label = _foundUsLabel(context, id);
+    return Material(
+      color: selected ? context.colours.secondaryInfo.withAlpha(60) : context.colours.tertiaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusSM),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _foundUs = selected ? null : id),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceSM),
+          child: Row(
+            children: [
+              FaIcon(icon, size: textSM, color: selected ? context.colours.tertiaryInfo : context.colours.secondaryLight),
+              SizedBox(width: spaceXS),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? context.colours.tertiaryInfo : context.colours.primaryLight,
+                    fontSize: textSM,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (selected) FaIcon(FontAwesomeIcons.check, size: textSM, color: context.colours.tertiaryInfo),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _readyStep(BuildContext context) {
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final name = _fromFolder ? _repoName : _repoName;
+    final recapRows = Column(
+      children: [
+        _recapRow(context, FontAwesomeIcons.solidFolderOpen, _host == _OnboardingHost.device ? sprintf(context.t.onboardingRepoOnPhoneShort, [name]) : sprintf(context.t.onboardingReadyRepoTarget, [name, _hostLabel])),
+        _recapRow(context, FontAwesomeIcons.arrowsRotate, _syncSummary),
+        _recapRow(context, FontAwesomeIcons.solidBell, _notifications ? context.t.onboardingAlertsOnlyWhenSomethingNeedsYou : context.t.onboardingAlertsOff),
+        if (_clientMode) _recapRow(context, FontAwesomeIcons.codeCompare, context.t.onboardingClientModeManualCommitAndPush),
+      ],
+    );
+    final recap = Container(
+      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+      child: recapRows,
+    );
+    final foundUs = Container(
+      padding: EdgeInsets.all(spaceSM),
+      decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              FaIcon(FontAwesomeIcons.circleQuestion, size: textSM, color: context.colours.secondaryLight),
+              SizedBox(width: spaceXS),
+              Expanded(
+                child: Text(
+                  context.t.onboardingHowDidYouFindUs,
+                  style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
+                ),
+              ),
+              UiPill(context.t.onboardingOptional),
+            ],
+          ),
+          SizedBox(height: spaceXXS),
+          Text(
+            context.t.onboardingOneTapHelpsUsReachMorePeopleLike,
+            style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w500),
+          ),
+          SizedBox(height: spaceSM),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = landscape ? 3 : 2;
+              final width = (constraints.maxWidth - spaceXS * (columns - 1)) / columns;
+              return Wrap(
+                spacing: spaceXS,
+                runSpacing: spaceXS,
+                children: [for (final (id, icon) in _foundUsOptions) SizedBox(width: width, child: _foundUsOption(context, id, icon))],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+    final hero = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _arrivalIcon(context, FontAwesomeIcons.solidCircleCheck, textLG),
+        SizedBox(height: spaceMD),
+        _title(context, context.t.onboardingYouReAllSet),
+        _body(context, context.t.onboardingEverythingIsReadyYouCanChangeAnyOf),
+        if (landscape) ...[SizedBox(height: spaceMD), Container(height: 1, color: context.colours.tertiaryDark), recapRows],
+      ],
+    );
+    final hasPremium = ref.watch(premiumStatusProvider) == true;
+    final readyLabel = hasPremium ? context.t.onboardingOpenGitSync : context.t.onboardingOneLastThing;
+    final readyIcon = hasPremium ? FontAwesomeIcons.arrowRight : FontAwesomeIcons.solidGem;
+    if (landscape) {
+      return _frame(
+        context,
+        centerLandscape: true,
+        hero: hero,
+        content: [foundUs],
+        footer: [_primary(context, readyLabel, () => _continueFromReady(context), icon: readyIcon)],
+      );
+    }
+    return _frame(
+      context,
+      hero: hero,
+      content: [
+        recap,
+        SizedBox(height: spaceLG),
+        foundUs,
+      ],
+      footer: [_primary(context, readyLabel, () => _continueFromReady(context), icon: readyIcon)],
+    );
+  }
+
+  Widget _sheetFrame(BuildContext context, {required List<Widget> children}) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+    child: Material(
+      color: context.colours.primaryDark,
+      borderRadius: BorderRadius.vertical(top: cornerRadiusLG),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceSM, bottom: spaceMD),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                ),
+              ),
+              SizedBox(height: spaceMD),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _permissionSheet(
+    BuildContext context, {
+    required FaIconData icon,
+    required String title,
+    required String body,
+    String? fineprint,
+    required String allow,
+    required VoidCallback onAllow,
+    required VoidCallback onLater,
+    String? later,
+  }) => _sheetFrame(
+    context,
+    children: [
+      Center(
+        child: Container(
+          width: spaceXXL,
+          height: spaceXXL,
+          decoration: BoxDecoration(color: context.colours.secondaryInfo.withAlpha(50), shape: BoxShape.circle),
+          child: Center(
+            child: FaIcon(icon, size: textLG, color: context.colours.tertiaryInfo),
+          ),
+        ),
+      ),
+      SizedBox(height: spaceMD),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+      ),
+      SizedBox(height: spaceXS),
+      Text(body, textAlign: TextAlign.center, style: _bodyStyle(context)),
+      if (fineprint != null) ...[
+        SizedBox(height: spaceSM),
+        Text(
+          fineprint,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS, fontWeight: FontWeight.w500),
+        ),
+      ],
+      SizedBox(height: spaceLG),
+      _primary(context, allow, onAllow),
+      SizedBox(height: spaceXS),
+      Center(child: _link(context, later ?? context.t.onboardingNotNow, onLater, colour: context.colours.secondaryLight)),
+    ],
+  );
+
+  Widget _shortcutStep(BuildContext context, int number, String text) => Padding(
+    padding: EdgeInsets.only(bottom: spaceSM),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: spaceLG,
+          height: spaceLG,
+          decoration: BoxDecoration(color: context.colours.tertiaryDark, shape: BoxShape.circle),
+          child: Center(
+            child: Text(
+              '$number',
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+        SizedBox(width: spaceSM),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: spaceXXXXS),
+            child: Text(
+              text,
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _shortcutsSheet(BuildContext context) => _sheetFrame(
+    context,
+    children: [
+      Text(
+        sprintf(context.t.onboardingSyncWhenAppOpensCloses, [_appLabel]),
+        style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+      ),
+      SizedBox(height: spaceXXS),
+      Text(context.t.onboardingIOSDoesThisThroughAShortcutsAutomationIt, style: _bodyStyle(context)),
+      SizedBox(height: spaceMD),
+      _shortcutStep(context, 1, context.t.onboardingInShortcutsTapAutomationThenNewAutomation),
+      _shortcutStep(context, 2, sprintf(context.t.onboardingShortcutsInstruction, [_appLabel])),
+      _shortcutStep(context, 3, context.t.onboardingAddTheGitSyncSyncActionAndSetIt),
+      SizedBox(height: spaceSM),
+      _primary(context, context.t.onboardingOpenShortcuts, () => _toast(context.t.onboardingOpensShortcuts), icon: FontAwesomeIcons.arrowUpRightFromSquare),
+      SizedBox(height: spaceXS),
+      Center(
+        child: _link(context, context.t.onboardingIVeSetItUp, () {
+          setState(() {
+            _accessibilityAllowed = true;
+            _syncChoices.add('app');
+            _sheet = null;
+          });
+        }),
+      ),
+    ],
+  );
+
+  void _allowAccessibility() {
+    setState(() {
+      _accessibilityAllowed = true;
+      _syncChoices.add('app');
+      _sheet = null;
+    });
+  }
+
+  Widget? _sheetContent(BuildContext context) => switch (_sheet) {
+    _OnboardingSheet.allFiles => _permissionSheet(
+      context,
+      icon: FontAwesomeIcons.solidFolderOpen,
+      title: context.t.onboardingLetYourOtherAppsSeeTheseFiles,
+      body: context.t.onboardingSoObsidianAndYourOtherAppsCanOpen,
+      fineprint: context.t.onboardingAndroidCallsThisAllFilesAccessGitSyncOnly,
+      allow: context.t.onboardingAllowAccess,
+      onAllow: () => setState(() => _sheet = null),
+      onLater: () => setState(() => _sheet = null),
+    ),
+    _OnboardingSheet.appPicker => null,
+    _OnboardingSheet.accessibility => _permissionSheet(
+      context,
+      icon: FontAwesomeIcons.universalAccess,
+      title: _selectedApps.length > 1
+          ? context.t.onboardingLetGitSyncNoticeYourApps
+          : sprintf(context.t.onboardingLetNoticeAppOpens, [_appLabel]),
+      body: _selectedApps.length > 1
+          ? context.t.onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo
+          : sprintf(context.t.onboardingAccessibilityApp, [_appLabel]),
+      fineprint: context.t.onboardingGitSyncOnlyChecksWhichAppIsOpenIt,
+      allow: context.t.onboardingTurnOnInSettings,
+      onAllow: _allowAccessibility,
+      onLater: () => setState(() => _sheet = null),
+    ),
+    _OnboardingSheet.shortcuts => _shortcutsSheet(context),
+    null => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final page = switch (_step) {
+      _OnboardingStep.legacy => _legacy(context),
+      _OnboardingStep.why => _why(context),
+      _OnboardingStep.host => _hostStep(context),
+      _OnboardingStep.author => _authorStep(context),
+      _OnboardingStep.pick => _pickStep(context),
+      _OnboardingStep.firstWin => _firstWinStep(context),
+      _OnboardingStep.mode => _modeStep(context),
+      _OnboardingStep.keepUp => _keepUpStep(context),
+      _OnboardingStep.headsUp => _headsUpStep(context),
+      _OnboardingStep.ready => _readyStep(context),
+      _OnboardingStep.restoreAuth => _restoreAuthStep(context),
+      _OnboardingStep.restoreSync => _restoreSyncStep(context),
+    };
+    final sheet = _sheetContent(context);
+    return _LinesScope(
+      lines: _lines,
+      child: PopScope(
+        canPop: _history.isEmpty && _sheet == null,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _back();
+        },
+        child: Scaffold(
+          backgroundColor: context.colours.primaryDark,
+          body: SafeArea(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: animFast,
+                    child: KeyedSubtree(key: ValueKey(_step), child: page),
+                  ),
+                ),
+                if (sheet != null) ...[
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _sheet = null),
+                      child: ColoredBox(color: Colors.black54),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: uiSheetMaxWidth(context)),
+                      child: sheet,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
+
+class _LinesScope extends InheritedWidget {
+  const _LinesScope({required this.lines, required super.child});
+
+  final Set<_OnboardingLinesState> lines;
+
+  static Set<_OnboardingLinesState>? of(BuildContext context) => context.getInheritedWidgetOfExactType<_LinesScope>()?.lines;
+
+  @override
+  bool updateShouldNotify(_LinesScope oldWidget) => lines != oldWidget.lines;
+}
+
+class _LinedPage extends StatefulWidget {
+  const _LinedPage({required this.lines, required this.builder, this.fitOnly = false});
+
+  final _OnboardingLines lines;
+  final bool fitOnly;
+  final Widget Function(Widget lines, Widget marker) builder;
+
+  @override
+  State<_LinedPage> createState() => _LinedPageState();
+}
+
+class _LinedPageState extends State<_LinedPage> {
+  final _marker = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+    _OnboardingLines(widget.lines.paths, radius: widget.lines.radius, marker: _marker, fitOnly: widget.fitOnly),
+    SizedBox(key: _marker),
+  );
+}
+
+class _OnboardingLines extends StatefulWidget {
+  const _OnboardingLines(this.paths, {this.radius = 52, this.marker, this.fitOnly = false}) : gap = null, split = false, oneSided = false;
+
+  const _OnboardingLines.arrival({required double this.gap, this.oneSided = false})
+    : paths = const [],
+      radius = 0,
+      marker = null,
+      split = false,
+      fitOnly = false;
+
+  const _OnboardingLines.split({this.gap}) : paths = const [], radius = 60, marker = null, split = true, oneSided = false, fitOnly = false;
+
+  final List<List<Offset>> paths;
+  final double radius;
+  final double? gap;
+  final GlobalKey? marker;
+  final bool split;
+  final bool oneSided;
+  final bool fitOnly;
+
+  @override
+  State<_OnboardingLines> createState() => _OnboardingLinesState();
+}
+
+class _OnboardingLinesState extends State<_OnboardingLines> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+    reverseDuration: const Duration(milliseconds: 800),
+  );
+  late final Animation<double> _progress = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+  Set<_OnboardingLinesState>? _scope;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = _LinesScope.of(context);
+    if (scope == _scope) return;
+    _scope?.remove(this);
+    _scope = scope?..add(this);
+  }
+
+  Future<void> exit() async {
+    if (!mounted || _controller.isDismissed) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+      return;
+    }
+    try {
+      await _controller.reverse().orCancel;
+    } on TickerCanceled {
+      return;
+    }
+  }
+
+  static const _minBand = 0.3;
+  static const _minFitHeight = 140.0;
+  double? _top;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+  }
+
+  void _start() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  void _measure() {
+    if (!mounted) return;
+    if (widget.marker == null) {
+      setState(() => _top = 0);
+      _start();
+      return;
+    }
+    final own = context.findRenderObject() as RenderBox?;
+    final marker = widget.marker?.currentContext?.findRenderObject() as RenderBox?;
+    if (own == null || marker == null || !own.hasSize || !marker.attached) return;
+    final bottom = own.globalToLocal(marker.localToGlobal(Offset.zero)).dy;
+    if (widget.fitOnly && own.size.height - bottom < _minFitHeight) return;
+    setState(() => _top = bottom.clamp(0.0, own.size.height * (1 - _minBand)));
+    _start();
+  }
+
+  @override
+  void dispose() {
+    _scope?.remove(this);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        painter: _LinesPainter(
+          progress: _progress,
+          top: _top,
+          paths: widget.paths,
+          radius: widget.radius,
+          gap: widget.gap,
+          split: widget.split,
+          oneSided: widget.oneSided,
+          colours: [context.colours.primaryLight, context.colours.tertiaryNegative, context.colours.tertiaryPositive],
+        ),
+      ),
+    ),
+  );
+}
+
+class _LinesPainter extends CustomPainter {
+  _LinesPainter({
+    required this.progress,
+    required this.top,
+    required this.paths,
+    required this.radius,
+    required this.gap,
+    required this.split,
+    required this.oneSided,
+    required this.colours,
+  }) : super(repaint: progress);
+
+  static const stroke = 18.0;
+  static const pitch = 27.0;
+  static const halfBand = pitch + stroke / 2;
+
+  final Animation<double> progress;
+  final double? top;
+  final List<List<Offset>> paths;
+  final double radius;
+  final double? gap;
+  final bool split;
+  final bool oneSided;
+  final List<Color> colours;
+
+  Offset _normal(Offset u) => Offset(u.dy, -u.dx);
+
+  Offset _unit(Offset v) => v / v.distance;
+
+  double _cross(Offset a, Offset b) => a.dx * b.dy - a.dy * b.dx;
+
+  Path _track(List<Offset> points, double offset) {
+    final dirs = [for (var i = 0; i < points.length - 1; i++) _unit(points[i + 1] - points[i])];
+    final lengths = [for (var i = 0; i < points.length - 1; i++) (points[i + 1] - points[i]).distance];
+    final start = points.first + _normal(dirs.first) * offset;
+    final path = Path()..moveTo(start.dx, start.dy);
+    for (var k = 1; k < points.length - 1; k++) {
+      final u1 = dirs[k - 1];
+      final u2 = dirs[k];
+      final turn = _cross(u1, u2);
+      if (turn.abs() < 1e-6) continue;
+      final theta = math.acos((u1.dx * u2.dx + u1.dy * u2.dy).clamp(-1.0, 1.0));
+      final tanHalf = math.tan(theta / 2);
+      final p1 = points[k] + _normal(u1) * offset;
+      final p2 = points[k] + _normal(u2) * offset;
+      final vertex = p1 + u1 * (_cross(p2 - p1, u2) / turn);
+      final allowed = math.min(lengths[k - 1] * (k == 1 ? 1 : 0.5), lengths[k] * (k == points.length - 2 ? 1 : 0.5));
+      final centreRadius = math.min(radius, allowed / tanHalf - pitch);
+      final trackRadius = math.max(0.0, centreRadius + (turn > 0 ? offset : -offset));
+      if (trackRadius < 0.5) {
+        path.lineTo(vertex.dx, vertex.dy);
+        continue;
+      }
+      final a = vertex - u1 * (trackRadius * tanHalf);
+      final b = vertex + u2 * (trackRadius * tanHalf);
+      path
+        ..lineTo(a.dx, a.dy)
+        ..arcToPoint(b, radius: Radius.circular(trackRadius), clockwise: turn > 0);
+    }
+    final end = points.last + _normal(dirs.last) * offset;
+    path.lineTo(end.dx, end.dy);
+    return path;
+  }
+
+  double get _crissCrossSpacing => math.max(pitch, radius * 0.75);
+
+  List<List<Offset>> _resolve(Size size) {
+    final over = halfBand + spaceXS + _crissCrossSpacing;
+    double x(double f) => f < 0 ? -over : (f > 1 ? size.width + over : size.width * f);
+    final bandTop = top ?? 0;
+    double y(double f) => f > 1 ? size.height + over : bandTop + (size.height - bandTop) * f;
+    if (gap != null) {
+      final mid = size.height / 2;
+      if (oneSided) {
+        return [
+          [Offset(size.width + over, mid), Offset(gap!, mid)],
+        ];
+      }
+      return [
+        [Offset(-over, mid), Offset(size.width / 2 - gap!, mid)],
+        [Offset(size.width + over, mid), Offset(size.width / 2 + gap!, mid)],
+      ];
+    }
+    return [
+      for (final path in paths) [for (final p in path) Offset(x(p.dx), y(p.dy))],
+    ];
+  }
+
+  List<List<Offset>> _splitTracks(Size size) {
+    final w = size.width;
+    final mid = size.height / 2;
+    final start = -(halfBand + spaceXS);
+    final end = w + halfBand + spaceXS;
+    final spread = math.min(pitch * 2.6, (size.height - stroke) / 2);
+    final rise = spread - pitch;
+    final out = w * 0.22;
+    final back = w * 0.78;
+    return [
+      for (var i = 0; i < colours.length; i++)
+        if (i == 1)
+          [Offset(start, mid), Offset(end, mid)]
+        else
+          [
+            Offset(start, mid + (1 - i) * pitch),
+            Offset(out, mid + (1 - i) * pitch),
+            Offset(out + rise, mid + (1 - i) * spread),
+            Offset(back - rise, mid + (1 - i) * spread),
+            Offset(back, mid + (1 - i) * pitch),
+            Offset(end, mid + (1 - i) * pitch),
+          ],
+    ];
+  }
+
+  void _paintSplit(Canvas canvas, Size size) {
+    final value = progress.value;
+    const stagger = 0.07;
+    final tracks = _splitTracks(size);
+    for (var i = 0; i < tracks.length; i++) {
+      final t = ((value - i * stagger) / (1 - stagger * (tracks.length - 1))).clamp(0.0, 1.0);
+      if (t <= 0) continue;
+      final paint = Paint()
+        ..color = colours[i]
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      final straight = tracks[i].length == 2;
+      final segments = straight && gap != null
+          ? [
+              [tracks[i].first, Offset(size.width / 2 - gap!, tracks[i].first.dy)],
+              [tracks[i].last, Offset(size.width / 2 + gap!, tracks[i].last.dy)],
+            ]
+          : [tracks[i]];
+      for (final segment in segments) {
+        final metric = _track(segment, 0).computeMetrics().first;
+        canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
+      }
+    }
+  }
+
+  bool _isSingleRightAngle(List<Offset> line) {
+    if (line.length != 3) return false;
+    final u1 = _unit(line[1] - line[0]);
+    final u2 = _unit(line[2] - line[1]);
+    return (u1.dx * u2.dx + u1.dy * u2.dy).abs() < 1e-6;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || top == null) return;
+    if (split) {
+      _paintSplit(canvas, size);
+      return;
+    }
+    final value = progress.value;
+    const stagger = 0.07;
+    for (final line in _resolve(size)) {
+      final reversed = line.first.dx > line.last.dx || (line.first.dx == line.last.dx && line.first.dy > line.last.dy);
+      final singleRightAngle = _isSingleRightAngle(line);
+      final crissCross = singleRightAngle ? _unit(line.last - line[1]) - _unit(line.first - line[1]) : null;
+      for (var i = 0; i < colours.length; i++) {
+        final t = ((value - i * stagger) / (1 - stagger * (colours.length - 1))).clamp(0.0, 1.0);
+        if (t <= 0) continue;
+        final metrics = crissCross != null
+            ? _track([for (final point in line) point + crissCross * ((i - 1) * _crissCrossSpacing)], 0).computeMetrics().toList()
+            : _track(line, (i - 1) * pitch * (reversed ? -1 : 1)).computeMetrics().toList();
+        if (metrics.isEmpty) continue;
+        final metric = metrics.first;
+        final paint = Paint()
+          ..color = colours[i]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+        canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LinesPainter oldDelegate) =>
+      oldDelegate.top != top ||
+      oldDelegate.paths != paths ||
+      oldDelegate.radius != radius ||
+      oldDelegate.gap != gap ||
+      oldDelegate.split != split ||
+      oldDelegate.oneSided != oneSided ||
+      oldDelegate.progress != progress ||
+      !_sameColours(oldDelegate.colours);
+
+  bool _sameColours(List<Color> other) {
+    if (other.length != colours.length) return false;
+    for (var i = 0; i < colours.length; i++) {
+      if (other[i] != colours[i]) return false;
+    }
+    return true;
+  }
+}
+
 
 @pragma('vm:entry-point')
 Route<String?> createOnboardingSetupRoute(BuildContext context, Object? args) {
