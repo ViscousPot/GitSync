@@ -1088,19 +1088,7 @@ class SubmodulePathsNotifier extends CachedGitNotifier<List<String>> {
 
 final submodulePathsProvider = AsyncNotifierProvider<SubmodulePathsNotifier, List<String>>(SubmodulePathsNotifier.new);
 
-void invalidateRepoScopedProviders(WidgetRef ref) {
-  ref.invalidate(branchNameProvider);
-  ref.invalidate(remoteUrlLinkProvider);
-  ref.invalidate(listRemotesProvider);
-  ref.invalidate(remotesProvider);
-  ref.invalidate(authProfilesProvider);
-  ref.invalidate(authProfileUsageProvider);
-  ref.invalidate(branchNamesProvider);
-  ref.invalidate(hasGitFiltersProvider);
-  ref.invalidate(conflictingFilesProvider);
-  ref.invalidate(recentCommitsProvider);
-  ref.invalidate(recommendedActionProvider);
-  ref.invalidate(uncommittedFilesProvider);
+void invalidateRepoSettingsProviders(WidgetRef ref) {
   ref.invalidate(notificationSettingsProvider);
   ref.invalidate(lastSyncMethodProvider);
   ref.invalidate(lastSyncTimeProvider);
@@ -1113,10 +1101,26 @@ void invalidateRepoScopedProviders(WidgetRef ref) {
   ref.invalidate(githubScopedOauthProvider);
   ref.invalidate(isAuthenticatedProvider);
   ref.invalidate(repoNamesProvider);
-  ref.invalidate(sidebarRepoProvider);
-  ref.invalidate(firstSyncConfigProvider);
+  ref.invalidate(uncommittedFilesProvider);
+  ref.invalidate(pinnedShowcaseFeaturesProvider);
   ref.invalidate(gitDirPathProvider);
   ref.invalidate(remoteNameProvider);
-  ref.invalidate(pinnedShowcaseFeaturesProvider);
+  ref.invalidate(sidebarRepoProvider);
+  ref.invalidate(firstSyncConfigProvider);
+}
+
+void invalidateRepoScopedProviders(WidgetRef ref) {
+  invalidateRepoSettingsProviders(ref);
+  ref.invalidate(branchNameProvider);
+  ref.invalidate(remoteUrlLinkProvider);
+  ref.invalidate(listRemotesProvider);
+  ref.invalidate(remotesProvider);
+  ref.invalidate(authProfilesProvider);
+  ref.invalidate(authProfileUsageProvider);
+  ref.invalidate(branchNamesProvider);
+  ref.invalidate(hasGitFiltersProvider);
+  ref.invalidate(conflictingFilesProvider);
+  ref.invalidate(recentCommitsProvider);
+  ref.invalidate(recommendedActionProvider);
   ref.invalidate(submodulePathsProvider);
 }

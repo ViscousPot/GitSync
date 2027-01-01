@@ -1409,25 +1409,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       await ref.read(recentCommitsProvider.notifier).loadDiffStats();
     }
     if (!mounted || token != _reloadToken) return;
-    ref.invalidate(notificationSettingsProvider);
-    ref.invalidate(lastSyncMethodProvider);
-    ref.invalidate(lastSyncTimeProvider);
-    ref.invalidate(clientModeEnabledProvider);
-    ref.invalidate(gitProviderProvider);
-    ref.invalidate(postFooterProvider);
-    ref.invalidate(authorNameProvider);
-    ref.invalidate(authorEmailProvider);
-    ref.invalidate(syncMessageProvider);
-    ref.invalidate(githubScopedOauthProvider);
-    ref.invalidate(isAuthenticatedProvider);
-    ref.invalidate(repoNamesProvider);
-    ref.invalidate(uncommittedFilesProvider);
-    ref.invalidate(pinnedShowcaseFeaturesProvider);
+    invalidateRepoSettingsProviders(ref);
     ref.invalidate(repoIndexProvider);
-    ref.invalidate(gitDirPathProvider);
-    ref.invalidate(remoteNameProvider);
-    ref.invalidate(sidebarRepoProvider);
-    ref.invalidate(firstSyncConfigProvider);
     if (hasGitDirPath) ref.read(submodulePathsProvider.notifier).refresh();
     if (token != _reloadToken) return;
     if (mounted) setState(() {});
