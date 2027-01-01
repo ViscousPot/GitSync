@@ -75,9 +75,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get android => 'Android';
 
   @override
-  String get syncStarting => 'Detectando alterações…';
-
-  @override
   String get syncStartPull => 'Sincronizando alterações…';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thisActionCannotBeUndone => 'Esta ação não pode ser desfeita.';
 
   @override
-  String get cloneProgressLabel => 'progresso do clone';
-
-  @override
   String get forcePushProgressLabel => 'progresso do force push';
 
   @override
@@ -117,31 +111,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get repositorySettingsLabel => 'configurações do repositório';
 
   @override
-  String get addBranchLabel => 'adicionar branch';
-
-  @override
-  String get deselectDirLabel => 'desmarcar diretório';
-
-  @override
   String get selectDirLabel => 'selecionar diretório';
 
   @override
-  String get syncMessagesLabel => 'ativar/desativar mensagens de sincronização';
-
-  @override
   String get backLabel => 'voltar';
-
-  @override
-  String get authDropdownLabel => 'menu de autenticação';
 
   @override
   String get premiumDialogTitle => 'Desbloquear Premium';
 
   @override
   String get restorePurchase => 'Restaurar Compra';
-
-  @override
-  String get premiumStoreOnlyBanner => 'Versão apenas da loja — Obtenha na App Store ou Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'Gerenciar Múltiplos Repos';
@@ -203,27 +182,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => 'Mais filters em breve';
-
-  @override
-  String get premiumGitHooksTitle => 'Git Hooks';
-
-  @override
-  String get premiumGitHooksSubtitle => 'Execute pre-commit hooks automaticamente\nantes de cada sincronização.';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'detect-private-key';
 
   @override
   String get premiumIndieDevTitle => 'Built by one developer';
@@ -679,24 +637,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showcaseControlFeatureMore => 'Acesse force push, force pull e mais';
 
   @override
-  String get showcaseAutoSyncTitle => 'Sincronização Automática';
-
-  @override
-  String get showcaseAutoSyncSubtitle => 'Mantenha seus repositórios sincronizados automaticamente.';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => 'Sincronize quando apps selecionados abrirem ou fecharem';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => 'Agende sincronizações periódicas em segundo plano';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => 'Sincronize via quick tiles, atalhos ou widgets';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => 'Desbloqueie taxas de sincronização aprimoradas com o Premium';
-
-  @override
   String get showcaseSetupGuideTitle => 'Configuração e Guia';
 
   @override
@@ -940,12 +880,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => 'Modificar URL Remota';
-
-  @override
-  String get modify => 'Modificar';
-
-  @override
   String get remoteUrl => 'URL Remota';
 
   @override
@@ -956,9 +890,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get auth => 'AUTH';
-
-  @override
-  String get openFileExplorer => 'Navegar e Editar';
 
   @override
   String get syncSettings => 'Config. de Sync';
@@ -1266,22 +1197,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get oauthNoAffiliation => 'Autenticação via terceiros;\nsem afiliação ou endosso implícito.';
 
   @override
-  String get replacesExistingAuth => 'Substitui a autenticação\nexistente do container';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => 'Copiar do Container';
-
-  @override
   String get or => 'ou';
-
-  @override
-  String get enterPAT => 'Inserir Personal Access Token';
-
-  @override
-  String get usePAT => 'Usar PAT';
 
   @override
   String get oauthAllRepos => 'OAuth (Todos os Repos)';
@@ -1332,9 +1251,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmKeySaved => 'confirmar chave pública salva';
 
   @override
-  String get copiedText => 'Texto copiado!';
-
-  @override
   String get confirmPrivKeyCopy => 'Confirmar Cópia da Chave Privada';
 
   @override
@@ -1343,9 +1259,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get understood => 'Entendido';
-
-  @override
-  String get importPrivateKey => 'Importar Chave Privada';
 
   @override
   String get importPrivateKeyMsg =>
@@ -1359,52 +1272,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importKey => 'importar';
 
   @override
-  String get cloneRepo => 'Clonar Repositório Remoto';
-
-  @override
   String get clone => 'clone';
 
   @override
-  String get chooseHowToClone => 'Escolha como deseja clonar o repositório:';
-
-  @override
-  String get directCloningMsg => 'Clonagem Direta: Clona o repositório na pasta selecionada';
-
-  @override
-  String get nestedCloningMsg => 'Clonagem Aninhada: Cria uma nova pasta com o nome do repositório dentro da pasta selecionada';
-
-  @override
-  String get directClone => 'Clone Direto';
-
-  @override
-  String get nestedClone => 'Clone Aninhado';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => 'URL de repositório inválida!';
-
-  @override
-  String get invalidRepositoryUrlMessage => 'URL de repositório inválida!';
-
-  @override
-  String get cloneAnyway => 'Clonar mesmo assim';
-
-  @override
-  String get iHaveALocalRepository => 'Tenho um repositório local';
-
-  @override
-  String get cloningRepository => 'Clonando repositório…';
-
-  @override
-  String get cloneMessagePart1 => 'NÃO SAIA DESTA TELA';
-
-  @override
-  String get cloneMessagePart2 => 'Isso pode demorar um pouco dependendo do tamanho do seu repositório\n';
-
-  @override
-  String get selectCloneDirectory => 'Selecione uma pasta para clonar';
 
   @override
   String get confirmCloneOverwriteTitle => 'Pasta Não Está Vazia';
@@ -1426,16 +1297,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'A pesquisa de repositório examina apenas os primeiros 100 repositórios retornados pela API, então às vezes pode omitir o repositório que você espera.\n\nSe o repositório que você deseja não aparecer nos resultados da pesquisa, clone-o diretamente usando sua URL HTTPS ou SSH.';
 
   @override
-  String get advancedOptions => 'Opções Avançadas';
-
-  @override
-  String get shallowClone => 'Clone Raso (Profundidade)';
-
-  @override
   String get bareClone => 'Clone Bare';
-
-  @override
-  String get cloneDepthPlaceholder => 'completo';
 
   @override
   String get addRepositorySheetTitle => 'Add repository';
@@ -1700,12 +1562,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings => 'Configurações';
 
   @override
-  String get signedCommitsLabel => 'Commits Assinados';
-
-  @override
-  String get signedCommitsDescription => 'assinar commits para verificar sua identidade';
-
-  @override
   String get importCommitKey => 'Importar Chave';
 
   @override
@@ -1721,16 +1577,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defaultSyncMessageLabel => 'Mensagem de Sincronização Padrão';
 
   @override
-  String get syncMessageDescription => 'use %s para data e hora';
-
-  @override
   String get syncMessageTimeFormatLabel => 'Formato de Hora da Mensagem de Sincronização';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => 'Formato de Hora Padrão da Mensagem de Sincronização';
-
-  @override
-  String get syncMessageTimeFormatDescription => 'usa sintaxe padrão de formatação de data/hora';
 
   @override
   String get remoteLabel => 'remote padrão';
@@ -1745,9 +1595,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defaultAuthorNameLabel => 'nome do autor padrão';
 
   @override
-  String get authorNameDescription => 'usado para identificá-lo no histórico de commits';
-
-  @override
   String get authorName => 'JoaoSilva12';
 
   @override
@@ -1757,16 +1604,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defaultAuthorEmailLabel => 'e-mail do autor padrão';
 
   @override
-  String get authorEmailDescription => 'anexado aos seus commits para atribuição';
-
-  @override
   String get authorEmail => 'joao12@silva.com';
 
   @override
   String get postFooterLabel => 'rodapé de postagem';
-
-  @override
-  String get postFooterDescription => 'anexado ao final de issues, comentários e pull requests que você criar';
 
   @override
   String get postFooterDialogInfo =>
@@ -1776,16 +1617,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => 'liste arquivos ou pastas para ignorar em todos os dispositivos';
-
-  @override
   String get gitIgnoreHint => '.trash\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => 'liste arquivos ou pastas para ignorar neste dispositivo';
 
   @override
   String get gitInfoExcludeHint => '.trash\n./…';
@@ -1804,12 +1639,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O endereço que você clonou começa com \"http\" (não seguro). Desativar o SSL corresponderá à URL, mas reduzirá a segurança.';
 
   @override
-  String get optimisedSync => 'Sincronização Otimizada';
-
-  @override
-  String get optimisedSyncDescription => 'Reduza inteligentemente as operações gerais de sincronização';
-
-  @override
   String get proceedAnyway => 'Prosseguir mesmo assim?';
 
   @override
@@ -1817,9 +1646,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get untrackAll => 'Remover Rastreamento de Todos';
-
-  @override
-  String get globalSettings => 'Configurações Globais';
 
   @override
   String get darkMode => 'Modo\nEscuro';
@@ -1885,9 +1711,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get encryptedRestore => 'Restauração Criptografada';
 
   @override
-  String get backup => 'Backup';
-
-  @override
   String get restore => 'Restaurar';
 
   @override
@@ -1895,9 +1718,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => 'Digite a Senha de %s';
 
   @override
   String get invalidPassword => 'Senha Inválida';
@@ -2220,9 +2040,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get renameFileDir => 'Renomear %s';
 
   @override
-  String get fileTooLarge => 'Arquivo maior que %s linhas';
-
-  @override
   String get readOnly => 'Somente Leitura';
 
   @override
@@ -2375,22 +2192,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diffSignatureNotVerified => 'Not verified';
 
   @override
-  String get defaultContainerName => 'alias';
-
-  @override
-  String get renameRepository => 'Renomear Container';
-
-  @override
-  String get renameRepositoryMsg => 'Digite um novo alias para o container do repositório';
-
-  @override
   String get addMore => 'Adicionar Mais';
-
-  @override
-  String get addRepository => 'Adicionar Container';
-
-  @override
-  String get addRepositoryMsg => 'Dê ao seu novo container de repositório um alias exclusivo. Isso ajudará você a identificá-lo depois.';
 
   @override
   String get confirmRepositoryDelete => 'Confirmar Exclusão do Container';
@@ -2428,9 +2230,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get remoteName => 'Nome do Remote';
-
-  @override
-  String get confirmDeleteRemote => 'Tem certeza de que deseja excluir o remote \"%s\"?';
 
   @override
   String get orEnterManually => 'ou digite manualmente';
@@ -2518,9 +2317,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
-
-  @override
-  String get confirmDeleteBranchMsg => 'Tem certeza de que deseja excluir a branch \"%s\"?';
 
   @override
   String get menuAmendCommit => 'Amend Commit';
@@ -2713,9 +2509,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectedCount => '%s selecionado(s)';
 
   @override
-  String get squashRequiresConsecutive => 'Agrupar requer commits consecutivos a partir do commit mais recente';
-
-  @override
   String get issues => 'Issues';
 
   @override
@@ -2725,13 +2518,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get issueFilterClosed => 'Fechadas';
 
   @override
-  String get issueFilterAll => 'Todas';
-
-  @override
   String get issuesNotFound => 'Nenhuma issue encontrada…';
-
-  @override
-  String get filterAuthor => 'Autor';
 
   @override
   String get filterLabels => 'Etiquetas';
@@ -2740,37 +2527,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filterAssignee => 'Responsável';
 
   @override
-  String get filterMilestone => 'Marco';
-
-  @override
-  String get filterProject => 'Projeto';
-
-  @override
   String get filterNone => 'Nenhum';
-
-  @override
-  String get filterMilestonesEmpty => 'Nenhum marco encontrado';
-
-  @override
-  String get filterProjectsEmpty => 'Nenhum projeto encontrado';
-
-  @override
-  String get sortNewest => 'Mais recentes';
-
-  @override
-  String get sortOldest => 'Mais antigos';
-
-  @override
-  String get sortMostCommented => 'Mais comentadas';
-
-  @override
-  String get sortRecentlyUpdated => 'Atualizadas recentemente';
-
-  @override
-  String get filterSidebar => 'Filtros';
-
-  @override
-  String get filterReviewer => 'Revisor';
 
   @override
   String get pullRequests => 'Pull Requests';
@@ -2818,9 +2575,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionFilterFailed => 'Falhou';
 
   @override
-  String get fetchFailed => 'Could not load…';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -2844,16 +2598,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'Save archive';
-
-  @override
   String get saveAsset => 'Save asset';
 
   @override
   String get useOffline => 'Use Offline';
-
-  @override
-  String get attemptAutoFix => 'Tentar Correção Automática?';
 
   @override
   String get troubleshooting => 'Solução de Problemas';
@@ -2889,10 +2637,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get networkRetryComplete => 'Operação em fila concluída';
 
   @override
-  String get failedToResolveAddressMessage =>
-      'Não foi possível alcançar o servidor. Verifique sua conexão com a internet ou confirme se a URL do repositório está correta.';
-
-  @override
   String get pullFailed => 'Pull falhou! Por favor, verifique se há alterações não commitadas e tente novamente.';
 
   @override
@@ -2902,24 +2646,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorOccurredTitle => 'Ocorreu um Erro!';
 
   @override
-  String get errorOccurredMessagePart1 => 'Se isso causou algum problema, por favor, crie um relatório de bug rapidamente usando o botão abaixo.';
-
-  @override
-  String get errorOccurredMessagePart2 =>
-      'Caso contrário, você pode pressionar e segurar para copiar para a área de transferência ou dispensar e continuar.';
-
-  @override
   String get cloneFailed => 'Falha ao clonar repositório!';
 
   @override
   String get mergingExceptionMessage => 'MERGING';
-
-  @override
-  String get fieldCannotBeEmpty => 'O campo não pode estar vazio';
-
-  @override
-  String get androidLimitedFilepathCharacters =>
-      'Este problema é devido a restrições de nomenclatura de arquivos do Android. Por favor, renomeie os arquivos afetados em um dispositivo diferente e sincronize novamente.\n\nCaracteres não suportados: \" \\ * / : < > ? \\ |\"';
 
   @override
   String get emptyNameOrEmail =>
@@ -3052,10 +2782,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
-
-  @override
   String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
 
   @override
@@ -3063,12 +2789,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
-
-  @override
-  String get errorGetLegacyLabel => 'Get legacy version';
-
-  @override
-  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
 
   @override
   String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
@@ -3228,9 +2948,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get remoteSetupLaterMsg => 'Isso cria um repositório local.\nAutentique-se e adicione um remote para habilitar a sincronização.';
 
   @override
-  String get localOnlyNoRemote => 'Apenas local — adicione um remote para sincronizar';
-
-  @override
   String get noRemoteConfigured => 'Nenhum remote configurado';
 
   @override
@@ -3283,22 +3000,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get githubScopedRepoMsg => 'Escolha quais repositórios o GitSync pode acessar.\n\nQuando terminar, feche o navegador para retornar ao app.';
 
   @override
-  String get issueDescription => 'Descrição';
-
-  @override
   String get issueNoDescription => 'Nenhuma descrição fornecida';
-
-  @override
-  String get issueComments => 'Comentários';
-
-  @override
-  String get issueNoComments => 'Nenhum comentário ainda';
-
-  @override
-  String get issueAddComment => 'Adicionar comentário…';
-
-  @override
-  String get issueSubmitComment => 'Enviar';
 
   @override
   String get issueCloseIssue => 'Fechar Issue';
@@ -3308,9 +3010,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get issueAddReaction => 'Adicionar Reação';
-
-  @override
-  String get issueWriteDisabled => 'Você não tem acesso de escrita';
 
   @override
   String get issueStateUpdated => 'Estado da issue atualizado';
@@ -3370,9 +3069,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createIssueSelectTemplate => 'Escolher um modelo';
 
   @override
-  String get createIssueRequired => 'Obrigatório';
-
-  @override
   String get createPr => 'Criar Pull Request';
 
   @override
@@ -3409,13 +3105,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createPrSelectBranch => 'Selecionar branch';
 
   @override
-  String get prDescription => 'Descrição';
-
-  @override
   String get prNoDescription => 'Nenhuma descrição fornecida';
-
-  @override
-  String get prActivity => 'Atividade';
 
   @override
   String get prNoActivity => 'Nenhuma atividade ainda';
@@ -3433,33 +3123,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get prChecksNotFound => 'Nenhum check encontrado';
 
   @override
-  String get prAllChecksPassed => 'Todos os checks passaram';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count check(s) falharam';
-  }
-
-  @override
-  String get prChecksPending => 'Checks pendentes';
-
-  @override
-  String get prFilesChanged => 'Arquivos Alterados';
-
-  @override
   String get prFilesChangedNotFound => 'Nenhum arquivo alterado encontrado';
-
-  @override
-  String get prConversation => 'Conversa';
 
   @override
   String get prApproved => 'Aprovado';
 
   @override
   String get prChangesRequested => 'Alterações Solicitadas';
-
-  @override
-  String get prCommented => 'Comentado';
 
   @override
   String get prNotFound => 'Pull request não encontrado';
@@ -3494,19 +3164,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get branchManagement => 'Gerenciamento de Branch';
 
   @override
-  String get providerTools => 'Ferramentas do Provedor';
-
-  @override
   String get tabChat => 'Chat';
 
   @override
   String get tabFiles => 'Arquivos';
-
-  @override
-  String get chatComingSoon => 'Recursos de chat em breve';
-
-  @override
-  String get chatComingSoonSubtitle => 'Interaja com seus arquivos usando Claude Code';
 
   @override
   String get noRepoSetup => 'Configure um repositório primeiro';
@@ -3869,9 +3530,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get older => 'Older';
 
   @override
-  String get logFilterShow => 'Show';
-
-  @override
   String get logLevelErrors => 'Errors';
 
   @override
@@ -3885,9 +3543,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'Debug';
-
-  @override
-  String get jumpToError => 'Jump to error';
 
   @override
   String get noLogEntries => 'No log entries';

@@ -75,9 +75,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get android => 'Android';
 
   @override
-  String get syncStarting => 'Đang phát hiện thay đổi…';
-
-  @override
   String get syncStartPull => 'Đang đồng bộ thay đổi…';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get thisActionCannotBeUndone => 'Hành động này không thể hoàn tác.';
 
   @override
-  String get cloneProgressLabel => 'tiến trình sao chép kho';
-
-  @override
   String get forcePushProgressLabel => 'tiến trình đẩy bắt buộc';
 
   @override
@@ -117,31 +111,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get repositorySettingsLabel => 'cài đặt kho lưu trữ';
 
   @override
-  String get addBranchLabel => 'thêm nhánh';
-
-  @override
-  String get deselectDirLabel => 'bỏ chọn thư mục';
-
-  @override
   String get selectDirLabel => 'chọn thư mục';
 
   @override
-  String get syncMessagesLabel => 'tắt/bật thông báo đồng bộ';
-
-  @override
   String get backLabel => 'quay lại';
-
-  @override
-  String get authDropdownLabel => 'danh sách xác thực';
 
   @override
   String get premiumDialogTitle => 'Mở khóa Premium';
 
   @override
   String get restorePurchase => 'Khôi phục giao dịch mua';
-
-  @override
-  String get premiumStoreOnlyBanner => 'Chỉ dành cho bản trên cửa hàng — Tải từ App Store hoặc Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'Quản lý nhiều kho lưu trữ';
@@ -202,27 +181,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => 'Sắp hỗ trợ thêm bộ lọc';
-
-  @override
-  String get premiumGitHooksTitle => 'Tác vụ móc nối Git';
-
-  @override
-  String get premiumGitHooksSubtitle => 'Tự động chạy các tác vụ kiểm tra trước khi ghi nhận\ntrước mỗi lần đồng bộ.';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'detect-private-key';
 
   @override
   String get premiumIndieDevTitle => 'Phát triển bởi một lập trình viên độc lập';
@@ -677,24 +635,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get showcaseControlFeatureMore => 'Truy cập đẩy bắt buộc, kéo bắt buộc và nhiều tính năng khác';
 
   @override
-  String get showcaseAutoSyncTitle => 'Đồng bộ tự động';
-
-  @override
-  String get showcaseAutoSyncSubtitle => 'Giữ kho lưu trữ của bạn tự động đồng bộ.';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => 'Đồng bộ khi mở hoặc đóng các ứng dụng đã chọn';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => 'Lên lịch đồng bộ nền định kỳ';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => 'Đồng bộ qua ô cài đặt nhanh, lối tắt hoặc tiện ích';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => 'Mở khóa tần suất đồng bộ nâng cao với Premium';
-
-  @override
   String get showcaseSetupGuideTitle => 'Thiết lập & Hướng dẫn';
 
   @override
@@ -938,12 +878,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => 'Sửa URL kho từ xa';
-
-  @override
-  String get modify => 'Chỉnh sửa';
-
-  @override
   String get remoteUrl => 'URL kho từ xa';
 
   @override
@@ -954,9 +888,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auth => 'XÁC THỰC';
-
-  @override
-  String get openFileExplorer => 'Duyệt & Chỉnh sửa';
 
   @override
   String get syncSettings => 'Cài đặt đồng bộ';
@@ -1264,22 +1195,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get oauthNoAffiliation => 'Xác thực qua bên thứ ba;\nkhông ngụ ý liên kết hay chứng thực chính thức.';
 
   @override
-  String get replacesExistingAuth => 'Thay thế xác thực\nhiện tại của kho chứa';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => 'Sao chép từ kho chứa';
-
-  @override
   String get or => 'hoặc';
-
-  @override
-  String get enterPAT => 'Nhập mã truy cập cá nhân (PAT)';
-
-  @override
-  String get usePAT => 'Dùng PAT';
 
   @override
   String get oauthAllRepos => 'OAuth (Tất cả kho)';
@@ -1330,9 +1249,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmKeySaved => 'xác nhận đã lưu khóa công khai';
 
   @override
-  String get copiedText => 'Đã sao chép văn bản!';
-
-  @override
   String get confirmPrivKeyCopy => 'Xác nhận sao chép khóa riêng tư';
 
   @override
@@ -1341,9 +1257,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get understood => 'Đã hiểu';
-
-  @override
-  String get importPrivateKey => 'Nhập khóa riêng tư';
 
   @override
   String get importPrivateKeyMsg =>
@@ -1357,52 +1270,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get importKey => 'nhập khóa';
 
   @override
-  String get cloneRepo => 'Sao chép kho từ xa';
-
-  @override
   String get clone => 'sao chép kho';
 
   @override
-  String get chooseHowToClone => 'Chọn cách sao chép kho lưu trữ:';
-
-  @override
-  String get directCloningMsg => 'Sao chép trực tiếp: Sao chép kho lưu trữ thẳng vào thư mục đã chọn';
-
-  @override
-  String get nestedCloningMsg => 'Sao chép lồng thư mục: Tạo một thư mục mới mang tên kho lưu trữ bên trong thư mục đã chọn';
-
-  @override
-  String get directClone => 'Sao chép trực tiếp';
-
-  @override
-  String get nestedClone => 'Sao chép lồng thư mục';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => 'URL kho lưu trữ không hợp lệ!';
-
-  @override
-  String get invalidRepositoryUrlMessage => 'URL kho lưu trữ không hợp lệ!';
-
-  @override
-  String get cloneAnyway => 'Vẫn sao chép';
-
-  @override
-  String get iHaveALocalRepository => 'Tôi đã có kho lưu trữ cục bộ';
-
-  @override
-  String get cloningRepository => 'Đang sao chép kho lưu trữ…';
-
-  @override
-  String get cloneMessagePart1 => 'KHÔNG THOÁT KHỎI MÀN HÌNH NÀY';
-
-  @override
-  String get cloneMessagePart2 => 'Quá trình này có thể mất một lúc tùy vào dung lượng kho của bạn\n';
-
-  @override
-  String get selectCloneDirectory => 'Chọn thư mục để sao chép vào';
 
   @override
   String get confirmCloneOverwriteTitle => 'Thư mục không trống';
@@ -1424,16 +1295,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tính năng tìm kiếm chỉ kiểm tra 100 kho lưu trữ đầu tiên do API trả về, nên đôi khi có thể bỏ sót kho bạn cần. \n\nNếu kho lưu trữ bạn muốn không xuất hiện trong kết quả tìm kiếm, hãy sao chép trực tiếp bằng đường dẫn HTTPS hoặc SSH của kho.';
 
   @override
-  String get advancedOptions => 'Tùy chọn nâng cao';
-
-  @override
-  String get shallowClone => 'Sao chép nông (Độ sâu)';
-
-  @override
   String get bareClone => 'Sao chép kho trần (Bare)';
-
-  @override
-  String get cloneDepthPlaceholder => 'đầy đủ';
 
   @override
   String get addRepositorySheetTitle => 'Add repository';
@@ -1698,12 +1560,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settings => 'Cài đặt';
 
   @override
-  String get signedCommitsLabel => 'Ghi nhận có chữ ký';
-
-  @override
-  String get signedCommitsDescription => 'ký số các bản ghi nhận để xác minh danh tính của bạn';
-
-  @override
   String get importCommitKey => 'Nhập khóa';
 
   @override
@@ -1719,16 +1575,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultSyncMessageLabel => 'Thông điệp đồng bộ mặc định';
 
   @override
-  String get syncMessageDescription => 'dùng %s cho ngày và giờ';
-
-  @override
   String get syncMessageTimeFormatLabel => 'Định dạng thời gian thông điệp đồng bộ';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => 'Định dạng thời gian mặc định cho thông điệp đồng bộ';
-
-  @override
-  String get syncMessageTimeFormatDescription => 'sử dụng cú pháp định dạng ngày giờ tiêu chuẩn';
 
   @override
   String get remoteLabel => 'kho từ xa mặc định';
@@ -1743,9 +1593,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultAuthorNameLabel => 'tên tác giả mặc định';
 
   @override
-  String get authorNameDescription => 'dùng để nhận diện bạn trong lịch sử ghi nhận';
-
-  @override
   String get authorName => 'NguyenVanA12';
 
   @override
@@ -1755,16 +1602,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultAuthorEmailLabel => 'email tác giả mặc định';
 
   @override
-  String get authorEmailDescription => 'đính kèm vào các bản ghi nhận để ghi nhận quyền tác giả';
-
-  @override
   String get authorEmail => 'nguyenvana@example.com';
 
   @override
   String get postFooterLabel => 'chân trang bài đăng';
-
-  @override
-  String get postFooterDescription => 'tự động thêm vào cuối vấn đề, bình luận và yêu cầu kéo do bạn tạo';
 
   @override
   String get postFooterDialogInfo =>
@@ -1774,16 +1615,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => 'liệt kê tệp hoặc thư mục cần bỏ qua trên mọi thiết bị';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => 'liệt kê tệp hoặc thư mục cần bỏ qua trên thiết bị này';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -1802,12 +1637,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Địa chỉ bạn sao chép bắt đầu bằng \"http\" (không bảo mật). Tắt SSL sẽ khớp với URL nhưng làm giảm mức độ bảo mật.';
 
   @override
-  String get optimisedSync => 'Đồng bộ tối ưu';
-
-  @override
-  String get optimisedSyncDescription => 'Tự động tối giản thông minh các thao tác đồng bộ tổng thể';
-
-  @override
   String get proceedAnyway => 'Vẫn tiếp tục?';
 
   @override
@@ -1815,9 +1644,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get untrackAll => 'Ngừng theo dõi tất cả';
-
-  @override
-  String get globalSettings => 'Cài đặt chung';
 
   @override
   String get darkMode => 'Chế độ\ntối';
@@ -1883,9 +1709,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get encryptedRestore => 'Khôi phục mã hóa';
 
   @override
-  String get backup => 'Sao lưu';
-
-  @override
   String get restore => 'Khôi phục';
 
   @override
@@ -1893,9 +1716,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => 'Nhập mật khẩu %s';
 
   @override
   String get invalidPassword => 'Mật khẩu không hợp lệ';
@@ -2218,9 +2038,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get renameFileDir => 'Đổi tên %s';
 
   @override
-  String get fileTooLarge => 'Tệp lớn hơn %s dòng';
-
-  @override
   String get readOnly => 'Chỉ đọc';
 
   @override
@@ -2373,22 +2190,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diffSignatureNotVerified => 'Not verified';
 
   @override
-  String get defaultContainerName => 'bí danh';
-
-  @override
-  String get renameRepository => 'Đổi tên kho chứa';
-
-  @override
-  String get renameRepositoryMsg => 'Nhập bí danh mới cho kho chứa này';
-
-  @override
   String get addMore => 'Thêm mới';
-
-  @override
-  String get addRepository => 'Thêm kho chứa';
-
-  @override
-  String get addRepositoryMsg => 'Đặt một bí danh duy nhất cho kho chứa mới của bạn để dễ nhận diện sau này.';
 
   @override
   String get confirmRepositoryDelete => 'Xác nhận xóa kho chứa';
@@ -2426,9 +2228,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remoteName => 'Tên kho từ xa';
-
-  @override
-  String get confirmDeleteRemote => 'Bạn có chắc muốn xóa kho từ xa \"%s\" không?';
 
   @override
   String get orEnterManually => 'hoặc nhập thủ công';
@@ -2516,9 +2315,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
-
-  @override
-  String get confirmDeleteBranchMsg => 'Bạn có chắc muốn xóa nhánh \"%s\" không?';
 
   @override
   String get menuAmendCommit => 'Sửa bản ghi nhận';
@@ -2711,9 +2507,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get selectedCount => 'Đã chọn %s';
 
   @override
-  String get squashRequiresConsecutive => 'Thao tác gộp yêu cầu chọn các bản ghi nhận liên tiếp tính từ bản mới nhất';
-
-  @override
   String get issues => 'Vấn đề';
 
   @override
@@ -2723,13 +2516,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get issueFilterClosed => 'Đã đóng';
 
   @override
-  String get issueFilterAll => 'Tất cả';
-
-  @override
   String get issuesNotFound => 'Không tìm thấy vấn đề nào…';
-
-  @override
-  String get filterAuthor => 'Tác giả';
 
   @override
   String get filterLabels => 'Nhãn';
@@ -2738,37 +2525,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterAssignee => 'Người phụ trách';
 
   @override
-  String get filterMilestone => 'Cột mốc';
-
-  @override
-  String get filterProject => 'Dự án';
-
-  @override
   String get filterNone => 'Không có';
-
-  @override
-  String get filterMilestonesEmpty => 'Không tìm thấy cột mốc nào';
-
-  @override
-  String get filterProjectsEmpty => 'Không tìm thấy dự án nào';
-
-  @override
-  String get sortNewest => 'Mới nhất';
-
-  @override
-  String get sortOldest => 'Cũ nhất';
-
-  @override
-  String get sortMostCommented => 'Nhiều bình luận nhất';
-
-  @override
-  String get sortRecentlyUpdated => 'Cập nhật gần đây';
-
-  @override
-  String get filterSidebar => 'Bộ lọc';
-
-  @override
-  String get filterReviewer => 'Người duyệt';
 
   @override
   String get pullRequests => 'Yêu cầu kéo';
@@ -2816,9 +2573,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionFilterFailed => 'Thất bại';
 
   @override
-  String get fetchFailed => 'Không thể tải…';
-
-  @override
   String get retry => 'Thử lại';
 
   @override
@@ -2842,16 +2596,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'Lưu gói lưu trữ';
-
-  @override
   String get saveAsset => 'Lưu tệp đính kèm';
 
   @override
   String get useOffline => 'Dùng ngoại tuyến';
-
-  @override
-  String get attemptAutoFix => 'Thử tự động sửa?';
 
   @override
   String get troubleshooting => 'Khắc phục sự cố';
@@ -2887,9 +2635,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get networkRetryComplete => 'Đã hoàn tất tác vụ trong hàng đợi';
 
   @override
-  String get failedToResolveAddressMessage => 'Không thể kết nối tới máy chủ. Hãy kiểm tra kết nối internet hoặc xác minh lại URL kho lưu trữ.';
-
-  @override
   String get pullFailed => 'Kéo thay đổi thất bại! Vui lòng kiểm tra các thay đổi chưa ghi nhận và thử lại.';
 
   @override
@@ -2899,23 +2644,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errorOccurredTitle => 'Đã xảy ra lỗi!';
 
   @override
-  String get errorOccurredMessagePart1 => 'Nếu lỗi này gây ra sự cố, hãy tạo nhanh báo cáo lỗi bằng nút bên dưới.';
-
-  @override
-  String get errorOccurredMessagePart2 => 'Nếu không, bạn có thể nhấn giữ để sao chép vào bộ nhớ tạm hoặc bỏ qua để tiếp tục.';
-
-  @override
   String get cloneFailed => 'Sao chép kho lưu trữ thất bại!';
 
   @override
   String get mergingExceptionMessage => 'ĐANG HỢP NHẤT';
-
-  @override
-  String get fieldCannotBeEmpty => 'Trường này không được để trống';
-
-  @override
-  String get androidLimitedFilepathCharacters =>
-      'Sự cố này do giới hạn đặt tên tệp của Android. Vui lòng đổi tên các tệp bị ảnh hưởng trên thiết bị khác rồi đồng bộ lại.\n\nCác ký tự không được hỗ trợ: \" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail =>
@@ -3048,10 +2780,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
-
-  @override
   String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
 
   @override
@@ -3059,12 +2787,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
-
-  @override
-  String get errorGetLegacyLabel => 'Get legacy version';
-
-  @override
-  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
 
   @override
   String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
@@ -3224,9 +2946,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remoteSetupLaterMsg => 'Thao tác này sẽ tạo một kho lưu trữ cục bộ.\nHãy xác thực và thêm kho từ xa để bật đồng bộ.';
 
   @override
-  String get localOnlyNoRemote => 'Chỉ cục bộ — thêm kho từ xa để đồng bộ';
-
-  @override
   String get noRemoteConfigured => 'Chưa cấu hình kho từ xa';
 
   @override
@@ -3280,22 +2999,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn những kho lưu trữ mà GitSync được phép truy cập.\n\nKhi hoàn tất, hãy đóng trình duyệt để quay lại ứng dụng.';
 
   @override
-  String get issueDescription => 'Mô tả';
-
-  @override
   String get issueNoDescription => 'Chưa có mô tả';
-
-  @override
-  String get issueComments => 'Bình luận';
-
-  @override
-  String get issueNoComments => 'Chưa có bình luận nào';
-
-  @override
-  String get issueAddComment => 'Thêm bình luận…';
-
-  @override
-  String get issueSubmitComment => 'Gửi';
 
   @override
   String get issueCloseIssue => 'Đóng vấn đề';
@@ -3305,9 +3009,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get issueAddReaction => 'Thêm biểu cảm';
-
-  @override
-  String get issueWriteDisabled => 'Bạn không có quyền ghi';
 
   @override
   String get issueStateUpdated => 'Đã cập nhật trạng thái vấn đề';
@@ -3367,9 +3068,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createIssueSelectTemplate => 'Chọn một mẫu';
 
   @override
-  String get createIssueRequired => 'Bắt buộc';
-
-  @override
   String get createPr => 'Tạo yêu cầu kéo';
 
   @override
@@ -3406,13 +3104,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createPrSelectBranch => 'Chọn nhánh';
 
   @override
-  String get prDescription => 'Mô tả';
-
-  @override
   String get prNoDescription => 'Chưa có mô tả';
-
-  @override
-  String get prActivity => 'Hoạt động';
 
   @override
   String get prNoActivity => 'Chưa có hoạt động nào';
@@ -3430,33 +3122,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get prChecksNotFound => 'Không tìm thấy bước kiểm tra nào';
 
   @override
-  String get prAllChecksPassed => 'Tất cả kiểm tra đều đạt';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count kiểm tra thất bại';
-  }
-
-  @override
-  String get prChecksPending => 'Đang chờ kiểm tra';
-
-  @override
-  String get prFilesChanged => 'Tệp đã thay đổi';
-
-  @override
   String get prFilesChangedNotFound => 'Không tìm thấy tệp nào thay đổi';
-
-  @override
-  String get prConversation => 'Thảo luận';
 
   @override
   String get prApproved => 'Đã phê duyệt';
 
   @override
   String get prChangesRequested => 'Yêu cầu chỉnh sửa';
-
-  @override
-  String get prCommented => 'Đã bình luận';
 
   @override
   String get prNotFound => 'Không tìm thấy yêu cầu kéo';
@@ -3491,19 +3163,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get branchManagement => 'Quản lý nhánh';
 
   @override
-  String get providerTools => 'Công cụ nhà cung cấp';
-
-  @override
   String get tabChat => 'Trò chuyện';
 
   @override
   String get tabFiles => 'Tệp';
-
-  @override
-  String get chatComingSoon => 'Tính năng trò chuyện sắp ra mắt';
-
-  @override
-  String get chatComingSoonSubtitle => 'Tương tác với các tệp của bạn bằng Claude Code';
 
   @override
   String get noRepoSetup => 'Hãy thiết lập một kho lưu trữ trước';
@@ -3866,9 +3529,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get older => 'Older';
 
   @override
-  String get logFilterShow => 'Show';
-
-  @override
   String get logLevelErrors => 'Errors';
 
   @override
@@ -3882,9 +3542,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'Debug';
-
-  @override
-  String get jumpToError => 'Jump to error';
 
   @override
   String get noLogEntries => 'No log entries';

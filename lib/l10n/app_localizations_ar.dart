@@ -75,9 +75,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get android => 'أندرويد';
 
   @override
-  String get syncStarting => 'رصد التغييرات...';
-
-  @override
   String get syncStartPull => 'جاري مزامنة التغييرات...';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get thisActionCannotBeUndone => 'هذا الإجراء لا يمكن التراجع عنه.';
 
   @override
-  String get cloneProgressLabel => 'تقدم عملية النسخ';
-
-  @override
   String get forcePushProgressLabel => 'تقدم الدفع القسري';
 
   @override
@@ -117,31 +111,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repositorySettingsLabel => 'إعدادات المستودع';
 
   @override
-  String get addBranchLabel => 'إضافة فرع';
-
-  @override
-  String get deselectDirLabel => 'إلغاء تحديد المجلد';
-
-  @override
   String get selectDirLabel => 'تحديد المجلد';
 
   @override
-  String get syncMessagesLabel => 'تفعيل/تعطيل رسائل المزامنة';
-
-  @override
   String get backLabel => 'رجوع';
-
-  @override
-  String get authDropdownLabel => 'قائمة المصادقة';
 
   @override
   String get premiumDialogTitle => 'فتح النسخة الاحترافية';
 
   @override
   String get restorePurchase => 'استعادة المشتريات';
-
-  @override
-  String get premiumStoreOnlyBanner => 'نسخة المتجر فقط — احصل عليها من App Store أو Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'إدارة مستودعات متعددة';
@@ -202,27 +181,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => 'المزيد من الفلاتر قريباً';
-
-  @override
-  String get premiumGitHooksTitle => 'خطافات Git';
-
-  @override
-  String get premiumGitHooksSubtitle => 'تشغيل خطافات pre-commit تلقائياً قبل كل مزامنة.';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'إزالة المسافات الزائدة';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'إصلاح نهاية الملف';
-
-  @override
-  String get premiumHookCheckYamlJson => 'فحص YAML / JSON';
-
-  @override
-  String get premiumHookMixedLineEnding => 'إصلاح نهايات الأسطر';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'كشف المفاتيح الخاصة';
 
   @override
   String get premiumIndieDevTitle => 'Built by one developer';
@@ -672,24 +630,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showcaseControlFeatureMore => 'الوصول للدفع والسحب القسري';
 
   @override
-  String get showcaseAutoSyncTitle => 'مزامنة تلقائية';
-
-  @override
-  String get showcaseAutoSyncSubtitle => 'ابقِ مستودعاتك متزامنة آلياً.';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => 'مزامنة عند فتح/إغلاق تطبيقات مختارة';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => 'جدولة مزامنة دورية في الخلفية';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => 'مزامنة عبر الاختصارات والودجت';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => 'وتيرة مزامنة أسرع مع النسخة الاحترافية';
-
-  @override
   String get showcaseSetupGuideTitle => 'الإعداد والدليل';
 
   @override
@@ -933,12 +873,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => 'تعديل الرابط البعيد';
-
-  @override
-  String get modify => 'تعديل';
-
-  @override
   String get remoteUrl => 'الرابط البعيد';
 
   @override
@@ -949,9 +883,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth => 'المصادقة';
-
-  @override
-  String get openFileExplorer => 'تصفح وتحرير';
 
   @override
   String get syncSettings => 'إعدادات المزامنة';
@@ -1259,22 +1190,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get oauthNoAffiliation => 'المصادقة عبر أطراف ثالثة؛ لا يوجد أي انتماء رسمي.';
 
   @override
-  String get replacesExistingAuth => 'يستبدل مصادقة الحاوية الحالية';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => 'نسخ من حاوية أخرى';
-
-  @override
   String get or => 'أو';
-
-  @override
-  String get enterPAT => 'أدخل رمز الوصول الشخصي (PAT)';
-
-  @override
-  String get usePAT => 'استخدام رمز PAT';
 
   @override
   String get oauthAllRepos => 'OAuth (لكل المستودعات)';
@@ -1325,9 +1244,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmKeySaved => 'تأكيد حفظ المفتاح العام';
 
   @override
-  String get copiedText => 'تم النسخ!';
-
-  @override
   String get confirmPrivKeyCopy => 'تأكيد نسخ المفتاح الخاص';
 
   @override
@@ -1335,9 +1251,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get understood => 'فهمت';
-
-  @override
-  String get importPrivateKey => 'استيراد مفتاح خاص';
 
   @override
   String get importPrivateKeyMsg => 'الصق مفتاحك الخاص أدناه لاستخدام حساب موجود.';
@@ -1350,52 +1263,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importKey => 'استيراد';
 
   @override
-  String get cloneRepo => 'نسخ مستودع بعيد';
-
-  @override
   String get clone => 'نسخ';
 
   @override
-  String get chooseHowToClone => 'اختر طريقة النسخ:';
-
-  @override
-  String get directCloningMsg => 'نسخ مباشر: ينسخ في المجلد المختار مباشرة';
-
-  @override
-  String get nestedCloningMsg => 'نسخ متداخل: ينشئ مجلداً باسم المستودع داخل المختار';
-
-  @override
-  String get directClone => 'نسخ مباشر';
-
-  @override
-  String get nestedClone => 'نسخ متداخل';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => 'رابط مستودع غير صالح!';
-
-  @override
-  String get invalidRepositoryUrlMessage => 'رابط المستودع غير صحيح!';
-
-  @override
-  String get cloneAnyway => 'النسخ على أي حال';
-
-  @override
-  String get iHaveALocalRepository => 'لدي مستودع محلي';
-
-  @override
-  String get cloningRepository => 'جاري نسخ المستودع...';
-
-  @override
-  String get cloneMessagePart1 => 'لا تغادر هذه الشاشة';
-
-  @override
-  String get cloneMessagePart2 => 'قد يستغرق هذا وقتاً حسب حجم المستودع\n';
-
-  @override
-  String get selectCloneDirectory => 'اختر مجلداً للنسخ فيه';
 
   @override
   String get confirmCloneOverwriteTitle => 'المجلد ليس فارغاً';
@@ -1416,16 +1287,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repoSearchLimitsDescription => 'البحث يظهر أول 100 مستودع فقط. إذا لم تجد ما تريد، استخدم الرابط المباشر.';
 
   @override
-  String get advancedOptions => 'خيارات متقدمة';
-
-  @override
-  String get shallowClone => 'نسخ سطحي (Depth)';
-
-  @override
   String get bareClone => 'نسخ مجرد (Bare Clone)';
-
-  @override
-  String get cloneDepthPlaceholder => 'كامل';
 
   @override
   String get addRepositorySheetTitle => 'Add repository';
@@ -1690,12 +1552,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings => 'الإعدادات';
 
   @override
-  String get signedCommitsLabel => 'إرسالات موقعة';
-
-  @override
-  String get signedCommitsDescription => 'توقيع الإرسالات للتحقق من الهوية';
-
-  @override
   String get importCommitKey => 'استيراد مفتاح';
 
   @override
@@ -1711,16 +1567,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get defaultSyncMessageLabel => 'رسالة المزامنة الافتراضية';
 
   @override
-  String get syncMessageDescription => 'استخدم %s للتاريخ والوقت';
-
-  @override
   String get syncMessageTimeFormatLabel => 'تنسيق وقت رسالة المزامنة';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => 'التنسيق الافتراضي للوقت';
-
-  @override
-  String get syncMessageTimeFormatDescription => 'يستخدم صيغة التاريخ القياسية';
 
   @override
   String get remoteLabel => 'البعيد الافتراضي';
@@ -1735,9 +1585,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get defaultAuthorNameLabel => 'اسم المؤلف الافتراضي';
 
   @override
-  String get authorNameDescription => 'يستخدم لتعريفك في سجل الإرسالات';
-
-  @override
   String get authorName => 'JohnSmith12';
 
   @override
@@ -1747,16 +1594,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get defaultAuthorEmailLabel => 'بريد المؤلف الافتراضي';
 
   @override
-  String get authorEmailDescription => 'يرتبط بإرسالاتك لنسب العمل';
-
-  @override
   String get authorEmail => 'john12@smith.com';
 
   @override
   String get postFooterLabel => 'تذييل المشاركات';
-
-  @override
-  String get postFooterDescription => 'يضاف لنهاية المشكلات والتعليقات وطلبات السحب';
 
   @override
   String get postFooterDialogInfo => 'يتم إلحاق هذا النص تلقائياً في نهاية مشاركاتك. يمكنك تغييره من الإعدادات.';
@@ -1765,16 +1606,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => 'قائمة الملفات المتجاهلة على كل الأجهزة';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => 'قائمة الملفات المتجاهلة على هذا الجهاز فقط';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -1792,12 +1627,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get disableSslPromptMsg => 'هذا سيقلل الأمان للتوافق مع رابط http غير المشفر.';
 
   @override
-  String get optimisedSync => 'مزامنة محسنة';
-
-  @override
-  String get optimisedSyncDescription => 'تقليل عمليات المزامنة بذكاء';
-
-  @override
   String get proceedAnyway => 'المتابعة على أي حال؟';
 
   @override
@@ -1805,9 +1634,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get untrackAll => 'إلغاء تتبع الكل';
-
-  @override
-  String get globalSettings => 'الإعدادات العامة';
 
   @override
   String get darkMode => 'الوضع\nالداكن';
@@ -1873,9 +1699,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get encryptedRestore => 'استعادة مشفرة';
 
   @override
-  String get backup => 'نسخ احتياطي';
-
-  @override
   String get restore => 'استعادة';
 
   @override
@@ -1883,9 +1706,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => 'أدخل كلمة مرور %s';
 
   @override
   String get invalidPassword => 'كلمة مرور خاطئة';
@@ -2208,9 +2028,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get renameFileDir => 'إعادة تسمية %s';
 
   @override
-  String get fileTooLarge => 'الملف أكبر من %s سطر';
-
-  @override
   String get readOnly => 'للقراءة فقط';
 
   @override
@@ -2362,22 +2179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diffSignatureNotVerified => 'Not verified';
 
   @override
-  String get defaultContainerName => 'اسم مستعار';
-
-  @override
-  String get renameRepository => 'إعادة تسمية الحاوية';
-
-  @override
-  String get renameRepositoryMsg => 'أدخل اسماً مستعاراً جديداً لحاوية المستودع';
-
-  @override
   String get addMore => 'إضافة المزيد';
-
-  @override
-  String get addRepository => 'إضافة حاوية';
-
-  @override
-  String get addRepositoryMsg => 'أعطِ الحاوية اسماً فريداً لتمييزها.';
 
   @override
   String get confirmRepositoryDelete => 'تأكيد حذف الحاوية';
@@ -2414,9 +2216,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get remoteName => 'اسم البعيد';
-
-  @override
-  String get confirmDeleteRemote => 'هل أنت متأكد من حذف المستودع البعيد \"%s\"؟';
 
   @override
   String get orEnterManually => 'أو أدخل يدوياً';
@@ -2504,9 +2303,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
-
-  @override
-  String get confirmDeleteBranchMsg => 'هل أنت متأكد من حذف الفرع \"%s\"؟';
 
   @override
   String get menuAmendCommit => 'تعديل الإرسال';
@@ -2698,9 +2494,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectedCount => 'تم تحديد %s';
 
   @override
-  String get squashRequiresConsecutive => 'يتطلب الدمج إرسالات متتالية من الأحدث';
-
-  @override
   String get issues => 'المشكلات';
 
   @override
@@ -2710,13 +2503,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get issueFilterClosed => 'مغلقة';
 
   @override
-  String get issueFilterAll => 'الكل';
-
-  @override
   String get issuesNotFound => 'لا توجد مشكلات...';
-
-  @override
-  String get filterAuthor => 'المؤلف';
 
   @override
   String get filterLabels => 'التسميات';
@@ -2725,37 +2512,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filterAssignee => 'المسؤول';
 
   @override
-  String get filterMilestone => 'المرحلة (Milestone)';
-
-  @override
-  String get filterProject => 'المشروع';
-
-  @override
   String get filterNone => 'بلا';
-
-  @override
-  String get filterMilestonesEmpty => 'لا توجد مراحل';
-
-  @override
-  String get filterProjectsEmpty => 'لا توجد مشاريع';
-
-  @override
-  String get sortNewest => 'الأحدث';
-
-  @override
-  String get sortOldest => 'الأقدم';
-
-  @override
-  String get sortMostCommented => 'الأكثر تعليقاً';
-
-  @override
-  String get sortRecentlyUpdated => 'المحدثة مؤخراً';
-
-  @override
-  String get filterSidebar => 'الفلاتر';
-
-  @override
-  String get filterReviewer => 'المراجع';
 
   @override
   String get pullRequests => 'طلبات السحب';
@@ -2803,9 +2560,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionFilterFailed => 'فاشل';
 
   @override
-  String get fetchFailed => 'Could not load…';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -2829,16 +2583,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'Save archive';
-
-  @override
   String get saveAsset => 'Save asset';
 
   @override
   String get useOffline => 'Use Offline';
-
-  @override
-  String get attemptAutoFix => 'محاولة الإصلاح التلقائي؟';
 
   @override
   String get troubleshooting => 'حل المشكلات';
@@ -2874,9 +2622,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get networkRetryComplete => 'اكتملت العملية المُجدولة';
 
   @override
-  String get failedToResolveAddressMessage => 'تعذر الوصول للخادم. تحقق من الإنترنت أو الرابط.';
-
-  @override
   String get pullFailed => 'فشل السحب! تحقق من التغييرات غير المرسلة.';
 
   @override
@@ -2886,22 +2631,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorOccurredTitle => 'حدث خطأ!';
 
   @override
-  String get errorOccurredMessagePart1 => 'إذا تسبب هذا بمشكلة، يرجى إرسال تقرير بالزر أدناه.';
-
-  @override
-  String get errorOccurredMessagePart2 => 'أو اضغط مطولاً للنسخ أو تجاهل للمتابعة.';
-
-  @override
   String get cloneFailed => 'فشل نسخ المستودع!';
 
   @override
   String get mergingExceptionMessage => 'جاري الدمج';
-
-  @override
-  String get fieldCannotBeEmpty => 'لا يمكن ترك الحقل فارغاً';
-
-  @override
-  String get androidLimitedFilepathCharacters => 'قيود أندرويد في تسمية الملفات. يرجى تجنب الرموز: \" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail => 'إعدادات Git تفتقد الاسم أو البريد. يرجى تحديثها.';
@@ -3032,10 +2765,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
-
-  @override
   String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
 
   @override
@@ -3043,12 +2772,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
-
-  @override
-  String get errorGetLegacyLabel => 'Get legacy version';
-
-  @override
-  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
 
   @override
   String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
@@ -3204,9 +2927,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remoteSetupLaterMsg => 'هذا ينشئ مستودعاً محلياً. أضف مستودعاً بعيداً لاحقاً للمزامنة.';
 
   @override
-  String get localOnlyNoRemote => 'محلي فقط — أضف مستودعاً بعيداً للمزامنة';
-
-  @override
   String get noRemoteConfigured => 'لا يوجد مستودع بعيد معد';
 
   @override
@@ -3258,22 +2978,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get githubScopedRepoMsg => 'اختر المستودعات التي يمكن للتطبيق الوصول إليها.';
 
   @override
-  String get issueDescription => 'الوصف';
-
-  @override
   String get issueNoDescription => 'لا يوجد وصف';
-
-  @override
-  String get issueComments => 'التعليقات';
-
-  @override
-  String get issueNoComments => 'لا توجد تعليقات بعد';
-
-  @override
-  String get issueAddComment => 'أضف تعليقاً...';
-
-  @override
-  String get issueSubmitComment => 'إرسال';
 
   @override
   String get issueCloseIssue => 'إغلاق المشكلة';
@@ -3283,9 +2988,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get issueAddReaction => 'إضافة تفاعل';
-
-  @override
-  String get issueWriteDisabled => 'لا تملك صلاحية الكتابة';
 
   @override
   String get issueStateUpdated => 'تم تحديث حالة المشكلة';
@@ -3345,9 +3047,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createIssueSelectTemplate => 'اختر نموذجاً';
 
   @override
-  String get createIssueRequired => 'مطلوب';
-
-  @override
   String get createPr => 'إنشاء طلب سحب (PR)';
 
   @override
@@ -3384,13 +3083,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createPrSelectBranch => 'اختر فرعاً';
 
   @override
-  String get prDescription => 'الوصف';
-
-  @override
   String get prNoDescription => 'لا يوجد وصف';
-
-  @override
-  String get prActivity => 'النشاط';
 
   @override
   String get prNoActivity => 'لا يوجد نشاط بعد';
@@ -3408,33 +3101,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prChecksNotFound => 'لا توجد فحوصات';
 
   @override
-  String get prAllChecksPassed => 'اجتازت كل الفحوصات';
-
-  @override
-  String prChecksFailed(Object count) {
-    return 'فشل $count فحص';
-  }
-
-  @override
-  String get prChecksPending => 'الفحوصات معلقة';
-
-  @override
-  String get prFilesChanged => 'الملفات المتغيرة';
-
-  @override
   String get prFilesChangedNotFound => 'لا توجد ملفات متغيرة';
-
-  @override
-  String get prConversation => 'المحادثة';
 
   @override
   String get prApproved => 'تمت الموافقة';
 
   @override
   String get prChangesRequested => 'تغييرات مطلوبة';
-
-  @override
-  String get prCommented => 'تم التعليق';
 
   @override
   String get prNotFound => 'لم يتم العثور على طلب السحب';
@@ -3469,19 +3142,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get branchManagement => 'إدارة الفروع';
 
   @override
-  String get providerTools => 'أدوات المزود';
-
-  @override
   String get tabChat => 'دردشة';
 
   @override
   String get tabFiles => 'الملفات';
-
-  @override
-  String get chatComingSoon => 'ميزات الدردشة قريباً';
-
-  @override
-  String get chatComingSoonSubtitle => 'تفاعل مع ملفاتك باستخدام Claude Code';
 
   @override
   String get noRepoSetup => 'قم بإعداد مستودع أولاً';
@@ -3844,9 +3508,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get older => 'Older';
 
   @override
-  String get logFilterShow => 'Show';
-
-  @override
   String get logLevelErrors => 'Errors';
 
   @override
@@ -3860,9 +3521,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'Debug';
-
-  @override
-  String get jumpToError => 'Jump to error';
 
   @override
   String get noLogEntries => 'No log entries';

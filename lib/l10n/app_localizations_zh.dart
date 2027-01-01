@@ -75,9 +75,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get android => '安卓';
 
   @override
-  String get syncStarting => '正在检测更改…';
-
-  @override
   String get syncStartPull => '正在同步更改…';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thisActionCannotBeUndone => '此操作无法撤销。';
 
   @override
-  String get cloneProgressLabel => '克隆进度';
-
-  @override
   String get forcePushProgressLabel => '强制推送进度';
 
   @override
@@ -117,31 +111,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repositorySettingsLabel => '仓库设置';
 
   @override
-  String get addBranchLabel => '添加分支';
-
-  @override
-  String get deselectDirLabel => '取消选择目录';
-
-  @override
   String get selectDirLabel => '选择目录';
 
   @override
-  String get syncMessagesLabel => '禁用/启用同步消息';
-
-  @override
   String get backLabel => '返回';
-
-  @override
-  String get authDropdownLabel => '认证下拉菜单';
 
   @override
   String get premiumDialogTitle => '解锁高级版';
 
   @override
   String get restorePurchase => '恢复购买';
-
-  @override
-  String get premiumStoreOnlyBanner => '仅限商店版本 — 请前往 App Store 或 Play Store 获取';
 
   @override
   String get premiumMultiRepoTitle => '管理多个仓库';
@@ -202,27 +181,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => '更多过滤器即将推出';
-
-  @override
-  String get premiumGitHooksTitle => 'Git 钩子';
-
-  @override
-  String get premiumGitHooksSubtitle => '每次同步前自动运行预提交钩子。';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'detect-private-key';
 
   @override
   String get premiumIndieDevTitle => 'Built by one developer';
@@ -672,24 +630,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showcaseControlFeatureMore => '访问强制推送、强制拉取等功能';
 
   @override
-  String get showcaseAutoSyncTitle => '自动同步';
-
-  @override
-  String get showcaseAutoSyncSubtitle => '自动保持你的仓库同步。';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => '选定的应用打开或关闭时同步';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => '计划定期后台同步';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => '通过快速磁贴、快捷方式或小部件同步';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => '通过高级版解锁增强同步频率';
-
-  @override
   String get showcaseSetupGuideTitle => '设置与指南';
 
   @override
@@ -933,12 +873,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => '修改远程 URL';
-
-  @override
-  String get modify => '修改';
-
-  @override
   String get remoteUrl => '远程 URL';
 
   @override
@@ -949,9 +883,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get auth => '认证';
-
-  @override
-  String get openFileExplorer => '浏览与编辑';
 
   @override
   String get syncSettings => '同步设置';
@@ -1258,22 +1189,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get oauthNoAffiliation => '通过第三方认证；\n不代表任何关联或认可。';
 
   @override
-  String get replacesExistingAuth => '替换现有\n仓库认证';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => '从仓库复制';
-
-  @override
   String get or => '或';
-
-  @override
-  String get enterPAT => '输入个人访问令牌';
-
-  @override
-  String get usePAT => '使用 PAT';
 
   @override
   String get oauthAllRepos => 'OAuth（所有仓库）';
@@ -1324,9 +1243,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get confirmKeySaved => '确认公钥已保存';
 
   @override
-  String get copiedText => '已复制文本！';
-
-  @override
   String get confirmPrivKeyCopy => '确认复制私钥';
 
   @override
@@ -1334,9 +1250,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get understood => '明白了';
-
-  @override
-  String get importPrivateKey => '导入私钥';
 
   @override
   String get importPrivateKeyMsg => '在下方粘贴你的私钥以使用现有账户。\n\n请确保在安全环境中粘贴密钥，因为任何获得此密钥的人都可以控制你的账户。';
@@ -1349,52 +1262,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importKey => '导入';
 
   @override
-  String get cloneRepo => '克隆远程仓库';
-
-  @override
   String get clone => '克隆';
 
   @override
-  String get chooseHowToClone => '选择你想要克隆仓库的方式：';
-
-  @override
-  String get directCloningMsg => '直接克隆：将仓库克隆到选定的文件夹中';
-
-  @override
-  String get nestedCloningMsg => '嵌套克隆：在选定的文件夹内创建一个以仓库命名的新文件夹';
-
-  @override
-  String get directClone => '直接克隆';
-
-  @override
-  String get nestedClone => '嵌套克隆';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => '无效的仓库 URL！';
-
-  @override
-  String get invalidRepositoryUrlMessage => '无效的仓库 URL！';
-
-  @override
-  String get cloneAnyway => '仍然克隆';
-
-  @override
-  String get iHaveALocalRepository => '我有一个本地仓库';
-
-  @override
-  String get cloningRepository => '正在克隆仓库…';
-
-  @override
-  String get cloneMessagePart1 => '不要退出此界面';
-
-  @override
-  String get cloneMessagePart2 => '根据仓库大小，这可能需要一些时间\n';
-
-  @override
-  String get selectCloneDirectory => '选择要克隆到的文件夹';
 
   @override
   String get confirmCloneOverwriteTitle => '文件夹不为空';
@@ -1415,16 +1286,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repoSearchLimitsDescription => '仓库搜索仅检查 API 返回的前 100 个仓库，因此有时可能会遗漏你期望的仓库。\n\n如果想要的仓库没有出现在搜索结果中，请直接使用其 HTTPS 或 SSH URL 克隆。';
 
   @override
-  String get advancedOptions => '高级选项';
-
-  @override
-  String get shallowClone => '浅克隆（深度）';
-
-  @override
   String get bareClone => '裸克隆';
-
-  @override
-  String get cloneDepthPlaceholder => '完整';
 
   @override
   String get addRepositorySheetTitle => 'Add repository';
@@ -1689,12 +1551,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
-  String get signedCommitsLabel => '签名提交';
-
-  @override
-  String get signedCommitsDescription => '签名提交以验证你的身份';
-
-  @override
   String get importCommitKey => '导入密钥';
 
   @override
@@ -1710,16 +1566,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultSyncMessageLabel => '默认同步消息';
 
   @override
-  String get syncMessageDescription => '使用 %s 表示日期和时间';
-
-  @override
   String get syncMessageTimeFormatLabel => '同步信息时间格式';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => '默认同步消息时间格式';
-
-  @override
-  String get syncMessageTimeFormatDescription => '使用标准日期时间格式语法';
 
   @override
   String get remoteLabel => '默认远程';
@@ -1734,9 +1584,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultAuthorNameLabel => '默认作者姓名';
 
   @override
-  String get authorNameDescription => '用于在提交历史中标识你';
-
-  @override
   String get authorName => '张三123';
 
   @override
@@ -1746,16 +1593,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultAuthorEmailLabel => '默认作者邮箱';
 
   @override
-  String get authorEmailDescription => '附加到你的提交以表明作者身份';
-
-  @override
   String get authorEmail => 'zhangsan@example.com';
 
   @override
   String get postFooterLabel => '帖子页脚';
-
-  @override
-  String get postFooterDescription => '自动附加到您创建的Issue、评论和PR末尾';
 
   @override
   String get postFooterDialogInfo => '此文本会自动附加到您创建的Issue、评论和拉取请求末尾。您可以在仓库设置中更改或删除它。\n\n新仓库的默认值可以在全局设置的「仓库默认值」中设置。';
@@ -1764,16 +1605,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => '列出要在所有设备上忽略的文件或文件夹';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => '列出要在此设备上忽略的文件或文件夹';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -1791,12 +1626,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disableSslPromptMsg => '你克隆的地址以 \"http\" 开头（不安全）。禁用 SSL 将匹配 URL 但会降低安全性。';
 
   @override
-  String get optimisedSync => '优化同步';
-
-  @override
-  String get optimisedSyncDescription => '智能减少总体同步操作';
-
-  @override
   String get proceedAnyway => '仍然继续？';
 
   @override
@@ -1804,9 +1633,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get untrackAll => '取消追踪所有';
-
-  @override
-  String get globalSettings => '全局设置';
 
   @override
   String get darkMode => '深色\n模式';
@@ -1872,9 +1698,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get encryptedRestore => '加密恢复';
 
   @override
-  String get backup => '备份';
-
-  @override
   String get restore => '恢复';
 
   @override
@@ -1882,9 +1705,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => '输入 %s 密码';
 
   @override
   String get invalidPassword => '密码无效';
@@ -2207,9 +2027,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get renameFileDir => '重命名 %s';
 
   @override
-  String get fileTooLarge => '文件超过 %s 行';
-
-  @override
   String get readOnly => '只读';
 
   @override
@@ -2361,22 +2178,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diffSignatureNotVerified => 'Not verified';
 
   @override
-  String get defaultContainerName => '别名';
-
-  @override
-  String get renameRepository => '重命名仓库';
-
-  @override
-  String get renameRepositoryMsg => '输入仓库仓库的新别名';
-
-  @override
   String get addMore => '添加更多';
-
-  @override
-  String get addRepository => '添加仓库';
-
-  @override
-  String get addRepositoryMsg => '为你的新仓库仓库起一个独特的别名。这将帮助你以后识别它。';
 
   @override
   String get confirmRepositoryDelete => '确认删除仓库';
@@ -2413,9 +2215,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remoteName => '远程名称';
-
-  @override
-  String get confirmDeleteRemote => '确定要删除远程 \"%s\" 吗？';
 
   @override
   String get orEnterManually => '或手动输入';
@@ -2503,9 +2302,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
-
-  @override
-  String get confirmDeleteBranchMsg => '确定要删除分支「%s」吗？';
 
   @override
   String get menuAmendCommit => '修改提交';
@@ -2697,9 +2493,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectedCount => '已选%s个';
 
   @override
-  String get squashRequiresConsecutive => '压缩需要从最新提交开始的连续提交';
-
-  @override
   String get issues => '问题';
 
   @override
@@ -2709,13 +2502,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get issueFilterClosed => '已关闭';
 
   @override
-  String get issueFilterAll => '全部';
-
-  @override
   String get issuesNotFound => '未找到问题…';
-
-  @override
-  String get filterAuthor => '作者';
 
   @override
   String get filterLabels => '标签';
@@ -2724,37 +2511,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterAssignee => '负责人';
 
   @override
-  String get filterMilestone => '里程碑';
-
-  @override
-  String get filterProject => '项目';
-
-  @override
   String get filterNone => '无';
-
-  @override
-  String get filterMilestonesEmpty => '未找到里程碑';
-
-  @override
-  String get filterProjectsEmpty => '未找到项目';
-
-  @override
-  String get sortNewest => '最新';
-
-  @override
-  String get sortOldest => '最早';
-
-  @override
-  String get sortMostCommented => '评论最多';
-
-  @override
-  String get sortRecentlyUpdated => '最近更新';
-
-  @override
-  String get filterSidebar => '筛选';
-
-  @override
-  String get filterReviewer => '审查者';
 
   @override
   String get pullRequests => '拉取请求';
@@ -2802,9 +2559,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionFilterFailed => '失败';
 
   @override
-  String get fetchFailed => 'Could not load…';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -2828,16 +2582,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'Save archive';
-
-  @override
   String get saveAsset => 'Save asset';
 
   @override
   String get useOffline => 'Use Offline';
-
-  @override
-  String get attemptAutoFix => '尝试自动修复？';
 
   @override
   String get troubleshooting => '故障排除';
@@ -2873,9 +2621,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkRetryComplete => '队列中的操作已完成';
 
   @override
-  String get failedToResolveAddressMessage => '无法连接到服务器。请检查你的网络连接或验证仓库 URL 是否正确。';
-
-  @override
   String get pullFailed => '拉取失败！请检查是否有未提交的更改，然后重试。';
 
   @override
@@ -2885,22 +2630,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorOccurredTitle => '发生错误！';
 
   @override
-  String get errorOccurredMessagePart1 => '如果这造成了任何问题，请使用下面的按钮快速创建错误报告。';
-
-  @override
-  String get errorOccurredMessagePart2 => '否则，你可以长按复制到剪贴板或忽略并继续。';
-
-  @override
   String get cloneFailed => '克隆仓库失败！';
 
   @override
   String get mergingExceptionMessage => '合并中';
-
-  @override
-  String get fieldCannotBeEmpty => '字段不能为空';
-
-  @override
-  String get androidLimitedFilepathCharacters => '此问题是由于安卓文件命名限制造成的。请在其他设备上重命名受影响的文件，然后重新同步。\n\n不支持的字符：\" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail => '你的 Git 配置缺少作者名称或邮箱地址。请更新设置以包含你的作者名称和邮箱。';
@@ -3031,10 +2764,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
-
-  @override
   String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
 
   @override
@@ -3042,12 +2771,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
-
-  @override
-  String get errorGetLegacyLabel => 'Get legacy version';
-
-  @override
-  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
 
   @override
   String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
@@ -3204,9 +2927,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteSetupLaterMsg => '你可以稍后设置远程以与服务器同步。';
 
   @override
-  String get localOnlyNoRemote => '仅本地 — 添加远程以同步';
-
-  @override
   String get noRemoteConfigured => '未配置远程';
 
   @override
@@ -3258,22 +2978,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubScopedRepoMsg => '选择GitSync可以访问的仓库。\n\n完成后，关闭浏览器以返回应用。';
 
   @override
-  String get issueDescription => '描述';
-
-  @override
   String get issueNoDescription => '未提供描述';
-
-  @override
-  String get issueComments => '评论';
-
-  @override
-  String get issueNoComments => '暂无评论';
-
-  @override
-  String get issueAddComment => '添加评论…';
-
-  @override
-  String get issueSubmitComment => '提交';
 
   @override
   String get issueCloseIssue => '关闭问题';
@@ -3283,9 +2988,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get issueAddReaction => '添加反应';
-
-  @override
-  String get issueWriteDisabled => '您没有写入权限';
 
   @override
   String get issueStateUpdated => '问题状态已更新';
@@ -3345,9 +3047,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createIssueSelectTemplate => '选择模板';
 
   @override
-  String get createIssueRequired => '必填';
-
-  @override
   String get createPr => '创建拉取请求';
 
   @override
@@ -3384,13 +3083,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createPrSelectBranch => '选择分支';
 
   @override
-  String get prDescription => '描述';
-
-  @override
   String get prNoDescription => '未提供描述';
-
-  @override
-  String get prActivity => '活动';
 
   @override
   String get prNoActivity => '暂无活动';
@@ -3408,33 +3101,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prChecksNotFound => '未找到检查';
 
   @override
-  String get prAllChecksPassed => '所有检查通过';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count项检查失败';
-  }
-
-  @override
-  String get prChecksPending => '检查进行中';
-
-  @override
-  String get prFilesChanged => '文件变更';
-
-  @override
   String get prFilesChangedNotFound => '未找到变更的文件';
-
-  @override
-  String get prConversation => '对话';
 
   @override
   String get prApproved => '已批准';
 
   @override
   String get prChangesRequested => '已请求变更';
-
-  @override
-  String get prCommented => '已评论';
 
   @override
   String get prNotFound => '未找到拉取请求';
@@ -3469,19 +3142,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get branchManagement => '分支管理';
 
   @override
-  String get providerTools => '提供商工具';
-
-  @override
   String get tabChat => '聊天';
 
   @override
   String get tabFiles => '文件';
-
-  @override
-  String get chatComingSoon => '聊天功能即将推出';
-
-  @override
-  String get chatComingSoonSubtitle => '使用Claude Code与文件交互';
 
   @override
   String get noRepoSetup => '请先设置仓库';
@@ -3843,9 +3507,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get older => 'Older';
 
   @override
-  String get logFilterShow => 'Show';
-
-  @override
   String get logLevelErrors => 'Errors';
 
   @override
@@ -3859,9 +3520,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'Debug';
-
-  @override
-  String get jumpToError => 'Jump to error';
 
   @override
   String get noLogEntries => 'No log entries';
@@ -4322,9 +3980,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get android => '安卓';
 
   @override
-  String get syncStarting => '正在檢測更改…';
-
-  @override
   String get syncStartPull => '正在同步更改…';
 
   @override
@@ -4349,9 +4004,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get thisActionCannotBeUndone => '此操作無法撤銷。';
 
   @override
-  String get cloneProgressLabel => '克隆進度';
-
-  @override
   String get forcePushProgressLabel => '強制推送進度';
 
   @override
@@ -4364,31 +4016,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get repositorySettingsLabel => '倉庫設置';
 
   @override
-  String get addBranchLabel => '添加分支';
-
-  @override
-  String get deselectDirLabel => '取消選擇目錄';
-
-  @override
   String get selectDirLabel => '選擇目錄';
 
   @override
-  String get syncMessagesLabel => '禁用/啓用同步消息';
-
-  @override
   String get backLabel => '返回';
-
-  @override
-  String get authDropdownLabel => '認證下拉菜單';
 
   @override
   String get premiumDialogTitle => '解鎖高級版';
 
   @override
   String get restorePurchase => '恢復購買';
-
-  @override
-  String get premiumStoreOnlyBanner => '僅限商店版本 — 請前往 App Store 或 Play Store 獲取';
 
   @override
   String get premiumMultiRepoTitle => '管理多個倉庫';
@@ -4449,27 +4086,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get premiumMoreFiltersSoon => '更多過濾器即將推出';
-
-  @override
-  String get premiumGitHooksTitle => 'Git 鉤子';
-
-  @override
-  String get premiumGitHooksSubtitle => '每次同步前自動運行預提交鉤子。';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'detect-private-key';
 
   @override
   String get switchToClientMode => '切換到客戶端模式…';
@@ -4814,24 +4430,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get showcaseControlFeatureMore => '訪問強制推送、強制拉取等功能';
 
   @override
-  String get showcaseAutoSyncTitle => '自動同步';
-
-  @override
-  String get showcaseAutoSyncSubtitle => '自動保持你的倉庫同步。';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => '選定的應用打開或關閉時同步';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => '計劃定期後臺同步';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => '通過快速磁貼、快捷方式或小部件同步';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => '通過高級版解鎖增強同步頻率';
-
-  @override
   String get showcaseSetupGuideTitle => '設置與指南';
 
   @override
@@ -5072,12 +4670,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => '修改遠程 URL';
-
-  @override
-  String get modify => '修改';
-
-  @override
   String get remoteUrl => '遠程 URL';
 
   @override
@@ -5088,9 +4680,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get auth => '認證';
-
-  @override
-  String get openFileExplorer => '瀏覽與編輯';
 
   @override
   String get syncSettings => '同步設置';
@@ -5249,22 +4838,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get oauthNoAffiliation => '通過第三方認證；\n不代表任何關聯或認可。';
 
   @override
-  String get replacesExistingAuth => '替換現有\n倉庫認證';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => '從倉庫複製';
-
-  @override
   String get or => '或';
-
-  @override
-  String get enterPAT => '輸入個人訪問令牌';
-
-  @override
-  String get usePAT => '使用 PAT';
 
   @override
   String get oauthAllRepos => 'OAuth（所有倉庫）';
@@ -5315,9 +4892,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get confirmKeySaved => '確認公鑰已保存';
 
   @override
-  String get copiedText => '已複製文本！';
-
-  @override
   String get confirmPrivKeyCopy => '確認複製私鑰';
 
   @override
@@ -5327,61 +4901,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get understood => '明白了';
 
   @override
-  String get importPrivateKey => '導入私鑰';
-
-  @override
   String get importPrivateKeyMsg => '在下方粘貼你的私鑰以使用現有賬戶。\n\n請確保在安全環境中粘貼密鑰，因爲任何獲得此密鑰的人都可以控制你的賬戶。';
 
   @override
   String get importKey => '導入';
 
   @override
-  String get cloneRepo => '克隆遠程倉庫';
-
-  @override
   String get clone => '克隆';
 
   @override
-  String get chooseHowToClone => '選擇你想要克隆倉庫的方式：';
-
-  @override
-  String get directCloningMsg => '直接克隆：將倉庫克隆到選定的文件夾中';
-
-  @override
-  String get nestedCloningMsg => '嵌套克隆：在選定的文件夾內創建一個以倉庫命名的新文件夾';
-
-  @override
-  String get directClone => '直接克隆';
-
-  @override
-  String get nestedClone => '嵌套克隆';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => '無效的倉庫 URL！';
-
-  @override
-  String get invalidRepositoryUrlMessage => '無效的倉庫 URL！';
-
-  @override
-  String get cloneAnyway => '仍然克隆';
-
-  @override
-  String get iHaveALocalRepository => '我有一個本地倉庫';
-
-  @override
-  String get cloningRepository => '正在克隆倉庫…';
-
-  @override
-  String get cloneMessagePart1 => '不要退出此界面';
-
-  @override
-  String get cloneMessagePart2 => '根據倉庫大小，這可能需要一些時間';
-
-  @override
-  String get selectCloneDirectory => '選擇要克隆到的文件夾';
 
   @override
   String get confirmCloneOverwriteTitle => '文件夾不爲空';
@@ -5402,16 +4931,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get repoSearchLimitsDescription => '倉庫搜索僅檢查 API 返回的前 100 個倉庫，因此有時可能會遺漏你期望的倉庫。\n\n如果想要的倉庫沒有出現在搜索結果中，請直接使用其 HTTPS 或 SSH URL 克隆。';
 
   @override
-  String get advancedOptions => '高級選項';
-
-  @override
-  String get shallowClone => '淺克隆（深度）';
-
-  @override
   String get bareClone => '裸克隆';
-
-  @override
-  String get cloneDepthPlaceholder => '完整';
 
   @override
   String get dangerZone => '危險區域';
@@ -5421,12 +4941,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settings => '設置';
-
-  @override
-  String get signedCommitsLabel => '簽名提交';
-
-  @override
-  String get signedCommitsDescription => '簽名提交以驗證你的身份';
 
   @override
   String get importCommitKey => '導入密鑰';
@@ -5444,16 +4958,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get defaultSyncMessageLabel => '默認同步消息';
 
   @override
-  String get syncMessageDescription => '使用 %s 表示日期和時間';
-
-  @override
   String get syncMessageTimeFormatLabel => '同步信息時間格式';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => '默認同步消息時間格式';
-
-  @override
-  String get syncMessageTimeFormatDescription => '使用標準日期時間格式語法';
 
   @override
   String get remoteLabel => '默認遠程';
@@ -5468,9 +4976,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get defaultAuthorNameLabel => '默認作者姓名';
 
   @override
-  String get authorNameDescription => '用於在提交歷史中標識你';
-
-  @override
   String get authorName => '張三123';
 
   @override
@@ -5480,16 +4985,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get defaultAuthorEmailLabel => '默認作者郵箱';
 
   @override
-  String get authorEmailDescription => '附加到你的提交以表明作者身份';
-
-  @override
   String get authorEmail => 'zhangsan@example.com';
 
   @override
   String get postFooterLabel => '帖子頁腳';
-
-  @override
-  String get postFooterDescription => '自動附加到您創建的Issue、評論和PR末尾';
 
   @override
   String get postFooterDialogInfo => '此文本會自動附加到您創建的Issue、評論和拉取請求末尾。您可以在倉庫設置中更改或刪除它。\n\n新倉庫的默認值可以在全局設置的「倉庫默認值」中設置。';
@@ -5498,16 +4997,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => '列出要在所有設備上忽略的文件或文件夾';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => '列出要在此設備上忽略的文件或文件夾';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -5525,12 +5018,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get disableSslPromptMsg => '你克隆的地址以 \"http\" 開頭（不安全）。禁用 SSL 將匹配 URL 但會降低安全性。';
 
   @override
-  String get optimisedSync => '優化同步';
-
-  @override
-  String get optimisedSyncDescription => '智能減少總體同步操作';
-
-  @override
   String get proceedAnyway => '仍然繼續？';
 
   @override
@@ -5538,9 +5025,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get untrackAll => '取消追蹤所有';
-
-  @override
-  String get globalSettings => '全局設置';
 
   @override
   String get darkMode => '深色\n模式';
@@ -5573,9 +5057,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get encryptedRestore => '加密恢復';
 
   @override
-  String get backup => '備份';
-
-  @override
   String get restore => '恢復';
 
   @override
@@ -5583,9 +5064,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => '輸入 %s 密碼';
 
   @override
   String get invalidPassword => '密碼無效';
@@ -5678,9 +5156,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get renameFileDir => '重命名 %s';
 
   @override
-  String get fileTooLarge => '文件超過 %s 行';
-
-  @override
   String get readOnly => '只讀';
 
   @override
@@ -5768,22 +5243,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commits => '提交';
 
   @override
-  String get defaultContainerName => '別名';
-
-  @override
-  String get renameRepository => '重命名倉庫';
-
-  @override
-  String get renameRepositoryMsg => '輸入倉庫倉庫的新別名';
-
-  @override
   String get addMore => '添加更多';
-
-  @override
-  String get addRepository => '添加倉庫';
-
-  @override
-  String get addRepositoryMsg => '爲你的新倉庫倉庫起一個獨特的別名。這將幫助你以後識別它。';
 
   @override
   String get confirmRepositoryDelete => '確認刪除倉庫';
@@ -5820,9 +5280,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get remoteName => '遠程名稱';
-
-  @override
-  String get confirmDeleteRemote => '確定要刪除遠程 \"%s\" 嗎？';
 
   @override
   String get orEnterManually => '或手動輸入';
@@ -5862,9 +5319,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get deleteBranch => '刪除分支？';
-
-  @override
-  String get confirmDeleteBranchMsg => '確定要刪除分支「%s」嗎？';
 
   @override
   String get menuAmendCommit => '修改提交';
@@ -6056,9 +5510,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get selectedCount => '已選%s個';
 
   @override
-  String get squashRequiresConsecutive => '壓縮需要從最新提交開始的連續提交';
-
-  @override
   String get issues => '問題';
 
   @override
@@ -6068,13 +5519,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get issueFilterClosed => '已關閉';
 
   @override
-  String get issueFilterAll => '全部';
-
-  @override
   String get issuesNotFound => '未找到問題…';
-
-  @override
-  String get filterAuthor => '作者';
 
   @override
   String get filterLabels => '標籤';
@@ -6083,37 +5528,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filterAssignee => '負責人';
 
   @override
-  String get filterMilestone => '里程碑';
-
-  @override
-  String get filterProject => '項目';
-
-  @override
   String get filterNone => '無';
-
-  @override
-  String get filterMilestonesEmpty => '未找到里程碑';
-
-  @override
-  String get filterProjectsEmpty => '未找到項目';
-
-  @override
-  String get sortNewest => '最新';
-
-  @override
-  String get sortOldest => '最早';
-
-  @override
-  String get sortMostCommented => '評論最多';
-
-  @override
-  String get sortRecentlyUpdated => '最近更新';
-
-  @override
-  String get filterSidebar => '篩選';
-
-  @override
-  String get filterReviewer => '審查者';
 
   @override
   String get pullRequests => '拉取請求';
@@ -6161,9 +5576,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionFilterFailed => '失敗';
 
   @override
-  String get attemptAutoFix => '嘗試自動修復？';
-
-  @override
   String get troubleshooting => '故障排除';
 
   @override
@@ -6197,9 +5609,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get networkRetryComplete => '隊列中的操作已完成';
 
   @override
-  String get failedToResolveAddressMessage => '無法連接到服務器。請檢查你的網絡連接或驗證倉庫 URL 是否正確。';
-
-  @override
   String get pullFailed => '拉取失敗！請檢查是否有未提交的更改，然後重試。';
 
   @override
@@ -6209,22 +5618,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get errorOccurredTitle => '發生錯誤！';
 
   @override
-  String get errorOccurredMessagePart1 => '如果這造成了任何問題，請使用下面的按鈕快速創建錯誤報告。';
-
-  @override
-  String get errorOccurredMessagePart2 => '否則，你可以長按複製到剪貼板或忽略並繼續。';
-
-  @override
   String get cloneFailed => '克隆倉庫失敗！';
 
   @override
   String get mergingExceptionMessage => '合併中';
-
-  @override
-  String get fieldCannotBeEmpty => '字段不能爲空';
-
-  @override
-  String get androidLimitedFilepathCharacters => '此問題是由於安卓文件命名限制造成的。請在其他設備上重命名受影響的文件，然後重新同步。\n\n不支持的字符：\" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail => '你的 Git 配置缺少作者名稱或郵箱地址。請更新設置以包含你的作者名稱和郵箱。';
@@ -6297,9 +5694,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get remoteSetupLaterMsg => '你可以稍後設置遠程以與服務器同步。';
 
   @override
-  String get localOnlyNoRemote => '僅本地 — 添加遠程以同步';
-
-  @override
   String get noRemoteConfigured => '未配置遠程';
 
   @override
@@ -6351,22 +5745,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get githubScopedRepoMsg => '選擇GitSync可以訪問的倉庫。\n\n完成後，關閉瀏覽器以返回應用。';
 
   @override
-  String get issueDescription => '描述';
-
-  @override
   String get issueNoDescription => '未提供描述';
-
-  @override
-  String get issueComments => '評論';
-
-  @override
-  String get issueNoComments => '暫無評論';
-
-  @override
-  String get issueAddComment => '添加評論…';
-
-  @override
-  String get issueSubmitComment => '提交';
 
   @override
   String get issueCloseIssue => '關閉問題';
@@ -6376,9 +5755,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get issueAddReaction => '添加反應';
-
-  @override
-  String get issueWriteDisabled => '您沒有寫入權限';
 
   @override
   String get issueStateUpdated => '問題狀態已更新';
@@ -6438,9 +5814,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get createIssueSelectTemplate => '選擇模板';
 
   @override
-  String get createIssueRequired => '必填';
-
-  @override
   String get createPr => '創建拉取請求';
 
   @override
@@ -6474,13 +5847,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get createPrSelectBranch => '選擇分支';
 
   @override
-  String get prDescription => '描述';
-
-  @override
   String get prNoDescription => '未提供描述';
-
-  @override
-  String get prActivity => '活動';
 
   @override
   String get prNoActivity => '暫無活動';
@@ -6498,33 +5865,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get prChecksNotFound => '未找到檢查';
 
   @override
-  String get prAllChecksPassed => '所有檢查通過';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count項檢查失敗';
-  }
-
-  @override
-  String get prChecksPending => '檢查進行中';
-
-  @override
-  String get prFilesChanged => '文件變更';
-
-  @override
   String get prFilesChangedNotFound => '未找到變更的文件';
-
-  @override
-  String get prConversation => '對話';
 
   @override
   String get prApproved => '已批准';
 
   @override
   String get prChangesRequested => '已請求變更';
-
-  @override
-  String get prCommented => '已評論';
 
   @override
   String get prNotFound => '未找到拉取請求';
@@ -6556,19 +5903,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get branchManagement => '分支管理';
 
   @override
-  String get providerTools => '提供商工具';
-
-  @override
   String get tabChat => '聊天';
 
   @override
   String get tabFiles => '文件';
-
-  @override
-  String get chatComingSoon => '聊天功能即將推出';
-
-  @override
-  String get chatComingSoonSubtitle => '使用Claude Code與文件交互';
 
   @override
   String get noRepoSetup => '請先設置倉庫';

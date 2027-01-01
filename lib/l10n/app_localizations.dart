@@ -244,12 +244,6 @@ abstract class AppLocalizations {
   /// **'Android'**
   String get android;
 
-  /// No description provided for @syncStarting.
-  ///
-  /// In en, this message translates to:
-  /// **'Detecting changes…'**
-  String get syncStarting;
-
   /// No description provided for @syncStartPull.
   ///
   /// In en, this message translates to:
@@ -298,12 +292,6 @@ abstract class AppLocalizations {
   /// **'This action cannot be undone.'**
   String get thisActionCannotBeUndone;
 
-  /// No description provided for @cloneProgressLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'clone progress'**
-  String get cloneProgressLabel;
-
   /// No description provided for @forcePushProgressLabel.
   ///
   /// In en, this message translates to:
@@ -328,41 +316,17 @@ abstract class AppLocalizations {
   /// **'repository settings'**
   String get repositorySettingsLabel;
 
-  /// No description provided for @addBranchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'add branch'**
-  String get addBranchLabel;
-
-  /// No description provided for @deselectDirLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'deselect directory'**
-  String get deselectDirLabel;
-
   /// No description provided for @selectDirLabel.
   ///
   /// In en, this message translates to:
   /// **'select directory'**
   String get selectDirLabel;
 
-  /// No description provided for @syncMessagesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'disable/enable sync messages'**
-  String get syncMessagesLabel;
-
   /// No description provided for @backLabel.
   ///
   /// In en, this message translates to:
   /// **'back'**
   String get backLabel;
-
-  /// No description provided for @authDropdownLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'auth dropdown'**
-  String get authDropdownLabel;
 
   /// No description provided for @premiumDialogTitle.
   ///
@@ -375,12 +339,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore Purchase'**
   String get restorePurchase;
-
-  /// No description provided for @premiumStoreOnlyBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Store version only — Get it on the App Store or Play Store'**
-  String get premiumStoreOnlyBanner;
 
   /// No description provided for @premiumMultiRepoTitle.
   ///
@@ -501,48 +459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More filters coming soon'**
   String get premiumMoreFiltersSoon;
-
-  /// No description provided for @premiumGitHooksTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Git Hooks'**
-  String get premiumGitHooksTitle;
-
-  /// No description provided for @premiumGitHooksSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Run pre-commit hooks automatically\nbefore every sync.'**
-  String get premiumGitHooksSubtitle;
-
-  /// No description provided for @premiumHookTrailingWhitespace.
-  ///
-  /// In en, this message translates to:
-  /// **'trailing-whitespace'**
-  String get premiumHookTrailingWhitespace;
-
-  /// No description provided for @premiumHookEndOfFileFixer.
-  ///
-  /// In en, this message translates to:
-  /// **'end-of-file-fixer'**
-  String get premiumHookEndOfFileFixer;
-
-  /// No description provided for @premiumHookCheckYamlJson.
-  ///
-  /// In en, this message translates to:
-  /// **'check-yaml / check-json'**
-  String get premiumHookCheckYamlJson;
-
-  /// No description provided for @premiumHookMixedLineEnding.
-  ///
-  /// In en, this message translates to:
-  /// **'mixed-line-ending'**
-  String get premiumHookMixedLineEnding;
-
-  /// No description provided for @premiumHookDetectPrivateKey.
-  ///
-  /// In en, this message translates to:
-  /// **'detect-private-key'**
-  String get premiumHookDetectPrivateKey;
 
   /// No description provided for @premiumIndieDevTitle.
   ///
@@ -1438,42 +1354,6 @@ abstract class AppLocalizations {
   /// **'Access force push, force pull, and more'**
   String get showcaseControlFeatureMore;
 
-  /// No description provided for @showcaseAutoSyncTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto Sync'**
-  String get showcaseAutoSyncTitle;
-
-  /// No description provided for @showcaseAutoSyncSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep your repos in sync automatically.'**
-  String get showcaseAutoSyncSubtitle;
-
-  /// No description provided for @showcaseAutoSyncFeatureApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync when selected apps open or close'**
-  String get showcaseAutoSyncFeatureApp;
-
-  /// No description provided for @showcaseAutoSyncFeatureSchedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule periodic background syncs'**
-  String get showcaseAutoSyncFeatureSchedule;
-
-  /// No description provided for @showcaseAutoSyncFeatureQuick.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync via quick tiles, shortcuts, or widgets'**
-  String get showcaseAutoSyncFeatureQuick;
-
-  /// No description provided for @showcaseAutoSyncFeaturePremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock enhanced sync rates with Premium'**
-  String get showcaseAutoSyncFeaturePremium;
-
   /// No description provided for @showcaseSetupGuideTitle.
   ///
   /// In en, this message translates to:
@@ -1960,18 +1840,6 @@ abstract class AppLocalizations {
   /// **'%s --'**
   String get deletions;
 
-  /// No description provided for @modifyRemoteUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'Modify Remote URL'**
-  String get modifyRemoteUrl;
-
-  /// No description provided for @modify.
-  ///
-  /// In en, this message translates to:
-  /// **'Modify'**
-  String get modify;
-
   /// No description provided for @remoteUrl.
   ///
   /// In en, this message translates to:
@@ -1995,12 +1863,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AUTH'**
   String get auth;
-
-  /// No description provided for @openFileExplorer.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse & Edit'**
-  String get openFileExplorer;
 
   /// No description provided for @syncSettings.
   ///
@@ -2608,41 +2470,17 @@ abstract class AppLocalizations {
   /// **'Authentication via third parties;\nno affiliation or endorsement implied.'**
   String get oauthNoAffiliation;
 
-  /// No description provided for @replacesExistingAuth.
-  ///
-  /// In en, this message translates to:
-  /// **'Replaces existing\ncontainer auth'**
-  String get replacesExistingAuth;
-
   /// No description provided for @oauth.
   ///
   /// In en, this message translates to:
   /// **'OAuth'**
   String get oauth;
 
-  /// No description provided for @copyFromContainer.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy from Container'**
-  String get copyFromContainer;
-
   /// No description provided for @or.
   ///
   /// In en, this message translates to:
   /// **'or'**
   String get or;
-
-  /// No description provided for @enterPAT.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Personal Access Token'**
-  String get enterPAT;
-
-  /// No description provided for @usePAT.
-  ///
-  /// In en, this message translates to:
-  /// **'Use PAT'**
-  String get usePAT;
 
   /// No description provided for @oauthAllRepos.
   ///
@@ -2740,12 +2578,6 @@ abstract class AppLocalizations {
   /// **'confirm pub key saved'**
   String get confirmKeySaved;
 
-  /// No description provided for @copiedText.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied text!'**
-  String get copiedText;
-
   /// No description provided for @confirmPrivKeyCopy.
   ///
   /// In en, this message translates to:
@@ -2763,12 +2595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Understood'**
   String get understood;
-
-  /// No description provided for @importPrivateKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Import Private Key'**
-  String get importPrivateKey;
 
   /// No description provided for @importPrivateKeyMsg.
   ///
@@ -2788,101 +2614,17 @@ abstract class AppLocalizations {
   /// **'import'**
   String get importKey;
 
-  /// No description provided for @cloneRepo.
-  ///
-  /// In en, this message translates to:
-  /// **'Clone Remote Repository'**
-  String get cloneRepo;
-
   /// No description provided for @clone.
   ///
   /// In en, this message translates to:
   /// **'clone'**
   String get clone;
 
-  /// No description provided for @chooseHowToClone.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how you want to clone the repository:'**
-  String get chooseHowToClone;
-
-  /// No description provided for @directCloningMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct Cloning: Clones the repository into the selected folder'**
-  String get directCloningMsg;
-
-  /// No description provided for @nestedCloningMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Nested Cloning: Creates a new folder named after the repository within the selected folder'**
-  String get nestedCloningMsg;
-
-  /// No description provided for @directClone.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct Clone'**
-  String get directClone;
-
-  /// No description provided for @nestedClone.
-  ///
-  /// In en, this message translates to:
-  /// **'Nested Clone'**
-  String get nestedClone;
-
   /// No description provided for @gitRepoUrlHint.
   ///
   /// In en, this message translates to:
   /// **'https://git.abc/xyz.git'**
   String get gitRepoUrlHint;
-
-  /// No description provided for @invalidRepositoryUrlTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid repository URL!'**
-  String get invalidRepositoryUrlTitle;
-
-  /// No description provided for @invalidRepositoryUrlMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid repository URL!'**
-  String get invalidRepositoryUrlMessage;
-
-  /// No description provided for @cloneAnyway.
-  ///
-  /// In en, this message translates to:
-  /// **'Clone anyway'**
-  String get cloneAnyway;
-
-  /// No description provided for @iHaveALocalRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'I have a local repository'**
-  String get iHaveALocalRepository;
-
-  /// No description provided for @cloningRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloning repository…'**
-  String get cloningRepository;
-
-  /// No description provided for @cloneMessagePart1.
-  ///
-  /// In en, this message translates to:
-  /// **'DON\'T EXIT THIS SCREEN'**
-  String get cloneMessagePart1;
-
-  /// No description provided for @cloneMessagePart2.
-  ///
-  /// In en, this message translates to:
-  /// **'This may take a while depending on the size of your repo\n'**
-  String get cloneMessagePart2;
-
-  /// No description provided for @selectCloneDirectory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a folder to clone into'**
-  String get selectCloneDirectory;
 
   /// No description provided for @confirmCloneOverwriteTitle.
   ///
@@ -2920,29 +2662,11 @@ abstract class AppLocalizations {
   /// **'Repository search only examines the first 100 repositories returned by the API, so it may sometimes omit the repository you expect. \n\nIf the repository you want does not appear in search results, please clone it directly using its HTTPS or SSH URL.'**
   String get repoSearchLimitsDescription;
 
-  /// No description provided for @advancedOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced Options'**
-  String get advancedOptions;
-
-  /// No description provided for @shallowClone.
-  ///
-  /// In en, this message translates to:
-  /// **'Shallow Clone (Depth)'**
-  String get shallowClone;
-
   /// No description provided for @bareClone.
   ///
   /// In en, this message translates to:
   /// **'Bare Clone'**
   String get bareClone;
-
-  /// No description provided for @cloneDepthPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'full'**
-  String get cloneDepthPlaceholder;
 
   /// No description provided for @addRepositorySheetTitle.
   ///
@@ -3460,18 +3184,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @signedCommitsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed Commits'**
-  String get signedCommitsLabel;
-
-  /// No description provided for @signedCommitsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'sign commits to verify your identity'**
-  String get signedCommitsDescription;
-
   /// No description provided for @importCommitKey.
   ///
   /// In en, this message translates to:
@@ -3502,12 +3214,6 @@ abstract class AppLocalizations {
   /// **'Default Sync Message'**
   String get defaultSyncMessageLabel;
 
-  /// No description provided for @syncMessageDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'use %s for the date and time'**
-  String get syncMessageDescription;
-
   /// No description provided for @syncMessageTimeFormatLabel.
   ///
   /// In en, this message translates to:
@@ -3519,12 +3225,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default Sync Message Time Format'**
   String get defaultSyncMessageTimeFormatLabel;
-
-  /// No description provided for @syncMessageTimeFormatDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'uses standard datetime formatting syntax'**
-  String get syncMessageTimeFormatDescription;
 
   /// No description provided for @remoteLabel.
   ///
@@ -3550,12 +3250,6 @@ abstract class AppLocalizations {
   /// **'default author name'**
   String get defaultAuthorNameLabel;
 
-  /// No description provided for @authorNameDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'used to identify you in commit history'**
-  String get authorNameDescription;
-
   /// No description provided for @authorName.
   ///
   /// In en, this message translates to:
@@ -3574,12 +3268,6 @@ abstract class AppLocalizations {
   /// **'default author email'**
   String get defaultAuthorEmailLabel;
 
-  /// No description provided for @authorEmailDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'attached to your commits for attribution'**
-  String get authorEmailDescription;
-
   /// No description provided for @authorEmail.
   ///
   /// In en, this message translates to:
@@ -3591,12 +3279,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'post footer'**
   String get postFooterLabel;
-
-  /// No description provided for @postFooterDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'appended to issues, comments, and pull requests you create'**
-  String get postFooterDescription;
 
   /// No description provided for @postFooterDialogInfo.
   ///
@@ -3610,12 +3292,6 @@ abstract class AppLocalizations {
   /// **'.gitignore'**
   String get gitIgnore;
 
-  /// No description provided for @gitIgnoreDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'list files or folders to ignore on all devices'**
-  String get gitIgnoreDescription;
-
   /// No description provided for @gitIgnoreHint.
   ///
   /// In en, this message translates to:
@@ -3627,12 +3303,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'.git/info/exclude'**
   String get gitInfoExclude;
-
-  /// No description provided for @gitInfoExcludeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'list files or folders to ignore on this device'**
-  String get gitInfoExcludeDescription;
 
   /// No description provided for @gitInfoExcludeHint.
   ///
@@ -3664,18 +3334,6 @@ abstract class AppLocalizations {
   /// **'The address you cloned starts with \"http\" (not secure). Disabling SSL will match the URL but reduce security.'**
   String get disableSslPromptMsg;
 
-  /// No description provided for @optimisedSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Optimised Sync'**
-  String get optimisedSync;
-
-  /// No description provided for @optimisedSyncDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Intelligently reduce overall sync operations'**
-  String get optimisedSyncDescription;
-
   /// No description provided for @proceedAnyway.
   ///
   /// In en, this message translates to:
@@ -3693,12 +3351,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untrack All'**
   String get untrackAll;
-
-  /// No description provided for @globalSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Global Settings'**
-  String get globalSettings;
 
   /// No description provided for @darkMode.
   ///
@@ -3826,12 +3478,6 @@ abstract class AppLocalizations {
   /// **'Encrypted Restore'**
   String get encryptedRestore;
 
-  /// No description provided for @backup.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup'**
-  String get backup;
-
   /// No description provided for @restore.
   ///
   /// In en, this message translates to:
@@ -3849,12 +3495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'backup_%s.gsbak'**
   String get backupFileTemplate;
-
-  /// No description provided for @enterPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter %s Password'**
-  String get enterPassword;
 
   /// No description provided for @invalidPassword.
   ///
@@ -4492,12 +4132,6 @@ abstract class AppLocalizations {
   /// **'Rename %s'**
   String get renameFileDir;
 
-  /// No description provided for @fileTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'File larger than %s lines'**
-  String get fileTooLarge;
-
   /// No description provided for @readOnly.
   ///
   /// In en, this message translates to:
@@ -4798,41 +4432,11 @@ abstract class AppLocalizations {
   /// **'Not verified'**
   String get diffSignatureNotVerified;
 
-  /// No description provided for @defaultContainerName.
-  ///
-  /// In en, this message translates to:
-  /// **'alias'**
-  String get defaultContainerName;
-
-  /// No description provided for @renameRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename Container'**
-  String get renameRepository;
-
-  /// No description provided for @renameRepositoryMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a new alias for the repository container'**
-  String get renameRepositoryMsg;
-
   /// No description provided for @addMore.
   ///
   /// In en, this message translates to:
   /// **'Add More'**
   String get addMore;
-
-  /// No description provided for @addRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Container'**
-  String get addRepository;
-
-  /// No description provided for @addRepositoryMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Give your new repository container a unique alias. This will help you identify it later.'**
-  String get addRepositoryMsg;
 
   /// No description provided for @confirmRepositoryDelete.
   ///
@@ -4905,12 +4509,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remote Name'**
   String get remoteName;
-
-  /// No description provided for @confirmDeleteRemote.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete the remote \"%s\"?'**
-  String get confirmDeleteRemote;
 
   /// No description provided for @orEnterManually.
   ///
@@ -5085,12 +4683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This removes the branch from this repository. This cannot be undone.'**
   String get deleteBranchNote;
-
-  /// No description provided for @confirmDeleteBranchMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete the branch \"%s\"?'**
-  String get confirmDeleteBranchMsg;
 
   /// No description provided for @menuAmendCommit.
   ///
@@ -5470,12 +5062,6 @@ abstract class AppLocalizations {
   /// **'%s selected'**
   String get selectedCount;
 
-  /// No description provided for @squashRequiresConsecutive.
-  ///
-  /// In en, this message translates to:
-  /// **'Squash requires consecutive commits from the latest commit'**
-  String get squashRequiresConsecutive;
-
   /// No description provided for @issues.
   ///
   /// In en, this message translates to:
@@ -5494,23 +5080,11 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get issueFilterClosed;
 
-  /// No description provided for @issueFilterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get issueFilterAll;
-
   /// No description provided for @issuesNotFound.
   ///
   /// In en, this message translates to:
   /// **'No issues found…'**
   String get issuesNotFound;
-
-  /// No description provided for @filterAuthor.
-  ///
-  /// In en, this message translates to:
-  /// **'Author'**
-  String get filterAuthor;
 
   /// No description provided for @filterLabels.
   ///
@@ -5524,71 +5098,11 @@ abstract class AppLocalizations {
   /// **'Assignee'**
   String get filterAssignee;
 
-  /// No description provided for @filterMilestone.
-  ///
-  /// In en, this message translates to:
-  /// **'Milestone'**
-  String get filterMilestone;
-
-  /// No description provided for @filterProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Project'**
-  String get filterProject;
-
   /// No description provided for @filterNone.
   ///
   /// In en, this message translates to:
   /// **'None'**
   String get filterNone;
-
-  /// No description provided for @filterMilestonesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No milestones found'**
-  String get filterMilestonesEmpty;
-
-  /// No description provided for @filterProjectsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No projects found'**
-  String get filterProjectsEmpty;
-
-  /// No description provided for @sortNewest.
-  ///
-  /// In en, this message translates to:
-  /// **'Newest'**
-  String get sortNewest;
-
-  /// No description provided for @sortOldest.
-  ///
-  /// In en, this message translates to:
-  /// **'Oldest'**
-  String get sortOldest;
-
-  /// No description provided for @sortMostCommented.
-  ///
-  /// In en, this message translates to:
-  /// **'Most commented'**
-  String get sortMostCommented;
-
-  /// No description provided for @sortRecentlyUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Recently updated'**
-  String get sortRecentlyUpdated;
-
-  /// No description provided for @filterSidebar.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get filterSidebar;
-
-  /// No description provided for @filterReviewer.
-  ///
-  /// In en, this message translates to:
-  /// **'Reviewer'**
-  String get filterReviewer;
 
   /// No description provided for @pullRequests.
   ///
@@ -5680,12 +5194,6 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get actionFilterFailed;
 
-  /// No description provided for @fetchFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load…'**
-  String get fetchFailed;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -5728,12 +5236,6 @@ abstract class AppLocalizations {
   /// **'Saved to {name}'**
   String savedTo(Object name);
 
-  /// No description provided for @saveArchive.
-  ///
-  /// In en, this message translates to:
-  /// **'Save archive'**
-  String get saveArchive;
-
   /// No description provided for @saveAsset.
   ///
   /// In en, this message translates to:
@@ -5745,12 +5247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use Offline'**
   String get useOffline;
-
-  /// No description provided for @attemptAutoFix.
-  ///
-  /// In en, this message translates to:
-  /// **'Attempt Auto-Fix?'**
-  String get attemptAutoFix;
 
   /// No description provided for @troubleshooting.
   ///
@@ -5818,12 +5314,6 @@ abstract class AppLocalizations {
   /// **'Queued operation completed'**
   String get networkRetryComplete;
 
-  /// No description provided for @failedToResolveAddressMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not reach the server. Check your internet connection or verify the repository URL is correct.'**
-  String get failedToResolveAddressMessage;
-
   /// No description provided for @pullFailed.
   ///
   /// In en, this message translates to:
@@ -5842,18 +5332,6 @@ abstract class AppLocalizations {
   /// **'An Error Occurred!'**
   String get errorOccurredTitle;
 
-  /// No description provided for @errorOccurredMessagePart1.
-  ///
-  /// In en, this message translates to:
-  /// **'If this caused any issues, please create a bug report quickly using the button below.'**
-  String get errorOccurredMessagePart1;
-
-  /// No description provided for @errorOccurredMessagePart2.
-  ///
-  /// In en, this message translates to:
-  /// **'Otherwise, you can long-press to copy to clipboard or dismiss and continue.'**
-  String get errorOccurredMessagePart2;
-
   /// No description provided for @cloneFailed.
   ///
   /// In en, this message translates to:
@@ -5865,18 +5343,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MERGING'**
   String get mergingExceptionMessage;
-
-  /// No description provided for @fieldCannotBeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Field cannot be empty'**
-  String get fieldCannotBeEmpty;
-
-  /// No description provided for @androidLimitedFilepathCharacters.
-  ///
-  /// In en, this message translates to:
-  /// **'This issue is due to Android file naming restrictions. Please rename the affected files on a different device and resync.\n\nUnsupported characters: \" * / : < > ? \\ |'**
-  String get androidLimitedFilepathCharacters;
 
   /// No description provided for @emptyNameOrEmail.
   ///
@@ -6130,12 +5596,6 @@ abstract class AppLocalizations {
   /// **'Commits need an author name and email, and this repo doesn\'t have them set.'**
   String get errorAuthorMissingMessage;
 
-  /// No description provided for @errorLegacyVersionMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.'**
-  String get errorLegacyVersionMessage;
-
   /// No description provided for @errorMmapMessage.
   ///
   /// In en, this message translates to:
@@ -6153,18 +5613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.'**
   String get errorToggleMmapDescription;
-
-  /// No description provided for @errorGetLegacyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Get legacy version'**
-  String get errorGetLegacyLabel;
-
-  /// No description provided for @errorGetLegacyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens the v1.708 release page.'**
-  String get errorGetLegacyDescription;
 
   /// No description provided for @errorNetworkResolveMessage.
   ///
@@ -6466,12 +5914,6 @@ abstract class AppLocalizations {
   /// **'This creates a local repository.\nAuthenticate and add a remote to enable sync.'**
   String get remoteSetupLaterMsg;
 
-  /// No description provided for @localOnlyNoRemote.
-  ///
-  /// In en, this message translates to:
-  /// **'Local only — add a remote to sync'**
-  String get localOnlyNoRemote;
-
   /// No description provided for @noRemoteConfigured.
   ///
   /// In en, this message translates to:
@@ -6574,41 +6016,11 @@ abstract class AppLocalizations {
   /// **'Choose which repositories GitSync can access.\n\nWhen finished, close the browser to return to the app.'**
   String get githubScopedRepoMsg;
 
-  /// No description provided for @issueDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get issueDescription;
-
   /// No description provided for @issueNoDescription.
   ///
   /// In en, this message translates to:
   /// **'No description provided'**
   String get issueNoDescription;
-
-  /// No description provided for @issueComments.
-  ///
-  /// In en, this message translates to:
-  /// **'Comments'**
-  String get issueComments;
-
-  /// No description provided for @issueNoComments.
-  ///
-  /// In en, this message translates to:
-  /// **'No comments yet'**
-  String get issueNoComments;
-
-  /// No description provided for @issueAddComment.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a comment…'**
-  String get issueAddComment;
-
-  /// No description provided for @issueSubmitComment.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit'**
-  String get issueSubmitComment;
 
   /// No description provided for @issueCloseIssue.
   ///
@@ -6627,12 +6039,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Reaction'**
   String get issueAddReaction;
-
-  /// No description provided for @issueWriteDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have write access'**
-  String get issueWriteDisabled;
 
   /// No description provided for @issueStateUpdated.
   ///
@@ -6748,12 +6154,6 @@ abstract class AppLocalizations {
   /// **'Choose a template'**
   String get createIssueSelectTemplate;
 
-  /// No description provided for @createIssueRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Required'**
-  String get createIssueRequired;
-
   /// No description provided for @createPr.
   ///
   /// In en, this message translates to:
@@ -6826,23 +6226,11 @@ abstract class AppLocalizations {
   /// **'Select branch'**
   String get createPrSelectBranch;
 
-  /// No description provided for @prDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get prDescription;
-
   /// No description provided for @prNoDescription.
   ///
   /// In en, this message translates to:
   /// **'No description provided'**
   String get prNoDescription;
-
-  /// No description provided for @prActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get prActivity;
 
   /// No description provided for @prNoActivity.
   ///
@@ -6874,41 +6262,11 @@ abstract class AppLocalizations {
   /// **'No checks found'**
   String get prChecksNotFound;
 
-  /// No description provided for @prAllChecksPassed.
-  ///
-  /// In en, this message translates to:
-  /// **'All checks passed'**
-  String get prAllChecksPassed;
-
-  /// No description provided for @prChecksFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} check(s) failed'**
-  String prChecksFailed(Object count);
-
-  /// No description provided for @prChecksPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Checks pending'**
-  String get prChecksPending;
-
-  /// No description provided for @prFilesChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Files Changed'**
-  String get prFilesChanged;
-
   /// No description provided for @prFilesChangedNotFound.
   ///
   /// In en, this message translates to:
   /// **'No changed files found'**
   String get prFilesChangedNotFound;
-
-  /// No description provided for @prConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation'**
-  String get prConversation;
 
   /// No description provided for @prApproved.
   ///
@@ -6921,12 +6279,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changes Requested'**
   String get prChangesRequested;
-
-  /// No description provided for @prCommented.
-  ///
-  /// In en, this message translates to:
-  /// **'Commented'**
-  String get prCommented;
 
   /// No description provided for @prNotFound.
   ///
@@ -6988,12 +6340,6 @@ abstract class AppLocalizations {
   /// **'Branch Management'**
   String get branchManagement;
 
-  /// No description provided for @providerTools.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider Tools'**
-  String get providerTools;
-
   /// No description provided for @tabChat.
   ///
   /// In en, this message translates to:
@@ -7005,18 +6351,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files'**
   String get tabFiles;
-
-  /// No description provided for @chatComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat features coming soon'**
-  String get chatComingSoon;
-
-  /// No description provided for @chatComingSoonSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Interact with your files using Claude Code'**
-  String get chatComingSoonSubtitle;
 
   /// No description provided for @noRepoSetup.
   ///
@@ -7732,12 +7066,6 @@ abstract class AppLocalizations {
   /// **'Older'**
   String get older;
 
-  /// No description provided for @logFilterShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show'**
-  String get logFilterShow;
-
   /// No description provided for @logLevelErrors.
   ///
   /// In en, this message translates to:
@@ -7767,12 +7095,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debug'**
   String get logLevelDebug;
-
-  /// No description provided for @jumpToError.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to error'**
-  String get jumpToError;
 
   /// No description provided for @noLogEntries.
   ///

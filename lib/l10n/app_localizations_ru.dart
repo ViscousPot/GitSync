@@ -75,9 +75,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get android => 'Android';
 
   @override
-  String get syncStarting => 'Обнаружение изменений…';
-
-  @override
   String get syncStartPull => 'Синхронизация изменений…';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get thisActionCannotBeUndone => 'Это действие нельзя отменить.';
 
   @override
-  String get cloneProgressLabel => 'прогресс клонирования';
-
-  @override
   String get forcePushProgressLabel => 'прогресс принудительной отправки';
 
   @override
@@ -117,31 +111,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get repositorySettingsLabel => 'настройки репозитория';
 
   @override
-  String get addBranchLabel => 'добавить ветку';
-
-  @override
-  String get deselectDirLabel => 'снять выделение с папки';
-
-  @override
   String get selectDirLabel => 'выбрать папку';
 
   @override
-  String get syncMessagesLabel => 'отключить/включить сообщения синхронизации';
-
-  @override
   String get backLabel => 'назад';
-
-  @override
-  String get authDropdownLabel => 'меню авторизации';
 
   @override
   String get premiumDialogTitle => 'Разблокировать Премиум';
 
   @override
   String get restorePurchase => 'Восстановить покупку';
-
-  @override
-  String get premiumStoreOnlyBanner => 'Только версия в магазине — доступно в App Store или Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'Управление несколькими репозиториями';
@@ -203,27 +182,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => 'Скоро появятся новые фильтры';
-
-  @override
-  String get premiumGitHooksTitle => 'Git Hooks';
-
-  @override
-  String get premiumGitHooksSubtitle => 'Запускайте pre-commit хуки автоматически\nперед каждой синхронизацией.';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'detect-private-key';
 
   @override
   String get premiumIndieDevTitle => 'Built by one developer';
@@ -676,24 +634,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showcaseControlFeatureMore => 'Доступ к force push, force pull и другим функциям';
 
   @override
-  String get showcaseAutoSyncTitle => 'Автосинхронизация';
-
-  @override
-  String get showcaseAutoSyncSubtitle => 'Поддерживайте репозитории в актуальном состоянии автоматически.';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => 'Синхронизация при открытии/закрытии выбранных приложений';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => 'Планирование периодической фоновой синхронизации';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => 'Синхронизация через быстрые плитки, ярлыки или виджеты';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => 'Расширенные возможности синхронизации с Premium';
-
-  @override
   String get showcaseSetupGuideTitle => 'Настройка и руководство';
 
   @override
@@ -937,12 +877,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => 'Изменить удалённый URL';
-
-  @override
-  String get modify => 'Изменить';
-
-  @override
   String get remoteUrl => 'URL репозитория';
 
   @override
@@ -953,9 +887,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get auth => 'АВТОРИЗАЦИЯ';
-
-  @override
-  String get openFileExplorer => 'Обзор и редактирование';
 
   @override
   String get syncSettings => 'Настройки синхронизации';
@@ -1263,22 +1194,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get oauthNoAffiliation => 'Авторизация через третьи стороны;\nникакой принадлежности или одобрения не подразумевается.';
 
   @override
-  String get replacesExistingAuth => 'Заменяет существующую\nаутентификацию контейнера';
-
-  @override
   String get oauth => 'OAuth';
 
   @override
-  String get copyFromContainer => 'Копировать из контейнера';
-
-  @override
   String get or => 'или';
-
-  @override
-  String get enterPAT => 'Введите Personal Access Token';
-
-  @override
-  String get usePAT => 'Использовать PAT';
 
   @override
   String get oauthAllRepos => 'OAuth (Все репозитории)';
@@ -1329,9 +1248,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get confirmKeySaved => 'подтвердить сохранение ключа';
 
   @override
-  String get copiedText => 'Текст скопирован!';
-
-  @override
   String get confirmPrivKeyCopy => 'Подтвердить копирование ключа';
 
   @override
@@ -1340,9 +1256,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get understood => 'Понял';
-
-  @override
-  String get importPrivateKey => 'Импорт приватного ключа';
 
   @override
   String get importPrivateKeyMsg =>
@@ -1356,52 +1269,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importKey => 'импорт';
 
   @override
-  String get cloneRepo => 'Клонировать удаленный репозиторий';
-
-  @override
   String get clone => 'клонировать';
 
   @override
-  String get chooseHowToClone => 'Выберите способ клонирования:';
-
-  @override
-  String get directCloningMsg => 'Прямое клонирование: клонирует репозиторий в выбранную папку';
-
-  @override
-  String get nestedCloningMsg => 'Вложенное клонирование: создаёт новую папку с именем репозитория внутри выбранной';
-
-  @override
-  String get directClone => 'Прямое клонирование';
-
-  @override
-  String get nestedClone => 'Вложенное клонирование';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => 'Неверный URL репозитория!';
-
-  @override
-  String get invalidRepositoryUrlMessage => 'Неверный URL репозитория!';
-
-  @override
-  String get cloneAnyway => 'Клонировать в любом случае';
-
-  @override
-  String get iHaveALocalRepository => 'У меня есть локальный репозиторий';
-
-  @override
-  String get cloningRepository => 'Клонирование репозитория…';
-
-  @override
-  String get cloneMessagePart1 => 'НЕ ВЫХОДИТЕ С ЭТОГО ЭКРАНА';
-
-  @override
-  String get cloneMessagePart2 => 'Это может занять некоторое время в зависимости от размера вашего репозитория\n';
-
-  @override
-  String get selectCloneDirectory => 'Выберите папку для клонирования';
 
   @override
   String get confirmCloneOverwriteTitle => 'Папка не пуста';
@@ -1423,16 +1294,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Поиск проверяет только первые 100 репозиториев. Если нужный не найден, клонируйте напрямую по HTTPS или SSH.';
 
   @override
-  String get advancedOptions => 'Дополнительные настройки';
-
-  @override
-  String get shallowClone => 'Поверхностное клонирование (глубина)';
-
-  @override
   String get bareClone => 'Bare Clone';
-
-  @override
-  String get cloneDepthPlaceholder => 'полный';
 
   @override
   String get addRepositorySheetTitle => 'Add repository';
@@ -1697,12 +1559,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings => 'Настройки';
 
   @override
-  String get signedCommitsLabel => 'Подписанные коммиты';
-
-  @override
-  String get signedCommitsDescription => 'подписывать коммиты для подтверждения личности';
-
-  @override
   String get importCommitKey => 'Импортировать ключ';
 
   @override
@@ -1718,16 +1574,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defaultSyncMessageLabel => 'Сообщение синхронизации по умолчанию';
 
   @override
-  String get syncMessageDescription => 'используйте %s для даты и времени';
-
-  @override
   String get syncMessageTimeFormatLabel => 'Формат времени сообщения синхронизации';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => 'Формат времени сообщения синхронизации';
-
-  @override
-  String get syncMessageTimeFormatDescription => 'Использует стандартный синтаксис форматирования даты и времени';
 
   @override
   String get remoteLabel => 'удаленный репозиторий по умолчанию';
@@ -1742,9 +1592,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defaultAuthorNameLabel => 'имя автора по умолчанию';
 
   @override
-  String get authorNameDescription => 'используется для вашей идентификации в истории коммитов';
-
-  @override
   String get authorName => 'IvanPetrov12';
 
   @override
@@ -1754,16 +1601,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defaultAuthorEmailLabel => 'email автора по умолчанию';
 
   @override
-  String get authorEmailDescription => 'прикрепляется к вашим коммитам для указания авторства';
-
-  @override
   String get authorEmail => 'ivan12@petrov.com';
 
   @override
   String get postFooterLabel => 'подвал';
-
-  @override
-  String get postFooterDescription => 'добавляется к issues, комментариям и pull request, которые вы создаёте';
 
   @override
   String get postFooterDialogInfo =>
@@ -1773,16 +1614,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => 'список файлов или папок для игнорирования на всех устройствах';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => 'список файлов или папок для игнорирования на этом устройстве';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -1800,12 +1635,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disableSslPromptMsg => 'Адрес начинается с \"http\" (небезопасно). Отключение SSL сделает URL совместимым, но снизит безопасность.';
 
   @override
-  String get optimisedSync => 'Оптимизированная синхронизация';
-
-  @override
-  String get optimisedSyncDescription => 'Интеллектуальное сокращение операций синхронизации';
-
-  @override
   String get proceedAnyway => 'Всё равно продолжить?';
 
   @override
@@ -1813,9 +1642,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get untrackAll => 'Снять всё с отслеживания';
-
-  @override
-  String get globalSettings => 'Глобальные настройки';
 
   @override
   String get darkMode => 'Тёмная\nтема';
@@ -1881,9 +1707,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get encryptedRestore => 'Зашифрованное восстановление';
 
   @override
-  String get backup => 'Резервная копия';
-
-  @override
   String get restore => 'Восстановить';
 
   @override
@@ -1891,9 +1714,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => 'Введите пароль %s';
 
   @override
   String get invalidPassword => 'Неверный пароль';
@@ -2216,9 +2036,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get renameFileDir => 'Переименовать %s';
 
   @override
-  String get fileTooLarge => 'Файл больше %s строк';
-
-  @override
   String get readOnly => 'Только чтение';
 
   @override
@@ -2371,22 +2188,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diffSignatureNotVerified => 'Not verified';
 
   @override
-  String get defaultContainerName => 'псевдоним';
-
-  @override
-  String get renameRepository => 'Переименовать репозиторий';
-
-  @override
-  String get renameRepositoryMsg => 'Введите новый псевдоним для контейнера репозитория';
-
-  @override
   String get addMore => 'Добавить еще';
-
-  @override
-  String get addRepository => 'Добавить репозиторий';
-
-  @override
-  String get addRepositoryMsg => 'Дайте новому контейнеру репозитория уникальный псевдоним. Это поможет вам идентифицировать его позже.';
 
   @override
   String get confirmRepositoryDelete => 'Подтвердить удаление репозитория';
@@ -2424,9 +2226,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get remoteName => 'Имя репозитория';
-
-  @override
-  String get confirmDeleteRemote => 'Вы уверены, что хотите удалить репозиторий «%s»?';
 
   @override
   String get orEnterManually => 'или ввести вручную';
@@ -2514,9 +2313,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
-
-  @override
-  String get confirmDeleteBranchMsg => 'Вы уверены, что хотите удалить ветку «%s»?';
 
   @override
   String get menuAmendCommit => 'Исправить коммит';
@@ -2709,9 +2505,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get selectedCount => 'Выбрано: %s';
 
   @override
-  String get squashRequiresConsecutive => 'Сквош требует последовательных коммитов от последнего коммита';
-
-  @override
   String get issues => 'Задачи';
 
   @override
@@ -2721,13 +2514,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get issueFilterClosed => 'Закрытые';
 
   @override
-  String get issueFilterAll => 'Все';
-
-  @override
   String get issuesNotFound => 'Issues не найдены…';
-
-  @override
-  String get filterAuthor => 'Автор';
 
   @override
   String get filterLabels => 'Метки';
@@ -2736,37 +2523,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filterAssignee => 'Ответственный';
 
   @override
-  String get filterMilestone => 'Веха';
-
-  @override
-  String get filterProject => 'Проект';
-
-  @override
   String get filterNone => 'Нет';
-
-  @override
-  String get filterMilestonesEmpty => 'Вехи не найдены';
-
-  @override
-  String get filterProjectsEmpty => 'Проекты не найдены';
-
-  @override
-  String get sortNewest => 'Новые';
-
-  @override
-  String get sortOldest => 'Старые';
-
-  @override
-  String get sortMostCommented => 'Больше всего комментариев';
-
-  @override
-  String get sortRecentlyUpdated => 'Недавно обновлённые';
-
-  @override
-  String get filterSidebar => 'Фильтры';
-
-  @override
-  String get filterReviewer => 'Ревьюер';
 
   @override
   String get pullRequests => 'Pull Request\'ы';
@@ -2814,9 +2571,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionFilterFailed => 'Ошибка';
 
   @override
-  String get fetchFailed => 'Could not load…';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -2840,16 +2594,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'Save archive';
-
-  @override
   String get saveAsset => 'Save asset';
 
   @override
   String get useOffline => 'Use Offline';
-
-  @override
-  String get attemptAutoFix => 'Автоисправление?';
 
   @override
   String get troubleshooting => 'Устранение неполадок';
@@ -2885,9 +2633,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get networkRetryComplete => 'Операция из очереди выполнена';
 
   @override
-  String get failedToResolveAddressMessage => 'Не удалось связаться с сервером. Проверьте подключение к интернету или URL репозитория.';
-
-  @override
   String get pullFailed => 'Получение не удалось! Пожалуйста, проверьте незафиксированные изменения и попробуйте снова.';
 
   @override
@@ -2897,23 +2642,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorOccurredTitle => 'Произошла ошибка!';
 
   @override
-  String get errorOccurredMessagePart1 => 'Если это вызвало проблемы, пожалуйста, быстро создайте отчет об ошибке, используя кнопку ниже.';
-
-  @override
-  String get errorOccurredMessagePart2 => 'В противном случае вы можете закрыть и продолжить.';
-
-  @override
   String get cloneFailed => 'Не удалось клонировать репозиторий!';
 
   @override
   String get mergingExceptionMessage => 'СЛИЯНИЕ';
-
-  @override
-  String get fieldCannotBeEmpty => 'Поле не может быть пустым';
-
-  @override
-  String get androidLimitedFilepathCharacters =>
-      'Проблема вызвана ограничениями Android на имена файлов. Переименуйте файлы на другом устройстве и синхронизируйте заново.\n\nНеподдерживаемые символы: \" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail => 'В конфигурации Git отсутствует имя автора или email.';
@@ -3044,10 +2776,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorAuthorMissingMessage => 'Commits need an author name and email, and this repo doesn\'t have them set.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'This is a known issue on some devices. The last legacy version of the app works around it, with some features missing.';
-
-  @override
   String get errorMmapMessage => 'This is a known issue on some Android devices. Toggling memory mapped files may work around it.';
 
   @override
@@ -3055,12 +2783,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorToggleMmapDescription => 'Switches memory mapped files on or off for libgit2. Try the operation again after toggling.';
-
-  @override
-  String get errorGetLegacyLabel => 'Get legacy version';
-
-  @override
-  String get errorGetLegacyDescription => 'Opens the v1.708 release page.';
 
   @override
   String get errorNetworkResolveMessage => 'Couldn\'t reach the server. Check your internet connection and the repository URL.';
@@ -3221,9 +2943,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Будет создан локальный репозиторий.\nВыполните аутентификацию и добавьте удалённый репозиторий для включения синхронизации.';
 
   @override
-  String get localOnlyNoRemote => 'Только локально — добавьте удалённый репозиторий для синхронизации';
-
-  @override
   String get noRemoteConfigured => 'Удалённый репозиторий не настроен';
 
   @override
@@ -3277,22 +2996,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите, к каким репозиториям GitSync может получить доступ.\n\nКогда закончите, закройте браузер, чтобы вернуться в приложение.';
 
   @override
-  String get issueDescription => 'Описание';
-
-  @override
   String get issueNoDescription => 'Описание не указано';
-
-  @override
-  String get issueComments => 'Комментарии';
-
-  @override
-  String get issueNoComments => 'Пока нет комментариев';
-
-  @override
-  String get issueAddComment => 'Добавить комментарий…';
-
-  @override
-  String get issueSubmitComment => 'Отправить';
 
   @override
   String get issueCloseIssue => 'Закрыть issue';
@@ -3302,9 +3006,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get issueAddReaction => 'Добавить реакцию';
-
-  @override
-  String get issueWriteDisabled => 'У вас нет прав на запись';
 
   @override
   String get issueStateUpdated => 'Статус issue обновлён';
@@ -3364,9 +3065,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createIssueSelectTemplate => 'Выберите шаблон';
 
   @override
-  String get createIssueRequired => 'Обязательно';
-
-  @override
   String get createPr => 'Создать pull request';
 
   @override
@@ -3403,13 +3101,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createPrSelectBranch => 'Выбрать ветку';
 
   @override
-  String get prDescription => 'Описание';
-
-  @override
   String get prNoDescription => 'Описание не указано';
-
-  @override
-  String get prActivity => 'Активность';
 
   @override
   String get prNoActivity => 'Пока нет активности';
@@ -3427,33 +3119,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prChecksNotFound => 'Проверки не найдены';
 
   @override
-  String get prAllChecksPassed => 'Все проверки пройдены';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count проверка(и) не пройдена';
-  }
-
-  @override
-  String get prChecksPending => 'Проверки ожидают';
-
-  @override
-  String get prFilesChanged => 'Изменённые файлы';
-
-  @override
   String get prFilesChangedNotFound => 'Изменённые файлы не найдены';
-
-  @override
-  String get prConversation => 'Обсуждение';
 
   @override
   String get prApproved => 'Одобрено';
 
   @override
   String get prChangesRequested => 'Запрошены изменения';
-
-  @override
-  String get prCommented => 'Оставлен комментарий';
 
   @override
   String get prNotFound => 'Pull request не найден';
@@ -3488,19 +3160,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get branchManagement => 'Управление ветками';
 
   @override
-  String get providerTools => 'Инструменты провайдера';
-
-  @override
   String get tabChat => 'Чат';
 
   @override
   String get tabFiles => 'Файлы';
-
-  @override
-  String get chatComingSoon => 'Функции чата скоро';
-
-  @override
-  String get chatComingSoonSubtitle => 'Взаимодействуйте с файлами через Claude Code';
 
   @override
   String get noRepoSetup => 'Сначала настройте репозиторий';
@@ -3863,9 +3526,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get older => 'Older';
 
   @override
-  String get logFilterShow => 'Show';
-
-  @override
   String get logLevelErrors => 'Errors';
 
   @override
@@ -3879,9 +3539,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'Debug';
-
-  @override
-  String get jumpToError => 'Jump to error';
 
   @override
   String get noLogEntries => 'No log entries';
