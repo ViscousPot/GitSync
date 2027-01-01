@@ -95,7 +95,7 @@ class _BranchesSheetState extends State<BranchesSheet> {
         if (_current == branch) _current = newName;
       });
       _toast(sprintf(context.t.renamedTo, [newName]));
-    });
+    }, existingNames: _branches);
   }
 
   Future<void> _delete(BuildContext context, String branch) async {
