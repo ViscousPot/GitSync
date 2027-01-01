@@ -14,6 +14,7 @@ import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/ui_sidebar.dart';
 import 'package:GitSync/ui/component/branch_selector.dart';
 import 'package:GitSync/ui/component/sync_loader.dart';
+import 'package:GitSync/ui/component/ui_guide.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
 import 'package:GitSync/ui/dialog/merge_conflict.dart' as MergeConflictDialog;
@@ -897,7 +898,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     if (result == "guided_setup") {
       _restorableOnboardingSetup.present({});
     } else if (result == "ui_guide") {
-      _triggerUiGuideShowcase();
+      _startUiGuide();
     }
     await reloadAll();
     widget.reloadLocale();
@@ -972,7 +973,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     onComplete: (result) async {
       final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
       if (step == 5) {
-        await _triggerUiGuideShowcase();
+        _startUiGuide();
       }
       reloadAll();
     },
@@ -999,9 +1000,17 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   late final syncMethodsDropdownKey = GlobalKey();
   late final syncMethodMainButtonKey = GlobalKey();
-  late final _globalSettingsKey = GlobalKey();
   late final _syncProgressKey = GlobalKey();
-  late final _addMoreKey = GlobalKey();
+  final _tourTopBarKey = GlobalKey();
+  final _tourCommitsKey = GlobalKey();
+  final _tourBranchKey = GlobalKey();
+  final _tourSyncKey = GlobalKey();
+  final _tourRepoKey = GlobalKey();
+  final _tourFeaturesKey = GlobalKey();
+  final _tourTabsKey = GlobalKey();
+  final _tourAppGuideKey = GlobalKey();
+  bool _uiGuideActive = false;
+  bool _uiGuideSettingsOpen = false;
   final _sidebarPillLink = LayerLink();
   bool _sidebarOpen = false;
   bool _sidebarDragging = false;
@@ -1009,8 +1018,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   bool _sidebarAddingRepo = false;
   Set<int> _sidebarSyncingRepos = {};
   Timer? _sidebarQueueTimer;
-  late final _controlKey = GlobalKey();
-  late final _configKey = GlobalKey();
 
   final ValueNotifier<bool> _commitSelectMode = ValueNotifier(false);
   final ValueNotifier<Set<String>> _commitSelectedShas = ValueNotifier({});
@@ -1199,33 +1206,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     if (mounted) await reloadAll();
   }
 
-  Widget _withAddMoreGuide(BuildContext context, Widget child) => CustomShowcase(
-    globalKey: _addMoreKey,
-    cornerRadius: cornerRadiusMax,
-    richContent: ShowcaseTooltipContent(
-      title: context.t.showcaseAddMoreTitle,
-      subtitle: context.t.showcaseAddMoreSubtitle,
-      featureRows: [
-        ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFolderOpen, text: context.t.showcaseAddMoreFeatureSwitch),
-        ShowcaseFeatureRow(icon: FontAwesomeIcons.squarePen, text: context.t.showcaseAddMoreFeatureManage),
-        ShowcaseFeatureRow(icon: FontAwesomeIcons.solidGem, text: context.t.showcaseAddMoreFeaturePremium),
-      ],
-    ),
-    customTooltipActions: [
-      TooltipActionButton(
-        backgroundColor: context.colours.secondaryInfo,
-        textStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: textSM, color: context.colours.primaryLight),
-        leadIcon: ActionButtonIcon(icon: FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.primaryLight, size: textSM)),
-        name: context.t.learnMore.toUpperCase(),
-        onTap: () => launchUrl(Uri.parse(premiumDocsLink)),
-        type: null,
-        borderRadius: BorderRadius.all(cornerRadiusMD),
-        padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-      ),
-    ],
-    child: child,
-  );
-
   Widget _buildRepoPill(
     BuildContext context, {
     required bool interactive,
@@ -1333,8 +1313,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       appSettingsIsBack: appSettingsIsBack,
       repoSettingsIsBack: repoSettingsIsBack,
       addingRepo: _sidebarAddingRepo,
-      addRepoGuideKey: includeGuideKeys && docked ? _addMoreKey : null,
-      appSettingsGuideKey: includeGuideKeys ? _globalSettingsKey : null,
+      addRepoGuideKey: null,
+      appSettingsGuideKey: null,
     );
   }
 
@@ -1571,7 +1551,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       }
 
       if (step == 5) {
-        _triggerUiGuideShowcase();
+        _startUiGuide();
       } else if (step != -1) {
         _restorableOnboardingSetup.present({});
       }
@@ -1636,22 +1616,142 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ]);
   }
 
-  Future<void> completeUiGuideShowcase(bool initialClientModeEnabled) async {
-    _restorableGlobalSettings.present({"onboarding": true});
-    await repoManager.setOnboardingStep(-1);
-    ref.read(clientModeEnabledProvider.notifier).set(initialClientModeEnabled);
-    if (mounted) setState(() {});
+  List<UiGuideStep> get _uiGuideSteps {
+    final aiEnabled = ref.read(aiFeaturesEnabledProvider).valueOrNull ?? true;
+    final provider = ref.read(gitProviderProvider).valueOrNull ?? GitProvider.GITHUB;
+    final authenticated = ref.read(isAuthenticatedProvider).valueOrNull ?? false;
+    final gitDirPath = ref.read(gitDirPathProvider).valueOrNull;
+    final webUrl = ref.read(remoteUrlLinkProvider).valueOrNull?.$2;
+    final showRemoteFeatures = provider.isOAuthProvider && authenticated && gitDirPath != null && webUrl != null;
+    return [
+      UiGuideStep(
+        targetKey: _tourTopBarKey,
+        icon: FontAwesomeIcons.layerGroup,
+        tag: context.t.uiGuideTopBarTag,
+        title: context.t.uiGuideTopBarTitle,
+        body: context.t.uiGuideTopBarBody,
+        radius: 18,
+      ),
+      UiGuideStep(
+        targetKey: _tourCommitsKey,
+        icon: FontAwesomeIcons.codeCommit,
+        tag: context.t.uiGuideHistoryTag,
+        title: context.t.uiGuideHistoryTitle,
+        points: [
+          context.t.uiGuideHistoryPointChanges,
+          context.t.uiGuideHistoryPointViews,
+        ],
+        radius: 16,
+      ),
+      UiGuideStep(
+        targetKey: _tourBranchKey,
+        icon: FontAwesomeIcons.codeBranch,
+        tag: context.t.uiGuideBranchesTag,
+        title: context.t.uiGuideBranchesTitle,
+        points: [context.t.uiGuideBranchesPointSwitch, context.t.uiGuideBranchesPointStashes],
+        radius: 16,
+      ),
+      UiGuideStep(
+        targetKey: _tourSyncKey,
+        icon: FontAwesomeIcons.arrowsRotate,
+        tag: context.t.uiGuideSyncTag,
+        title: context.t.uiGuideSyncTitle,
+        body: context.t.uiGuideSyncBody,
+        radius: 16,
+      ),
+      UiGuideStep(
+        targetKey: _tourRepoKey,
+        icon: FontAwesomeIcons.rightLeft,
+        tag: context.t.uiGuideRepoTag,
+        title: context.t.uiGuideRepoTitle,
+        body: context.t.uiGuideRepoBody,
+        radius: 16,
+      ),
+      if (showRemoteFeatures)
+        UiGuideStep(
+          targetKey: _tourFeaturesKey,
+          icon: FontAwesomeIcons.codePullRequest,
+          tag: context.t.uiGuideRemoteTag,
+          title: context.t.uiGuideRemoteTitle,
+          body: context.t.uiGuideRemoteBody,
+          radius: 18,
+        ),
+      UiGuideStep(
+        targetKey: _tourTabsKey,
+        icon: FontAwesomeIcons.sitemap,
+        tag: context.t.uiGuideNavigationTag,
+        title: aiEnabled ? context.t.uiGuideNavigationWithAiTitle : context.t.uiGuideNavigationTitle,
+        body: aiEnabled ? context.t.uiGuideNavigationWithAiBody : context.t.uiGuideNavigationBody,
+        radius: 26,
+      ),
+      UiGuideStep(
+        targetKey: _tourAppGuideKey,
+        icon: FontAwesomeIcons.route,
+        tag: context.t.uiGuideAppSettingsTag,
+        title: context.t.uiGuideAppSettingsTitle,
+        body: context.t.uiGuideAppSettingsBody,
+        radius: 16,
+      ),
+    ];
   }
 
-  Future<void> _triggerUiGuideShowcase() async {
-    final initialClientModeEnabled = ref.read(clientModeEnabledProvider).valueOrNull ?? false;
-    ref.read(clientModeEnabledProvider.notifier).set(false);
-    ShowCaseWidget.of(context).startShowCase([_configKey, _controlKey, _globalSettingsKey, _syncProgressKey, _addMoreKey]);
-    while (!ShowCaseWidget.of(context).isShowCaseCompleted) {
-      await Future.delayed(Duration(milliseconds: 100));
+  void _startUiGuide() {
+    if (!mounted) return;
+    final aiEnabled = ref.read(aiFeaturesEnabledProvider).valueOrNull ?? true;
+    final homeIndex = aiEnabled ? 1 : 0;
+    _homeNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    _tabIndex.value = homeIndex;
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(homeIndex);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) _pageController.jumpToPage(homeIndex);
+      });
     }
-    await completeUiGuideShowcase(initialClientModeEnabled);
+    setState(() {
+      _sidebarOpen = false;
+      _uiGuideActive = true;
+      _uiGuideSettingsOpen = false;
+    });
   }
+
+  Future<void> _finishUiGuide() async {
+    if (!mounted) return;
+    setState(() {
+      _uiGuideActive = false;
+      _uiGuideSettingsOpen = false;
+    });
+    await repoManager.setOnboardingStep(-1);
+    if (!mounted) return;
+    setState(() {});
+    await reloadAll();
+  }
+
+  void _onUiGuideStep(int index) {
+    final onLastStep = index == _uiGuideSteps.length - 1;
+    if (_uiGuideSettingsOpen == onLastStep) return;
+    setState(() => _uiGuideSettingsOpen = onLastStep);
+  }
+
+  Widget _uiGuideLayer() => Positioned.fill(
+    child: Stack(
+      children: [
+        if (_uiGuideSettingsOpen)
+          Positioned.fill(
+            child: GlobalSettingsMain(
+              embedded: true,
+              onBack: _finishUiGuide,
+              uiGuideRowKey: _tourAppGuideKey,
+              onStartUiGuide: _startUiGuide,
+            ),
+          ),
+        if (_uiGuideActive)
+          Positioned.fill(
+            child: UiGuideOverlay(steps: _uiGuideSteps, onFinished: _finishUiGuide, onStepChanged: _onUiGuideStep),
+          ),
+      ],
+    ),
+  );
 
   Future<bool> isGithubOauth() async {
     final provider = ref.read(gitProviderProvider).valueOrNull ?? GitProvider.GITHUB;
@@ -2173,6 +2273,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       backgroundColor: context.colours.primaryDark,
       extendBody: true,
       appBar: AppBar(
+        key: _tourTopBarKey,
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
@@ -2324,7 +2425,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: <Widget>[
                                         CustomShowcase(
-                                            globalKey: _controlKey,
+                                            globalKey: _tourCommitsKey,
                                             cornerRadius: cornerRadiusMD,
                                             richContent: ShowcaseTooltipContent(
                                               title: context.t.showcaseControlTitle,
@@ -2728,6 +2829,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                       final hasBranch = branchNamesMap.containsKey(branchNameValue);
 
                                                                       return BranchSelector(
+                                                                        key: _tourBranchKey,
                                                                         branchName: branchNameValue,
                                                                         branchNames: branchNamesMap,
                                                                         hasConflicts: hasConflictsAsync.valueOrNull ?? false,
@@ -2768,7 +2870,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                             ],
                                                           ),
                                                         ),
-                                                      const HomeOAuthFeatureStrip(),
+                                                      KeyedSubtree(key: _tourFeaturesKey, child: const HomeOAuthFeatureStrip()),
                                                       SizedBox(height: spaceSM),
                                                       ProviderBuilder<(String, String)?>(
                                                         provider: gitDirPathProvider,
@@ -2801,6 +2903,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                       return Column(
                                                                         children: [
                                                                           IntrinsicHeight(
+                                                                            key: _tourSyncKey,
                                                                             child: Row(
                                                                               mainAxisSize: MainAxisSize.max,
                                                                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3228,7 +3331,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                             builder: (context, isAuthenticatedAsync) => Column(children: [
                                                   CustomShowcase(
                                                     cornerRadius: cornerRadiusMD,
-                                                    globalKey: _configKey,
+                                                    globalKey: _tourRepoKey,
                                                     first: true,
                                                     richContent: ShowcaseTooltipContent(
                                                       title: context.t.showcaseRepoTitle,
@@ -3345,6 +3448,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                   return ValueListenableBuilder(
                     valueListenable: _tabIndex,
                     builder: (context, currentTabIndex, _) => UiNavBar(
+                      key: _tourTabsKey,
                       selected: currentTabIndex.clamp(0, aiEnabled ? 2 : 1),
                       showChat: aiEnabled,
                       onSelected: (i) {
@@ -3522,15 +3626,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               followerAnchor: Alignment.centerRight,
               child: ValueListenableBuilder<bool?>(
                 valueListenable: premiumManager.hasPremiumNotifier,
-                builder: (context, premium, _) => _withAddMoreGuide(
+                builder: (context, premium, _) => _buildRepoPill(
                   context,
-                  _buildRepoPill(
-                    context,
-                    interactive: true,
-                    premium: premium == true,
-                    repoName: activeRepoName,
-                    repoCount: repoNames.length,
-                  ),
+                  interactive: true,
+                  premium: premium == true,
+                  repoName: activeRepoName,
+                  repoCount: repoNames.length,
                 ),
               ),
             ),
@@ -3584,6 +3685,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                 ),
               )
             : SizedBox.shrink(),
+        _uiGuideLayer(),
       ],
     );
   }

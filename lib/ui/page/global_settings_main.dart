@@ -7,7 +7,6 @@ import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
 import 'package:GitSync/ui/component/ui_page.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
@@ -56,9 +55,13 @@ const _fakeErrors = <({String error, LogType type, bool cloneFailed})>[
 ];
 
 class GlobalSettingsMain extends ConsumerStatefulWidget {
-  const GlobalSettingsMain({super.key, this.onboarding = false});
+  const GlobalSettingsMain({super.key, this.onboarding = false, this.embedded = false, this.onBack, this.uiGuideRowKey, this.onStartUiGuide});
 
   final bool onboarding;
+  final bool embedded;
+  final VoidCallback? onBack;
+  final Key? uiGuideRowKey;
+  final VoidCallback? onStartUiGuide;
 
   @override
   ConsumerState<GlobalSettingsMain> createState() => _GlobalSettingsMain();
@@ -325,7 +328,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
   Widget _buildContent(BuildContext context) {
     return UiPage(
       title: context.t.sidebarAppSettings,
-      onBack: () => Navigator.of(context).canPop() ? Navigator.pop(context) : null,
+      onBack: widget.onBack ?? () => Navigator.of(context).canPop() ? Navigator.pop(context) : null,
       child: SingleChildScrollView(
         controller: _controller,
         padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceXL),
@@ -566,42 +569,33 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                 launchUrl(Uri.parse(documentationLink));
               },
             ),
-            CustomShowcase(
-              globalKey: _uiSetupGuideKey,
-              cornerRadius: cornerRadiusMD,
-              first: true,
-              last: true,
-              richContent: ShowcaseTooltipContent(
-                title: context.t.showcaseSetupGuideTitle,
-                subtitle: context.t.showcaseSetupGuideSubtitle,
-                featureRows: [
-                  ShowcaseFeatureRow(icon: FontAwesomeIcons.chalkboardUser, text: context.t.showcaseSetupGuideFeatureSetup),
-                  ShowcaseFeatureRow(icon: FontAwesomeIcons.route, text: context.t.showcaseSetupGuideFeatureTour),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  UiSettingsRow(
-                    icon: FontAwesomeIcons.chalkboardUser,
-                    title: context.t.guidedSetup,
-                    subtitle: context.t.guidedSetupDescription,
-                    onTap: () async {
-                      await repoManager.setInt(StorageKey.repoman_onboardingStep, 0);
-                      Navigator.of(context).canPop() ? Navigator.pop(context, "guided_setup") : null;
-                    },
-                  ),
-                  UiSettingsRow(
-                    icon: FontAwesomeIcons.route,
-                    title: context.t.uiGuide,
-                    subtitle: context.t.uiGuideDescription,
-                    onTap: () async {
-                      await repoManager.setInt(StorageKey.repoman_onboardingStep, 4);
-                      Navigator.of(context).canPop() ? Navigator.pop(context, "ui_guide") : null;
-                    },
-                  ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                UiSettingsRow(
+                  icon: FontAwesomeIcons.chalkboardUser,
+                  title: context.t.guidedSetup,
+                  subtitle: context.t.guidedSetupDescription,
+                  onTap: () async {
+                    await repoManager.setInt(StorageKey.repoman_onboardingStep, 0);
+                    Navigator.of(context).canPop() ? Navigator.pop(context, "guided_setup") : null;
+                  },
+                ),
+                UiSettingsRow(
+                  key: widget.uiGuideRowKey,
+                  icon: FontAwesomeIcons.route,
+                  title: context.t.uiGuide,
+                  subtitle: context.t.uiGuideDescription,
+                  onTap: () async {
+                    if (widget.onStartUiGuide != null) {
+                      widget.onStartUiGuide!();
+                      return;
+                    }
+                    await repoManager.setInt(StorageKey.repoman_onboardingStep, 4);
+                    Navigator.of(context).canPop() ? Navigator.pop(context, "ui_guide") : null;
+                  },
+                ),
+              ],
             ),
             UiSectionLabel(context.t.repositoryDefaults),
             SyncClientModeToggle(global: true),

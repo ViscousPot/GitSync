@@ -3991,4 +3991,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionRerunFailedLabel => 'Re-run failed';
+
+  @override
+  String get uiGuideStepProgress => '%s / %s';
+
+  @override
+  String get uiGuideSkipTour => 'Skip tour';
+
+  @override
+  String get uiGuideTopBarTag => 'TOP BAR';
+
+  @override
+  String get uiGuideTopBarTitle => 'Top bar and sidebar';
+
+  @override
+  String get uiGuideTopBarBody => 'Ring shows sync progress, errors and logs. Repo pill opens the sidebar with repos, App Settings and Help.';
+
+  @override
+  String get uiGuideHistoryTag => 'HISTORY';
+
+  @override
+  String get uiGuideHistoryTitle => 'Recent commits';
+
+  @override
+  String get uiGuideHistoryPointChanges => 'Tap for changes. Hold for actions. Conflicts appear inline.';
+
+  @override
+  String get uiGuideHistoryPointViews => 'Icons open the graph view, expanded view and commit selection.';
+
+  @override
+  String get uiGuideBranchesTag => 'BRANCHES';
+
+  @override
+  String get uiGuideBranchesTitle => 'Branches and worktrees';
+
+  @override
+  String get uiGuideBranchesPointSwitch => 'Tap a branch to switch, create, rename or delete.';
+
+  @override
+  String get uiGuideBranchesPointStashes => 'Stashes and worktrees sit beside it.';
+
+  @override
+  String get uiGuideSyncTag => 'SYNC';
+
+  @override
+  String get uiGuideSyncTitle => 'Sync controls';
+
+  @override
+  String get uiGuideSyncBody => 'Sync now or use the menu. Gear opens repository settings, including sync options. Bell sets alerts.';
+
+  @override
+  String get uiGuideRepoTag => 'REPOSITORY';
+
+  @override
+  String get uiGuideRepoTitle => 'Repository card';
+
+  @override
+  String get uiGuideRepoBody => 'Tap to edit auth, directory, remotes and sync. Filters, submodules and hooks sit above.';
+
+  @override
+  String get uiGuideRemoteTag => 'REMOTE FEATURES';
+
+  @override
+  String get uiGuideRemoteTitle => 'Remote features';
+
+  @override
+  String get uiGuideRemoteBody => 'Issues, PRs, releases and more when signed in.';
+
+  @override
+  String get uiGuideNavigationTag => 'NAVIGATION';
+
+  @override
+  String get uiGuideNavigationWithAiTitle => 'Chat, Home and Files';
+
+  @override
+  String get uiGuideNavigationTitle => 'Home and Files';
+
+  @override
+  String get uiGuideNavigationWithAiBody => 'Chat, Home, browse and edit files.';
+
+  @override
+  String get uiGuideNavigationBody => 'Switch between Home and Files to browse and edit your repository.';
+
+  @override
+  String get uiGuideAppSettingsTag => 'APP SETTINGS';
+
+  @override
+  String get uiGuideAppSettingsTitle => 'Replay this guide anytime';
+
+  @override
+  String get uiGuideAppSettingsBody => 'Find UI Guide in App Settings to replay this tour.';
 }

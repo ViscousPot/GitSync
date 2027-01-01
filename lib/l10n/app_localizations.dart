@@ -7983,6 +7983,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-run failed'**
   String get actionRerunFailedLabel;
+
+  /// No description provided for @uiGuideStepProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'%s / %s'**
+  String get uiGuideStepProgress;
+
+  /// No description provided for @uiGuideSkipTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tour'**
+  String get uiGuideSkipTour;
+
+  /// No description provided for @uiGuideTopBarTag.
+  ///
+  /// In en, this message translates to:
+  /// **'TOP BAR'**
+  String get uiGuideTopBarTag;
+
+  /// No description provided for @uiGuideTopBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top bar and sidebar'**
+  String get uiGuideTopBarTitle;
+
+  /// No description provided for @uiGuideTopBarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring shows sync progress, errors and logs. Repo pill opens the sidebar with repos, App Settings and Help.'**
+  String get uiGuideTopBarBody;
+
+  /// No description provided for @uiGuideHistoryTag.
+  ///
+  /// In en, this message translates to:
+  /// **'HISTORY'**
+  String get uiGuideHistoryTag;
+
+  /// No description provided for @uiGuideHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent commits'**
+  String get uiGuideHistoryTitle;
+
+  /// No description provided for @uiGuideHistoryPointChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for changes. Hold for actions. Conflicts appear inline.'**
+  String get uiGuideHistoryPointChanges;
+
+  /// No description provided for @uiGuideHistoryPointViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons open the graph view, expanded view and commit selection.'**
+  String get uiGuideHistoryPointViews;
+
+  /// No description provided for @uiGuideBranchesTag.
+  ///
+  /// In en, this message translates to:
+  /// **'BRANCHES'**
+  String get uiGuideBranchesTag;
+
+  /// No description provided for @uiGuideBranchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches and worktrees'**
+  String get uiGuideBranchesTitle;
+
+  /// No description provided for @uiGuideBranchesPointSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a branch to switch, create, rename or delete.'**
+  String get uiGuideBranchesPointSwitch;
+
+  /// No description provided for @uiGuideBranchesPointStashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Stashes and worktrees sit beside it.'**
+  String get uiGuideBranchesPointStashes;
+
+  /// No description provided for @uiGuideSyncTag.
+  ///
+  /// In en, this message translates to:
+  /// **'SYNC'**
+  String get uiGuideSyncTag;
+
+  /// No description provided for @uiGuideSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync controls'**
+  String get uiGuideSyncTitle;
+
+  /// No description provided for @uiGuideSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now or use the menu. Gear opens repository settings, including sync options. Bell sets alerts.'**
+  String get uiGuideSyncBody;
+
+  /// No description provided for @uiGuideRepoTag.
+  ///
+  /// In en, this message translates to:
+  /// **'REPOSITORY'**
+  String get uiGuideRepoTag;
+
+  /// No description provided for @uiGuideRepoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository card'**
+  String get uiGuideRepoTitle;
+
+  /// No description provided for @uiGuideRepoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit auth, directory, remotes and sync. Filters, submodules and hooks sit above.'**
+  String get uiGuideRepoBody;
+
+  /// No description provided for @uiGuideRemoteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'REMOTE FEATURES'**
+  String get uiGuideRemoteTag;
+
+  /// No description provided for @uiGuideRemoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote features'**
+  String get uiGuideRemoteTitle;
+
+  /// No description provided for @uiGuideRemoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues, PRs, releases and more when signed in.'**
+  String get uiGuideRemoteBody;
+
+  /// No description provided for @uiGuideNavigationTag.
+  ///
+  /// In en, this message translates to:
+  /// **'NAVIGATION'**
+  String get uiGuideNavigationTag;
+
+  /// No description provided for @uiGuideNavigationWithAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat, Home and Files'**
+  String get uiGuideNavigationWithAiTitle;
+
+  /// No description provided for @uiGuideNavigationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home and Files'**
+  String get uiGuideNavigationTitle;
+
+  /// No description provided for @uiGuideNavigationWithAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat, Home, browse and edit files.'**
+  String get uiGuideNavigationWithAiBody;
+
+  /// No description provided for @uiGuideNavigationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between Home and Files to browse and edit your repository.'**
+  String get uiGuideNavigationBody;
+
+  /// No description provided for @uiGuideAppSettingsTag.
+  ///
+  /// In en, this message translates to:
+  /// **'APP SETTINGS'**
+  String get uiGuideAppSettingsTag;
+
+  /// No description provided for @uiGuideAppSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay this guide anytime'**
+  String get uiGuideAppSettingsTitle;
+
+  /// No description provided for @uiGuideAppSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find UI Guide in App Settings to replay this tour.'**
+  String get uiGuideAppSettingsBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
