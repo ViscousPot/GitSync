@@ -2018,18 +2018,16 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
   Widget _arrivalIcon(BuildContext context, FaIconData icon, double size) {
     final glyph = FaIcon(icon, size: size, color: context.colours.primaryPositive);
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
-      final overhang = math.max(0.0, _LinesPainter.halfBand * 2 + spaceXS - size) / 2;
       return SizedBox(
         width: double.infinity,
-        height: size,
+        height: _LinesPainter.halfBand * 2 + spaceXS,
         child: Stack(
-          clipBehavior: Clip.none,
           children: [
             Positioned(
               left: 0,
               right: -(spaceMD + spaceXS),
-              top: -overhang,
-              bottom: -overhang,
+              top: 0,
+              bottom: 0,
               child: _OnboardingLines.arrival(gap: size + spaceMD, oneSided: true),
             ),
             Align(alignment: Alignment.centerLeft, child: glyph),
