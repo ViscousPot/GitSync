@@ -73,9 +73,7 @@ Future<bool> showDialog(BuildContext context, {bool? hasRemotes, Future<bool?> F
       child: child,
     ),
   );
-  final Future<bool?> result = pushRoute != null
-      ? pushRoute(route)
-      : Navigator.of(context, rootNavigator: true).push<bool>(route);
+  final Future<bool?> result = pushRoute != null ? pushRoute(route) : pushWorkspaceRoute(context, route);
   return (await result) ?? false;
 }
 

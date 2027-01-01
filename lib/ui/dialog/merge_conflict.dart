@@ -92,7 +92,7 @@ Future<void> showDialog(
   if (pushRoute != null) {
     await pushRoute(route);
   } else {
-    await Navigator.of(parentContext, rootNavigator: true).push<void>(route);
+    await pushWorkspaceRoute(parentContext, route);
   }
 }
 
