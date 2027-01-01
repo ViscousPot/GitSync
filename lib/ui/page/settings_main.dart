@@ -280,12 +280,7 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
   Future<void> _openDirectorySheet(bool hasDirectory, String repoName) async {
     await showAddRepositorySheet(context, setup: !hasDirectory, replacing: hasDirectory ? repoName : null);
     if (!mounted) return;
-    ref.invalidate(gitDirPathProvider);
-    ref.invalidate(branchNameProvider);
-    ref.invalidate(listRemotesProvider);
-    ref.invalidate(remoteNameProvider);
-    ref.invalidate(remoteUrlLinkProvider);
-    ref.invalidate(remotesProvider);
+    invalidateRepoScopedProviders(ref);
     setState(() {});
   }
 

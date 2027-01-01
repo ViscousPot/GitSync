@@ -1087,3 +1087,36 @@ class SubmodulePathsNotifier extends CachedGitNotifier<List<String>> {
 }
 
 final submodulePathsProvider = AsyncNotifierProvider<SubmodulePathsNotifier, List<String>>(SubmodulePathsNotifier.new);
+
+void invalidateRepoScopedProviders(WidgetRef ref) {
+  ref.invalidate(branchNameProvider);
+  ref.invalidate(remoteUrlLinkProvider);
+  ref.invalidate(listRemotesProvider);
+  ref.invalidate(remotesProvider);
+  ref.invalidate(authProfilesProvider);
+  ref.invalidate(authProfileUsageProvider);
+  ref.invalidate(branchNamesProvider);
+  ref.invalidate(hasGitFiltersProvider);
+  ref.invalidate(conflictingFilesProvider);
+  ref.invalidate(recentCommitsProvider);
+  ref.invalidate(recommendedActionProvider);
+  ref.invalidate(uncommittedFilesProvider);
+  ref.invalidate(notificationSettingsProvider);
+  ref.invalidate(lastSyncMethodProvider);
+  ref.invalidate(lastSyncTimeProvider);
+  ref.invalidate(clientModeEnabledProvider);
+  ref.invalidate(gitProviderProvider);
+  ref.invalidate(postFooterProvider);
+  ref.invalidate(authorNameProvider);
+  ref.invalidate(authorEmailProvider);
+  ref.invalidate(syncMessageProvider);
+  ref.invalidate(githubScopedOauthProvider);
+  ref.invalidate(isAuthenticatedProvider);
+  ref.invalidate(repoNamesProvider);
+  ref.invalidate(sidebarRepoProvider);
+  ref.invalidate(firstSyncConfigProvider);
+  ref.invalidate(gitDirPathProvider);
+  ref.invalidate(remoteNameProvider);
+  ref.invalidate(pinnedShowcaseFeaturesProvider);
+  ref.invalidate(submodulePathsProvider);
+}

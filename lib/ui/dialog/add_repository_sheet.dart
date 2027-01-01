@@ -6,6 +6,7 @@ import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/auth/git_provider_manager.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
@@ -293,6 +294,8 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
       }
       names.add(name);
       await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+      ref.invalidate(repoNamesProvider);
+      ref.invalidate(sidebarRepoProvider);
       final index = names.length - 1;
       await repoManager.setInt(StorageKey.repoman_repoIndex, index);
       await uiSettingsManager.reinit();
@@ -322,6 +325,8 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
       final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
       if (index < names.length) names.removeAt(index);
       await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+      ref.invalidate(repoNamesProvider);
+      ref.invalidate(sidebarRepoProvider);
       var previous = _previousRepoIndex ?? 0;
       if (previous >= names.length) previous = names.isEmpty ? 0 : names.length - 1;
       await repoManager.setInt(StorageKey.repoman_repoIndex, previous);
@@ -1024,14 +1029,12 @@ class _AddRepositoryOptionsSheetState extends ConsumerState<AddRepositoryOptions
     if (!widget.setup && widget.replacing == null) return;
     try {
       final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
-      final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
-      if (index < 0 || index >= names.length) return;
-      var target = widget.repo.name.trim();
-      if (target.isEmpty || target == names[index]) return;
-      if (names.contains(target)) target = "${target}_alt";
-      await uiSettingsManager.renameNamespace(target);
-      names[index] = target;
-      await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+      final oldName = await repoManager.getRepoName(index);
+      final target = await syncRepoName(repoIndex: index, preferredName: widget.repo.name);
+      if (target != null && target != oldName) {
+        ref.invalidate(repoNamesProvider);
+        ref.invalidate(sidebarRepoProvider);
+      }
     } catch (_) {}
   }
 

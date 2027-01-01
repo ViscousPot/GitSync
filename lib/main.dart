@@ -1421,6 +1421,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ref.invalidate(githubScopedOauthProvider);
     ref.invalidate(isAuthenticatedProvider);
     ref.invalidate(repoNamesProvider);
+    ref.invalidate(uncommittedFilesProvider);
+    ref.invalidate(pinnedShowcaseFeaturesProvider);
     ref.invalidate(repoIndexProvider);
     ref.invalidate(gitDirPathProvider);
     ref.invalidate(remoteNameProvider);

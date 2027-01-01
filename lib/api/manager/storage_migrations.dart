@@ -44,6 +44,49 @@ String? _repoNameFromDirectory(String rawPath) {
   return parts.isEmpty ? null : parts.last;
 }
 
+Future<String?> syncRepoName({int? repoIndex, String? preferredName}) async {
+  final index = repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
+  final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+  if (index < 0 || index >= names.length) return null;
+  final oldName = names[index];
+  var target = preferredName?.trim() ?? '';
+  if (target.isEmpty) {
+    try {
+      final manager = await SettingsManager.scoped(index);
+      final remoteLinks = await manager.getStringList(StorageKey.setman_remoteUrlLink);
+      if (remoteLinks.isNotEmpty) target = _repoNameFromRemoteUrl(remoteLinks.first) ?? '';
+      if (target.isEmpty) target = _repoNameFromDirectory(await manager.getString(StorageKey.setman_gitDirPath)) ?? '';
+    } catch (_) {}
+  }
+  if (target.isEmpty || target == oldName) return oldName;
+  while (names.any((name) => name == target && name != oldName)) {
+    target = "${target}_alt";
+  }
+  final storage = SettingsManager().storage;
+  final oldPrefix = "${SettingsManager.keyPrefix}---$oldName::";
+  final newPrefix = "${SettingsManager.keyPrefix}---$target::";
+  final allKeys = await storage.readAll();
+  final keysToDelete = <String>[];
+  final keysToWrite = <String, String>{};
+  for (final entry in allKeys.entries) {
+    if (!entry.key.startsWith(oldPrefix)) continue;
+    keysToDelete.add(entry.key);
+    keysToWrite["$newPrefix${entry.key.substring(oldPrefix.length)}"] = entry.value;
+  }
+  for (final key in keysToDelete) {
+    await storage.delete(key: key);
+  }
+  for (final entry in keysToWrite.entries) {
+    await storage.write(key: entry.key, value: entry.value);
+  }
+  names[index] = target;
+  await repoManager.setStringList(StorageKey.repoman_repoNames, names);
+  if (SettingsManager.keyNamespace == "${SettingsManager.keyPrefix}---$oldName") {
+    SettingsManager.keyNamespace = "${SettingsManager.keyPrefix}---$target";
+  }
+  return target;
+}
+
 Future<void> _migrateRepoContainersToRepoNames() async {
   final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
   if (names.isEmpty) return;
