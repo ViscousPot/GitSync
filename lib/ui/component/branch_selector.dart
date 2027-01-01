@@ -117,17 +117,25 @@ class _BranchSelectorState extends State<BranchSelector> {
             Expanded(
               child: Container(
                 decoration: widget.dropdownDecoration,
-                child: Stack(
-                  children: [
-                    GestureDetector(
-                      key: _branchSelectorKey,
-                      onTap: widget.hasConflicts || !showActions ? null : () => _showBranchDropdown(context),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
+                child: InkWell(
+                  key: _branchSelectorKey,
+                  borderRadius: BorderRadius.all(cornerRadiusMD),
+                  onTap: widget.hasConflicts || !showActions ? null : () => _showBranchDropdown(context),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: spaceXXXS, vertical: spaceXXXS),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (widget.showLabel)
+                                Text(
+                                  context.t.currentBranch.toUpperCase(),
+                                  style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
+                                ),
+                              Text(
                                 hasBranch
                                     ? (widget.branchName ?? '').toUpperCase()
                                     : widget.branchNames.isEmpty
@@ -148,30 +156,22 @@ class _BranchSelectorState extends State<BranchSelector> {
                                       : context.colours.secondaryLight,
                                 ),
                               ),
-                            ),
-                            FaIcon(
-                              FontAwesomeIcons.caretDown,
-                              size: textSM,
-                              color: !showActions
-                                  ? Colors.transparent
-                                  : widget.hasConflicts
-                                  ? context.colours.tertiaryLight
-                                  : context.colours.primaryLight,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                        SizedBox(width: spaceXS),
+                        FaIcon(
+                          FontAwesomeIcons.caretDown,
+                          size: textMD,
+                          color: !showActions
+                              ? Colors.transparent
+                              : widget.hasConflicts
+                              ? context.colours.tertiaryLight
+                              : context.colours.secondaryLight,
+                        ),
+                      ],
                     ),
-                    if (widget.showLabel)
-                      Positioned(
-                        top: -spaceXXXXS,
-                        left: spaceXS,
-                        child: Text(
-                          context.t.currentBranch.toUpperCase(),
-                          style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXXS, fontWeight: FontWeight.w900),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),
