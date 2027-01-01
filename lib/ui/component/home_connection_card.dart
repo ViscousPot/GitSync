@@ -11,6 +11,7 @@ import 'package:GitSync/ui/component/auth_method_icon.dart';
 import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
+import 'package:GitSync/ui/component/ui_skeleton.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/dialog/remotes_sheet.dart';
 import 'package:GitSync/ui/dialog/sync_settings_sheets.dart';
@@ -20,63 +21,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
 
-class HomeRepositoryCardSkeleton extends StatefulWidget {
+class HomeRepositoryCardSkeleton extends StatelessWidget {
   const HomeRepositoryCardSkeleton({super.key});
 
   @override
-  State<HomeRepositoryCardSkeleton> createState() => _HomeRepositoryCardSkeletonState();
-}
-
-class _HomeRepositoryCardSkeletonState extends State<HomeRepositoryCardSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
-  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bone = context.colours.tertiaryDark;
-    Widget box({double? width, required double height, BorderRadius? radius}) => Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(color: bone, borderRadius: radius ?? BorderRadius.all(cornerRadiusSM)),
-    );
-    Widget well({required double labelWidth, double? valueWidth, bool showTrailing = false, double? height}) => Container(
-      height: height ?? 54,
-      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
-      decoration: BoxDecoration(color: context.colours.primaryDark.withAlpha(150), borderRadius: BorderRadius.all(cornerRadiusSM)),
-      child: Row(
-        children: [
-          box(width: textMD, height: textMD),
-          SizedBox(width: spaceSM),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                box(width: labelWidth, height: textXXS, radius: BorderRadius.all(cornerRadiusMax)),
-                SizedBox(height: spaceXXS),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: valueWidth == null ? 1 : valueWidth,
-                    child: box(height: textSM),
+  Widget build(BuildContext context) => UiSkeletonPulse(
+    builder: (context) {
+      Widget box({double? width, required double height, BorderRadius? radius}) =>
+          uiSkeletonBox(context, width: width, height: height, radius: radius);
+      Widget well({required double labelWidth, double? valueWidth, bool showTrailing = false, double? height}) => Container(
+        height: height ?? 54,
+        padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+        decoration: BoxDecoration(color: context.colours.primaryDark.withAlpha(150), borderRadius: BorderRadius.all(cornerRadiusSM)),
+        child: Row(
+          children: [
+            box(width: textMD, height: textMD),
+            SizedBox(width: spaceSM),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  box(width: labelWidth, height: textXXS, radius: BorderRadius.all(cornerRadiusMax)),
+                  SizedBox(height: spaceXXS),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: valueWidth == null ? 1 : valueWidth,
+                      child: box(height: textSM),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (showTrailing) ...[SizedBox(width: spaceXS), box(width: textSM, height: textSM)],
-        ],
-      ),
-    );
-    return FadeTransition(
-      opacity: _opacity,
-      child: Material(
+            if (showTrailing) ...[SizedBox(width: spaceXS), box(width: textSM, height: textSM)],
+          ],
+        ),
+      );
+      return Material(
         color: context.colours.secondaryDark,
         borderRadius: BorderRadius.all(cornerRadiusMD),
         clipBehavior: Clip.antiAlias,
@@ -122,9 +104,9 @@ class _HomeRepositoryCardSkeletonState extends State<HomeRepositoryCardSkeleton>
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
+    },
+  );
 }
 
 class HomeConnectionCard extends ConsumerStatefulWidget {

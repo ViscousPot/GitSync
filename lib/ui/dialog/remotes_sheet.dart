@@ -7,6 +7,7 @@ import 'package:GitSync/type/remote_entry.dart';
 import 'package:GitSync/ui/component/provider_icons.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
+import 'package:GitSync/ui/component/ui_skeleton.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
 import 'package:GitSync/ui/dialog/add_remote.dart' as AddRemoteDialog;
 import 'package:GitSync/ui/dialog/confirm_delete_remote.dart' as ConfirmDeleteRemoteDialog;
@@ -338,35 +339,15 @@ class RemotesSheet extends ConsumerWidget {
   }
 }
 
-class _RemoteSkeletonCard extends StatefulWidget {
+class _RemoteSkeletonCard extends StatelessWidget {
   const _RemoteSkeletonCard({super.key});
 
   @override
-  State<_RemoteSkeletonCard> createState() => _RemoteSkeletonCardState();
-}
-
-class _RemoteSkeletonCardState extends State<_RemoteSkeletonCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
-  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bone = context.colours.tertiaryDark;
-    Widget bar({double? width, required double height}) => Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusMax)),
-    );
-
-    return FadeTransition(
-      opacity: _opacity,
-      child: Padding(
+  Widget build(BuildContext context) => UiSkeletonPulse(
+    builder: (context) {
+      Widget bar({double? width, required double height}) =>
+          uiSkeletonBox(context, width: width, height: height, radius: BorderRadius.all(cornerRadiusMax));
+      return Padding(
         padding: EdgeInsets.only(bottom: spaceXS),
         child: Container(
           decoration: BoxDecoration(color: context.colours.secondaryDark, borderRadius: BorderRadius.all(cornerRadiusMD)),
@@ -377,11 +358,7 @@ class _RemoteSkeletonCardState extends State<_RemoteSkeletonCard> with SingleTic
               children: [
                 Padding(
                   padding: EdgeInsets.only(top: spaceXXXXS),
-                  child: Container(
-                    width: textLG,
-                    height: textLG,
-                    decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusSM)),
-                  ),
+                  child: uiSkeletonBox(context, width: textLG, height: textLG),
                 ),
                 SizedBox(width: spaceSM),
                 Expanded(
@@ -401,17 +378,15 @@ class _RemoteSkeletonCardState extends State<_RemoteSkeletonCard> with SingleTic
                   ),
                 ),
                 SizedBox(width: spaceXS),
-                Container(
-                  width: textLG,
-                  height: textLG,
-                  margin: EdgeInsets.only(right: spaceXXS),
-                  decoration: BoxDecoration(color: bone, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                Padding(
+                  padding: EdgeInsets.only(right: spaceXXS),
+                  child: uiSkeletonBox(context, width: textLG, height: textLG, radius: BorderRadius.all(cornerRadiusMax)),
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
+    },
+  );
 }

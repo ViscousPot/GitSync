@@ -2,6 +2,7 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
+import 'package:GitSync/ui/component/ui_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
@@ -59,63 +60,40 @@ class UiSidebar extends StatefulWidget {
   State<UiSidebar> createState() => _UiSidebarState();
 }
 
-class _UiSidebarSkeletonCard extends StatefulWidget {
+class _UiSidebarSkeletonCard extends StatelessWidget {
   const _UiSidebarSkeletonCard({required this.selected});
 
   final bool selected;
 
   @override
-  State<_UiSidebarSkeletonCard> createState() => _UiSidebarSkeletonCardState();
-}
-
-class _UiSidebarSkeletonCardState extends State<_UiSidebarSkeletonCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
-  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bone = context.colours.tertiaryDark;
-    Widget box({required double width, required double height, BorderRadius? radius}) => Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(color: bone, borderRadius: radius ?? BorderRadius.all(cornerRadiusSM)),
-    );
-    return FadeTransition(
-      opacity: _opacity,
-      child: Material(
-        color: widget.selected ? context.colours.tertiaryDark : context.colours.primaryDark,
-        borderRadius: BorderRadius.all(cornerRadiusMD),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: EdgeInsets.all(spaceSM),
-          child: Row(
-            children: [
-              box(width: 36, height: 36),
-              SizedBox(width: spaceSM),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    box(width: 96, height: textMD),
-                    SizedBox(height: spaceXXS),
-                    box(width: 132, height: textXS),
-                  ],
-                ),
+  Widget build(BuildContext context) => UiSkeletonPulse(
+    builder: (context) => Material(
+      color: selected ? context.colours.tertiaryDark : context.colours.primaryDark,
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.all(spaceSM),
+        child: Row(
+          children: [
+            uiSkeletonBox(context, width: 36, height: 36),
+            SizedBox(width: spaceSM),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  uiSkeletonBox(context, width: 96, height: textMD),
+                  SizedBox(height: spaceXXS),
+                  uiSkeletonBox(context, width: 132, height: textXS),
+                ],
               ),
-              SizedBox(width: spaceXS),
-              box(width: 8, height: 8, radius: BorderRadius.all(cornerRadiusMax)),
-            ],
-          ),
+            ),
+            SizedBox(width: spaceXS),
+            uiSkeletonBox(context, width: 8, height: 8, radius: BorderRadius.all(cornerRadiusMax)),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _UiSidebarState extends State<UiSidebar> {
