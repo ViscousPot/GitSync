@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
@@ -32,6 +33,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
   String _scheduleUnit = 'min';
   int _scheduleRate = 15;
   Set<QuickSyncOption> _quickSelected = {};
+  NotificationSettings _notifications = NotificationSettings.defaults;
   int _loadToken = 0;
 
   @override
@@ -68,6 +70,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
     final scheduleEnabled = frequency != 'never' && parsedRate > 0;
     final scheduleUnit = ['min', 'hour', 'day', 'week'].contains(frequency) ? frequency : 'min';
     final quickSelected = await loadQuickSyncSelection(repoIndex);
+    final notifications = await NotificationSettings.load(manager);
     if (!mounted || token != _loadToken) return;
     setState(() {
       _loading = false;
@@ -81,6 +84,7 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
       _scheduleUnit = scheduleUnit;
       _scheduleRate = parsedRate > 0 ? parsedRate : 15;
       _quickSelected = quickSelected;
+      _notifications = notifications;
     });
   }
 
@@ -113,6 +117,13 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
       onChanged: _load,
     );
   }
+
+  Future<void> _openNotificationsSheet() => showNotificationsSheet(
+    context,
+    repoIndex: _repoIndex,
+    settings: _notifications,
+    onChanged: _load,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +194,17 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
           title: context.t.otherSyncSettings,
           subtitle: context.t.otherSyncSettingsSubtitle,
           onTap: () async => await launchUrl(Uri.parse(syncOptionsDocsLink)),
+        ),
+        UiSettingsRow(
+          icon: FontAwesomeIcons.solidBell,
+          title: context.t.notificationsTitle,
+          subtitle: context.t.notificationsRowSubtitle,
+          status: _notifications.enabledCount == 0
+              ? context.t.statusOff
+              : sprintf(context.t.notificationsOnCount, ['${_notifications.enabledCount}']),
+          statusColor: _notifications.enabledCount == 0 ? null : context.colours.secondaryPositive.withAlpha(90),
+          statusTextColor: _notifications.enabledCount == 0 ? context.colours.secondaryLight : context.colours.tertiaryPositive,
+          onTap: _openNotificationsSheet,
         ),
       ],
     );

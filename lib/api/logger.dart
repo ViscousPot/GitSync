@@ -170,7 +170,10 @@ class Logger {
         'repoIndex': repoIndex,
       }),
     );
-    await sendBugReportNotification(errorContent == null ? null : censorRemotesIn(errorContent));
+    final notificationManager = await SettingsManager.scoped(repoIndex);
+    if (await notificationManager.getBool(StorageKey.setman_notifyBugReport)) {
+      await sendBugReportNotification(errorContent == null ? null : censorRemotesIn(errorContent));
+    }
   }
 
   static Future<void> dismissError(BuildContext? context) async {

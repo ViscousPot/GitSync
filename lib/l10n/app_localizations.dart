@@ -994,6 +994,198 @@ abstract class AppLocalizations {
   /// **'Enable Notifications'**
   String get notificationDialogTitle;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which system notifications GitSync can send'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System alerts for sync, conflicts, errors and retries'**
+  String get notificationsRowSubtitle;
+
+  /// No description provided for @notificationsOnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s on'**
+  String get notificationsOnCount;
+
+  /// No description provided for @notificationsSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get notificationsSyncStatus;
+
+  /// No description provided for @notificationsNetworkRetries.
+  ///
+  /// In en, this message translates to:
+  /// **'Network retries'**
+  String get notificationsNetworkRetries;
+
+  /// No description provided for @notificationsActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity & progress'**
+  String get notificationsActivityTitle;
+
+  /// No description provided for @notificationsActivitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync scheduled, in progress, detecting changes, syncing, resolving merge'**
+  String get notificationsActivitySubtitle;
+
+  /// No description provided for @notificationsCompletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion'**
+  String get notificationsCompletionTitle;
+
+  /// No description provided for @notificationsCompletionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository synced, sync not required'**
+  String get notificationsCompletionSubtitle;
+
+  /// No description provided for @notificationsRetryWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry warnings'**
+  String get notificationsRetryWarningsTitle;
+
+  /// No description provided for @notificationsRetryWarningsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor network or unavailable, will retry'**
+  String get notificationsRetryWarningsSubtitle;
+
+  /// No description provided for @notificationsManualRetryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual retry errors'**
+  String get notificationsManualRetryTitle;
+
+  /// No description provided for @notificationsManualRetrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor network or unavailable, please try again'**
+  String get notificationsManualRetrySubtitle;
+
+  /// No description provided for @notificationsRetryCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry completed'**
+  String get notificationsRetryCompletedTitle;
+
+  /// No description provided for @notificationsRetryCompletedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued operation completed'**
+  String get notificationsRetryCompletedSubtitle;
+
+  /// No description provided for @notificationsEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential'**
+  String get notificationsEssential;
+
+  /// No description provided for @notificationsEssentialSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Important alerts. Turning these off requires confirmation'**
+  String get notificationsEssentialSubtitle;
+
+  /// No description provided for @notificationsEssentialDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential notifications are strongly recommended, but you can still turn them off.'**
+  String get notificationsEssentialDisclaimer;
+
+  /// No description provided for @notificationsSyncBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync blocked'**
+  String get notificationsSyncBlockedTitle;
+
+  /// No description provided for @notificationsSyncBlockedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync can\'t start because of credentials, repo, or conflict'**
+  String get notificationsSyncBlockedSubtitle;
+
+  /// No description provided for @notificationsMergeConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict alert'**
+  String get notificationsMergeConflictTitle;
+
+  /// No description provided for @notificationsMergeConflictSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to fix notification when a background pull or push hits a merge conflict'**
+  String get notificationsMergeConflictSubtitle;
+
+  /// No description provided for @notificationsBugReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug report notification'**
+  String get notificationsBugReportTitle;
+
+  /// No description provided for @notificationsBugReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert for unexpected errors with a shortcut to send a bug report'**
+  String get notificationsBugReportSubtitle;
+
+  /// No description provided for @notificationsDisableSyncBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sync blocked alerts?'**
+  String get notificationsDisableSyncBlockedTitle;
+
+  /// No description provided for @notificationsDisableSyncBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You may miss alerts when sync can\'t start.'**
+  String get notificationsDisableSyncBlockedMessage;
+
+  /// No description provided for @notificationsDisableMergeConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off merge conflict alerts?'**
+  String get notificationsDisableMergeConflictTitle;
+
+  /// No description provided for @notificationsDisableMergeConflictMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You may miss the tap to fix alert when a background sync hits a merge conflict.'**
+  String get notificationsDisableMergeConflictMessage;
+
+  /// No description provided for @notificationsDisableBugReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off bug report notifications?'**
+  String get notificationsDisableBugReportTitle;
+
+  /// No description provided for @notificationsDisableBugReportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You may miss alerts for unexpected errors and prompts to send a bug report.'**
+  String get notificationsDisableBugReportMessage;
+
+  /// No description provided for @notificationsTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get notificationsTurnOff;
+
   /// No description provided for @allFilesAccessDialogTitle.
   ///
   /// In en, this message translates to:

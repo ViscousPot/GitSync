@@ -204,13 +204,13 @@ class GitsyncService {
     await settingsManager.reinit(repoIndex: repomanRepoindex);
 
     if (scheduledIndices.contains(repomanRepoindex)) {
-      await _displaySyncMessage(settingsManager, s.syncInProgress);
+      await _displaySyncMessage(settingsManager, s.syncInProgress, StorageKey.setman_notifySyncActivity);
       return;
     } else {
       if (isSyncing) {
         scheduledIndices.add(repomanRepoindex);
         Logger.gmLog(type: LogType.Sync, "Sync Scheduled");
-        await _displaySyncMessage(settingsManager, s.syncScheduled);
+        await _displaySyncMessage(settingsManager, s.syncScheduled, StorageKey.setman_notifySyncActivity);
         return;
       } else {
         if (immediate) {
@@ -222,8 +222,8 @@ class GitsyncService {
     }
   }
 
-  Future<void> _displaySyncMessage(SettingsManager? settingsManager, String message) async {
-    if (settingsManager == null || await settingsManager.getBool(StorageKey.setman_syncMessageEnabled)) {
+  Future<void> _displaySyncMessage(SettingsManager settingsManager, String message, StorageKey<bool> settingKey) async {
+    if (await settingsManager.getBool(settingKey)) {
       if (Platform.isIOS) {
         final active = await Logger.notificationsPlugin.getActiveNotifications();
         final alreadyShowing = active.any((n) => n.id == syncStatusNotificationId);
@@ -270,20 +270,20 @@ class GitsyncService {
           ? (await settingsManager.getGitSshAuthCredentials()).$2.isEmpty
           : (await settingsManager.getGitHttpAuthCredentials()).$2.isEmpty) {
         Logger.gmLog(type: LogType.Sync, "Credentials Not Found");
-        _displaySyncMessage(null, "Credentials not found");
+        await _displaySyncMessage(settingsManager, "Credentials not found", StorageKey.setman_notifySyncBlocked);
         scheduledIndices.remove(repomanRepoindex);
         terminal = 'error';
         return;
       }
       if ((await GitManager.getConflicting(repomanRepoindex, 3)).isNotEmpty) {
-        _displaySyncMessage(null, s.ongoingMergeConflict);
+        await _displaySyncMessage(settingsManager, s.ongoingMergeConflict, StorageKey.setman_notifySyncBlocked);
         scheduledIndices.remove(repomanRepoindex);
         terminal = 'error';
         return;
       }
 
       if (forced) {
-        await _displaySyncMessage(settingsManager, s.detectingChanges);
+        await _displaySyncMessage(settingsManager, s.detectingChanges, StorageKey.setman_notifySyncActivity);
       }
       Logger.gmLog(type: LogType.Sync, "Start Sync $repomanRepoindex");
 
@@ -296,7 +296,7 @@ class GitsyncService {
 
         if (gitDirPath == null) {
           Logger.gmLog(type: LogType.Sync, "Repository Not Found");
-          _displaySyncMessage(null, repositoryNotFound);
+          await _displaySyncMessage(settingsManager, repositoryNotFound, StorageKey.setman_notifySyncBlocked);
           innerError = true;
           return;
         }
@@ -313,7 +313,7 @@ class GitsyncService {
           Logger.gmLog(type: LogType.Sync, "Start Pull Repo");
           pullResult = await GitManager.backgroundDownloadChanges(repomanRepoindex, settingsManager, () async {
             synced = true;
-            await _displaySyncMessage(settingsManager, s.syncStartPull);
+            await _displaySyncMessage(settingsManager, s.syncStartPull, StorageKey.setman_notifySyncActivity);
           });
 
           switch (pullResult) {
@@ -335,7 +335,7 @@ class GitsyncService {
         }
 
         if ((await GitManager.getConflicting(repomanRepoindex, 3)).isNotEmpty) {
-          _displaySyncMessage(null, s.ongoingMergeConflict);
+          await _displaySyncMessage(settingsManager, s.ongoingMergeConflict, StorageKey.setman_notifySyncBlocked);
           innerError = true;
           return;
         }
@@ -351,7 +351,7 @@ class GitsyncService {
             settingsManager,
             () async {
               if (!synced) {
-                await _displaySyncMessage(settingsManager, s.syncStartPush);
+                await _displaySyncMessage(settingsManager, s.syncStartPush, StorageKey.setman_notifySyncActivity);
               }
             },
             null,
@@ -388,12 +388,12 @@ class GitsyncService {
         Logger.gmLog(type: LogType.Sync, "Sync failed");
       } else if (pushResult == true || pullResult == true) {
         await GitManager.getRecentCommits(repoIndex: repomanRepoindex);
-        await _displaySyncMessage(settingsManager, s.syncComplete);
+        await _displaySyncMessage(settingsManager, s.syncComplete, StorageKey.setman_notifySyncComplete);
         Logger.dismissError(null);
         Logger.gmLog(type: LogType.Sync, "Sync Complete!");
       } else {
         if (forced) {
-          await _displaySyncMessage(settingsManager, s.syncNotRequired);
+          await _displaySyncMessage(settingsManager, s.syncNotRequired, StorageKey.setman_notifySyncComplete);
         }
         Logger.dismissError(null);
         Logger.gmLog(type: LogType.Sync, "Sync Complete!");
@@ -438,8 +438,8 @@ class GitsyncService {
           pushResult = await GitManager.backgroundUploadChanges(
             repomanRepoindex,
             settingsManager,
-            () {
-              _displaySyncMessage(null, resolvingMerge);
+            () async {
+              await _displaySyncMessage(settingsManager, resolvingMerge, StorageKey.setman_notifySyncActivity);
             },
             conflictingPaths,
             commitMessage,

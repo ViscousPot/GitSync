@@ -4,6 +4,7 @@ import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
@@ -11,7 +12,9 @@ import 'package:GitSync/ui/component/scheduled_sync_settings.dart' show register
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
+import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/prominent_disclosure.dart' as ProminentDisclosureDialog;
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -1262,6 +1265,257 @@ class _QuickSyncSheetState extends State<QuickSyncSheet> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> showNotificationsSheet(
+  BuildContext context, {
+  required int repoIndex,
+  required NotificationSettings settings,
+  required VoidCallback onChanged,
+}) => showUiSheet<void>(
+  context,
+  builder: (_) => NotificationsSheet(
+    repoIndex: repoIndex,
+    settings: settings,
+    onChanged: onChanged,
+  ),
+);
+
+class NotificationsSheet extends StatefulWidget {
+  const NotificationsSheet({
+    super.key,
+    required this.repoIndex,
+    required this.settings,
+    required this.onChanged,
+  });
+
+  final int repoIndex;
+  final NotificationSettings settings;
+  final VoidCallback onChanged;
+
+  @override
+  State<NotificationsSheet> createState() => _NotificationsSheetState();
+}
+
+class _NotificationsSheetState extends State<NotificationsSheet> {
+  late NotificationSettings _settings = widget.settings;
+
+  NotificationSettings _apply(StorageKey<bool> key, bool value) => NotificationSettings(
+    syncActivity: key == StorageKey.setman_notifySyncActivity ? value : _settings.syncActivity,
+    syncComplete: key == StorageKey.setman_notifySyncComplete ? value : _settings.syncComplete,
+    syncBlocked: key == StorageKey.setman_notifySyncBlocked ? value : _settings.syncBlocked,
+    mergeConflict: key == StorageKey.setman_notifyMergeConflict ? value : _settings.mergeConflict,
+    bugReport: key == StorageKey.setman_notifyBugReport ? value : _settings.bugReport,
+    networkRetry: key == StorageKey.setman_notifyNetworkRetry ? value : _settings.networkRetry,
+    networkManual: key == StorageKey.setman_notifyNetworkManual ? value : _settings.networkManual,
+    networkRetryComplete: key == StorageKey.setman_notifyNetworkRetryComplete ? value : _settings.networkRetryComplete,
+  );
+
+  Future<void> _persist(StorageKey<bool> key, bool value) async {
+    setState(() => _settings = _apply(key, value));
+    final manager = await SettingsManager.scoped(widget.repoIndex);
+    await manager.setBool(key, value);
+    if (!mounted) return;
+    widget.onChanged();
+  }
+
+  Future<bool?> _showDisableConfirm(BuildContext context, {required String title, required String message}) => showDialog<bool>(
+    context: context,
+    builder: (context) => BaseAlertDialog(
+      title: SizedBox(
+        width: uiDialogWidth(context),
+        child: Text(title, style: uiDialogTitleStyle(context)),
+      ),
+      content: SizedBox(
+        width: uiDialogWidth(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(message, style: uiDialogBodyStyle(context)),
+            SizedBox(height: spaceXS),
+            Text(
+              context.t.notificationsEssentialDisclaimer,
+              style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        uiDialogActionButton(context, context.t.cancel, onPressed: () => Navigator.of(context).pop(false)),
+        uiDialogActionButton(
+          context,
+          context.t.notificationsTurnOff,
+          colour: context.colours.tertiaryWarning,
+          textColour: context.colours.primaryDark,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _toggleEssential({
+    required StorageKey<bool> key,
+    required bool value,
+    required String title,
+    required String message,
+  }) async {
+    if (!value) {
+      final confirmed = await _showDisableConfirm(context, title: title, message: message);
+      if (confirmed != true || !mounted) return;
+    }
+    await _persist(key, value);
+  }
+
+  Widget _section(BuildContext context, String label) => Padding(
+    padding: EdgeInsets.only(left: spaceXXXS, top: spaceMD, bottom: spaceXS),
+    child: Text(
+      label.toUpperCase(),
+      style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
+    ),
+  );
+
+  Widget _essentialSection(BuildContext context) => Container(
+    margin: EdgeInsets.only(top: spaceMD),
+    padding: EdgeInsets.all(spaceSM),
+    decoration: BoxDecoration(
+      color: context.colours.secondaryWarning.withAlpha(30),
+      borderRadius: BorderRadius.all(cornerRadiusMD),
+      border: Border.all(color: context.colours.secondaryWarning.withAlpha(110)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            FaIcon(FontAwesomeIcons.triangleExclamation, size: textSM, color: context.colours.tertiaryWarning),
+            SizedBox(width: spaceXS),
+            Text(
+              context.t.notificationsEssential.toUpperCase(),
+              style: TextStyle(color: context.colours.tertiaryWarning, fontSize: textXS, fontWeight: FontWeight.w900),
+            ),
+          ],
+        ),
+        SizedBox(height: spaceXXXXS),
+        Text(
+          context.t.notificationsEssentialSubtitle,
+          style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+        ),
+        SizedBox(height: spaceSM),
+        _syncToggleCard(
+          context,
+          icon: FontAwesomeIcons.triangleExclamation,
+          title: context.t.notificationsSyncBlockedTitle,
+          subtitle: context.t.notificationsSyncBlockedSubtitle,
+          accent: context.colours.tertiaryWarning,
+          value: _settings.syncBlocked,
+          onChanged: (value) => _toggleEssential(
+            key: StorageKey.setman_notifySyncBlocked,
+            value: value,
+            title: context.t.notificationsDisableSyncBlockedTitle,
+            message: context.t.notificationsDisableSyncBlockedMessage,
+          ),
+        ),
+        SizedBox(height: spaceXS),
+        _syncToggleCard(
+          context,
+          icon: FontAwesomeIcons.codeMerge,
+          title: context.t.notificationsMergeConflictTitle,
+          subtitle: context.t.notificationsMergeConflictSubtitle,
+          accent: context.colours.tertiaryWarning,
+          value: _settings.mergeConflict,
+          onChanged: (value) => _toggleEssential(
+            key: StorageKey.setman_notifyMergeConflict,
+            value: value,
+            title: context.t.notificationsDisableMergeConflictTitle,
+            message: context.t.notificationsDisableMergeConflictMessage,
+          ),
+        ),
+        SizedBox(height: spaceXS),
+        _syncToggleCard(
+          context,
+          icon: FontAwesomeIcons.bug,
+          title: context.t.notificationsBugReportTitle,
+          subtitle: context.t.notificationsBugReportSubtitle,
+          accent: context.colours.tertiaryWarning,
+          value: _settings.bugReport,
+          onChanged: (value) => _toggleEssential(
+            key: StorageKey.setman_notifyBugReport,
+            value: value,
+            title: context.t.notificationsDisableBugReportTitle,
+            message: context.t.notificationsDisableBugReportMessage,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final count = _settings.enabledCount;
+    return UiSheetFrame(
+      title: context.t.notificationsTitle,
+      subtitle: context.t.notificationsSubtitle,
+      titleTrailing: count == 0
+          ? UiPill(context.t.statusOff)
+          : UiPill(
+              sprintf(context.t.notificationsOnCount, ['$count']),
+              color: context.colours.secondaryPositive.withAlpha(90),
+              textColor: context.colours.tertiaryPositive,
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _section(context, context.t.notificationsSyncStatus),
+          _syncToggleCard(
+            context,
+            icon: FontAwesomeIcons.arrowsRotate,
+            title: context.t.notificationsActivityTitle,
+            subtitle: context.t.notificationsActivitySubtitle,
+            value: _settings.syncActivity,
+            onChanged: (value) => _persist(StorageKey.setman_notifySyncActivity, value),
+          ),
+          SizedBox(height: spaceXS),
+          _syncToggleCard(
+            context,
+            icon: FontAwesomeIcons.solidCircleCheck,
+            title: context.t.notificationsCompletionTitle,
+            subtitle: context.t.notificationsCompletionSubtitle,
+            value: _settings.syncComplete,
+            onChanged: (value) => _persist(StorageKey.setman_notifySyncComplete, value),
+          ),
+          _section(context, context.t.notificationsNetworkRetries),
+          _syncToggleCard(
+            context,
+            icon: FontAwesomeIcons.arrowsRotate,
+            title: context.t.notificationsRetryWarningsTitle,
+            subtitle: context.t.notificationsRetryWarningsSubtitle,
+            value: _settings.networkRetry,
+            onChanged: (value) => _persist(StorageKey.setman_notifyNetworkRetry, value),
+          ),
+          SizedBox(height: spaceXS),
+          _syncToggleCard(
+            context,
+            icon: FontAwesomeIcons.circleExclamation,
+            title: context.t.notificationsManualRetryTitle,
+            subtitle: context.t.notificationsManualRetrySubtitle,
+            value: _settings.networkManual,
+            onChanged: (value) => _persist(StorageKey.setman_notifyNetworkManual, value),
+          ),
+          SizedBox(height: spaceXS),
+          _syncToggleCard(
+            context,
+            icon: FontAwesomeIcons.solidCircleCheck,
+            title: context.t.notificationsRetryCompletedTitle,
+            subtitle: context.t.notificationsRetryCompletedSubtitle,
+            value: _settings.networkRetryComplete,
+            onChanged: (value) => _persist(StorageKey.setman_notifyNetworkRetryComplete, value),
+          ),
+          _essentialSection(context),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
@@ -355,10 +356,10 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
         await settingsManager.reinit(repoIndex: i);
         await GitManager.clearLocks();
 
-        if (!await Permission.notification.isGranted && await settingsManager.getBool(StorageKey.setman_syncMessageEnabled)) {
-          await settingsManager.setBool(StorageKey.setman_syncMessageEnabled, false);
-          if (await Permission.notification.request().isGranted) {
-            await settingsManager.setBool(StorageKey.setman_syncMessageEnabled, true);
+        final notifications = await NotificationSettings.load(settingsManager);
+        if (!await Permission.notification.isGranted && notifications.enabledCount > 0) {
+          if (!await Permission.notification.request().isGranted) {
+            await NotificationSettings.disabled.save(settingsManager);
           }
         }
 

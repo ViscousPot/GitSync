@@ -8,6 +8,7 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/api/logger.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
@@ -646,15 +647,17 @@ class RecommendedActionNotifier extends CachedGitNotifier<int?> {
 
 final recommendedActionProvider = AsyncNotifierProvider<RecommendedActionNotifier, int?>(RecommendedActionNotifier.new);
 
-class SyncMessageEnabledNotifier extends SettingNotifier<bool> {
+class NotificationSettingsNotifier extends SettingNotifier<NotificationSettings> {
   @override
-  Future<bool> read(SettingsManager manager) => manager.getBool(StorageKey.setman_syncMessageEnabled);
+  Future<NotificationSettings> read(SettingsManager manager) => NotificationSettings.load(manager);
 
   @override
-  Future<void> write(SettingsManager manager, bool value) => manager.setBool(StorageKey.setman_syncMessageEnabled, value);
+  Future<void> write(SettingsManager manager, NotificationSettings value) => value.save(manager);
 }
 
-final syncMessageEnabledProvider = AsyncNotifierProvider<SyncMessageEnabledNotifier, bool>(SyncMessageEnabledNotifier.new);
+final notificationSettingsProvider = AsyncNotifierProvider<NotificationSettingsNotifier, NotificationSettings>(
+  NotificationSettingsNotifier.new,
+);
 
 class LastSyncMethodNotifier extends SettingNotifier<String> {
   @override

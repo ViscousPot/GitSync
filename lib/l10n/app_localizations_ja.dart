@@ -452,6 +452,102 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationDialogTitle => '通知を有効にする';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle => 'Choose which system notifications GitSync can send';
+
+  @override
+  String get notificationsRowSubtitle => 'System alerts for sync, conflicts, errors and retries';
+
+  @override
+  String get notificationsOnCount => '%s on';
+
+  @override
+  String get notificationsSyncStatus => 'Sync status';
+
+  @override
+  String get notificationsNetworkRetries => 'Network retries';
+
+  @override
+  String get notificationsActivityTitle => 'Activity & progress';
+
+  @override
+  String get notificationsActivitySubtitle => 'Sync scheduled, in progress, detecting changes, syncing, resolving merge';
+
+  @override
+  String get notificationsCompletionTitle => 'Completion';
+
+  @override
+  String get notificationsCompletionSubtitle => 'Repository synced, sync not required';
+
+  @override
+  String get notificationsRetryWarningsTitle => 'Retry warnings';
+
+  @override
+  String get notificationsRetryWarningsSubtitle => 'Poor network or unavailable, will retry';
+
+  @override
+  String get notificationsManualRetryTitle => 'Manual retry errors';
+
+  @override
+  String get notificationsManualRetrySubtitle => 'Poor network or unavailable, please try again';
+
+  @override
+  String get notificationsRetryCompletedTitle => 'Retry completed';
+
+  @override
+  String get notificationsRetryCompletedSubtitle => 'Queued operation completed';
+
+  @override
+  String get notificationsEssential => 'Essential';
+
+  @override
+  String get notificationsEssentialSubtitle => 'Important alerts. Turning these off requires confirmation';
+
+  @override
+  String get notificationsEssentialDisclaimer => 'Essential notifications are strongly recommended, but you can still turn them off.';
+
+  @override
+  String get notificationsSyncBlockedTitle => 'Sync blocked';
+
+  @override
+  String get notificationsSyncBlockedSubtitle => 'Sync can\'t start because of credentials, repo, or conflict';
+
+  @override
+  String get notificationsMergeConflictTitle => 'Conflict alert';
+
+  @override
+  String get notificationsMergeConflictSubtitle => 'Tap to fix notification when a background pull or push hits a merge conflict';
+
+  @override
+  String get notificationsBugReportTitle => 'Bug report notification';
+
+  @override
+  String get notificationsBugReportSubtitle => 'Alert for unexpected errors with a shortcut to send a bug report';
+
+  @override
+  String get notificationsDisableSyncBlockedTitle => 'Turn off sync blocked alerts?';
+
+  @override
+  String get notificationsDisableSyncBlockedMessage => 'You may miss alerts when sync can\'t start.';
+
+  @override
+  String get notificationsDisableMergeConflictTitle => 'Turn off merge conflict alerts?';
+
+  @override
+  String get notificationsDisableMergeConflictMessage => 'You may miss the tap to fix alert when a background sync hits a merge conflict.';
+
+  @override
+  String get notificationsDisableBugReportTitle => 'Turn off bug report notifications?';
+
+  @override
+  String get notificationsDisableBugReportMessage => 'You may miss alerts for unexpected errors and prompts to send a bug report.';
+
+  @override
+  String get notificationsTurnOff => 'Turn off';
+
+  @override
   String get allFilesAccessDialogTitle => '「全ファイルへのアクセス」を有効にする';
 
   @override

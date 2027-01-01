@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'package:GitSync/ui/page/code_editor.dart';
@@ -189,7 +190,11 @@ Future<bool> hasNetworkConnection() async {
   return (await Connectivity().checkConnectivity())[0] != ConnectivityResult.none;
 }
 
-Future<void> showNetworkMessage(String message) async {
+Future<void> showNetworkMessage(String message, {StorageKey<bool>? settingKey, int? repoIndex}) async {
+  if (settingKey != null) {
+    final manager = await SettingsManager.scoped(repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex));
+    if (!await manager.getBool(settingKey)) return;
+  }
   if (Platform.isIOS) {
     final active = await Logger.notificationsPlugin.getActiveNotifications();
     final alreadyShowing = active.any((n) => n.id == networkRetryNotificationId);
@@ -215,18 +220,21 @@ Future<bool> handleIfNetworkError(Object e, LogType retryKey, Map<String, dynami
   final msg = e is AnyhowException ? e.message : e.toString();
   final s = gitSyncService.s;
   final retryCount = retryEvent?["retryCount"] as int? ?? 0;
+  final rawRepoIndex = retryEvent?["repoman_repoIndex"] ?? retryEvent?["repomanRepoindex"] ?? retryEvent?["repoIndex"];
+  final repoIndex = rawRepoIndex == null ? null : int.tryParse(rawRepoIndex.toString());
+  final settingKey = schedule ? StorageKey.setman_notifyNetworkRetry : StorageKey.setman_notifyNetworkManual;
   if (GitManager.isNetworkStallError(msg)) {
-    await showNetworkMessage(schedule ? s.networkStallRetry : s.networkStallManual);
+    await showNetworkMessage(schedule ? s.networkStallRetry : s.networkStallManual, settingKey: settingKey, repoIndex: repoIndex);
     if (schedule) scheduleNetworkRetryOp(retryKey, retryEvent, retryCount: retryCount + 1);
     return true;
   }
   if (GitManager.isDnsErrorOnKnownHost(msg)) {
-    await showNetworkMessage(schedule ? s.networkUnavailableRetry : s.networkUnavailableManual);
+    await showNetworkMessage(schedule ? s.networkUnavailableRetry : s.networkUnavailableManual, settingKey: settingKey, repoIndex: repoIndex);
     if (schedule) scheduleNetworkRetryOp(retryKey, retryEvent, retryCount: retryCount + 1);
     return true;
   }
   if (GitManager.isNetworkUnavailableError(msg) && !await hasNetworkConnection()) {
-    await showNetworkMessage(schedule ? s.networkUnavailableRetry : s.networkUnavailableManual);
+    await showNetworkMessage(schedule ? s.networkUnavailableRetry : s.networkUnavailableManual, settingKey: settingKey, repoIndex: repoIndex);
     if (schedule) scheduleNetworkRetryOp(retryKey, retryEvent, retryCount: retryCount + 1);
     return true;
   }
@@ -504,6 +512,7 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
     final currentRemoteAuthProfiles = await uiSettingsManager.getRemoteAuthProfiles();
     final currentActiveAuthProfileId = await uiSettingsManager.getActiveAuthProfileId();
     final currentSyncMessageEnabled = await uiSettingsManager.getBool(StorageKey.setman_syncMessageEnabled);
+    final currentNotifications = await NotificationSettings.load(uiSettingsManager);
     final currentLastSyncMethod = await uiSettingsManager.getString(StorageKey.setman_lastSyncMethod);
 
     for (var path in submodulePaths) {
@@ -527,6 +536,7 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
       await tempSettingsManager.setStringNullable(StorageKey.setman_syncMessageTimeFormat, currentSyncMessageTimeFormat);
       await tempSettingsManager.setStringNullable(StorageKey.setman_remote, currentRemote);
       await tempSettingsManager.setBool(StorageKey.setman_syncMessageEnabled, currentSyncMessageEnabled);
+      await currentNotifications.save(tempSettingsManager);
       final submoduleAuthProfiles = {...currentRemoteAuthProfiles};
       if (currentActiveAuthProfileId != null && submoduleAuthProfiles[currentRemote] == null) {
         submoduleAuthProfiles[currentRemote] = currentActiveAuthProfileId;

@@ -1501,7 +1501,9 @@ class GitManager {
       mergeConflictCallback: () async {
         await repoManager.setInt(StorageKey.repoman_repoIndex, repomanRepoindex);
         await getConflicting(null, 3);
-        sendMergeConflictNotification();
+        if (await settingsManager.getBool(StorageKey.setman_notifyMergeConflict)) {
+          await sendMergeConflictNotification();
+        }
       },
       filePaths: filePaths,
       syncMessage: sprintf(syncMessage ?? await settingsManager.getSyncMessage(), [

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
 import 'package:GitSync/api/manager/settings_manager.dart';
+import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
@@ -65,10 +66,10 @@ import 'package:GitSync/api/colour_provider.dart';
 import '../ui/component/commit_select_action_bar.dart';
 import '../ui/component/item_commit.dart';
 import '../ui/dialog/add_repository_sheet.dart';
+import 'package:GitSync/ui/dialog/sync_settings_sheets.dart';
 import 'package:GitSync/ui/page/expanded_commits.dart';
 import 'package:GitSync/ui/page/oauth_features_page.dart';
 import '../ui/page/settings_main.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'ui/dialog/confirm_reinstall_clear_data.dart' as ConfirmReinstallClearDataDialog;
 import 'package:GitSync/l10n/app_localizations.dart';
 
@@ -124,7 +125,7 @@ Future<void> main() async {
       await container.read(recentCommitsProvider.future);
       await container.read(recommendedActionProvider.future);
       await container.read(remoteNameProvider.future);
-      await container.read(syncMessageEnabledProvider.future);
+      await container.read(notificationSettingsProvider.future);
       await container.read(lastSyncMethodProvider.future);
       await container.read(clientModeEnabledProvider.future);
       await container.read(gitProviderProvider.future);
@@ -283,7 +284,13 @@ void _onGitOp(
       final result = await body(event);
       service.invoke(type.name, {...?result, if (rid != null) '_rid': rid});
       if (event?["isRetry"] == true) {
-        await showNetworkMessage(gitSyncService.s.networkRetryComplete);
+        final rawRepoIndex = event?["repoman_repoIndex"] ?? event?["repomanRepoindex"] ?? event?["repoIndex"];
+        final repoIndex = rawRepoIndex == null ? null : int.tryParse(rawRepoIndex.toString());
+        await showNetworkMessage(
+          gitSyncService.s.networkRetryComplete,
+          settingKey: StorageKey.setman_notifyNetworkRetryComplete,
+          repoIndex: repoIndex,
+        );
       }
     } on OperationNotExecuted {
       service.invoke(type.name, {if (rid != null) '_rid': rid, '_skipped': true});
@@ -1371,7 +1378,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       await ref.read(recommendedActionProvider.notifier).refresh();
       await ref.read(recentCommitsProvider.notifier).loadDiffStats();
     }
-    ref.invalidate(syncMessageEnabledProvider);
+    ref.invalidate(notificationSettingsProvider);
     ref.invalidate(lastSyncMethodProvider);
     ref.invalidate(clientModeEnabledProvider);
     ref.invalidate(gitProviderProvider);
@@ -1801,9 +1808,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           FontAwesomeIcons.angleDown,
           () async {
             final t = context.t;
+            final notifications = await SettingsManager.scoped(repomanRepoindex);
             final result = await runGitOperation(LogType.DownloadChanges, (event) => event, {"repomanRepoindex": repomanRepoindex});
             FlutterBackgroundService().on("downloadChanges-syncCallback").first.then((_) async {
-              if (ref.read(syncMessageEnabledProvider).valueOrNull ?? false) {
+              if (await notifications.getBool(StorageKey.setman_notifySyncActivity)) {
                 Fluttertoast.showToast(msg: t.syncStartPull, toastLength: Toast.LENGTH_LONG, gravity: null);
               }
             });
@@ -1821,7 +1829,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               return;
             }
 
-            if (ref.read(syncMessageEnabledProvider).valueOrNull ?? false) {
+            if (await notifications.getBool(StorageKey.setman_notifySyncComplete)) {
               Fluttertoast.showToast(msg: t.syncComplete, toastLength: Toast.LENGTH_LONG, gravity: null);
             }
             await syncOptionCompletionCallback();
@@ -1854,20 +1862,23 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
           FontAwesomeIcons.angleUp,
           () async {
             final t = context.t;
+            final notifications = await SettingsManager.scoped(repomanRepoindex);
             final result = await runGitOperation(LogType.UploadChanges, (event) => event, {"repomanRepoindex": repomanRepoindex});
             FlutterBackgroundService().on("uploadChanges-syncCallback").first.then((_) async {
-              if (ref.read(syncMessageEnabledProvider).valueOrNull ?? false) {
+              if (await notifications.getBool(StorageKey.setman_notifySyncActivity)) {
                 Fluttertoast.showToast(msg: t.syncStartPush, toastLength: Toast.LENGTH_LONG, gravity: null);
               }
             });
             if (result == null) return;
 
             if (result == false) {
-              Fluttertoast.showToast(msg: t.syncNotRequired, toastLength: Toast.LENGTH_LONG, gravity: null);
+              if (await notifications.getBool(StorageKey.setman_notifySyncComplete)) {
+                Fluttertoast.showToast(msg: t.syncNotRequired, toastLength: Toast.LENGTH_LONG, gravity: null);
+              }
               return;
             }
 
-            if (ref.read(syncMessageEnabledProvider).valueOrNull ?? false) {
+            if (await notifications.getBool(StorageKey.setman_notifySyncComplete)) {
               Fluttertoast.showToast(msg: t.syncComplete, toastLength: Toast.LENGTH_LONG, gravity: null);
             }
             await syncOptionCompletionCallback();
@@ -3044,20 +3055,25 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                                   ),
                                                                                 ),
                                                                                 SizedBox(width: spaceSM),
-                                                                                ProviderBuilder<bool>(
-                                                                                  provider: syncMessageEnabledProvider,
-                                                                                  builder: (context, syncMsgEnabledAsync) {
-                                                                                    final syncMsgEnabled = syncMsgEnabledAsync.valueOrNull;
+                                                                                ProviderBuilder<NotificationSettings>(
+                                                                                  provider: notificationSettingsProvider,
+                                                                                  builder: (context, notificationSettingsAsync) {
+                                                                                    final notificationSettings = notificationSettingsAsync.valueOrNull;
+                                                                                    final hasNotifications = notificationSettings?.hasNonEssentialNotifications ?? false;
                                                                                     return IconButton(
                                                                                       onPressed: () async {
-                                                                                        if (!(syncMsgEnabled ?? false)) {
-                                                                                          if (!(await Permission.notification.request().isGranted))
-                                                                                            return;
-                                                                                        }
-
-                                                                                        ref
-                                                                                            .read(syncMessageEnabledProvider.notifier)
-                                                                                            .set(!(syncMsgEnabled ?? false));
+                                                                                        final settings = notificationSettingsAsync.valueOrNull;
+                                                                                        if (settings == null) return;
+                                                                                        final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+                                                                                        if (!context.mounted) return;
+                                                                                        await showNotificationsSheet(
+                                                                                          context,
+                                                                                          repoIndex: repoIndex,
+                                                                                          settings: settings,
+                                                                                          onChanged: () {
+                                                                                            ref.invalidate(notificationSettingsProvider);
+                                                                                          },
+                                                                                        );
                                                                                       },
                                                                                       style: ButtonStyle(
                                                                                         backgroundColor: WidgetStatePropertyAll(
@@ -3097,14 +3113,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                                             size: textLG - 2,
                                                                                           ),
                                                                                           FaIcon(
-                                                                                            demo || syncMsgEnabled == true
+                                                                                            demo || hasNotifications
                                                                                                 ? FontAwesomeIcons.solidBell
-                                                                                                : FontAwesomeIcons.solidBellSlash,
-                                                                                            color: demo || syncMsgEnabled == true
+                                                                                                : FontAwesomeIcons.bellSlash,
+                                                                                            color: demo || hasNotifications
                                                                                                 ? context.colours.primaryPositive
-                                                                                                : context.colours.primaryLight,
+                                                                                                : context.colours.secondaryLight,
                                                                                             size: textLG - 2,
-                                                                                            semanticLabel: context.t.syncMessagesLabel,
+                                                                                            semanticLabel: context.t.notificationsTitle,
                                                                                           ),
                                                                                         ],
                                                                                       ),
