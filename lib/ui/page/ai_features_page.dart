@@ -17,7 +17,7 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/type/ai_chat.dart';
 import 'package:GitSync/ui/component/markdown_config.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:GitSync/api/ai_stream_client.dart';
 
@@ -1368,28 +1368,24 @@ class _UninitializedPageState extends ConsumerState<_UninitializedPage> {
   void _showHideAiDialog(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => BaseAlertDialog(
-        title: Text(
-          context.t.hideAiFeaturesConfirmTitle,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+      builder: (dialogContext) => UiAlertDialog(
+        title: SizedBox(
+          width: uiDialogWidth(dialogContext),
+          child: Text(dialogContext.t.hideAiFeaturesConfirmTitle, style: uiDialogTitleStyle(dialogContext)),
         ),
-        content: Text(
-          context.t.hideAiFeaturesConfirmMsg,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textSM),
-        ),
+        content: Text(dialogContext.t.hideAiFeaturesConfirmMsg, style: uiDialogBodyStyle(dialogContext)),
         actions: [
-          TextButton(
-            child: Text(
-              context.t.cancel.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
-            ),
+          uiDialogActionButton(
+            dialogContext,
+            dialogContext.t.cancel,
             onPressed: () => Navigator.pop(dialogContext, false),
           ),
-          TextButton(
-            child: Text(
-              context.t.hideAiFeatures.toUpperCase(),
-              style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textMD),
-            ),
+          uiDialogActionButton(
+            dialogContext,
+            dialogContext.t.hideAiFeatures,
+            icon: FontAwesomeIcons.eyeSlash,
+            colour: dialogContext.colours.secondaryNegative,
+            textColour: dialogContext.colours.primaryLight,
             onPressed: () => Navigator.pop(dialogContext, true),
           ),
         ],

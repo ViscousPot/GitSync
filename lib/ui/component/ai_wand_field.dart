@@ -5,7 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 
 class AiWandField extends ConsumerStatefulWidget {
   final Widget child;
@@ -46,28 +46,24 @@ class _AiWandFieldState extends ConsumerState<AiWandField> {
                     if (!ref.read(aiKeyConfiguredProvider)) {
                       final navigate = await showDialog<bool>(
                         context: context,
-                        builder: (dialogContext) => BaseAlertDialog(
-                          title: Text(
-                            context.t.aiSetupTitle,
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                        builder: (dialogContext) => UiAlertDialog(
+                          title: SizedBox(
+                            width: uiDialogWidth(dialogContext),
+                            child: Text(dialogContext.t.aiSetupTitle, style: uiDialogTitleStyle(dialogContext)),
                           ),
-                          content: Text(
-                            context.t.aiSetupMsg,
-                            style: TextStyle(color: context.colours.primaryLight, fontSize: textSM),
-                          ),
+                          content: Text(dialogContext.t.aiSetupMsg, style: uiDialogBodyStyle(dialogContext)),
                           actions: [
-                            TextButton(
-                              child: Text(
-                                context.t.cancel.toUpperCase(),
-                                style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
-                              ),
+                            uiDialogActionButton(
+                              dialogContext,
+                              dialogContext.t.cancel,
                               onPressed: () => Navigator.pop(dialogContext, false),
                             ),
-                            TextButton(
-                              child: Text(
-                                context.t.ok.toUpperCase(),
-                                style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textMD),
-                              ),
+                            uiDialogActionButton(
+                              dialogContext,
+                              dialogContext.t.ok,
+                              icon: FontAwesomeIcons.check,
+                              colour: dialogContext.colours.primaryPositive,
+                              textColour: dialogContext.colours.primaryDark,
                               onPressed: () => Navigator.pop(dialogContext, true),
                             ),
                           ],

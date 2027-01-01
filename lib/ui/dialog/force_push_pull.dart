@@ -1,21 +1,20 @@
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
 
 Future<void> showDialog(BuildContext context, {push = false}) async {
   return mat.showDialog(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext context) => PopScope(
-      child: BaseAlertDialog(
+      child: UiAlertDialog(
         title: Row(
-          mainAxisAlignment: mat.MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              push ? context.t.forcePushing : context.t.forcePulling,
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(push ? context.t.forcePushing : context.t.forcePulling, style: uiDialogTitleStyle(context)),
             ),
             SizedBox(
               height: textXL,
@@ -31,17 +30,11 @@ Future<void> showDialog(BuildContext context, {push = false}) async {
           ],
         ),
         content: SingleChildScrollView(
-          child: ListBody(
-            children: [
-              Text(
-                context.t.forcePushPullMessage,
-                style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textMD, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: spaceMD),
-            ],
+          child: Text(
+            context.t.forcePushPullMessage,
+            style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textMD, fontWeight: FontWeight.bold),
           ),
         ),
-        actions: null,
       ),
     ),
   );

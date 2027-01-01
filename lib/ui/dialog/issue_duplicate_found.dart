@@ -1,30 +1,27 @@
+import 'package:GitSync/api/issue_duplicate_finder.dart';
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
-import 'package:GitSync/api/issue_duplicate_finder.dart';
 
 Future<bool> showDialog(BuildContext context, DuplicateIssue duplicate) async {
   final proceed = await mat.showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (BuildContext context) => BaseAlertDialog(
+    builder: (BuildContext context) => UiAlertDialog(
       title: SizedBox(
-        width: MediaQuery.of(context).size.width,
-        child: Text(
-          context.t.issueDuplicateTitle,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-        ),
+        width: uiDialogWidth(context),
+        child: Text(context.t.issueDuplicateTitle, style: uiDialogTitleStyle(context)),
       ),
       content: SingleChildScrollView(
-        child: ListBody(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.t.issueDuplicateMsg,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-            ),
+            Text(context.t.issueDuplicateMsg, style: uiDialogBodyStyle(context)),
             SizedBox(height: spaceMD),
             Text(
               '#${duplicate.number}',
@@ -37,24 +34,23 @@ Future<bool> showDialog(BuildContext context, DuplicateIssue duplicate) async {
           ],
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          child: Text(
-            context.t.viewIssue.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
-          ),
+      actions: [
+        uiDialogActionButton(
+          context,
+          context.t.viewIssue,
+          icon: FontAwesomeIcons.squareArrowUpRight,
           onPressed: () async {
-            Navigator.of(context).canPop() ? Navigator.pop(context, false) : null;
+            Navigator.of(context).pop(false);
             await launchUrl(Uri.parse(duplicate.htmlUrl));
           },
         ),
-
-        TextButton(
-          child: Text(
-            context.t.sendMessage.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryPositive, fontSize: textMD),
-          ),
-          onPressed: () => Navigator.of(context).canPop() ? Navigator.pop(context, true) : null,
+        uiDialogActionButton(
+          context,
+          context.t.sendMessage,
+          icon: FontAwesomeIcons.solidPaperPlane,
+          colour: context.colours.primaryPositive,
+          textColour: context.colours.primaryDark,
+          onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
     ),
