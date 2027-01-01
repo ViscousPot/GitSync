@@ -284,6 +284,7 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
         context,
         icon: FontAwesomeIcons.wandMagicSparkles,
         badgeLabel: context.t.premiumAiBadge,
+        storeOnly: true,
         tag: context.t.newLabel,
         title: context.t.premiumAiTitle,
         subtitle: context.t.premiumAiSubtitle,
@@ -311,6 +312,7 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
           context,
           icon: FontAwesomeIcons.arrowsRotate,
           badgeLabel: "ESS",
+          storeOnly: true,
           tag: context.t.premiumIosOnlyTag,
           title: context.t.enhancedScheduledSync,
           subtitle: context.t.premiumEnhancedSyncSubtitle,
@@ -325,6 +327,7 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
         context,
         icon: FontAwesomeIcons.fileArrowUp,
         badgeLabel: context.t.premiumLargeFilesBadge,
+        storeOnly: true,
         title: context.t.premiumGitLfsTitle,
         subtitle: context.t.premiumGitLfsSubtitle,
         features: [
