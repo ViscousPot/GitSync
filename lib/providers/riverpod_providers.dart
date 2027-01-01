@@ -111,7 +111,9 @@ abstract class CachedGitNotifier<T> extends AsyncNotifier<T> {
     await writeCache(_scopedManager ?? uiSettingsManager, value);
   }
 
-  Future<T?> refresh() async {
+  Future<T?> refresh() => refreshWith(fetchLive);
+
+  Future<T?> refreshWith(Future<T> Function() fetch) async {
     if (cacheOnly) {
       final cached = await readCache(await _scope());
       state = AsyncData(cached);
@@ -123,7 +125,7 @@ abstract class CachedGitNotifier<T> extends AsyncNotifier<T> {
     _scopedManager = manager;
     final previous = state.valueOrNull;
     try {
-      final live = await fetchLive();
+      final live = await fetch();
       if (await _isCurrentIndex(repoIndex)) {
         state = AsyncData(live);
         await writeCache(manager, live);
@@ -621,17 +623,18 @@ class RecentCommitsNotifier extends CachedGitNotifier<List<GitManagerRs.Commit>>
 final recentCommitsProvider = AsyncNotifierProvider<RecentCommitsNotifier, List<GitManagerRs.Commit>>(RecentCommitsNotifier.new);
 
 class RecommendedActionNotifier extends CachedGitNotifier<int?> {
-  bool _includeUncommittedFiles = false;
-
   @override
   Future<int?> readCache(SettingsManager manager) => manager.getIntNullable(StorageKey.setman_recommendedAction);
 
   @override
-  Future<int?> fetchLive() async {
-    if (!_includeUncommittedFiles) {
-      return runGitOperation<int?>(LogType.RecommendedAction, (event) => event?["result"]);
+  Future<int?> fetchLive() async => (await _fetchAction(includeUncommittedFiles: false)).$1;
+
+  Future<(int?, List<(String, int)>)> _fetchAction({required bool includeUncommittedFiles}) async {
+    if (!includeUncommittedFiles) {
+      final action = await runGitOperation<int?>(LogType.RecommendedAction, (event) => event?["result"]);
+      return (action, const <(String, int)>[]);
     }
-    final result = await runGitOperation<(int?, List<(String, int)>)>(
+    return await runGitOperation<(int?, List<(String, int)>)>(
       LogType.RecommendedAction,
       (event) {
         final files = ((event?["uncommittedFiles"] as List?) ?? [])
@@ -641,19 +644,25 @@ class RecommendedActionNotifier extends CachedGitNotifier<int?> {
       },
       {"includeUncommittedFiles": true},
     );
-    await ref.read(uncommittedFilesProvider.notifier).set(result.$2);
-    return result.$1;
   }
 
   @override
   Future<void> writeCache(SettingsManager manager, int? value) => manager.setIntNullable(StorageKey.setman_recommendedAction, value);
 
   @override
-  Future<int?> refresh({bool includeUncommittedFiles = false}) async {
-    _includeUncommittedFiles = includeUncommittedFiles;
+  Future<int?> refresh() => _refresh(includeUncommittedFiles: false);
+
+  Future<int?> refreshWithUncommittedFiles() => _refresh(includeUncommittedFiles: true);
+
+  Future<int?> _refresh({required bool includeUncommittedFiles}) async {
     state = const AsyncLoading<int?>().copyWithPrevious(state);
     try {
-      return await super.refresh();
+      if (!includeUncommittedFiles) return await super.refresh();
+      return await refreshWith(() async {
+        final result = await _fetchAction(includeUncommittedFiles: true);
+        await ref.read(uncommittedFilesProvider.notifier).set(result.$2);
+        return result.$1;
+      });
     } finally {
       state = AsyncData(state.valueOrNull);
     }

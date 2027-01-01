@@ -1606,7 +1606,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     if (!mounted) return;
     final notifier = ref.read(recommendedActionProvider.notifier);
     final includeUncommittedFiles = MediaQuery.orientationOf(context) == Orientation.landscape;
-    await notifier.refresh(includeUncommittedFiles: includeUncommittedFiles);
+    if (includeUncommittedFiles) {
+      await notifier.refreshWithUncommittedFiles();
+    } else {
+      await notifier.refresh();
+    }
   }
 
   Future<void> updateRecommendedAction({int? override}) async {
