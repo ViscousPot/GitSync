@@ -7,6 +7,7 @@ import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
@@ -368,6 +369,7 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
         }
       }
 
+      await runStorageMigrations();
       await uiSettingsManager.reinit();
       if (!mounted) return;
       setState(() {

@@ -6,7 +6,6 @@ import 'package:GitSync/api/manager/auth/auth_profile_store.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/constant/strings.dart';
@@ -333,10 +332,7 @@ final remotesProvider = AsyncNotifierProvider<RemotesNotifier, List<RemoteEntry>
 
 class AuthProfilesNotifier extends AsyncNotifier<List<AuthProfile>> {
   @override
-  Future<List<AuthProfile>> build() async {
-    await runStorageMigrations();
-    return AuthProfileStore.load();
-  }
+  Future<List<AuthProfile>> build() => AuthProfileStore.load();
 
   Future<void> refreshProfiles() async {
     state = AsyncData(await AuthProfileStore.load());
