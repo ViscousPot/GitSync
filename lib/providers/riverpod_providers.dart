@@ -669,6 +669,16 @@ class LastSyncMethodNotifier extends SettingNotifier<String> {
 
 final lastSyncMethodProvider = AsyncNotifierProvider<LastSyncMethodNotifier, String>(LastSyncMethodNotifier.new);
 
+class LastSyncTimeNotifier extends SettingNotifier<int?> {
+  @override
+  Future<int?> read(SettingsManager manager) => manager.getIntNullable(StorageKey.setman_lastSyncTime);
+
+  @override
+  Future<void> write(SettingsManager manager, int? value) => manager.setIntNullable(StorageKey.setman_lastSyncTime, value);
+}
+
+final lastSyncTimeProvider = AsyncNotifierProvider<LastSyncTimeNotifier, int?>(LastSyncTimeNotifier.new);
+
 class ClientModeEnabledNotifier extends SettingNotifier<bool> {
   @override
   Future<bool> read(SettingsManager manager) => manager.getClientModeEnabled();
@@ -794,6 +804,77 @@ class RepoIndexNotifier extends AsyncNotifier<int> {
 }
 
 final repoIndexProvider = AsyncNotifierProvider<RepoIndexNotifier, int>(RepoIndexNotifier.new);
+
+class SidebarRepoData {
+  const SidebarRepoData({
+    required this.name,
+    required this.branchName,
+    required this.recommendedAction,
+    required this.lastSyncTimeMs,
+    required this.unpushedCount,
+    required this.unpulledCount,
+  });
+
+  final String name;
+  final String? branchName;
+  final int? recommendedAction;
+  final int? lastSyncTimeMs;
+  final int unpushedCount;
+  final int unpulledCount;
+}
+
+final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, index) async {
+  final names = await ref.watch(repoNamesProvider.future);
+  if (index < 0 || index >= names.length) return null;
+  final activeIndex = await ref.watch(repoIndexProvider.future);
+  if (index == activeIndex) {
+    final branchName = await ref.watch(branchNameProvider.future);
+    final recommendedAction = await ref.watch(recommendedActionProvider.future);
+    final lastSyncTimeMs = await ref.watch(lastSyncTimeProvider.future);
+    final commits = await ref.watch(recentCommitsProvider.future);
+    var unpushedCount = 0;
+    var unpulledCount = 0;
+    for (final commit in commits) {
+      if (commit.unpushed) unpushedCount++;
+      if (commit.unpulled) unpulledCount++;
+    }
+    return SidebarRepoData(
+      name: names[index],
+      branchName: branchName,
+      recommendedAction: recommendedAction,
+      lastSyncTimeMs: lastSyncTimeMs,
+      unpushedCount: unpushedCount,
+      unpulledCount: unpulledCount,
+    );
+  }
+
+  final manager = SettingsManager.forRepoName(names[index]);
+  final values = await Future.wait<Object?>([
+    manager.getStringNullable(StorageKey.setman_branchName),
+    manager.getIntNullable(StorageKey.setman_recommendedAction),
+    manager.getIntNullable(StorageKey.setman_lastSyncTime),
+    manager.getStringList(StorageKey.setman_recentCommits),
+  ]);
+  var unpushedCount = 0;
+  var unpulledCount = 0;
+  for (final item in values[3] as List<String>) {
+    try {
+      final decoded = jsonDecode(utf8.fuse(base64).decode(item));
+      if (decoded is Map) {
+        if (decoded['unpushed'] == true) unpushedCount++;
+        if (decoded['unpulled'] == true) unpulledCount++;
+      }
+    } catch (_) {}
+  }
+  return SidebarRepoData(
+    name: names[index],
+    branchName: values[0] as String?,
+    recommendedAction: values[1] as int?,
+    lastSyncTimeMs: values[2] as int?,
+    unpushedCount: unpushedCount,
+    unpulledCount: unpulledCount,
+  );
+});
 
 class FeatureCountsNotifier extends AsyncNotifier<Map<ShowcaseFeature, int?>> {
   void bump(ShowcaseFeature feature, int delta) {

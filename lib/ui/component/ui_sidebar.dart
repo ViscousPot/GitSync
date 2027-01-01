@@ -27,6 +27,7 @@ class UiSidebar extends StatefulWidget {
     required this.premium,
     required this.docked,
     required this.repos,
+    this.repoCount,
     required this.activeRepo,
     this.onRepoChanged,
     this.onRepoSettings,
@@ -44,7 +45,8 @@ class UiSidebar extends StatefulWidget {
 
   final bool premium;
   final bool docked;
-  final List<UiSidebarRepo> repos;
+  final List<UiSidebarRepo?> repos;
+  final int? repoCount;
   final int activeRepo;
   final ValueChanged<int>? onRepoChanged;
   final VoidCallback? onRepoSettings;
@@ -63,6 +65,65 @@ class UiSidebar extends StatefulWidget {
   State<UiSidebar> createState() => _UiSidebarState();
 }
 
+class _UiSidebarSkeletonCard extends StatefulWidget {
+  const _UiSidebarSkeletonCard({required this.selected});
+
+  final bool selected;
+
+  @override
+  State<_UiSidebarSkeletonCard> createState() => _UiSidebarSkeletonCardState();
+}
+
+class _UiSidebarSkeletonCardState extends State<_UiSidebarSkeletonCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
+  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bone = context.colours.tertiaryDark;
+    Widget box({required double width, required double height, BorderRadius? radius}) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: bone, borderRadius: radius ?? BorderRadius.all(cornerRadiusSM)),
+    );
+    return FadeTransition(
+      opacity: _opacity,
+      child: Material(
+        color: widget.selected ? context.colours.tertiaryDark : context.colours.primaryDark,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: EdgeInsets.all(spaceSM),
+          child: Row(
+            children: [
+              box(width: 36, height: 36),
+              SizedBox(width: spaceSM),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    box(width: 96, height: textMD),
+                    SizedBox(height: spaceXXS),
+                    box(width: 132, height: textXS),
+                  ],
+                ),
+              ),
+              SizedBox(width: spaceXS),
+              box(width: 8, height: 8, radius: BorderRadius.all(cornerRadiusMax)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _UiSidebarState extends State<UiSidebar> {
   late int active = widget.activeRepo;
 
@@ -77,7 +138,7 @@ class _UiSidebarState extends State<UiSidebar> {
     widget.onRepoChanged?.call(index);
   }
 
-  List<UiSidebarRepo> get repos => widget.premium ? widget.repos : (widget.repos.isEmpty ? const [] : [widget.repos.first]);
+  List<UiSidebarRepo?> get repos => widget.premium ? widget.repos : (widget.repos.isEmpty ? const [] : [widget.repos.first]);
 
   @override
   Widget build(BuildContext context) {
@@ -102,10 +163,17 @@ class _UiSidebarState extends State<UiSidebar> {
           padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceSM),
           child: Row(
             children: [
-              Text(
-                widget.premium ? sprintf(context.t.sidebarRepositoryCount, [repos.length]) : context.t.sidebarSingleRepositoryCount,
-                style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
-              ),
+              if (widget.premium && widget.repoCount == null)
+                Container(
+                  width: 84,
+                  height: textXS,
+                  decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusMax)),
+                )
+              else
+                Text(
+                  widget.premium ? sprintf(context.t.sidebarRepositoryCount, [widget.repoCount ?? repos.length]) : context.t.sidebarSingleRepositoryCount,
+                  style: TextStyle(color: context.colours.tertiaryLight, fontSize: textXS, fontWeight: FontWeight.bold),
+                ),
               Spacer(),
               widget.premium
                   ? _pill(
@@ -123,7 +191,11 @@ class _UiSidebarState extends State<UiSidebar> {
           child: ListView(
             padding: EdgeInsets.symmetric(horizontal: spaceSM),
             children: [
-              for (var i = 0; i < repos.length; i++) ...[_repoCard(context, i, repos[i]), SizedBox(height: spaceXS)],
+              for (var i = 0; i < repos.length; i++) ...[
+                repos[i] == null ? _repoCardSkeleton(selected: i == active) : _repoCard(context, i, repos[i]!),
+                SizedBox(height: spaceXS),
+              ],
+              if (repos.isEmpty && widget.repoCount == null) ...[_repoCardSkeleton(selected: true), SizedBox(height: spaceXS)],
               if (widget.addingRepo) _placeholder(context) else _addRepo(context),
             ],
           ),
@@ -211,6 +283,8 @@ class _UiSidebarState extends State<UiSidebar> {
     UiSidebarSyncState.behind => context.colours.tertiaryWarning,
     UiSidebarSyncState.syncing => context.colours.secondaryLight,
   };
+
+  Widget _repoCardSkeleton({required bool selected}) => _UiSidebarSkeletonCard(selected: selected);
 
   Widget _repoCard(BuildContext context, int index, UiSidebarRepo repo) {
     final selected = index == active;

@@ -34,6 +34,8 @@ class SettingsManager extends Storage {
     return SettingsManager(keyTransformer: (key) => "$namespace::$key");
   }
 
+  static SettingsManager forRepoName(String repoName) => SettingsManager(keyTransformer: (key) => "$keyPrefix---$repoName::$key");
+
   Future<T> _getOrDefault<T>(
     StorageKey<T?> key,
     Future<T?> Function(StorageKey<T?> key, [bool defaulting]) getFn,

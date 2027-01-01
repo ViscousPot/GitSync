@@ -127,6 +127,7 @@ Future<void> main() async {
       await container.read(remoteNameProvider.future);
       await container.read(notificationSettingsProvider.future);
       await container.read(lastSyncMethodProvider.future);
+      await container.read(lastSyncTimeProvider.future);
       await container.read(clientModeEnabledProvider.future);
       await container.read(gitProviderProvider.future);
       await container.read(postFooterProvider.future);
@@ -915,7 +916,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         pageBuilder: (routeContext, animation, secondaryAnimation) {
           final page = Builder(builder: (pageContext) => route.buildPage(pageContext, animation, secondaryAnimation));
           final transitionedPage = Builder(builder: (pageContext) => route.buildTransitions(pageContext, animation, secondaryAnimation, page));
-          final activeRepo = ref.read(repoIndexProvider).valueOrNull ?? 0;
           final appSettingsIsBack = route.settings.name == global_settings_main;
           final repoSettingsIsBack = route.settings.name == settings_main;
           return Row(
@@ -924,16 +924,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
               Expanded(child: Material(color: routeContext.colours.primaryDark, child: transitionedPage)),
               SizedBox(
                 width: sidebarWidth,
-                child: ValueListenableBuilder<List<UiSidebarRepo>>(
-                  valueListenable: _sidebarReposNotifier,
-                  builder: (context, sidebarRepos, _) => ValueListenableBuilder<bool?>(
+                child: Consumer(
+                  builder: (context, sidebarRef, _) => ValueListenableBuilder<bool?>(
                     valueListenable: premiumManager.hasPremiumNotifier,
                     builder: (context, premium, _) => _buildSidebar(
-                      context,
+                      routeContext,
+                      sidebarRef,
                       docked: true,
                       premium: premium == true,
-                      activeRepo: activeRepo,
-                      repos: sidebarRepos,
                       includeGuideKeys: false,
                       appSettingsIsBack: appSettingsIsBack,
                       repoSettingsIsBack: repoSettingsIsBack,
@@ -1009,11 +1007,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   bool _sidebarDragging = false;
   double _sidebarDragOffset = 0;
   bool _sidebarAddingRepo = false;
-  List<UiSidebarRepo> _sidebarRepos = const [];
-  List<UiSidebarRepo> _sidebarBaseRepos = const [];
   Set<int> _sidebarSyncingRepos = {};
   Timer? _sidebarQueueTimer;
-  final _sidebarReposNotifier = ValueNotifier<List<UiSidebarRepo>>(const []);
   late final _controlKey = GlobalKey();
   late final _configKey = GlobalKey();
 
@@ -1079,71 +1074,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         });
   }
 
-  Future<void> _loadSidebarRepos() async {
-    if (!mounted) return;
-    final t = context.t;
-    final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
-    final repos = <UiSidebarRepo>[];
-    for (var i = 0; i < names.length; i++) {
-      final manager = await SettingsManager.scoped(i);
-      final branch = await manager.getStringNullable(StorageKey.setman_branchName);
-      final action = await manager.getIntNullable(StorageKey.setman_recommendedAction);
-      final lastSyncMs = await manager.getIntNullable(StorageKey.setman_lastSyncTime);
-      final cachedCommits = await manager.getStringList(StorageKey.setman_recentCommits);
-      var unpushedCount = 0;
-      var unpulledCount = 0;
-      for (final item in cachedCommits) {
-        try {
-          final decoded = jsonDecode(utf8.fuse(base64).decode(item));
-          if (decoded is Map) {
-            if (decoded['unpushed'] == true) unpushedCount++;
-            if (decoded['unpulled'] == true) unpulledCount++;
-          }
-        } catch (_) {}
-      }
-      var state = UiSidebarSyncState.synced;
-      var detail = '';
-      if (action == 0 || action == 1) {
-        state = UiSidebarSyncState.behind;
-        detail = unpulledCount > 0 ? sprintf(t.sidebarToPullCount, [unpulledCount]) : t.sidebarToPull;
-      } else if (action == 2) {
-        state = UiSidebarSyncState.ahead;
-        detail = t.sidebarUncommitted;
-      } else if (action == 3) {
-        state = UiSidebarSyncState.ahead;
-        detail = unpushedCount > 0 ? sprintf(t.sidebarToPushCount, [unpushedCount]) : t.sidebarToPush;
-      }
-      repos.add(
-        UiSidebarRepo(
-          name: names[i],
-          branch: branch != null && branch.isNotEmpty ? branch : '—',
-          lastSync: _formatLastSync(lastSyncMs, t),
-          state: state,
-          detail: detail,
-        ),
-      );
-    }
+  Future<void> _refreshSidebarSyncing() async {
     final syncing = await _readSyncingRepoIndices();
-    if (!mounted) return;
-    _sidebarBaseRepos = repos;
-    _sidebarSyncingRepos = syncing;
-    final merged = _mergeSidebarSyncing(repos, syncing);
-    setState(() => _sidebarRepos = merged);
-    _sidebarReposNotifier.value = merged;
+    if (!mounted || setEquals(syncing, _sidebarSyncingRepos)) return;
+    setState(() => _sidebarSyncingRepos = syncing);
   }
-
-  List<UiSidebarRepo> _mergeSidebarSyncing(List<UiSidebarRepo> repos, Set<int> syncing) => [
-    for (var i = 0; i < repos.length; i++)
-      syncing.contains(i)
-          ? UiSidebarRepo(
-              name: repos[i].name,
-              branch: repos[i].branch,
-              lastSync: repos[i].lastSync,
-              state: UiSidebarSyncState.syncing,
-              detail: '',
-            )
-          : repos[i],
-  ];
 
   Future<Set<int>> _readSyncingRepoIndices() async {
     final syncing = <int>{};
@@ -1170,15 +1105,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   void _startSidebarQueueTimer() {
     _sidebarQueueTimer?.cancel();
+    _refreshSidebarSyncing();
     _sidebarQueueTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
       if (!mounted) return;
       if (MediaQuery.orientationOf(context) != Orientation.landscape && !_sidebarOpen) return;
-      final syncing = await _readSyncingRepoIndices();
-      if (!mounted || setEquals(syncing, _sidebarSyncingRepos)) return;
-      _sidebarSyncingRepos = syncing;
-      final merged = _mergeSidebarSyncing(_sidebarBaseRepos, syncing);
-      setState(() => _sidebarRepos = merged);
-      _sidebarReposNotifier.value = merged;
+      await _refreshSidebarSyncing();
     });
   }
 
@@ -1186,6 +1117,31 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     if (milliseconds == null) return t.repoNotSynced;
     final formatted = timeago.format(DateTime.fromMillisecondsSinceEpoch(milliseconds), locale: 'en_short');
     return formatted == 'now' ? formatted : '$formatted ago';
+  }
+
+  UiSidebarRepo _sidebarRepoFromData(BuildContext context, SidebarRepoData data, bool syncing) {
+    final t = context.t;
+    var state = UiSidebarSyncState.synced;
+    var detail = '';
+    if (syncing) {
+      state = UiSidebarSyncState.syncing;
+    } else if (data.recommendedAction == 0 || data.recommendedAction == 1) {
+      state = UiSidebarSyncState.behind;
+      detail = data.unpulledCount > 0 ? sprintf(t.sidebarToPullCount, [data.unpulledCount]) : t.sidebarToPull;
+    } else if (data.recommendedAction == 2) {
+      state = UiSidebarSyncState.ahead;
+      detail = t.sidebarUncommitted;
+    } else if (data.recommendedAction == 3) {
+      state = UiSidebarSyncState.ahead;
+      detail = data.unpushedCount > 0 ? sprintf(t.sidebarToPushCount, [data.unpushedCount]) : t.sidebarToPush;
+    }
+    return UiSidebarRepo(
+      name: data.name,
+      branch: data.branchName != null && data.branchName!.isNotEmpty ? data.branchName! : '—',
+      lastSync: _formatLastSync(data.lastSyncTimeMs, t),
+      state: state,
+      detail: detail,
+    );
   }
 
   Future<void> _switchRepo(int index) async {
@@ -1335,33 +1291,49 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   }
 
   Widget _buildSidebar(
-    BuildContext context, {
+    BuildContext context,
+    WidgetRef ref, {
     required bool docked,
     required bool premium,
-    required int activeRepo,
-    List<UiSidebarRepo>? repos,
     bool includeGuideKeys = true,
     bool appSettingsIsBack = false,
     bool repoSettingsIsBack = false,
     VoidCallback? onBack,
-  }) => UiSidebar(
-    premium: premium,
-    docked: docked,
-    repos: repos ?? _sidebarRepos,
-    activeRepo: activeRepo,
-    onRepoChanged: _switchRepo,
-    onRepoSettings: _openRepoSettingsFromSidebar,
-    onAppSettings: _openAppSettingsFromSidebar,
-    onHelp: _openHelpDocsFromSidebar,
-    onUnlock: _unlockPremiumFromSidebar,
-    onAddRepo: _addRepoFromSidebar,
-    onBack: onBack,
-    appSettingsIsBack: appSettingsIsBack,
-    repoSettingsIsBack: repoSettingsIsBack,
-    addingRepo: _sidebarAddingRepo,
-    addRepoGuideKey: includeGuideKeys && docked ? _addMoreKey : null,
-    appSettingsGuideKey: includeGuideKeys ? _globalSettingsKey : null,
-  );
+  }) {
+    final namesAsync = ref.watch(repoNamesProvider);
+    final names = namesAsync.valueOrNull ?? const <String>[];
+    final activeRepo = ref.watch(repoIndexProvider).valueOrNull ?? 0;
+    final repoCount = namesAsync.hasValue ? names.length : null;
+    final repos = <UiSidebarRepo?>[];
+    if (names.isEmpty) {
+      if (namesAsync.isLoading) repos.add(null);
+    } else {
+      final visibleCount = premium ? names.length : 1;
+      for (var i = 0; i < visibleCount; i++) {
+        final data = ref.watch(sidebarRepoProvider(i)).valueOrNull;
+        repos.add(data == null ? null : _sidebarRepoFromData(context, data, _sidebarSyncingRepos.contains(i)));
+      }
+    }
+    return UiSidebar(
+      premium: premium,
+      docked: docked,
+      repos: repos,
+      repoCount: repoCount,
+      activeRepo: activeRepo,
+      onRepoChanged: _switchRepo,
+      onRepoSettings: _openRepoSettingsFromSidebar,
+      onAppSettings: _openAppSettingsFromSidebar,
+      onHelp: _openHelpDocsFromSidebar,
+      onUnlock: _unlockPremiumFromSidebar,
+      onAddRepo: _addRepoFromSidebar,
+      onBack: onBack,
+      appSettingsIsBack: appSettingsIsBack,
+      repoSettingsIsBack: repoSettingsIsBack,
+      addingRepo: _sidebarAddingRepo,
+      addRepoGuideKey: includeGuideKeys && docked ? _addMoreKey : null,
+      appSettingsGuideKey: includeGuideKeys ? _globalSettingsKey : null,
+    );
+  }
 
   String _directoryLabel(String path) {
     if (Platform.isIOS) return path.split("/").last;
@@ -1392,6 +1364,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     }
     ref.invalidate(notificationSettingsProvider);
     ref.invalidate(lastSyncMethodProvider);
+    ref.invalidate(lastSyncTimeProvider);
     ref.invalidate(clientModeEnabledProvider);
     ref.invalidate(gitProviderProvider);
     ref.invalidate(postFooterProvider);
@@ -1404,12 +1377,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ref.invalidate(repoIndexProvider);
     ref.invalidate(gitDirPathProvider);
     ref.invalidate(remoteNameProvider);
+    ref.invalidate(sidebarRepoProvider);
     if (hasGitDirPath) ref.read(submodulePathsProvider.notifier).refresh();
     if (token != _reloadToken) return;
-    if (mounted) {
-      setState(() {});
-      await _loadSidebarRepos();
-    }
+    if (mounted) setState(() {});
   }
 
   Future<void> syncOptionCompletionCallback([event]) async {
@@ -1974,7 +1945,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     _commitSelectMode.dispose();
     _commitSelectedShas.dispose();
     _sidebarQueueTimer?.cancel();
-    _sidebarReposNotifier.dispose();
 
     switchToAiTab = null;
     autoRefreshTimer?.cancel();
@@ -3467,9 +3437,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                   valueListenable: premiumManager.hasPremiumNotifier,
                   builder: (context, premium, _) => _buildSidebar(
                     context,
+                    ref,
                     docked: true,
                     premium: premium == true,
-                    activeRepo: activeRepoIndex,
                   ),
                 ),
               ),
@@ -3533,9 +3503,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                 valueListenable: premiumManager.hasPremiumNotifier,
                 builder: (context, premium, _) => _buildSidebar(
                   context,
+                  ref,
                   docked: false,
                   premium: premium == true,
-                  activeRepo: activeRepoIndex,
                 ),
               ),
             ),
