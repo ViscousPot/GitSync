@@ -966,6 +966,9 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       return navigator.restorablePush(createOnboardingSetupRoute, arguments: arguments);
     },
     onComplete: (result) async {
+      if (mounted && _initialOnboarding) {
+        setState(() => _initialOnboarding = false);
+      }
       final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
       if (step == 5) {
         _startUiGuide();
@@ -1004,6 +1007,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   final _tourFeaturesKey = GlobalKey();
   final _tourTabsKey = GlobalKey();
   final _tourAppGuideKey = GlobalKey();
+  bool _startupChecked = false;
+  bool _initialOnboarding = false;
   bool _uiGuideActive = false;
   bool _uiGuideSettingsOpen = false;
   final _sidebarPillLink = LayerLink();
@@ -1527,27 +1532,39 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
     initAsync(() async {
       await promptClearKeychainValues();
+      var onboardingPresented = false;
+      var startUiGuide = false;
 
       if (await repoManager.hasLegacySettings()) {
         if (!mounted) return;
-
         _restorableOnboardingSetup.present({"legacy": true});
-        return;
-      }
-      final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
-      if (step != -1 && step != 5) {
-        final gitDirPath = await uiSettingsManager.getString(StorageKey.setman_gitDirPath);
-        if (gitDirPath.isNotEmpty) {
-          await repoManager.setOnboardingStep(-1);
-          return;
+        onboardingPresented = true;
+      } else {
+        final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
+        if (step != -1 && step != 5) {
+          final gitDirPath = await uiSettingsManager.getString(StorageKey.setman_gitDirPath);
+          if (gitDirPath.isNotEmpty) {
+            await repoManager.setOnboardingStep(-1);
+          } else {
+            if (!mounted) return;
+            _restorableOnboardingSetup.present({});
+            onboardingPresented = true;
+          }
+        } else if (step == 5) {
+          startUiGuide = true;
+        } else if (step != -1) {
+          if (!mounted) return;
+          _restorableOnboardingSetup.present({});
+          onboardingPresented = true;
         }
       }
 
-      if (step == 5) {
-        _startUiGuide();
-      } else if (step != -1) {
-        _restorableOnboardingSetup.present({});
-      }
+      if (!mounted) return;
+      setState(() {
+        _startupChecked = true;
+        _initialOnboarding = onboardingPresented;
+      });
+      if (startUiGuide) _startUiGuide();
     });
 
     super.initState();
@@ -2227,6 +2244,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
+    if (!_startupChecked || _initialOnboarding) {
+      return Scaffold(backgroundColor: context.colours.primaryDark, body: const SizedBox.expand());
+    }
+
     initAsync(() async {
       if (Logger.notifClicked == true) {
         Logger.notifClicked = false;
