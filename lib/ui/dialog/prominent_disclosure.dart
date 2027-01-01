@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
@@ -14,7 +13,7 @@ Future<void> showDialog(BuildContext context, Future<void> Function() callback) 
     context: context,
     builder: (BuildContext context) {
       final paragraphs = context.t.accessibilityServiceDisclosureMessage.split('\n\n');
-      return BaseAlertDialog(
+      return UiAlertDialog(
         title: SizedBox(
           width: uiDialogWidth(context),
           child: Text(

@@ -134,3 +134,51 @@ Widget uiDialogWideActionButton(
     ),
   );
 }
+
+class UiAlertDialog extends StatelessWidget {
+  const UiAlertDialog({super.key, required this.title, required this.content, this.actions = const [], this.backgroundColor});
+
+  final Widget title;
+  final Widget content;
+  final List<Widget> actions;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: backgroundColor ?? context.colours.primaryDark,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.all(spaceLG),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: uiDialogMaxWidth),
+        child: SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(left: spaceLG, right: spaceLG, top: spaceLG, bottom: actions.isEmpty ? spaceLG : spaceSM),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                title,
+                SizedBox(height: spaceSM),
+                content,
+                if (actions.isNotEmpty) ...[
+                  SizedBox(height: spaceMD),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: spaceXS,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    overflowDirection: VerticalDirection.down,
+                    children: actions,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

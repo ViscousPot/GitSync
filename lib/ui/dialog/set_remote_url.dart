@@ -1,6 +1,5 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as mat;
@@ -15,7 +14,7 @@ Future<String?> showDialog(BuildContext context, {required String remoteName, re
     builder: (BuildContext context) => StatefulBuilder(
       builder: (context, setState) {
         final canSave = urlController.text.trim().isNotEmpty && urlController.text.trim() != initialUrl;
-        return BaseAlertDialog(
+        return UiAlertDialog(
           title: SizedBox(
             width: uiDialogWidth(context),
             child: Text(context.t.editRemoteUrl, style: uiDialogTitleStyle(context)),

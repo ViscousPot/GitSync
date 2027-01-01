@@ -2,7 +2,6 @@ import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/type/auth_profile.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -18,7 +17,7 @@ Future<String?> showAuthRenameDialog(BuildContext context, AuthProfile profile) 
       builder: (context, setState) {
         final value = controller.text.trim();
         final canSave = value.isNotEmpty && value != profile.label;
-        return BaseAlertDialog(
+        return UiAlertDialog(
           title: SizedBox(
             width: uiDialogWidth(context),
             child: Text(context.t.renameSignIn, style: uiDialogTitleStyle(context)),
@@ -63,7 +62,7 @@ Future<String?> showAuthRenameDialog(BuildContext context, AuthProfile profile) 
 
 Future<bool?> showAuthDeleteDialog(BuildContext context, AuthProfile profile, List<String> usedBy) => showDialog<bool>(
   context: context,
-  builder: (context) => BaseAlertDialog(
+  builder: (context) => UiAlertDialog(
     title: SizedBox(
       width: uiDialogWidth(context),
       child: Text(context.t.deleteSignIn, style: uiDialogTitleStyle(context)),
@@ -108,7 +107,7 @@ Future<bool?> showAuthScopeDialog(
   required List<String> remoteNames,
 }) => showDialog<bool>(
   context: context,
-  builder: (context) => BaseAlertDialog(
+  builder: (context) => UiAlertDialog(
     title: SizedBox(
       width: uiDialogWidth(context),
       child: Text(context.t.useForAllRemotesTitle, style: uiDialogTitleStyle(context)),

@@ -1,6 +1,5 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/material.dart' as mat;
@@ -16,7 +15,7 @@ Future<(String, String)?> showDialog(BuildContext context, {String? oauthProvide
     builder: (BuildContext context) => StatefulBuilder(
       builder: (context, setState) {
         final canAdd = nameController.text.trim().isNotEmpty && urlController.text.trim().isNotEmpty;
-        return BaseAlertDialog(
+        return UiAlertDialog(
           title: SizedBox(
             width: uiDialogWidth(context),
             child: Text(context.t.addRemote, style: uiDialogTitleStyle(context)),

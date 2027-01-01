@@ -12,7 +12,6 @@ import 'package:GitSync/ui/component/scheduled_sync_settings.dart' show register
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
 import 'package:GitSync/ui/component/ui_sheet.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/prominent_disclosure.dart' as ProminentDisclosureDialog;
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart';
@@ -1325,7 +1324,7 @@ class _NotificationsSheetState extends State<NotificationsSheet> {
 
   Future<bool?> _showDisableConfirm(BuildContext context, {required String title, required String message}) => showDialog<bool>(
     context: context,
-    builder: (context) => BaseAlertDialog(
+    builder: (context) => UiAlertDialog(
       title: SizedBox(
         width: uiDialogWidth(context),
         child: Text(title, style: uiDialogTitleStyle(context)),

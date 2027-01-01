@@ -1,6 +1,5 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
@@ -23,7 +22,7 @@ Future<void> showDialog(
         final value = nameController.text.trim();
         final duplicate = value != currentName && existingNames.contains(value);
         final canSave = value.isNotEmpty && value != currentName && !duplicate;
-        return BaseAlertDialog(
+        return UiAlertDialog(
           title: SizedBox(
             width: uiDialogWidth(context),
             child: Text(context.t.renameBranchAction, style: uiDialogTitleStyle(context)),

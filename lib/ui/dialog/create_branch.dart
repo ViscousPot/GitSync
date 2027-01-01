@@ -1,7 +1,6 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/ui/component/ui_labeled_field.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
@@ -25,7 +24,7 @@ Future<void> showDialog(
         final value = textController.text.trim();
         final duplicate = branches.contains(value);
         final canSave = value.isNotEmpty && !duplicate && basedOnBranchName != null;
-        return BaseAlertDialog(
+        return UiAlertDialog(
           title: SizedBox(
             width: uiDialogWidth(context),
             child: Text(context.t.newBranch, style: uiDialogTitleStyle(context)),

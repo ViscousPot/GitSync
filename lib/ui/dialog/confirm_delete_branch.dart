@@ -1,6 +1,5 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
 import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
@@ -10,7 +9,7 @@ import 'package:sprintf/sprintf.dart';
 Future<void> showDialog(BuildContext context, String branchName, Future<void> Function() callback) {
   return mat.showDialog(
     context: context,
-    builder: (BuildContext context) => BaseAlertDialog(
+    builder: (BuildContext context) => UiAlertDialog(
       title: SizedBox(
         width: uiDialogWidth(context),
         child: Text(context.t.deleteBranchAction, style: uiDialogTitleStyle(context)),
