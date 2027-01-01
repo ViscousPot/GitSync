@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:GitSync/api/accessibility_service_helper.dart';
+import 'package:GitSync/api/sync_settings_snapshot.dart';
 import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/api/notification_settings.dart';
@@ -58,31 +58,21 @@ class _RepoSyncSettingsState extends State<RepoSyncSettings> with WidgetsBinding
     final token = ++_loadToken;
     final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
     final manager = await SettingsManager.scoped(repoIndex);
-    final accessibilityEnabled = Platform.isIOS ? true : await AccessibilityServiceHelper.isAccessibilityServiceEnabled();
-    final opened = await manager.getBool(StorageKey.setman_syncOnAppOpened);
-    final closed = await manager.getBool(StorageKey.setman_syncOnAppClosed);
-    final appSyncDebounceSeconds = await manager.getInt(StorageKey.setman_appSyncDebounceSeconds);
-    final apps = await manager.getApplicationPackages();
-    final schedule = await manager.getString(StorageKey.setman_schedule);
-    final parts = schedule.split('|');
-    final frequency = parts.isNotEmpty ? parts.first : 'never';
-    final parsedRate = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
-    final scheduleEnabled = frequency != 'never' && parsedRate > 0;
-    final scheduleUnit = ['min', 'hour', 'day', 'week'].contains(frequency) ? frequency : 'min';
+    final settings = await SyncSettingsSnapshot.load(manager);
     final quickSelected = await loadQuickSyncSelection(repoIndex);
     final notifications = await NotificationSettings.load(manager);
     if (!mounted || token != _loadToken) return;
     setState(() {
       _loading = false;
       _repoIndex = repoIndex;
-      _accessibilityEnabled = accessibilityEnabled;
-      _opened = opened;
-      _closed = closed;
-      _appSyncDebounceSeconds = appSyncDebounceSeconds;
-      _apps = apps;
-      _scheduleEnabled = scheduleEnabled;
-      _scheduleUnit = scheduleUnit;
-      _scheduleRate = parsedRate > 0 ? parsedRate : 15;
+      _accessibilityEnabled = settings.accessibilityEnabled;
+      _opened = settings.opened;
+      _closed = settings.closed;
+      _appSyncDebounceSeconds = settings.debounceSeconds;
+      _apps = settings.apps;
+      _scheduleEnabled = settings.scheduleEnabled;
+      _scheduleUnit = settings.scheduleUnit;
+      _scheduleRate = settings.scheduleRate;
       _quickSelected = quickSelected;
       _notifications = notifications;
     });
