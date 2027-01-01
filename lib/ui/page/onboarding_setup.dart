@@ -1437,7 +1437,7 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
   Widget _legacy(BuildContext context) => _frame(
     context,
     lines: _legacyLines,
-    landscapeLines: _legacyLandscapeLines,
+    landscapeLines: _legacyLines,
     centerLandscape: true,
     hero: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1993,10 +1993,6 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
   static const _heroIconSize = textLG;
   static const _whyLogoSize = spaceXXL + spaceLG;
 
-  static const _legacyLandscapeLines = _OnboardingLines([
-    [Offset(1.2, 0.3), Offset(0.3, 0.3), Offset(0.3, 1.2)],
-  ]);
-
   static const _hostLandscapeLines = _OnboardingLines([
     [Offset(0.22, 1.2), Offset(0.22, 0.45), Offset(1.2, 0.45)],
   ]);
@@ -2083,7 +2079,7 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
   );
 
   Widget _firstWinStep(BuildContext context) {
-    final name = _fromFolder ? _repoName : _repoName;
+    final name = _repoName;
     return _frame(
       context,
       centerLandscape: true,
@@ -2531,7 +2527,7 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
 
   Widget _readyStep(BuildContext context) {
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final name = _fromFolder ? _repoName : _repoName;
+    final name = _repoName;
     final recapRows = Column(
       children: [
         _host == _OnboardingHost.device
