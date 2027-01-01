@@ -66,12 +66,6 @@ String? _urlKind(String url) {
   return '';
 }
 
-String _repoNameFromUrl(String url) {
-  final cleaned = url.trim().replaceAll(RegExp(r'\.git$'), '');
-  final parts = cleaned.split(RegExp(r'[/:]')).where((part) => part.isNotEmpty).toList();
-  return parts.isEmpty ? 'repository' : parts.last;
-}
-
 String _ownerFromUrl(String url) {
   var value = url.trim();
   final ssh = RegExp(r'^[^@]+@[^:]+:(.+)$').firstMatch(value);
@@ -84,15 +78,6 @@ String _ownerFromUrl(String url) {
   value = value.replaceAll(RegExp(r'^/+'), '').replaceAll(RegExp(r'\.git$'), '');
   final parts = value.split('/').where((part) => part.isNotEmpty).toList();
   return parts.length > 1 ? parts.sublist(0, parts.length - 1).join('/') : '';
-}
-
-String _localFolderName(String path, String fallback) {
-  final bookmarkParts = path.split(conflictSeparator);
-  var value = bookmarkParts.length > 1 ? bookmarkParts.last : path;
-  if (bookmarkParts.length > 1 && !value.contains('/') && !value.contains('\\')) return fallback;
-  value = value.replaceAll(RegExp(r'[/\\]+$'), '');
-  final parts = value.split(RegExp(r'[/\\]')).where((part) => part.isNotEmpty).toList();
-  return parts.isNotEmpty ? parts.last : fallback;
 }
 
 String _nestedPath(String base, String name) {
@@ -355,7 +340,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     String? selectedDirectory;
     if (await requestStoragePerm()) selectedDirectory = await pickDirectory();
     if (selectedDirectory == null || !mounted) return;
-    await _select(AddRepoSelection(name: _localFolderName(selectedDirectory, context.t.repoSheetLocalFolder), localFolder: selectedDirectory));
+    await _select(AddRepoSelection(name: repoNameFromDirectory(selectedDirectory) ?? context.t.repoSheetLocalFolder, localFolder: selectedDirectory));
   }
 
   @override
@@ -833,7 +818,7 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
             onPressed: valid
                 ? () => _select(
                     AddRepoSelection(
-                      name: _repoNameFromUrl(_urlController.text),
+                      name: repoNameFromRemoteUrl(_urlController.text) ?? 'repository',
                       cloneUrl: _urlController.text.trim(),
                       owner: _ownerFromUrl(_urlController.text),
                     ),

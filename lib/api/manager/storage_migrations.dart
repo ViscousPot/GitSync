@@ -11,7 +11,7 @@ Future<void> runStorageMigrations() async {
   await _migrateLegacyAuthProfiles();
 }
 
-String? _repoNameFromRemoteUrl(String url) {
+String? repoNameFromRemoteUrl(String url) {
   var value = url.trim();
   if (value.isEmpty) return null;
   value = value.replaceAll(RegExp(r'\.git$'), '');
@@ -31,7 +31,7 @@ String? _repoNameFromRemoteUrl(String url) {
   return parts.isEmpty ? null : parts.last;
 }
 
-String? _repoNameFromDirectory(String rawPath) {
+String? repoNameFromDirectory(String rawPath) {
   var value = rawPath.trim();
   if (value.isEmpty) return null;
   final bookmarkParts = value.split(conflictSeparator);
@@ -44,34 +44,35 @@ String? _repoNameFromDirectory(String rawPath) {
   return parts.isEmpty ? null : parts.last;
 }
 
-Future<String?> syncRepoName({int? repoIndex, String? preferredName}) async {
-  final index = repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
-  final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
-  if (index < 0 || index >= names.length) return null;
-  final oldName = names[index];
-  var target = preferredName?.trim() ?? '';
-  if (target.isEmpty) {
-    try {
-      final manager = await SettingsManager.scoped(index);
-      final remoteLinks = await manager.getStringList(StorageKey.setman_remoteUrlLink);
-      if (remoteLinks.isNotEmpty) target = _repoNameFromRemoteUrl(remoteLinks.first) ?? '';
-      if (target.isEmpty) target = _repoNameFromDirectory(await manager.getString(StorageKey.setman_gitDirPath)) ?? '';
-    } catch (_) {}
+Future<String?> _repoNameFromConfig(int index) async {
+  try {
+    final manager = await SettingsManager.scoped(index);
+    final remoteLinks = await manager.getStringList(StorageKey.setman_remoteUrlLink);
+    if (remoteLinks.isNotEmpty) {
+      final derived = repoNameFromRemoteUrl(remoteLinks.first);
+      if (derived != null && derived.isNotEmpty) return derived;
+    }
+    final derived = repoNameFromDirectory(await manager.getString(StorageKey.setman_gitDirPath));
+    return derived != null && derived.isNotEmpty ? derived : null;
+  } catch (_) {
+    return null;
   }
-  if (target.isEmpty || target == oldName) return oldName;
-  while (names.any((name) => name == target && name != oldName)) {
-    target = "${target}_alt";
-  }
+}
+
+Future<void> _renameRepoNamespaces(List<(String, String)> renames) async {
+  if (renames.isEmpty) return;
   final storage = SettingsManager().storage;
-  final oldPrefix = "${SettingsManager.keyPrefix}---$oldName::";
-  final newPrefix = "${SettingsManager.keyPrefix}---$target::";
   final allKeys = await storage.readAll();
   final keysToDelete = <String>[];
   final keysToWrite = <String, String>{};
-  for (final entry in allKeys.entries) {
-    if (!entry.key.startsWith(oldPrefix)) continue;
-    keysToDelete.add(entry.key);
-    keysToWrite["$newPrefix${entry.key.substring(oldPrefix.length)}"] = entry.value;
+  for (final (oldName, newName) in renames) {
+    final oldPrefix = "${SettingsManager.keyPrefix}---$oldName::";
+    final newPrefix = "${SettingsManager.keyPrefix}---$newName::";
+    for (final entry in allKeys.entries) {
+      if (!entry.key.startsWith(oldPrefix)) continue;
+      keysToDelete.add(entry.key);
+      keysToWrite["$newPrefix${entry.key.substring(oldPrefix.length)}"] = entry.value;
+    }
   }
   for (final key in keysToDelete) {
     await storage.delete(key: key);
@@ -79,11 +80,29 @@ Future<String?> syncRepoName({int? repoIndex, String? preferredName}) async {
   for (final entry in keysToWrite.entries) {
     await storage.write(key: entry.key, value: entry.value);
   }
+  final currentNamespace = SettingsManager.keyNamespace;
+  for (final (oldName, newName) in renames) {
+    if (currentNamespace == "${SettingsManager.keyPrefix}---$oldName") {
+      SettingsManager.keyNamespace = "${SettingsManager.keyPrefix}---$newName";
+      break;
+    }
+  }
+}
+
+Future<String?> syncRepoName({int? repoIndex, String? preferredName}) async {
+  final index = repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
+  final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
+  if (index < 0 || index >= names.length) return null;
+  final oldName = names[index];
+  var target = preferredName?.trim() ?? '';
+  if (target.isEmpty) target = await _repoNameFromConfig(index) ?? '';
+  if (target.isEmpty || target == oldName) return oldName;
+  while (names.any((name) => name == target && name != oldName)) {
+    target = "${target}_alt";
+  }
+  await _renameRepoNamespaces([(oldName, target)]);
   names[index] = target;
   await repoManager.setStringList(StorageKey.repoman_repoNames, names);
-  if (SettingsManager.keyNamespace == "${SettingsManager.keyPrefix}---$oldName") {
-    SettingsManager.keyNamespace = "${SettingsManager.keyPrefix}---$target";
-  }
   return target;
 }
 
@@ -93,19 +112,8 @@ Future<void> _migrateRepoContainersToRepoNames() async {
 
   final desiredNames = <String>[];
   for (var i = 0; i < names.length; i++) {
-    final oldName = names[i];
-    String? derivedName;
-    try {
-      final manager = await SettingsManager.scoped(i);
-      final remoteLinks = await manager.getStringList(StorageKey.setman_remoteUrlLink);
-      if (remoteLinks.isNotEmpty) {
-        derivedName = _repoNameFromRemoteUrl(remoteLinks.first);
-      }
-      if (derivedName == null || derivedName.isEmpty) {
-        derivedName = _repoNameFromDirectory(await manager.getString(StorageKey.setman_gitDirPath));
-      }
-    } catch (_) {}
-    desiredNames.add(derivedName != null && derivedName.isNotEmpty ? derivedName : oldName);
+    final derivedName = await _repoNameFromConfig(i);
+    desiredNames.add(derivedName ?? names[i]);
   }
 
   final finalNames = List<String?>.filled(names.length, null);
@@ -133,25 +141,7 @@ Future<void> _migrateRepoContainersToRepoNames() async {
   }
   if (renames.isEmpty) return;
 
-  final storage = SettingsManager().storage;
-  final allKeys = await storage.readAll();
-  final keysToDelete = <String>[];
-  final keysToWrite = <String, String>{};
-  for (final (oldName, newName) in renames) {
-    final oldPrefix = "${SettingsManager.keyPrefix}---$oldName::";
-    final newPrefix = "${SettingsManager.keyPrefix}---$newName::";
-    for (final entry in allKeys.entries) {
-      if (!entry.key.startsWith(oldPrefix)) continue;
-      keysToDelete.add(entry.key);
-      keysToWrite["$newPrefix${entry.key.substring(oldPrefix.length)}"] = entry.value;
-    }
-  }
-  for (final key in keysToDelete) {
-    await storage.delete(key: key);
-  }
-  for (final entry in keysToWrite.entries) {
-    await storage.write(key: entry.key, value: entry.value);
-  }
+  await _renameRepoNamespaces(renames);
   await repoManager.setStringList(StorageKey.repoman_repoNames, resolvedNames);
 }
 
