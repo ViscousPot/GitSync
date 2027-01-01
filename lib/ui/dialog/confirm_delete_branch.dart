@@ -1,55 +1,45 @@
+import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
 
 Future<void> showDialog(BuildContext context, String branchName, Future<void> Function() callback) {
-  String text = sprintf(context.t.confirmDeleteBranchMsg, [branchName]);
-
   return mat.showDialog(
     context: context,
     builder: (BuildContext context) => BaseAlertDialog(
       title: SizedBox(
-        width: MediaQuery.of(context).size.width,
-        child: Text(
-          context.t.deleteBranch,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-        ),
+        width: uiDialogWidth(context),
+        child: Text(context.t.deleteBranchAction, style: uiDialogTitleStyle(context)),
       ),
-      content: SingleChildScrollView(
-        child: ListBody(
+      content: SizedBox(
+        width: uiDialogWidth(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(sprintf(context.t.deleteBranchConfirm, [branchName]), style: uiDialogBodyStyle(context)),
+            SizedBox(height: spaceXS),
             Text(
-              text,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-            ),
-            SizedBox(height: spaceMD),
-            Text(
-              context.t.thisActionCannotBeUndone,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+              context.t.deleteBranchNote,
+              style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
             ),
           ],
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          child: Text(
-            context.t.cancel.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
-          ),
-          onPressed: () {
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-          },
-        ),
-        TextButton(
-          child: Text(
-            context.t.delete.toUpperCase(),
-            style: TextStyle(color: context.colours.tertiaryNegative, fontSize: textMD),
-          ),
+      actions: [
+        uiDialogActionButton(context, context.t.cancel),
+        uiDialogActionButton(
+          context,
+          context.t.delete,
+          icon: FontAwesomeIcons.trashCan,
+          colour: context.colours.secondaryNegative,
+          textColour: context.colours.primaryLight,
           onPressed: () async {
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
+            Navigator.of(context).pop();
             await callback();
           },
         ),
