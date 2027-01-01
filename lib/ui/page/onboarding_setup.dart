@@ -78,9 +78,10 @@ class _RestoredRepo {
 }
 
 class OnboardingSetup extends ConsumerStatefulWidget {
-  const OnboardingSetup({super.key, this.legacy = false});
+  const OnboardingSetup({super.key, this.legacy = false, this.onFinished});
 
   final bool legacy;
+  final ValueChanged<String>? onFinished;
 
   @override
   ConsumerState<OnboardingSetup> createState() => _OnboardingSetupState();
@@ -1003,7 +1004,12 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
       await repoManager.setOnboardingStep(step);
     }
     if (!mounted) return;
-    Navigator.of(context).pop(startUiGuide ? 'guided' : 'done');
+    final result = startUiGuide ? 'guided' : 'done';
+    if (widget.onFinished != null) {
+      widget.onFinished!(result);
+    } else {
+      Navigator.of(context).pop(result);
+    }
   }
 
   Color _onPage(BuildContext context, Color colour) => Color.alphaBlend(colour, context.colours.primaryDark);

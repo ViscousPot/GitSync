@@ -116,7 +116,8 @@ Future<void> main() async {
       });
       initLogger("${(await getTemporaryDirectory()).path}/logs", maxFileCount: 50, maxFileLength: 1 * 1024 * 1024);
       initAsync(() async => await premiumManager.init());
-      final container = ProviderContainer();
+      final initialStart = await _resolveInitialStart();
+      final container = ProviderContainer(overrides: [_initialStartProvider.overrideWithValue(initialStart)]);
 
       await container.read(branchNameProvider.future);
       await container.read(remoteUrlLinkProvider.future);
@@ -750,6 +751,23 @@ void onServiceStart(ServiceInstance service) async {
   }
 }
 
+enum _InitialStart { home, onboarding, legacyOnboarding, uiGuide }
+
+final _initialStartProvider = Provider<_InitialStart>((ref) => _InitialStart.home);
+
+Future<_InitialStart> _resolveInitialStart() async {
+  if (await repoManager.hasLegacySettings()) return _InitialStart.legacyOnboarding;
+  final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
+  if (step == 5) return _InitialStart.uiGuide;
+  if (step == -1) return _InitialStart.home;
+  final gitDirPath = await uiSettingsManager.getString(StorageKey.setman_gitDirPath);
+  if (gitDirPath.isNotEmpty) {
+    await repoManager.setOnboardingStep(-1);
+    return _InitialStart.home;
+  }
+  return _InitialStart.onboarding;
+}
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -824,12 +842,14 @@ class _MyAppState extends State<MyApp> {
                   networkRetryComplete: context.t.networkRetryComplete,
                 ).toMap(),
               );
-              return MyHomePage(
-                title: appName,
-                reloadLocale: () async {
-                  appLocale = repoManager.getStringNullable(StorageKey.repoman_appLocale);
-                  if (mounted) setState(() {});
-                },
+              return Consumer(
+                builder: (context, ref, _) => _RootPage(
+                  initialStart: ref.watch(_initialStartProvider),
+                  reloadLocale: () async {
+                    appLocale = repoManager.getStringNullable(StorageKey.repoman_appLocale);
+                    if (mounted) setState(() {});
+                  },
+                ),
               );
             },
           ),        ),
@@ -849,11 +869,68 @@ ThemeData buildTheme(Colours colours) => ThemeData(
   extensions: [colours],
 );
 
+class _RootPage extends StatefulWidget {
+  const _RootPage({required this.initialStart, required this.reloadLocale});
+
+  final _InitialStart initialStart;
+  final VoidCallback reloadLocale;
+
+  @override
+  State<_RootPage> createState() => _RootPageState();
+}
+
+class _RootPageState extends State<_RootPage> {
+  late _InitialStart _start = widget.initialStart;
+
+  @override
+  void initState() {
+    super.initState();
+    initAsync(_promptClearKeychainValues);
+  }
+
+  Future<void> _promptClearKeychainValues() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!Platform.isIOS || !(prefs.getBool('is_first_app_launch') ?? true)) return;
+    var cleared = false;
+    await ConfirmReinstallClearDataDialog.showDialog(context, () async {
+      await uiSettingsManager.storage.deleteAll();
+      await repoManager.storage.deleteAll();
+      cleared = true;
+    });
+    await GitManager.clearLocks();
+    await prefs.setBool('is_first_app_launch', false);
+    if (cleared && mounted && _start == _InitialStart.home) {
+      setState(() => _start = _InitialStart.onboarding);
+    }
+  }
+
+  void _onOnboardingFinished(String result) {
+    if (!mounted) return;
+    setState(() => _start = result == 'guided' ? _InitialStart.uiGuide : _InitialStart.home);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_start == _InitialStart.legacyOnboarding) {
+      return OnboardingSetup(legacy: true, onFinished: _onOnboardingFinished);
+    }
+    if (_start == _InitialStart.onboarding) {
+      return OnboardingSetup(onFinished: _onOnboardingFinished);
+    }
+    return MyHomePage(
+      title: appName,
+      reloadLocale: widget.reloadLocale,
+      startUiGuide: _start == _InitialStart.uiGuide,
+    );
+  }
+}
+
 class MyHomePage extends ConsumerStatefulWidget {
-  const MyHomePage({super.key, required this.title, required this.reloadLocale});
+  const MyHomePage({super.key, required this.title, required this.reloadLocale, this.startUiGuide = false});
 
   final String title;
   final VoidCallback reloadLocale;
+  final bool startUiGuide;
 
   @override
   ConsumerState<MyHomePage> createState() => _MyHomePageState();
@@ -966,9 +1043,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       return navigator.restorablePush(createOnboardingSetupRoute, arguments: arguments);
     },
     onComplete: (result) async {
-      if (mounted && _initialOnboarding) {
-        setState(() => _initialOnboarding = false);
-      }
       final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
       if (step == 5) {
         _startUiGuide();
@@ -1007,8 +1081,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   final _tourFeaturesKey = GlobalKey();
   final _tourTabsKey = GlobalKey();
   final _tourAppGuideKey = GlobalKey();
-  bool _startupChecked = false;
-  bool _initialOnboarding = false;
   bool _uiGuideActive = false;
   bool _uiGuideSettingsOpen = false;
   final _sidebarPillLink = LayerLink();
@@ -1513,42 +1585,11 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       }
     });
 
-    initAsync(() async {
-      await promptClearKeychainValues();
-      var onboardingPresented = false;
-      var startUiGuide = false;
-
-      if (await repoManager.hasLegacySettings()) {
-        if (!mounted) return;
-        _restorableOnboardingSetup.present({"legacy": true});
-        onboardingPresented = true;
-      } else {
-        final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
-        if (step != -1 && step != 5) {
-          final gitDirPath = await uiSettingsManager.getString(StorageKey.setman_gitDirPath);
-          if (gitDirPath.isNotEmpty) {
-            await repoManager.setOnboardingStep(-1);
-          } else {
-            if (!mounted) return;
-            _restorableOnboardingSetup.present({});
-            onboardingPresented = true;
-          }
-        } else if (step == 5) {
-          startUiGuide = true;
-        } else if (step != -1) {
-          if (!mounted) return;
-          _restorableOnboardingSetup.present({});
-          onboardingPresented = true;
-        }
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _startupChecked = true;
-        _initialOnboarding = onboardingPresented;
+    if (widget.startUiGuide) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startUiGuide();
       });
-      if (startUiGuide) _startUiGuide();
-    });
+    }
 
     super.initState();
   }
@@ -1583,20 +1624,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       autoRefreshTimer = Timer(Duration.zero, () async => await updateRecommendedAction());
     } else {
       autoRefreshTimer = Timer(remaining, () async => await updateRecommendedAction());
-    }
-  }
-
-  Future<void> promptClearKeychainValues() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    if (Platform.isIOS && (prefs.getBool('is_first_app_launch') ?? true)) {
-      await ConfirmReinstallClearDataDialog.showDialog(context, () async {
-        await uiSettingsManager.storage.deleteAll();
-        await repoManager.storage.deleteAll();
-      });
-
-      await GitManager.clearLocks();
-      await prefs.setBool('is_first_app_launch', false);
     }
   }
 
@@ -2228,10 +2255,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    if (!_startupChecked || _initialOnboarding) {
-      return Scaffold(backgroundColor: context.colours.primaryDark, body: const SizedBox.expand());
-    }
-
     initAsync(() async {
       if (Logger.notifClicked == true) {
         Logger.notifClicked = false;
