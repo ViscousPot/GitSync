@@ -443,33 +443,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iosClearDataAction => 'مسح كافة البيانات';
 
   @override
-  String get legacyAppUserDialogTitle => 'أهلاً بك في النسخة الجديدة!';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => 'أعدنا بناء التطبيق من الصفر لأداء أفضل.';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 => 'للأسف لا يمكن نقل الإعدادات القديمة. دعم تعدد المستودعات متاح الآن كترقية بسيطة لمرة واحدة.';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => 'شكراً لثقتك بنا :)';
-
-  @override
-  String get setUp => 'إعداد';
-
-  @override
-  String get welcomeSetupPrompt => 'هل تود البدء بإعداد سريع؟';
-
-  @override
-  String get welcomePositive => 'هيا بنا';
-
-  @override
-  String get welcomeNegative => 'أنا خبير';
-
-  @override
-  String get notificationDialogTitle => 'تفعيل التنبيهات';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -566,343 +539,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsTurnOff => 'Turn off';
 
   @override
-  String get allFilesAccessDialogTitle => 'منح صلاحية الوصول للملفات';
-
-  @override
   String get authorDetailsPromptTitle => 'بيانات المؤلف مطلوبة';
 
   @override
   String get authorDetailsPromptMessage => 'اسم المؤلف أو البريد مفقود. يرجى تحديثهما قبل المزامنة.';
 
   @override
-  String get authorDetailsShowcasePrompt => 'أدخل بيانات المؤلف الخاصة بك';
-
-  @override
   String get goToSettings => 'الانتقال للإعدادات';
-
-  @override
-  String get onboardingSyncSettingsTitle => 'إعدادات المزامنة';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => 'اختر كيف تحافظ على مزامنة مستودعاتك.';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => 'بدء المزامنة عند فتح التطبيق';
-
-  @override
-  String get onboardingAppSyncFeatureClose => 'بدء المزامنة عند إغلاق التطبيق';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => 'اختر التطبيقات للمراقبة';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => 'حدد وتيرة المزامنة المفضلة';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => 'فترات مخصصة على أندرويد';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => 'يعمل في الخلفية';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => 'مزامنة عبر لوحة الإعدادات السريعة';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => 'مزامنة عبر الاختصارات';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => 'مزامنة عبر الودجت';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => 'نوايا أندرويد';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'نوايا iOS';
-
-  @override
-  String get onboardingOtherSyncDescription => 'استكشف طرق مزامنة إضافية لمنصتك';
-
-  @override
-  String get onboardingTapToConfigure => 'اضغط للضبط';
-
-  @override
-  String get showcaseGlobalSettingsTitle => 'الإعدادات العامة';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => 'تفضيلاتك على مستوى التطبيق.';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => 'تعديل المظهر واللغة وخيارات العرض';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => 'نسخ احتياطي أو استعادة الإعدادات';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => 'إعادة تشغيل الإعداد الموجه';
-
-  @override
-  String get showcaseSyncProgressTitle => 'حالة المزامنة';
-
-  @override
-  String get showcaseSyncProgressSubtitle => 'تابع ما يحدث بنظرة سريعة.';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => 'مراقبة العمليات في الوقت الفعلي';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => 'تأكيد عند نجاح المزامنة';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => 'اضغط لعرض الأخطاء أو السجلات';
-
-  @override
-  String get showcaseAddMoreTitle => 'حاوياتك';
-
-  @override
-  String get showcaseAddMoreSubtitle => 'إدارة مستودعات متعددة.';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => 'التبديل بين الحاويات فوراً';
-
-  @override
-  String get showcaseAddMoreFeatureManage => 'تغيير الاسم أو الحذف حسب الحاجة';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => 'إضافة حاويات أكثر مع النسخة الاحترافية';
-
-  @override
-  String get showcaseControlTitle => 'أدوات التحكم';
-
-  @override
-  String get showcaseControlSubtitle => 'أدوات المزامنة والإرسال اليدوية.';
-
-  @override
-  String get showcaseControlFeatureSync => 'بدء مزامنة يدوية بضغطة واحدة';
-
-  @override
-  String get showcaseControlFeatureHistory => 'عرض سجل الإرسالات الأخير';
-
-  @override
-  String get showcaseControlFeatureConflicts => 'حل تعارضات الدمج فور ظهورها';
-
-  @override
-  String get showcaseControlFeatureMore => 'الوصول للدفع والسحب القسري';
-
-  @override
-  String get showcaseSetupGuideTitle => 'الإعداد والدليل';
-
-  @override
-  String get showcaseSetupGuideSubtitle => 'عد للجولة التعليمية في أي وقت.';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => 'إعادة الإعداد الموجه من الصفر';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => 'جولة سريعة لأبرز ملامح الواجهة';
-
-  @override
-  String get showcaseRepoTitle => 'مستودعك';
-
-  @override
-  String get showcaseRepoSubtitle => 'مركز القيادة لإدارة هذا المستودع.';
-
-  @override
-  String get showcaseRepoFeatureAuth => 'المصادقة مع مزود Git';
-
-  @override
-  String get showcaseRepoFeatureDir => 'تبديل أو اختيار المجلد المحلي';
-
-  @override
-  String get showcaseRepoFeatureBrowse => 'تصفح وتحرير الملفات مباشرة';
-
-  @override
-  String get showcaseRepoFeatureRemote => 'عرض أو تغيير رابط المستودع البعيد';
-
-  @override
-  String get onboardingClientMode => 'وضع العميل';
-
-  @override
-  String get onboardingClientModeDescription => 'كل ما تتوقعه من عميل Git متكامل';
-
-  @override
-  String get onboardingClientFeatureBranch => 'إدارة الفروع';
-
-  @override
-  String get onboardingClientFeatureCommit => 'إرسال ودفع يدوي';
-
-  @override
-  String get onboardingClientFeatureDiff => 'عرض الفروقات';
-
-  @override
-  String get onboardingSyncMode => 'وضع المزامنة';
-
-  @override
-  String get onboardingSyncModeDescription => 'مزامنة ملفات مؤتمتة في الخلفية';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => 'إرسال ودفع آلي';
-
-  @override
-  String get onboardingSyncFeatureBackground => 'العمل في الخلفية';
-
-  @override
-  String get onboardingSyncFeatureConflict => 'حل سهل للتعارضات';
-
-  @override
-  String get onboardingFileExplorer => 'متصفح الملفات';
-
-  @override
-  String get onboardingBrowseFeatureHidden => 'عرض الملفات المخفية';
-
-  @override
-  String get onboardingBrowseFeatureLog => 'عرض سجل Git';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => 'تجاهل الملفات وعدم تتبعها';
-
-  @override
-  String get onboardingCodeEditor => 'محرر الكود';
-
-  @override
-  String get onboardingEditFeatureSyntax => 'تمييز الكود';
-
-  @override
-  String get onboardingEditFeatureAutosave => 'حفظ تلقائي';
-
-  @override
-  String get onboardingEditFeatureExperimental => 'ميزة تجريبية';
-
-  @override
-  String get onboardingNotificationDescription => 'التنبيهات تبقيك على اطلاع بـ:';
-
-  @override
-  String get onboardingNotificationFeatureSync => 'تحديثات حالة المزامنة';
-
-  @override
-  String get onboardingNotificationFeatureConflict => 'تنبيهات تعارض الدمج';
-
-  @override
-  String get onboardingNotificationFeatureBug => 'إشعارات تقارير الأخطاء';
-
-  @override
-  String get onboardingNotificationDefault => 'كل التنبيهات معطلة افتراضياً.';
-
-  @override
-  String get onboardingFileAccessDescription => 'الوصول للملفات مطلوب لـ:';
-
-  @override
-  String get onboardingFileAccessFeatureSync => 'مزامنة مستودعك';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => 'قراءة وكتابة الملفات';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => 'الوصول للمجلد المختار';
-
-  @override
-  String get onboardingPremiumFeatures => 'الميزات الاحترافية';
-
-  @override
-  String get onboardingWelcomeTitle => 'مزامنة ملفات بلا عناء';
-
-  @override
-  String get onboardingWelcomeDescWorks => 'يعمل\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => 'في الخلفية،\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => 'ليبقى عملك\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => 'دائماً في بؤرة التركيز';
-
-  @override
-  String get onboardingChooseYourFocus => 'اختر تركيزك';
-
-  @override
-  String get onboardingChangeLaterInSettings => 'يمكنك تغيير هذا لاحقاً من الإعدادات';
-
-  @override
-  String get onboardingBrowseEditTitle => 'تصفح وتحرير';
-
-  @override
-  String get onboardingBrowseEditSubtitle => 'أدوات مدمجة لملفاتك';
-
-  @override
-  String get onboardingAlmostThereTitle => 'أوشكنا على الانتهاء!';
-
-  @override
-  String get onboardingAlmostThereSubtitle => 'إليك الخطوات التالية:';
-
-  @override
-  String get onboardingStepAuthenticate => 'المصادقة مع مزود Git';
-
-  @override
-  String get onboardingStepClone => 'نسخ مستودع إلى جهازك';
-
-  @override
-  String get onboardingStepSyncSettings => 'ضبط إعدادات المزامنة';
-
-  @override
-  String get onboardingStepWiki => 'راجع الـ Wiki للمساعدة';
-
-  @override
-  String get onboardingStepAllSet => 'وبعدها ستكون جاهزاً!';
-
-  @override
-  String get onboardingAuthTitle => 'المصادقة';
-
-  @override
-  String get onboardingAuthSubtitle => 'سجل دخولك مع مزود Git المفضل';
-
-  @override
-  String get onboardingLaunchWiki => 'فتح الـ Wiki';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => 'كيف عرفت GitSync؟';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => 'ساعدنا في فهم مصدر مستخدمينا (اختر كل ما ينطبق)';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'بحث Google';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Play Store / App Store';
-
-  @override
-  String get sourceWordOfMouth => 'كلام الناس';
-
-  @override
-  String get sourceAdvertisements => 'إعلانات';
-
-  @override
-  String get sourceObsidian => 'إضافة Obsidian Git';
-
-  @override
-  String get sourceAiSearch => 'بحث بالذكاء الاصطناعي (ChatGPT, Claude, Grok)';
-
-  @override
-  String get sourceOther => 'أخرى';
-
-  @override
-  String get sourceOtherHint => 'أخبرنا من أين';
 
   @override
   String get currentBranch => 'الفرع الحالي';
@@ -947,9 +590,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncSettings => 'إعدادات المزامنة';
 
   @override
-  String get enableApplicationObserver => 'إعدادات مزامنة التطبيقات';
-
-  @override
   String get appSyncDescription => 'مزامنة تلقائية عند فتح أو إغلاق التطبيق المختار';
 
   @override
@@ -979,9 +619,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => 'تم تحديد (%s)';
-
-  @override
-  String get saveApplication => 'حفظ';
 
   @override
   String get syncOnAppClosed => 'مزامنة عند إغلاق التطبيقات';
@@ -1051,9 +688,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enhancedScheduledSync => 'مزامنة مجدولة محسنة';
-
-  @override
-  String get quickSyncSettings => 'إعدادات المزامنة السريعة';
 
   @override
   String get quickSyncDescription => 'مزامنة عبر الأيقونات السريعة أو الاختصارات';
@@ -1954,9 +1588,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guides => 'الأدلة';
 
   @override
-  String get documentation => 'الأدلة والويكي';
-
-  @override
   String get viewDocumentation => 'عرض الأدلة والويكي';
 
   @override
@@ -2643,9 +2274,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveAsset => 'Save asset';
-
-  @override
-  String get useOffline => 'Use Offline';
 
   @override
   String get troubleshooting => 'حل المشكلات';

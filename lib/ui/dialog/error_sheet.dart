@@ -342,7 +342,7 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
         if (mounted && authenticated) _close();
       case _ErrorActionKind.settings:
         final navigator = Navigator.of(context, rootNavigator: true);
-        final route = createSettingsMainRoute(context, {"showcaseAuthorDetails": true});
+        final route = createSettingsMainRoute(context, {});
         _close();
         await navigator.push(route);
     }

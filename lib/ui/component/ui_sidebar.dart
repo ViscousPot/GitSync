@@ -1,11 +1,9 @@
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
 import 'package:GitSync/global.dart';
-import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/ui_dashed_border.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -39,8 +37,6 @@ class UiSidebar extends StatefulWidget {
     this.appSettingsIsBack = false,
     this.repoSettingsIsBack = false,
     this.addingRepo = false,
-    this.addRepoGuideKey,
-    this.appSettingsGuideKey,
   });
 
   final bool premium;
@@ -58,8 +54,6 @@ class UiSidebar extends StatefulWidget {
   final bool appSettingsIsBack;
   final bool repoSettingsIsBack;
   final bool addingRepo;
-  final GlobalKey? addRepoGuideKey;
-  final GlobalKey? appSettingsGuideKey;
 
   @override
   State<UiSidebar> createState() => _UiSidebarState();
@@ -212,7 +206,6 @@ class _UiSidebarState extends State<UiSidebar> {
                   widget.appSettingsIsBack ? FontAwesomeIcons.arrowLeft : FontAwesomeIcons.gear,
                   widget.appSettingsIsBack ? context.t.backLabel : context.t.sidebarAppSettings,
                   onPressed: widget.appSettingsIsBack ? widget.onBack : widget.onAppSettings,
-                  guideKey: widget.appSettingsIsBack ? null : widget.appSettingsGuideKey,
                 ),
               ),
               Expanded(
@@ -498,36 +491,6 @@ class _UiSidebarState extends State<UiSidebar> {
         ),
       ),
     );
-    if (widget.addRepoGuideKey != null) {
-      child = CustomShowcase(
-        globalKey: widget.addRepoGuideKey!,
-        cornerRadius: cornerRadiusMax,
-        richContent: ShowcaseTooltipContent(
-          title: context.t.showcaseAddMoreTitle,
-          subtitle: context.t.showcaseAddMoreSubtitle,
-          featureRows: [
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFolderOpen, text: context.t.showcaseAddMoreFeatureSwitch),
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.squarePen, text: context.t.showcaseAddMoreFeatureManage),
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.solidGem, text: context.t.showcaseAddMoreFeaturePremium),
-          ],
-        ),
-        customTooltipActions: [
-          TooltipActionButton(
-            backgroundColor: context.colours.secondaryInfo,
-            textStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: textSM, color: context.colours.primaryLight),
-            leadIcon: ActionButtonIcon(
-              icon: FaIcon(FontAwesomeIcons.solidFileLines, color: context.colours.primaryLight, size: textSM),
-            ),
-            name: context.t.learnMore.toUpperCase(),
-            onTap: () => launchUrl(Uri.parse(premiumDocsLink)),
-            type: null,
-            borderRadius: BorderRadius.all(cornerRadiusMD),
-            padding: EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceXS),
-          ),
-        ],
-        child: child,
-      );
-    }
     return child;
   }
 
@@ -565,8 +528,8 @@ class _UiSidebarState extends State<UiSidebar> {
     ),
   );
 
-  Widget _footerButton(BuildContext context, FaIconData icon, String label, {VoidCallback? onPressed, GlobalKey? guideKey}) {
-    Widget child = TextButton.icon(
+  Widget _footerButton(BuildContext context, FaIconData icon, String label, {VoidCallback? onPressed}) {
+    return TextButton.icon(
       onPressed: onPressed ?? () {},
       style: ButtonStyle(
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: spaceSM)),
@@ -578,22 +541,5 @@ class _UiSidebarState extends State<UiSidebar> {
         style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS, fontWeight: FontWeight.w900),
       ),
     );
-    if (guideKey != null) {
-      child = CustomShowcase(
-        globalKey: guideKey,
-        cornerRadius: cornerRadiusMax,
-        richContent: ShowcaseTooltipContent(
-          title: context.t.showcaseGlobalSettingsTitle,
-          subtitle: context.t.showcaseGlobalSettingsSubtitle,
-          featureRows: [
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.sliders, text: context.t.showcaseGlobalSettingsFeatureTheme),
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.solidFloppyDisk, text: context.t.showcaseGlobalSettingsFeatureBackup),
-            ShowcaseFeatureRow(icon: FontAwesomeIcons.chalkboardUser, text: context.t.showcaseGlobalSettingsFeatureSetup),
-          ],
-        ),
-        child: child,
-      );
-    }
-    return child;
   }
 }

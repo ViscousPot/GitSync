@@ -7,7 +7,6 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
-import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:GitSync/ui/component/first_sync_card.dart';
 import 'package:GitSync/ui/component/home_setup_section.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
@@ -44,7 +43,6 @@ import 'package:mixin_logger/mixin_logger.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
@@ -806,9 +804,7 @@ class _MyAppState extends State<MyApp> {
               child: Padding(padding: EdgeInsets.zero, child: child ?? SizedBox.shrink()),
             ),
           ),
-          home: ShowCaseWidget(
-            blurValue: 3,
-            enableAutoScroll: true,
+          home: Builder(
             builder: (context) {
               FlutterBackgroundService().invoke(
                 GitsyncService.UPDATE_SERVICE_STRINGS,
@@ -836,8 +832,7 @@ class _MyAppState extends State<MyApp> {
                 },
               );
             },
-          ),
-        ),
+          ),        ),
       ),
     );
   }
@@ -934,7 +929,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                       sidebarRef,
                       docked: true,
                       premium: premium == true,
-                      includeGuideKeys: false,
                       appSettingsIsBack: appSettingsIsBack,
                       repoSettingsIsBack: repoSettingsIsBack,
                       onBack: () => Navigator.of(routeContext).maybePop(),
@@ -950,8 +944,8 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     );
   }
 
-  Future<void> _openSettingsMain({bool showcaseAuthorDetails = false}) async {
-    await _pushWithSidebar<String?>(createSettingsMainRoute(context, {"showcaseAuthorDetails": showcaseAuthorDetails}));
+  Future<void> _openSettingsMain() async {
+    await _pushWithSidebar<String?>(createSettingsMainRoute(context, {}));
     reloadAll();
   }
 
@@ -1279,7 +1273,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     WidgetRef ref, {
     required bool docked,
     required bool premium,
-    bool includeGuideKeys = true,
     bool appSettingsIsBack = false,
     bool repoSettingsIsBack = false,
     VoidCallback? onBack,
@@ -1314,8 +1307,6 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       appSettingsIsBack: appSettingsIsBack,
       repoSettingsIsBack: repoSettingsIsBack,
       addingRepo: _sidebarAddingRepo,
-      addRepoGuideKey: null,
-      appSettingsGuideKey: null,
     );
   }
 
@@ -2121,7 +2112,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       await AuthorDetailsPromptDialog.showDialog(
         context,
         () async {
-          await _openSettingsMain(showcaseAuthorDetails: true);
+          await _openSettingsMain();
           if (gitDirPath?.$1 == null) {
             await showCloneRepoPage();
           }
@@ -2427,29 +2418,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: <Widget>[
                                         FirstSyncCard(tickKey: _syncProgressKey),
-                                        CustomShowcase(
-                                            globalKey: _tourCommitsKey,
-                                            cornerRadius: cornerRadiusMD,
-                                            richContent: ShowcaseTooltipContent(
-                                              title: context.t.showcaseControlTitle,
-                                              subtitle: context.t.showcaseControlSubtitle,
-                                              featureRows: [
-                                                ShowcaseFeatureRow(
-                                                  icon: FontAwesomeIcons.solidCircleDown,
-                                                  text: context.t.showcaseControlFeatureSync,
-                                                ),
-                                                ShowcaseFeatureRow(
-                                                  icon: FontAwesomeIcons.clockRotateLeft,
-                                                  text: context.t.showcaseControlFeatureHistory,
-                                                ),
-                                                ShowcaseFeatureRow(
-                                                  icon: FontAwesomeIcons.solidCircleXmark,
-                                                  text: context.t.showcaseControlFeatureConflicts,
-                                                ),
-                                                ShowcaseFeatureRow(icon: FontAwesomeIcons.ellipsis, text: context.t.showcaseControlFeatureMore),
-                                              ],
-                                            ),
-                                            child: ProviderBuilder<List<GitManagerRs.Commit>>(
+                                        KeyedSubtree(key: _tourCommitsKey, child: ProviderBuilder<List<GitManagerRs.Commit>>(
                                               provider: recentCommitsProvider,
                                               builder: (context, recentCommitsAsync) => ProviderBuilder<List<(String, GitManagerRs.ConflictType)>>(
                                                 provider: conflictingFilesProvider,
@@ -3325,34 +3294,18 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                   );
                                                 },
                                               ),
-                                            ),
-                                          ),
+                                            )),
                                         SizedBox(height: spaceSM),
 
                                         ProviderBuilder<bool>(
                                             provider: isAuthenticatedProvider,
                                             builder: (context, isAuthenticatedAsync) => Column(children: [
-                                                  CustomShowcase(
-                                                    cornerRadius: cornerRadiusMD,
-                                                    globalKey: _tourRepoKey,
-                                                    first: true,
-                                                    richContent: ShowcaseTooltipContent(
-                                                      title: context.t.showcaseRepoTitle,
-                                                      subtitle: context.t.showcaseRepoSubtitle,
-                                                      featureRows: [
-                                                        ShowcaseFeatureRow(icon: FontAwesomeIcons.key, text: context.t.showcaseRepoFeatureAuth),
-                                                        ShowcaseFeatureRow(icon: FontAwesomeIcons.folderOpen, text: context.t.showcaseRepoFeatureDir),
-                                                        ShowcaseFeatureRow(icon: FontAwesomeIcons.filePen, text: context.t.showcaseRepoFeatureBrowse),
-                                                        ShowcaseFeatureRow(icon: FontAwesomeIcons.link, text: context.t.showcaseRepoFeatureRemote),
-                                                      ],
-                                                    ),
-                                                    child: HomeSetupSection(
+                                                  KeyedSubtree(key: _tourRepoKey, child: HomeSetupSection(
                                                       onEdit: () => _openSettingsMain(),
                                                       onReload: reloadAll,
                                                       onAuthChanged: _onAuthChanged,
                                                       formatDirectory: _directoryLabel,
-                                                    ),
-                                                  ),
+                                                    )),
 
                                                   Builder(
                                                     builder: (context) {

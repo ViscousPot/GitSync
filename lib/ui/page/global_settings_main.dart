@@ -24,7 +24,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'package:GitSync/ui/page/unlock_premium.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -55,9 +54,8 @@ const _fakeErrors = <({String error, LogType type, bool cloneFailed})>[
 ];
 
 class GlobalSettingsMain extends ConsumerStatefulWidget {
-  const GlobalSettingsMain({super.key, this.onboarding = false, this.embedded = false, this.onBack, this.uiGuideRowKey, this.onStartUiGuide});
+  const GlobalSettingsMain({super.key, this.embedded = false, this.onBack, this.uiGuideRowKey, this.onStartUiGuide});
 
-  final bool onboarding;
   final bool embedded;
   final VoidCallback? onBack;
   final Key? uiGuideRowKey;
@@ -70,7 +68,6 @@ class GlobalSettingsMain extends ConsumerStatefulWidget {
 class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with WidgetsBindingObserver, TickerProviderStateMixin {
   final _controller = ScrollController();
   bool _blockTouches = false;
-  late final _uiSetupGuideKey = GlobalKey();
   String _defaultSyncMessageValue = defaultSyncMessage;
   String _defaultAuthorNameValue = "";
   String _defaultAuthorEmailValue = "";
@@ -182,21 +179,6 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
     _loadRepositoryDefaults();
     _loadAppLocale();
 
-    if (widget.onboarding) {
-      _blockTouches = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await _controller.animateTo(_controller.position.maxScrollExtent / 2, duration: animSlow, curve: Curves.easeInOut);
-        if (!mounted) return;
-        await Future.delayed(Duration(milliseconds: 200));
-        if (!mounted) return;
-        setState(() => _blockTouches = false);
-        ShowCaseWidget.of(context).startShowCase([_uiSetupGuideKey]);
-        while (mounted && !ShowCaseWidget.of(context).isShowCaseCompleted) {
-          await Future.delayed(Duration(milliseconds: 100));
-        }
-        if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-      });
-    }
   }
 
   Widget _themeSegment(
@@ -708,12 +690,9 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
 
 @pragma('vm:entry-point')
 Route<String?> createGlobalSettingsMainRoute(BuildContext context, Object? args) {
-  final args_ = Map<String, dynamic>.from(args as Map);
-
   return PageRouteBuilder(
     settings: const RouteSettings(name: global_settings_main),
-    pageBuilder: (context, animation, secondaryAnimation) =>
-        ShowCaseWidget(builder: (context) => GlobalSettingsMain(onboarding: args_["onboarding"] == true)),
+    pageBuilder: (context, animation, secondaryAnimation) => const GlobalSettingsMain(),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       const begin = Offset(0.0, 1.0);
       const end = Offset.zero;

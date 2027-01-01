@@ -446,34 +446,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get iosClearDataAction => 'Очистить все данные';
 
   @override
-  String get legacyAppUserDialogTitle => 'Добро пожаловать в новую версию!';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => 'Мы полностью перестроили приложение для лучшей производительности и будущего роста.';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 =>
-      'К сожалению, ваши старые настройки не могут быть перенесены, поэтому вам нужно будет настроить все заново.\n\nВсе ваши любимые функции по-прежнему здесь. Поддержка нескольких репозиториев теперь является частью небольшого разового обновления, которое помогает поддерживать дальнейшую разработку.';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => 'Спасибо, что остаетесь с нами :)';
-
-  @override
-  String get setUp => 'Настроить';
-
-  @override
-  String get welcomeSetupPrompt => 'Хотите выполнить быструю настройку?';
-
-  @override
-  String get welcomePositive => 'Поехали';
-
-  @override
-  String get welcomeNegative => 'Я знаком';
-
-  @override
-  String get notificationDialogTitle => 'Включить уведомления';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -570,343 +542,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsTurnOff => 'Turn off';
 
   @override
-  String get allFilesAccessDialogTitle => 'Включить \"Доступ ко всем файлам\"';
-
-  @override
   String get authorDetailsPromptTitle => 'Требуются данные автора';
 
   @override
   String get authorDetailsPromptMessage => 'Отсутствует имя автора или email. Пожалуйста, обновите их в настройках репозитория перед синхронизацией.';
 
   @override
-  String get authorDetailsShowcasePrompt => 'Заполните данные автора';
-
-  @override
   String get goToSettings => 'Перейти в настройки';
-
-  @override
-  String get onboardingSyncSettingsTitle => 'Настройки синхронизации';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => 'Выберите, как синхронизировать ваши репозитории.';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => 'Запускать синхронизацию при открытии приложения';
-
-  @override
-  String get onboardingAppSyncFeatureClose => 'Запускать синхронизацию при закрытии приложения';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => 'Выбрать приложения для отслеживания';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => 'Установить частоту синхронизации';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => 'Выбрать произвольные интервалы на Android';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => 'Работает в фоне';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => 'Синхронизация через плитку быстрых настроек';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => 'Синхронизация через ярлыки приложения';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => 'Синхронизация через виджет на главном экране';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => 'Android intents';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'iOS intents';
-
-  @override
-  String get onboardingOtherSyncDescription => 'Explore additional sync methods for your platform';
-
-  @override
-  String get onboardingTapToConfigure => 'Tap to configure';
-
-  @override
-  String get showcaseGlobalSettingsTitle => 'Глобальные настройки';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => 'Общеприложенческие настройки и инструменты.';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => 'Настройка темы, языка и параметров отображения';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => 'Резервное копирование или восстановление конфигурации';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => 'Перезапуск guided setup или UI-тура';
-
-  @override
-  String get showcaseSyncProgressTitle => 'Статус синхронизации';
-
-  @override
-  String get showcaseSyncProgressSubtitle => 'Видите, что происходит, с первого взгляда.';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => 'Отслеживайте активные операции синхронизации в реальном времени';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => 'Подтверждает успешное завершение синхронизации';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => 'Нажмите, чтобы увидеть ошибки или открыть просмотрщик логов';
-
-  @override
-  String get showcaseAddMoreTitle => 'Ваши контейнеры';
-
-  @override
-  String get showcaseAddMoreSubtitle => 'Управляйте несколькими репозиториями в одном месте.';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => 'Мгновенно переключайтесь между контейнерами';
-
-  @override
-  String get showcaseAddMoreFeatureManage => 'Переименовывайте или удаляйте контейнеры по необходимости';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => 'Добавляйте больше контейнеров с Premium';
-
-  @override
-  String get showcaseControlTitle => 'Управление синхронизацией';
-
-  @override
-  String get showcaseControlSubtitle => 'Ваши инструменты для синхронизации и коммитов.';
-
-  @override
-  String get showcaseControlFeatureSync => 'Запуск ручной синхронизации одним нажатием';
-
-  @override
-  String get showcaseControlFeatureHistory => 'Просмотр последних коммитов';
-
-  @override
-  String get showcaseControlFeatureConflicts => 'Разрешение конфликтов слияния';
-
-  @override
-  String get showcaseControlFeatureMore => 'Доступ к force push, force pull и другим функциям';
-
-  @override
-  String get showcaseSetupGuideTitle => 'Настройка и руководство';
-
-  @override
-  String get showcaseSetupGuideSubtitle => 'Повторно пройдите обучение в любое время.';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => 'Повторный запуск guided setup с нуля';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => 'Быстрый тур по основным элементам интерфейса';
-
-  @override
-  String get showcaseRepoTitle => 'Ваш репозиторий';
-
-  @override
-  String get showcaseRepoSubtitle => 'Ваш командный центр для управления этим репозиторием.';
-
-  @override
-  String get showcaseRepoFeatureAuth => 'Аутентифицируйтесь через вашего git-провайдера';
-
-  @override
-  String get showcaseRepoFeatureDir => 'Смените или выберите локальную директорию';
-
-  @override
-  String get showcaseRepoFeatureBrowse => 'Просматривайте и редактируйте файлы напрямую';
-
-  @override
-  String get showcaseRepoFeatureRemote => 'Просмотр или изменение удалённого URL';
-
-  @override
-  String get onboardingClientMode => 'Режим клиента';
-
-  @override
-  String get onboardingClientModeDescription => 'Всё, что вы ожидаете от git-клиента';
-
-  @override
-  String get onboardingClientFeatureBranch => 'Управление ветками';
-
-  @override
-  String get onboardingClientFeatureCommit => 'Ручной коммит и push';
-
-  @override
-  String get onboardingClientFeatureDiff => 'Просмотр изменений';
-
-  @override
-  String get onboardingSyncMode => 'Режим синхронизации';
-
-  @override
-  String get onboardingSyncModeDescription => 'Автоматическая фоновая синхронизация файлов';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => 'Авто-коммит и push';
-
-  @override
-  String get onboardingSyncFeatureBackground => 'Фоновая работа';
-
-  @override
-  String get onboardingSyncFeatureConflict => 'Простое разрешение конфликтов';
-
-  @override
-  String get onboardingFileExplorer => 'Проводник';
-
-  @override
-  String get onboardingBrowseFeatureHidden => 'Просмотр скрытых файлов';
-
-  @override
-  String get onboardingBrowseFeatureLog => 'Просмотр git-лога';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => 'Снятие с отслеживания и игнорирование файлов';
-
-  @override
-  String get onboardingCodeEditor => 'Редактор кода';
-
-  @override
-  String get onboardingEditFeatureSyntax => 'Подсветка синтаксиса';
-
-  @override
-  String get onboardingEditFeatureAutosave => 'Автосохранение';
-
-  @override
-  String get onboardingEditFeatureExperimental => 'Экспериментальная функция';
-
-  @override
-  String get onboardingNotificationDescription => 'Уведомления информируют вас о:';
-
-  @override
-  String get onboardingNotificationFeatureSync => 'Обновлениях статуса синхронизации';
-
-  @override
-  String get onboardingNotificationFeatureConflict => 'Предупреждениях о конфликтах слияния';
-
-  @override
-  String get onboardingNotificationFeatureBug => 'Уведомлениях об ошибках';
-
-  @override
-  String get onboardingNotificationDefault => 'Все уведомления по умолчанию отключены.';
-
-  @override
-  String get onboardingFileAccessDescription => 'Доступ к файлам необходим для:';
-
-  @override
-  String get onboardingFileAccessFeatureSync => 'Синхронизации вашего репозитория';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => 'Чтения и записи файлов';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => 'Доступа к выбранной вами папке';
-
-  @override
-  String get onboardingPremiumFeatures => 'Премиум-функции';
-
-  @override
-  String get onboardingWelcomeTitle => 'Лёгкая синхронизация файлов';
-
-  @override
-  String get onboardingWelcomeDescWorks => 'Работает\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => 'в фоне,\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => 'ваша работа\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => 'всегда в фокусе';
-
-  @override
-  String get onboardingChooseYourFocus => 'Выберите фокус';
-
-  @override
-  String get onboardingChangeLaterInSettings => 'Вы сможете изменить это позже в настройках';
-
-  @override
-  String get onboardingBrowseEditTitle => 'Обзор и редактирование';
-
-  @override
-  String get onboardingBrowseEditSubtitle => 'Встроенные инструменты для ваших файлов';
-
-  @override
-  String get onboardingAlmostThereTitle => 'Почти готово!';
-
-  @override
-  String get onboardingAlmostThereSubtitle => 'Вот что дальше:';
-
-  @override
-  String get onboardingStepAuthenticate => 'Аутентифицируйтесь через вашего Git-провайдера';
-
-  @override
-  String get onboardingStepClone => 'Клонируйте репозиторий на устройство';
-
-  @override
-  String get onboardingStepSyncSettings => 'Настройте параметры синхронизации';
-
-  @override
-  String get onboardingStepWiki => 'Загляните в wiki, если нужна помощь';
-
-  @override
-  String get onboardingStepAllSet => 'И вы готовы!';
-
-  @override
-  String get onboardingAuthTitle => 'Аутентификация';
-
-  @override
-  String get onboardingAuthSubtitle => 'Аутентифицируйтесь через вашего git-провайдера';
-
-  @override
-  String get onboardingLaunchWiki => 'Открыть wiki';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => 'Как вы узнали о GitSync?';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => 'Помогите нам понять, откуда приходят наши пользователи (выберите все подходящие варианты)';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'Google Search';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Play Store / App Store';
-
-  @override
-  String get sourceWordOfMouth => 'Сарафанное радио';
-
-  @override
-  String get sourceAdvertisements => 'Реклама';
-
-  @override
-  String get sourceObsidian => 'Плагин Git для Obsidian';
-
-  @override
-  String get sourceAiSearch => 'Поиск ИИ (ChatGPT, Claude, Grok)';
-
-  @override
-  String get sourceOther => 'Другое';
-
-  @override
-  String get sourceOtherHint => 'Укажите, где';
 
   @override
   String get currentBranch => 'Текущая ветка';
@@ -951,9 +593,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncSettings => 'Настройки синхронизации';
 
   @override
-  String get enableApplicationObserver => 'Настройки синхронизации приложения';
-
-  @override
   String get appSyncDescription => 'Автоматическая синхронизация при открытии или закрытии выбранного приложения';
 
   @override
@@ -983,9 +622,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => 'Выбрано (%s)';
-
-  @override
-  String get saveApplication => 'Сохранить';
 
   @override
   String get syncOnAppClosed => 'Синхронизация при закрытии приложения(й)';
@@ -1055,9 +691,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get enhancedScheduledSync => 'Расширенная запланированная синхронизация';
-
-  @override
-  String get quickSyncSettings => 'Настройки быстрой синхронизации';
 
   @override
   String get quickSyncDescription => 'Синхронизация через настраиваемые плитки, ярлыки или виджеты';
@@ -1962,9 +1595,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guides => 'Руководства';
 
   @override
-  String get documentation => 'Руководства и Wiki';
-
-  @override
   String get viewDocumentation => 'Руководства и Wiki';
 
   @override
@@ -2654,9 +2284,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saveAsset => 'Save asset';
-
-  @override
-  String get useOffline => 'Use Offline';
 
   @override
   String get troubleshooting => 'Устранение неполадок';

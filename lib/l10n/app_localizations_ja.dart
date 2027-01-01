@@ -444,34 +444,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get iosClearDataAction => 'すべてのデータを消去';
 
   @override
-  String get legacyAppUserDialogTitle => '新バージョンへようこそ！';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => 'パフォーマンスの向上と将来の成長のために、アプリをゼロから再構築しました。';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 =>
-      '残念ながら、古い設定を引き継ぐことができないため、再度設定を行う必要があります。\n\nお気に入りの機能はすべて残っています。マルチリポジトリ対応は、今後の開発を支援するための少額の一回限りのアップグレードの一部となりました。';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => '引き続きご利用いただきありがとうございます :)';
-
-  @override
-  String get setUp => 'セットアップ';
-
-  @override
-  String get welcomeSetupPrompt => 'クイックセットアップを実行しますか？';
-
-  @override
-  String get welcomePositive => '開始する';
-
-  @override
-  String get welcomeNegative => '使い方は知っている';
-
-  @override
-  String get notificationDialogTitle => '通知を有効にする';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -568,343 +540,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsTurnOff => 'Turn off';
 
   @override
-  String get allFilesAccessDialogTitle => '「全ファイルへのアクセス」を有効にする';
-
-  @override
   String get authorDetailsPromptTitle => '作成者情報が必要です';
 
   @override
   String get authorDetailsPromptMessage => '作成者名またはメールアドレスが設定されていません。同期する前にリポジトリ設定で更新してください。';
 
   @override
-  String get authorDetailsShowcasePrompt => '作成者情報を入力してください';
-
-  @override
   String get goToSettings => '設定へ移動';
-
-  @override
-  String get onboardingSyncSettingsTitle => '同期設定';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => 'リポジトリの同期方法を選択します';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => 'アプリ起動時に同期';
-
-  @override
-  String get onboardingAppSyncFeatureClose => 'アプリ終了時に同期';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => '監視するアプリを選択';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => '同期頻度を設定';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => 'Androidでカスタム間隔を選択';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => 'バックグラウンドで動作';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => 'クイック設定タイルで同期';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => 'アプリショートカットで同期';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => 'ホーム画面ウィジェットで同期';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => 'Androidインテント';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'iOSインテント';
-
-  @override
-  String get onboardingOtherSyncDescription => 'プラットフォームのその他の同期方法を確認';
-
-  @override
-  String get onboardingTapToConfigure => 'タップして設定';
-
-  @override
-  String get showcaseGlobalSettingsTitle => 'グローバル設定';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => 'アプリ全体の設定とツール';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => 'テーマ、言語、表示オプションを調整';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => '設定のバックアップと復元';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => 'ガイド付きセットアップやUIツアーを再開';
-
-  @override
-  String get showcaseSyncProgressTitle => '同期ステータス';
-
-  @override
-  String get showcaseSyncProgressSubtitle => '状況をひと目で確認';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => '同期操作をリアルタイムで表示';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => '同期完了を通知';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => 'タップしてエラー表示またはログビューアを開く';
-
-  @override
-  String get showcaseAddMoreTitle => 'コンテナ';
-
-  @override
-  String get showcaseAddMoreSubtitle => '複数のリポジトリを一元管理';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => 'リポジトリコンテナを即座に切り替え';
-
-  @override
-  String get showcaseAddMoreFeatureManage => 'コンテナの名前変更や削除';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => 'プレミアムでコンテナを追加';
-
-  @override
-  String get showcaseControlTitle => '同期コントロール';
-
-  @override
-  String get showcaseControlSubtitle => '同期とコミットのツール';
-
-  @override
-  String get showcaseControlFeatureSync => 'ワンタップで手動同期';
-
-  @override
-  String get showcaseControlFeatureHistory => '最近のコミット履歴を表示';
-
-  @override
-  String get showcaseControlFeatureConflicts => 'マージ競合を解決';
-
-  @override
-  String get showcaseControlFeatureMore => 'フォースプッシュ、フォースプルなど';
-
-  @override
-  String get showcaseSetupGuideTitle => 'セットアップ & ガイド';
-
-  @override
-  String get showcaseSetupGuideSubtitle => 'いつでもウォークスルーを再表示';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => 'セットアップを最初から実行';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => 'UIのハイライトをツアー';
-
-  @override
-  String get showcaseRepoTitle => 'リポジトリ';
-
-  @override
-  String get showcaseRepoSubtitle => 'このリポジトリを管理するコマンドセンター';
-
-  @override
-  String get showcaseRepoFeatureAuth => 'Gitプロバイダで認証';
-
-  @override
-  String get showcaseRepoFeatureDir => 'ローカルディレクトリを選択または変更';
-
-  @override
-  String get showcaseRepoFeatureBrowse => 'ファイルを直接参照・編集';
-
-  @override
-  String get showcaseRepoFeatureRemote => 'リモートURLを表示または変更';
-
-  @override
-  String get onboardingClientMode => 'クライアントモード';
-
-  @override
-  String get onboardingClientModeDescription => 'Gitクライアントに期待されるすべての機能';
-
-  @override
-  String get onboardingClientFeatureBranch => 'ブランチ管理';
-
-  @override
-  String get onboardingClientFeatureCommit => '手動コミット & プッシュ';
-
-  @override
-  String get onboardingClientFeatureDiff => '差分ビューア';
-
-  @override
-  String get onboardingSyncMode => '同期モード';
-
-  @override
-  String get onboardingSyncModeDescription => '自動ファイル同期をバックグラウンドで実行';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => '自動コミット & プッシュ';
-
-  @override
-  String get onboardingSyncFeatureBackground => 'バックグラウンド動作';
-
-  @override
-  String get onboardingSyncFeatureConflict => '簡単な競合解決';
-
-  @override
-  String get onboardingFileExplorer => 'ファイルエクスプローラ';
-
-  @override
-  String get onboardingBrowseFeatureHidden => '隠しファイルを表示';
-
-  @override
-  String get onboardingBrowseFeatureLog => 'Gitログを表示';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => 'ファイルの追跡解除と無視';
-
-  @override
-  String get onboardingCodeEditor => 'コードエディタ';
-
-  @override
-  String get onboardingEditFeatureSyntax => '構文ハイライト';
-
-  @override
-  String get onboardingEditFeatureAutosave => '自動保存';
-
-  @override
-  String get onboardingEditFeatureExperimental => '実験的機能';
-
-  @override
-  String get onboardingNotificationDescription => '通知は以下をお知らせします：';
-
-  @override
-  String get onboardingNotificationFeatureSync => '同期ステータスの更新';
-
-  @override
-  String get onboardingNotificationFeatureConflict => 'マージ競合の警告';
-
-  @override
-  String get onboardingNotificationFeatureBug => 'バグ報告の通知';
-
-  @override
-  String get onboardingNotificationDefault => '通知はすべてデフォルトでオフです';
-
-  @override
-  String get onboardingFileAccessDescription => 'ファイルアクセスが必要な機能：';
-
-  @override
-  String get onboardingFileAccessFeatureSync => 'リポジトリの同期';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => 'ファイルの読み書き';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => '選択したディレクトリへのアクセス';
-
-  @override
-  String get onboardingPremiumFeatures => 'プレミアム機能';
-
-  @override
-  String get onboardingWelcomeTitle => '簡単ファイル同期';
-
-  @override
-  String get onboardingWelcomeDescWorks => 'バックグラウンドで\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => '動作し、\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => 'あなたの作業に\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => '集中できます';
-
-  @override
-  String get onboardingChooseYourFocus => 'フォーカスを選択';
-
-  @override
-  String get onboardingChangeLaterInSettings => '設定から後で変更できます';
-
-  @override
-  String get onboardingBrowseEditTitle => '参照 & 編集';
-
-  @override
-  String get onboardingBrowseEditSubtitle => 'ファイル用の内蔵ツール';
-
-  @override
-  String get onboardingAlmostThereTitle => 'もう少しです！';
-
-  @override
-  String get onboardingAlmostThereSubtitle => '次に行うこと：';
-
-  @override
-  String get onboardingStepAuthenticate => 'Gitプロバイダで認証';
-
-  @override
-  String get onboardingStepClone => 'リポジトリを端末にクローン';
-
-  @override
-  String get onboardingStepSyncSettings => '同期設定を構成';
-
-  @override
-  String get onboardingStepWiki => '必要に応じてWikiを確認';
-
-  @override
-  String get onboardingStepAllSet => '以上で準備完了！';
-
-  @override
-  String get onboardingAuthTitle => '認証';
-
-  @override
-  String get onboardingAuthSubtitle => '希望のGitプロバイダで認証';
-
-  @override
-  String get onboardingLaunchWiki => 'Wikiを開く';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => 'GitSyncをどのように知りましたか？';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => 'ユーザーがどこから来たのか教えてください（複数選択可）';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'Google検索';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Playストア / App Store';
-
-  @override
-  String get sourceWordOfMouth => '口コミ';
-
-  @override
-  String get sourceAdvertisements => '広告';
-
-  @override
-  String get sourceObsidian => 'Obsidian Gitプラグイン';
-
-  @override
-  String get sourceAiSearch => 'AI検索（ChatGPT、Claude、Grok）';
-
-  @override
-  String get sourceOther => 'その他';
-
-  @override
-  String get sourceOtherHint => '出典を教えてください';
 
   @override
   String get currentBranch => '現在のブランチ';
@@ -949,9 +591,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncSettings => '同期設定';
 
   @override
-  String get enableApplicationObserver => 'App Sync設定';
-
-  @override
   String get appSyncDescription => '選択したアプリが開かれた、または閉じられた時に自動同期します';
 
   @override
@@ -981,9 +620,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => '選択済み (%s)';
-
-  @override
-  String get saveApplication => '保存';
 
   @override
   String get syncOnAppClosed => 'アプリが閉じられた時に同期';
@@ -1053,9 +689,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enhancedScheduledSync => '拡張スケジュール同期';
-
-  @override
-  String get quickSyncSettings => 'クイック同期設定';
 
   @override
   String get quickSyncDescription => 'カスタマイズ可能なクイックタイル、ショートカット、またはウィジェットを使用して同期します';
@@ -1958,9 +1591,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get guides => 'ガイド';
 
   @override
-  String get documentation => 'ガイド & Wiki';
-
-  @override
   String get viewDocumentation => 'ガイド & Wikiを表示';
 
   @override
@@ -2648,9 +2278,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get saveAsset => 'Save asset';
-
-  @override
-  String get useOffline => 'Use Offline';
 
   @override
   String get troubleshooting => 'トラブルシューティング';

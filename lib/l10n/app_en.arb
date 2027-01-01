@@ -170,15 +170,6 @@
     "clearDataConfirmTitle": "Confirm App Data Reset",
     "clearDataConfirmMsg": "This will permanently delete all app data, including Keychain entries. Are you sure you want to proceed?",
     "iosClearDataAction": "Clear All Data",
-    "legacyAppUserDialogTitle": "Welcome to the New Version!",
-    "legacyAppUserDialogMessagePart1": "We've rebuilt the app from the ground up for better performance and future growth.",
-    "legacyAppUserDialogMessagePart2": "Regrettably, your old settings can't be carried over, so you'll need to set things up again.\n\nAll your favorite features are still here. Multi-repo support is now part of a small one-time upgrade that helps support ongoing development.",
-    "legacyAppUserDialogMessagePart3": "Thanks for sticking with us :)",
-    "setUp": "Set Up",
-    "welcomeSetupPrompt": "Would you like to go through a quick setup to get started?",
-    "welcomePositive": "Let's go",
-    "welcomeNegative": "I'm familiar",
-    "notificationDialogTitle": "Enable Notifications",
     "notificationsTitle": "Notifications",
     "notificationsSubtitle": "Choose which system notifications GitSync can send",
     "notificationsRowSubtitle": "System alerts for sync, conflicts, errors and retries",
@@ -211,144 +202,34 @@
     "notificationsDisableBugReportTitle": "Turn off bug report notifications?",
     "notificationsDisableBugReportMessage": "You may miss alerts for unexpected errors and prompts to send a bug report.",
     "notificationsTurnOff": "Turn off",
-    "allFilesAccessDialogTitle": "Enable \"All Files Access\"",
     "authorDetailsPromptTitle": "Author Details Required",
     "authorDetailsPromptMessage": "Your author name or email are missing. Please update them in the repository settings before syncing.",
-    "authorDetailsShowcasePrompt":  "Fill out your author details",
     "goToSettings": "Go to Settings",
 
-    "onboardingSyncSettingsTitle": "Sync Settings",
-    "onboardingSyncSettingsSubtitle": "Choose how to keep your repos in sync.",
-
-    "onboardingAppSyncFeatureOpen": "Trigger sync on app open",
-    "onboardingAppSyncFeatureClose": "Trigger sync on app close",
-    "onboardingAppSyncFeatureSelect": "Select which apps to monitor",
-
-    "onboardingScheduledSyncFeatureFreq": "Set your preferred sync frequency",
-    "onboardingScheduledSyncFeatureCustom": "Choose custom intervals on Android",
-    "onboardingScheduledSyncFeatureBg": "Works in the background",
-
-    "onboardingQuickSyncFeatureTile": "Sync via Quick Settings tile",
-    "onboardingQuickSyncFeatureShortcut": "Sync via app shortcuts",
-    "onboardingQuickSyncFeatureWidget": "Sync via home screen widget",
-
-    "onboardingOtherSyncFeatureAndroid": "Android intents",
-    "onboardingOtherSyncFeatureIos": "iOS intents",
-
-    "onboardingOtherSyncDescription": "Explore additional sync methods for your platform",
-    "onboardingTapToConfigure": "Tap to configure",
-
-    "showcaseGlobalSettingsTitle": "Global Settings",
-    "showcaseGlobalSettingsSubtitle": "Your app-wide preferences and tools.",
-    "showcaseGlobalSettingsFeatureTheme": "Adjust theme, language, and display options",
-    "showcaseGlobalSettingsFeatureBackup": "Back up or restore your configuration",
-    "showcaseGlobalSettingsFeatureSetup": "Restart the guided setup or UI tour",
-
-    "showcaseSyncProgressTitle": "Sync Status",
-    "showcaseSyncProgressSubtitle": "See what's happening at a glance.",
-    "showcaseSyncProgressFeatureWatch": "Watch active sync operations in real time",
-    "showcaseSyncProgressFeatureConfirm": "Confirms when a sync completes successfully",
-    "showcaseSyncProgressFeatureErrors": "Tap to view errors or open the log viewer",
-
-    "showcaseAddMoreTitle": "Your Containers",
-    "showcaseAddMoreSubtitle": "Manage multiple repositories in one place.",
-    "showcaseAddMoreFeatureSwitch": "Switch between repo containers instantly",
-    "showcaseAddMoreFeatureManage": "Rename or delete containers as needed",
-    "showcaseAddMoreFeaturePremium": "Add more containers with Premium",
-
-    "showcaseControlTitle": "Sync Controls",
-    "showcaseControlSubtitle": "Your hands-on sync and commit tools.",
-    "showcaseControlFeatureSync": "Trigger a manual sync with one tap",
-    "showcaseControlFeatureHistory": "View your recent commit history",
-    "showcaseControlFeatureConflicts": "Resolve merge conflicts when they arise",
-    "showcaseControlFeatureMore": "Access force push, force pull, and more",
 
 
-    "showcaseSetupGuideTitle": "Setup & Guide",
-    "showcaseSetupGuideSubtitle": "Revisit the walkthrough anytime.",
-    "showcaseSetupGuideFeatureSetup": "Re-run the guided setup from scratch",
-    "showcaseSetupGuideFeatureTour": "Take a quick tour of the UI highlights",
 
-    "showcaseRepoTitle": "Your Repository",
-    "showcaseRepoSubtitle": "Your command center for managing this repository.",
-    "showcaseRepoFeatureAuth": "Authenticate with your git provider",
-    "showcaseRepoFeatureDir": "Switch or select your local directory",
-    "showcaseRepoFeatureBrowse": "Browse and edit files directly",
-    "showcaseRepoFeatureRemote": "View or change the remote URL",
 
-    "onboardingClientMode": "Client Mode",
-    "onboardingClientModeDescription": "Everything you would expect from a git client",
-    "onboardingClientFeatureBranch": "Branch management",
-    "onboardingClientFeatureCommit": "Manual commit & push",
-    "onboardingClientFeatureDiff": "Diff viewer",
-    "onboardingSyncMode": "Sync Mode",
-    "onboardingSyncModeDescription": "Automated file syncing in the background",
-    "onboardingSyncFeatureAutoCommit": "Auto commit & push",
-    "onboardingSyncFeatureBackground": "Background operation",
-    "onboardingSyncFeatureConflict": "Easy conflict resolution",
 
-    "onboardingFileExplorer": "File Explorer",
-    "onboardingBrowseFeatureHidden": "View hidden files",
-    "onboardingBrowseFeatureLog": "View git log",
-    "onboardingBrowseFeatureIgnore": "Untrack and ignore files",
-    "onboardingCodeEditor": "Code Editor",
-    "onboardingEditFeatureSyntax": "Syntax highlighting",
-    "onboardingEditFeatureAutosave": "Auto-saving",
-    "onboardingEditFeatureExperimental": "Experimental feature",
 
-    "onboardingNotificationDescription": "Notifications keep you informed about:",
-    "onboardingNotificationFeatureSync": "Sync status updates",
-    "onboardingNotificationFeatureConflict": "Merge conflict alerts",
-    "onboardingNotificationFeatureBug": "Bug report notifications",
-    "onboardingNotificationDefault": "All notifications are off by default.",
 
-    "onboardingFileAccessDescription": "File access is required for:",
-    "onboardingFileAccessFeatureSync": "Syncing your repository",
-    "onboardingFileAccessFeatureReadWrite": "Reading and writing files",
-    "onboardingFileAccessFeatureDirectory": "Accessing your selected directory",
 
-    "onboardingPremiumFeatures": "Premium Features",
 
-    "onboardingWelcomeTitle": "Effortless File Syncing",
-    "onboardingWelcomeDescWorks": "Works\n",
-    "onboardingWelcomeDescBackground": "in the background,\n",
-    "onboardingWelcomeDescYourWork": "your work\n",
-    "onboardingWelcomeDescFocus": "always in focus",
 
-    "onboardingChooseYourFocus": "Choose your focus",
-    "onboardingChangeLaterInSettings": "You can change this later in settings",
 
-    "onboardingBrowseEditTitle": "Browse & Edit",
-    "onboardingBrowseEditSubtitle": "Built-in tools for your files",
 
-    "onboardingAlmostThereTitle": "Almost there!",
-    "onboardingAlmostThereSubtitle": "Here's what's next:",
-    "onboardingStepAuthenticate": "Authenticate with your Git provider",
-    "onboardingStepClone": "Clone a repository to your device",
-    "onboardingStepSyncSettings": "Configure your sync settings",
-    "onboardingStepWiki": "Check the wiki if you need help",
-    "onboardingStepAllSet": "Then you'll be all set!",
 
-    "onboardingAuthTitle": "Authenticate",
-    "onboardingAuthSubtitle": "Authenticate with your preferred git provider",
 
-    "onboardingLaunchWiki": "Launch the wiki",
 
-    "onboardingHowYouFoundUsTitle": "How did you discover GitSync?",
-    "onboardingHowYouFoundUsSubtitle": "Help us understand where our users come from (select all that apply)",
-    "sourceReddit": "Reddit",
-    "sourceYoutube": "YouTube",
-    "sourceDiscord": "Discord",
-    "sourceMedium": "Medium",
-    "sourceGoogle": "Google Search",
-    "sourceGithubFdroid": "GitHub / F-Droid",
-    "sourceStore": "Play Store / App Store",
-    "sourceWordOfMouth": "Word of mouth",
-    "sourceAdvertisements": "Advertisements",
-    "sourceObsidian": "Obsidian Git Plugin",
-    "sourceAiSearch": "AI Search (ChatGPT, Claude, Grok)",
-    "sourceOther": "Other",
-    "sourceOtherHint": "Tell us where",
+
+
+
+
+
+
+
+
+
 
 
     "@@x-HOME_PAGE": "",
@@ -366,7 +247,6 @@
     "launchInBrowser": "Launch in Browser",
     "auth": "AUTH",
     "syncSettings": "Sync Settings",
-    "enableApplicationObserver": "App Sync Settings",
     "appSyncDescription": "Automatically syncs when your selected app is opened or closed",
     "appSyncIosDescription": "Automatically syncs when GitSync is opened or closed",
     "iosAppSyncDocsLinkText": "Sync when other apps are opened/closed",
@@ -377,7 +257,6 @@
     "applicationNotSet": "Select App(s)",
     "selectApplication": "Select application(s)",
     "multipleApplicationSelected": "Selected (%s)",
-    "saveApplication": "Save",
     "syncOnAppClosed": "Sync on app(s) closed",
     "syncOnAppOpened": "Sync on app(s) opened",
     "iosSyncOnAppClosed": "Sync on GitSync closed",
@@ -401,7 +280,6 @@
     "days": "day(s)",
     "weeks": "week(s)",
     "enhancedScheduledSync": "Enhanced Scheduled Sync",
-    "quickSyncSettings": "Quick Sync Settings",
     "quickSyncDescription": "Sync using customizable quick tiles, shortcuts, or widgets",
     "otherSyncSettings": "Other Sync Settings",
     "useForTileSync": "Use for Sync Tile",
@@ -715,7 +593,6 @@
     "improveTranslationsDescription": "Help translate GitSync on GitHub",
     "joinTheDiscussionDescription": "Join the GitSync community server",
     "guides": "Guides",
-    "documentation": "Guides & Wiki",
     "viewDocumentation": "View Guides & Wiki",
     "viewDocumentationDescription": "Open the online documentation",
     "guidedSetupDescription": "Replay the initial setup guide",
@@ -976,7 +853,6 @@
     "downloadFailed": "Download failed",
     "savedTo": "Saved to {name}",
     "saveAsset": "Save asset",
-    "useOffline": "Use Offline",
 
 
     "@@x-ERRORS": "",

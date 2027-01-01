@@ -7,7 +7,6 @@ import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/src/rust/api/git_manager.dart' as GitManagerRs;
-import 'package:GitSync/ui/component/custom_showcase.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -228,25 +227,13 @@ class _SyncLoaderState extends State<SyncLoader> with TickerProviderStateMixin {
             ),
           Align(
             alignment: Alignment.center,
-            child: CustomShowcase(
-              globalKey: widget.syncProgressKey,
-              cornerRadius: cornerRadiusMax,
-              richContent: ShowcaseTooltipContent(
-                title: context.t.showcaseSyncProgressTitle,
-                subtitle: context.t.showcaseSyncProgressSubtitle,
-                featureRows: [
-                  ShowcaseFeatureRow(icon: FontAwesomeIcons.solidCircleDown, text: context.t.showcaseSyncProgressFeatureWatch),
-                  ShowcaseFeatureRow(icon: FontAwesomeIcons.solidCircleCheck, text: context.t.showcaseSyncProgressFeatureConfirm),
-                  ShowcaseFeatureRow(icon: FontAwesomeIcons.bug, text: context.t.showcaseSyncProgressFeatureErrors),
-                ],
-              ),
-              child: Container(
-                width: spaceMD + spaceXS,
-                height: spaceMD + spaceXS,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: context.colours.tertiaryDark, width: 4),
-                ),
+            child: Container(
+              key: widget.syncProgressKey,
+              width: spaceMD + spaceXS,
+              height: spaceMD + spaceXS,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: context.colours.tertiaryDark, width: 4),
               ),
             ),
           ),

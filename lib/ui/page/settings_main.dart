@@ -13,7 +13,6 @@ import 'package:GitSync/ui/component/ui_mode_toggle.dart';
 import 'package:GitSync/ui/component/ui_page.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:showcaseview/showcaseview.dart';
 import '../../../api/manager/git_manager.dart';
 import '../../../constant/dimens.dart';
 import '../../../constant/strings.dart';
@@ -27,16 +26,13 @@ import 'package:GitSync/ui/dialog/settings_sheets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsMain extends ConsumerStatefulWidget {
-  const SettingsMain({super.key, this.showcaseAuthorDetails = false});
-
-  final bool showcaseAuthorDetails;
+  const SettingsMain({super.key});
 
   @override
   ConsumerState<SettingsMain> createState() => _SettingsMain();
 }
 
 class _SettingsMain extends ConsumerState<SettingsMain> {
-  late final _authorDetailsKey = GlobalKey();
   bool unstaging = false;
   late Future<String?> _commitSigningKeyFuture;
   Future<bool> getDisableSsl = runGitOperation<bool>(LogType.GetDisableSsl, (event) => event?["result"] ?? false);
@@ -53,12 +49,6 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
     _commitSigningKeyFuture = uiSettingsManager.getStringNullable(StorageKey.setman_gitCommitSigningKey);
     _loadIgnoreFiles();
 
-    if (widget.showcaseAuthorDetails) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        ShowCaseWidget.of(context).startShowCase([_authorDetailsKey]);
-      });
-    }
   }
 
   Future<(String, String)> _readIgnoreFiles() async {
@@ -219,20 +209,11 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
 
   Widget _authorRow(BuildContext context, String name, String email) {
     final summary = [name.trim(), email.trim()].where((value) => value.isNotEmpty).join(" · ");
-    return Showcase(
-      key: _authorDetailsKey,
-      description: context.t.authorDetailsShowcasePrompt,
-      tooltipBackgroundColor: context.colours.tertiaryInfo,
-      textColor: context.colours.secondaryDark,
-      targetBorderRadius: BorderRadius.all(cornerRadiusMD),
-      descTextStyle: TextStyle(fontSize: textMD, fontWeight: FontWeight.w500, color: context.colours.primaryDark),
-      targetPadding: EdgeInsets.all(spaceSM),
-      child: UiSettingsRow(
-        icon: FontAwesomeIcons.solidUser,
-        title: context.t.authorTitle,
-        subtitle: summary.isEmpty ? context.t.authorSheetSubtitle : summary,
-        onTap: _openAuthorSheet,
-      ),
+    return UiSettingsRow(
+      icon: FontAwesomeIcons.solidUser,
+      title: context.t.authorTitle,
+      subtitle: summary.isEmpty ? context.t.authorSheetSubtitle : summary,
+      onTap: _openAuthorSheet,
     );
   }
 
@@ -418,12 +399,9 @@ class _SettingsMain extends ConsumerState<SettingsMain> {
 
 @pragma('vm:entry-point')
 Route<String?> createSettingsMainRoute(BuildContext context, Object? args) {
-  final argsMap = (args as Map).cast<String, dynamic>();
-
   return PageRouteBuilder<String?>(
     settings: const RouteSettings(name: settings_main),
-    pageBuilder: (context, animation, secondaryAnimation) =>
-        ShowCaseWidget(builder: (context) => SettingsMain(showcaseAuthorDetails: argsMap["showcaseAuthorDetails"] == true)),
+    pageBuilder: (context, animation, secondaryAnimation) => SettingsMain(),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       const begin = Offset(1.0, 0.0);
       const end = Offset.zero;

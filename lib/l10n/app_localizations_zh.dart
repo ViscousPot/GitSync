@@ -443,33 +443,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iosClearDataAction => '清除所有数据';
 
   @override
-  String get legacyAppUserDialogTitle => '欢迎使用新版本！';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => '我们从头开始重建了应用，以获得更好的性能和未来的扩展性。';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 => '遗憾的是，你的旧设置无法迁移，因此你需要重新进行设置。\n\n所有你喜欢的功能都还在。多仓库支持现在是一项一次性的小额升级功能，有助于支持持续开发。';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => '感谢你的坚持使用 :)';
-
-  @override
-  String get setUp => '设置';
-
-  @override
-  String get welcomeSetupPrompt => '你想快速设置一下开始使用吗？';
-
-  @override
-  String get welcomePositive => '开始吧';
-
-  @override
-  String get welcomeNegative => '我很熟悉';
-
-  @override
-  String get notificationDialogTitle => '启用通知';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -566,343 +539,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsTurnOff => 'Turn off';
 
   @override
-  String get allFilesAccessDialogTitle => '启用\"所有文件访问权限\"';
-
-  @override
   String get authorDetailsPromptTitle => '需要作者信息';
 
   @override
   String get authorDetailsPromptMessage => '你的作者名称或邮箱缺失。请在同步前在仓库设置中更新它们。';
 
   @override
-  String get authorDetailsShowcasePrompt => '填写你的作者信息';
-
-  @override
   String get goToSettings => '前往设置';
-
-  @override
-  String get onboardingSyncSettingsTitle => '同步设置';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => '选择如何保持你的仓库同步。';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => '应用打开时触发同步';
-
-  @override
-  String get onboardingAppSyncFeatureClose => '应用关闭时触发同步';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => '选择要监控的应用';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => '设置你喜欢的同步频率';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => '在安卓上选择自定义间隔';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => '在后台运行';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => '通过快速设置磁贴同步';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => '通过应用快捷方式同步';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => '通过主屏幕小部件同步';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => '安卓意图';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'iOS 意图';
-
-  @override
-  String get onboardingOtherSyncDescription => '探索适合你平台的其他同步方式';
-
-  @override
-  String get onboardingTapToConfigure => '点击配置';
-
-  @override
-  String get showcaseGlobalSettingsTitle => '全局设置';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => '你的应用级偏好设置和工具。';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => '调整主题、语言和显示选项';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => '备份或恢复你的配置';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => '重新启动引导设置或界面导览';
-
-  @override
-  String get showcaseSyncProgressTitle => '同步状态';
-
-  @override
-  String get showcaseSyncProgressSubtitle => '一目了然地查看正在进行的操作。';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => '实时观看活跃的同步操作';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => '同步成功完成时确认';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => '点击查看错误或打开日志查看器';
-
-  @override
-  String get showcaseAddMoreTitle => '你的仓库';
-
-  @override
-  String get showcaseAddMoreSubtitle => '在一个地方管理多个仓库。';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => '即时切换仓库仓库';
-
-  @override
-  String get showcaseAddMoreFeatureManage => '根据需要重命名或删除仓库';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => '通过高级版添加更多仓库';
-
-  @override
-  String get showcaseControlTitle => '同步控制';
-
-  @override
-  String get showcaseControlSubtitle => '你的手动同步和提交工具。';
-
-  @override
-  String get showcaseControlFeatureSync => '一键触发手动同步';
-
-  @override
-  String get showcaseControlFeatureHistory => '查看最近的提交历史';
-
-  @override
-  String get showcaseControlFeatureConflicts => '出现合并冲突时解决它们';
-
-  @override
-  String get showcaseControlFeatureMore => '访问强制推送、强制拉取等功能';
-
-  @override
-  String get showcaseSetupGuideTitle => '设置与指南';
-
-  @override
-  String get showcaseSetupGuideSubtitle => '随时重新查看引导流程。';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => '从头重新运行引导设置';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => '快速浏览界面亮点';
-
-  @override
-  String get showcaseRepoTitle => '你的仓库';
-
-  @override
-  String get showcaseRepoSubtitle => '管理此仓库的指挥中心。';
-
-  @override
-  String get showcaseRepoFeatureAuth => '与你的 Git 提供商认证';
-
-  @override
-  String get showcaseRepoFeatureDir => '切换或选择你的本地目录';
-
-  @override
-  String get showcaseRepoFeatureBrowse => '直接浏览和编辑文件';
-
-  @override
-  String get showcaseRepoFeatureRemote => '查看或更改远程 URL';
-
-  @override
-  String get onboardingClientMode => '客户端模式';
-
-  @override
-  String get onboardingClientModeDescription => 'Git客户端应有的全部功能';
-
-  @override
-  String get onboardingClientFeatureBranch => '分支管理';
-
-  @override
-  String get onboardingClientFeatureCommit => '手动提交与推送';
-
-  @override
-  String get onboardingClientFeatureDiff => '差异查看器';
-
-  @override
-  String get onboardingSyncMode => '同步模式';
-
-  @override
-  String get onboardingSyncModeDescription => '后台自动同步文件';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => '自动提交与推送';
-
-  @override
-  String get onboardingSyncFeatureBackground => '后台运行';
-
-  @override
-  String get onboardingSyncFeatureConflict => '简易冲突解决';
-
-  @override
-  String get onboardingFileExplorer => '文件浏览器';
-
-  @override
-  String get onboardingBrowseFeatureHidden => '查看隐藏文件';
-
-  @override
-  String get onboardingBrowseFeatureLog => '查看Git日志';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => '取消跟踪和忽略文件';
-
-  @override
-  String get onboardingCodeEditor => '代码编辑器';
-
-  @override
-  String get onboardingEditFeatureSyntax => '语法高亮';
-
-  @override
-  String get onboardingEditFeatureAutosave => '自动保存';
-
-  @override
-  String get onboardingEditFeatureExperimental => '实验性功能';
-
-  @override
-  String get onboardingNotificationDescription => '通知会告知您以下信息：';
-
-  @override
-  String get onboardingNotificationFeatureSync => '同步状态更新';
-
-  @override
-  String get onboardingNotificationFeatureConflict => '合并冲突提醒';
-
-  @override
-  String get onboardingNotificationFeatureBug => '错误报告通知';
-
-  @override
-  String get onboardingNotificationDefault => '默认情况下所有通知均为关闭状态';
-
-  @override
-  String get onboardingFileAccessDescription => '需要文件访问权限以：';
-
-  @override
-  String get onboardingFileAccessFeatureSync => '同步仓库';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => '读写文件';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => '访问所选目录';
-
-  @override
-  String get onboardingPremiumFeatures => '高级功能';
-
-  @override
-  String get onboardingWelcomeTitle => '轻松文件同步';
-
-  @override
-  String get onboardingWelcomeDescWorks => '在后台\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => '运行，\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => '您的\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => '工作始终聚焦';
-
-  @override
-  String get onboardingChooseYourFocus => '选择您的关注点';
-
-  @override
-  String get onboardingChangeLaterInSettings => '您之后可以在设置中更改';
-
-  @override
-  String get onboardingBrowseEditTitle => '浏览与编辑';
-
-  @override
-  String get onboardingBrowseEditSubtitle => '内置文件工具';
-
-  @override
-  String get onboardingAlmostThereTitle => '快完成了！';
-
-  @override
-  String get onboardingAlmostThereSubtitle => '接下来需要：';
-
-  @override
-  String get onboardingStepAuthenticate => '使用Git提供商进行身份验证';
-
-  @override
-  String get onboardingStepClone => '将仓库克隆到您的设备';
-
-  @override
-  String get onboardingStepSyncSettings => '配置同步设置';
-
-  @override
-  String get onboardingStepWiki => '如有需要请查阅Wiki';
-
-  @override
-  String get onboardingStepAllSet => '然后一切就绪！';
-
-  @override
-  String get onboardingAuthTitle => '身份验证';
-
-  @override
-  String get onboardingAuthSubtitle => '使用首选Git提供商进行身份验证';
-
-  @override
-  String get onboardingLaunchWiki => '打开Wiki';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => '您是如何发现GitSync的？';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => '帮助我们了解用户来源（可多选）';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'Google搜索';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Play商店 / App Store';
-
-  @override
-  String get sourceWordOfMouth => '口口相传';
-
-  @override
-  String get sourceAdvertisements => '广告';
-
-  @override
-  String get sourceObsidian => 'Obsidian Git插件';
-
-  @override
-  String get sourceAiSearch => 'AI搜索（ChatGPT、Claude、Grok）';
-
-  @override
-  String get sourceOther => '其他';
-
-  @override
-  String get sourceOtherHint => '请告诉我们来源';
 
   @override
   String get currentBranch => '当前分支';
@@ -947,9 +590,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncSettings => '同步设置';
 
   @override
-  String get enableApplicationObserver => '应用同步设置';
-
-  @override
   String get appSyncDescription => '选定的应用打开或关闭时自动同步';
 
   @override
@@ -978,9 +618,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => '已选择 (%s)';
-
-  @override
-  String get saveApplication => '保存';
 
   @override
   String get syncOnAppClosed => '应用关闭时同步';
@@ -1050,9 +687,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enhancedScheduledSync => '增强计划同步';
-
-  @override
-  String get quickSyncSettings => '快速同步设置';
 
   @override
   String get quickSyncDescription => '使用可自定义的快速磁贴、快捷方式或小部件进行同步';
@@ -1953,9 +1587,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guides => '指南';
 
   @override
-  String get documentation => '指南与维基';
-
-  @override
   String get viewDocumentation => '查看指南与维基';
 
   @override
@@ -2642,9 +2273,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveAsset => 'Save asset';
-
-  @override
-  String get useOffline => 'Use Offline';
 
   @override
   String get troubleshooting => '故障排除';
@@ -5131,370 +4759,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get iosClearDataAction => '清除所有數據';
 
   @override
-  String get legacyAppUserDialogTitle => '歡迎使用新版本！';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => '我們從頭開始重建了應用，以獲得更好的性能和未來的擴展性。';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 => '遺憾的是，你的舊設置無法遷移，因此你需要重新進行設置。\n\n所有你喜歡的功能都還在。多倉庫支持現在是一項一次性的小額升級功能，有助於支持持續開發。';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => '感謝你的堅持使用 :)';
-
-  @override
-  String get setUp => '設置';
-
-  @override
-  String get welcomeSetupPrompt => '你想快速設置一下開始使用嗎？';
-
-  @override
-  String get welcomePositive => '開始吧';
-
-  @override
-  String get welcomeNegative => '我很熟悉';
-
-  @override
-  String get notificationDialogTitle => '啓用通知';
-
-  @override
-  String get allFilesAccessDialogTitle => '啓用\"所有文件訪問權限\"';
-
-  @override
   String get authorDetailsPromptTitle => '需要作者信息';
 
   @override
   String get authorDetailsPromptMessage => '你的作者名稱或郵箱缺失。請在同步前在倉庫設置中更新它們。';
 
   @override
-  String get authorDetailsShowcasePrompt => '填寫你的作者信息';
-
-  @override
   String get goToSettings => '前往設置';
-
-  @override
-  String get onboardingSyncSettingsTitle => '同步設置';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => '選擇如何保持你的倉庫同步。';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => '應用打開時觸發同步';
-
-  @override
-  String get onboardingAppSyncFeatureClose => '應用關閉時觸發同步';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => '選擇要監控的應用';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => '設置你喜歡的同步頻率';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => '在安卓上選擇自定義間隔';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => '在後臺運行';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => '通過快速設置磁貼同步';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => '通過應用快捷方式同步';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => '通過主屏幕小部件同步';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => '安卓意圖';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'iOS 意圖';
-
-  @override
-  String get onboardingOtherSyncDescription => '探索適合你平臺的其他同步方式';
-
-  @override
-  String get onboardingTapToConfigure => '點擊配置';
-
-  @override
-  String get showcaseGlobalSettingsTitle => '全局設置';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => '你的應用級偏好設置和工具。';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => '調整主題、語言和顯示選項';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => '備份或恢復你的配置';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => '重新啓動引導設置或界面導覽';
-
-  @override
-  String get showcaseSyncProgressTitle => '同步狀態';
-
-  @override
-  String get showcaseSyncProgressSubtitle => '一目瞭然地查看正在進行的操作。';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => '實時觀看活躍的同步操作';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => '同步成功完成時確認';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => '點擊查看錯誤或打開日誌查看器';
-
-  @override
-  String get showcaseAddMoreTitle => '你的倉庫';
-
-  @override
-  String get showcaseAddMoreSubtitle => '在一個地方管理多個倉庫。';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => '即時切換倉庫倉庫';
-
-  @override
-  String get showcaseAddMoreFeatureManage => '根據需要重命名或刪除倉庫';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => '通過高級版添加更多倉庫';
-
-  @override
-  String get showcaseControlTitle => '同步控制';
-
-  @override
-  String get showcaseControlSubtitle => '你的手動同步和提交工具。';
-
-  @override
-  String get showcaseControlFeatureSync => '一鍵觸發手動同步';
-
-  @override
-  String get showcaseControlFeatureHistory => '查看最近的提交歷史';
-
-  @override
-  String get showcaseControlFeatureConflicts => '出現合併衝突時解決它們';
-
-  @override
-  String get showcaseControlFeatureMore => '訪問強制推送、強制拉取等功能';
-
-  @override
-  String get showcaseSetupGuideTitle => '設置與指南';
-
-  @override
-  String get showcaseSetupGuideSubtitle => '隨時重新查看引導流程。';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => '從頭重新運行引導設置';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => '快速瀏覽界面亮點';
-
-  @override
-  String get showcaseRepoTitle => '你的倉庫';
-
-  @override
-  String get showcaseRepoSubtitle => '管理此倉庫的指揮中心。';
-
-  @override
-  String get showcaseRepoFeatureAuth => '與你的 Git 提供商認證';
-
-  @override
-  String get showcaseRepoFeatureDir => '切換或選擇你的本地目錄';
-
-  @override
-  String get showcaseRepoFeatureBrowse => '直接瀏覽和編輯文件';
-
-  @override
-  String get showcaseRepoFeatureRemote => '查看或更改遠程 URL';
-
-  @override
-  String get onboardingClientMode => '客戶端模式';
-
-  @override
-  String get onboardingClientModeDescription => 'Git客戶端應有的全部功能';
-
-  @override
-  String get onboardingClientFeatureBranch => '分支管理';
-
-  @override
-  String get onboardingClientFeatureCommit => '手動提交與推送';
-
-  @override
-  String get onboardingClientFeatureDiff => '差異查看器';
-
-  @override
-  String get onboardingSyncMode => '同步模式';
-
-  @override
-  String get onboardingSyncModeDescription => '後臺自動同步文件';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => '自動提交與推送';
-
-  @override
-  String get onboardingSyncFeatureBackground => '後臺運行';
-
-  @override
-  String get onboardingSyncFeatureConflict => '簡易衝突解決';
-
-  @override
-  String get onboardingFileExplorer => '文件瀏覽器';
-
-  @override
-  String get onboardingBrowseFeatureHidden => '查看隱藏文件';
-
-  @override
-  String get onboardingBrowseFeatureLog => '查看Git日誌';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => '取消跟蹤和忽略文件';
-
-  @override
-  String get onboardingCodeEditor => '代碼編輯器';
-
-  @override
-  String get onboardingEditFeatureSyntax => '語法高亮';
-
-  @override
-  String get onboardingEditFeatureAutosave => '自動保存';
-
-  @override
-  String get onboardingEditFeatureExperimental => '實驗性功能';
-
-  @override
-  String get onboardingNotificationDescription => '通知會告知您以下信息：';
-
-  @override
-  String get onboardingNotificationFeatureSync => '同步狀態更新';
-
-  @override
-  String get onboardingNotificationFeatureConflict => '合併衝突提醒';
-
-  @override
-  String get onboardingNotificationFeatureBug => '錯誤報告通知';
-
-  @override
-  String get onboardingNotificationDefault => '默認情況下所有通知均爲關閉狀態';
-
-  @override
-  String get onboardingFileAccessDescription => '需要文件訪問權限以：';
-
-  @override
-  String get onboardingFileAccessFeatureSync => '同步倉庫';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => '讀寫文件';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => '訪問所選目錄';
-
-  @override
-  String get onboardingPremiumFeatures => '高級功能';
-
-  @override
-  String get onboardingWelcomeTitle => '輕鬆文件同步';
-
-  @override
-  String get onboardingWelcomeDescWorks => '在後臺';
-
-  @override
-  String get onboardingWelcomeDescBackground => '運行，';
-
-  @override
-  String get onboardingWelcomeDescYourWork => '您的';
-
-  @override
-  String get onboardingWelcomeDescFocus => '工作始終聚焦';
-
-  @override
-  String get onboardingChooseYourFocus => '選擇您的關注點';
-
-  @override
-  String get onboardingChangeLaterInSettings => '您之後可以在設置中更改';
-
-  @override
-  String get onboardingBrowseEditTitle => '瀏覽與編輯';
-
-  @override
-  String get onboardingBrowseEditSubtitle => '內置文件工具';
-
-  @override
-  String get onboardingAlmostThereTitle => '快完成了！';
-
-  @override
-  String get onboardingAlmostThereSubtitle => '接下來需要：';
-
-  @override
-  String get onboardingStepAuthenticate => '使用Git提供商進行身份驗證';
-
-  @override
-  String get onboardingStepClone => '將倉庫克隆到您的設備';
-
-  @override
-  String get onboardingStepSyncSettings => '配置同步設置';
-
-  @override
-  String get onboardingStepWiki => '如有需要請查閱Wiki';
-
-  @override
-  String get onboardingStepAllSet => '然後一切就緒！';
-
-  @override
-  String get onboardingAuthTitle => '身份驗證';
-
-  @override
-  String get onboardingAuthSubtitle => '使用首選Git提供商進行身份驗證';
-
-  @override
-  String get onboardingLaunchWiki => '打開Wiki';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => '您是如何發現GitSync的？';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => '幫助我們瞭解用戶來源（可多選）';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'Google搜索';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Play商店 / App Store';
-
-  @override
-  String get sourceWordOfMouth => '口口相傳';
-
-  @override
-  String get sourceAdvertisements => '廣告';
-
-  @override
-  String get sourceObsidian => 'Obsidian Git插件';
-
-  @override
-  String get sourceAiSearch => 'AI搜索（ChatGPT、Claude、Grok）';
-
-  @override
-  String get sourceOther => '其他';
-
-  @override
-  String get sourceOtherHint => '請告訴我們來源';
 
   @override
   String get currentBranch => '當前分支';
@@ -5536,9 +4807,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get syncSettings => '同步設置';
 
   @override
-  String get enableApplicationObserver => '應用同步設置';
-
-  @override
   String get appSyncDescription => '選定的應用打開或關閉時自動同步';
 
   @override
@@ -5567,9 +4835,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get multipleApplicationSelected => '已選擇 (%s)';
-
-  @override
-  String get saveApplication => '保存';
 
   @override
   String get syncOnAppClosed => '應用關閉時同步';
@@ -5639,9 +4904,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get enhancedScheduledSync => '增強計劃同步';
-
-  @override
-  String get quickSyncSettings => '快速同步設置';
 
   @override
   String get quickSyncDescription => '使用可自定義的快速磁貼、快捷方式或小部件進行同步';
@@ -5924,9 +5186,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get guides => '指南';
-
-  @override
-  String get documentation => '指南與維基';
 
   @override
   String get viewDocumentation => '查看指南與維基';

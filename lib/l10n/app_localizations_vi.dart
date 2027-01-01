@@ -446,34 +446,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get iosClearDataAction => 'Xóa toàn bộ dữ liệu';
 
   @override
-  String get legacyAppUserDialogTitle => 'Chào mừng đến với Phiên bản mới!';
-
-  @override
-  String get legacyAppUserDialogMessagePart1 => 'Chúng tôi đã xây dựng lại ứng dụng từ đầu để đạt hiệu năng tốt hơn và sẵn sàng phát triển lâu dài.';
-
-  @override
-  String get legacyAppUserDialogMessagePart2 =>
-      'Rất tiếc là cài đặt cũ không thể chuyển sang được, nên bạn sẽ cần thiết lập lại từ đầu.\n\nMọi tính năng yêu thích của bạn vẫn còn đầy đủ. Hỗ trợ nhiều kho lưu trữ nay thuộc gói nâng cấp nhỏ trả một lần nhằm hỗ trợ quá trình phát triển liên tục.';
-
-  @override
-  String get legacyAppUserDialogMessagePart3 => 'Cảm ơn bạn đã đồng hành cùng chúng tôi :)';
-
-  @override
-  String get setUp => 'Thiết lập';
-
-  @override
-  String get welcomeSetupPrompt => 'Bạn có muốn đi qua phần thiết lập nhanh để bắt đầu không?';
-
-  @override
-  String get welcomePositive => 'Bắt đầu ngay';
-
-  @override
-  String get welcomeNegative => 'Tôi đã quen dùng';
-
-  @override
-  String get notificationDialogTitle => 'Bật thông báo';
-
-  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -570,9 +542,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationsTurnOff => 'Turn off';
 
   @override
-  String get allFilesAccessDialogTitle => 'Bật \"Quyền truy cập tất cả tệp\"';
-
-  @override
   String get authorDetailsPromptTitle => 'Cần thông tin tác giả';
 
   @override
@@ -580,334 +549,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn chưa nhập tên tác giả hoặc email. Vui lòng cập nhật trong phần cài đặt kho lưu trữ trước khi đồng bộ.';
 
   @override
-  String get authorDetailsShowcasePrompt => 'Điền thông tin tác giả của bạn';
-
-  @override
   String get goToSettings => 'Đi tới Cài đặt';
-
-  @override
-  String get onboardingSyncSettingsTitle => 'Cài đặt đồng bộ';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => 'Chọn cách giữ các kho lưu trữ của bạn luôn đồng bộ.';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => 'Kích hoạt đồng bộ khi mở ứng dụng';
-
-  @override
-  String get onboardingAppSyncFeatureClose => 'Kích hoạt đồng bộ khi đóng ứng dụng';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => 'Chọn những ứng dụng cần theo dõi';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => 'Đặt tần suất đồng bộ mong muốn';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => 'Chọn khoảng thời gian tùy chỉnh trên Android';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => 'Hoạt động trong nền';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => 'Đồng bộ qua ô Cài đặt nhanh';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => 'Đồng bộ qua lối tắt ứng dụng';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => 'Đồng bộ qua tiện ích màn hình chính';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => 'Tín hiệu hệ thống Android (Intent)';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'Lệnh tự động iOS (Intent)';
-
-  @override
-  String get onboardingOtherSyncDescription => 'Khám phá thêm các phương thức đồng bộ cho nền tảng của bạn';
-
-  @override
-  String get onboardingTapToConfigure => 'Chạm để cấu hình';
-
-  @override
-  String get showcaseGlobalSettingsTitle => 'Cài đặt chung';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => 'Các tùy chọn và công cụ áp dụng cho toàn ứng dụng.';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => 'Điều chỉnh giao diện, ngôn ngữ và tùy chọn hiển thị';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => 'Sao lưu hoặc khôi phục cấu hình của bạn';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => 'Chạy lại hướng dẫn thiết lập hoặc tham quan giao diện';
-
-  @override
-  String get showcaseSyncProgressTitle => 'Trạng thái đồng bộ';
-
-  @override
-  String get showcaseSyncProgressSubtitle => 'Nắm bắt mọi diễn biến chỉ trong nháy mắt.';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => 'Theo dõi các tác vụ đồng bộ đang chạy theo thời gian thực';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => 'Xác nhận khi quá trình đồng bộ hoàn tất thành công';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => 'Chạm để xem lỗi hoặc mở trình xem nhật ký';
-
-  @override
-  String get showcaseAddMoreTitle => 'Kho chứa của bạn';
-
-  @override
-  String get showcaseAddMoreSubtitle => 'Quản lý nhiều kho lưu trữ tại một nơi.';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => 'Chuyển đổi tức thì giữa các kho chứa';
-
-  @override
-  String get showcaseAddMoreFeatureManage => 'Đổi tên hoặc xóa kho chứa khi cần';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => 'Thêm nhiều kho chứa hơn với gói Premium';
-
-  @override
-  String get showcaseControlTitle => 'Điều khiển đồng bộ';
-
-  @override
-  String get showcaseControlSubtitle => 'Các công cụ đồng bộ và ghi nhận trực tiếp của bạn.';
-
-  @override
-  String get showcaseControlFeatureSync => 'Kích hoạt đồng bộ thủ công chỉ với một chạm';
-
-  @override
-  String get showcaseControlFeatureHistory => 'Xem lịch sử các bản ghi nhận gần đây';
-
-  @override
-  String get showcaseControlFeatureConflicts => 'Giải quyết xung đột hợp nhất khi phát sinh';
-
-  @override
-  String get showcaseControlFeatureMore => 'Truy cập đẩy bắt buộc, kéo bắt buộc và nhiều tính năng khác';
-
-  @override
-  String get showcaseSetupGuideTitle => 'Thiết lập & Hướng dẫn';
-
-  @override
-  String get showcaseSetupGuideSubtitle => 'Xem lại hướng dẫn bất cứ lúc nào.';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => 'Chạy lại hướng dẫn thiết lập từ đầu';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => 'Xem nhanh các điểm nổi bật trên giao diện';
-
-  @override
-  String get showcaseRepoTitle => 'Kho lưu trữ của bạn';
-
-  @override
-  String get showcaseRepoSubtitle => 'Trung tâm điều khiển để quản lý kho lưu trữ này.';
-
-  @override
-  String get showcaseRepoFeatureAuth => 'Xác thực với nhà cung cấp Git của bạn';
-
-  @override
-  String get showcaseRepoFeatureDir => 'Đổi hoặc chọn thư mục cục bộ của bạn';
-
-  @override
-  String get showcaseRepoFeatureBrowse => 'Duyệt và chỉnh sửa tệp trực tiếp';
-
-  @override
-  String get showcaseRepoFeatureRemote => 'Xem hoặc thay đổi địa chỉ URL kho từ xa';
-
-  @override
-  String get onboardingClientMode => 'Chế độ ứng dụng Git';
-
-  @override
-  String get onboardingClientModeDescription => 'Đầy đủ mọi tính năng của một ứng dụng Git chuyên dụng';
-
-  @override
-  String get onboardingClientFeatureBranch => 'Quản lý nhánh';
-
-  @override
-  String get onboardingClientFeatureCommit => 'Ghi nhận & đẩy thủ công';
-
-  @override
-  String get onboardingClientFeatureDiff => 'Trình xem khác biệt';
-
-  @override
-  String get onboardingSyncMode => 'Chế độ đồng bộ';
-
-  @override
-  String get onboardingSyncModeDescription => 'Tự động đồng bộ tệp trong nền';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => 'Tự động ghi nhận & đẩy';
-
-  @override
-  String get onboardingSyncFeatureBackground => 'Chạy ngầm trong nền';
-
-  @override
-  String get onboardingSyncFeatureConflict => 'Giải quyết xung đột dễ dàng';
-
-  @override
-  String get onboardingFileExplorer => 'Trình duyệt tệp';
-
-  @override
-  String get onboardingBrowseFeatureHidden => 'Xem tệp ẩn';
-
-  @override
-  String get onboardingBrowseFeatureLog => 'Xem nhật ký Git';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => 'Ngừng theo dõi và bỏ qua tệp';
-
-  @override
-  String get onboardingCodeEditor => 'Trình soạn thảo mã';
-
-  @override
-  String get onboardingEditFeatureSyntax => 'Tô sáng cú pháp';
-
-  @override
-  String get onboardingEditFeatureAutosave => 'Tự động lưu';
-
-  @override
-  String get onboardingEditFeatureExperimental => 'Tính năng thử nghiệm';
-
-  @override
-  String get onboardingNotificationDescription => 'Thông báo giúp bạn cập nhật về:';
-
-  @override
-  String get onboardingNotificationFeatureSync => 'Cập nhật trạng thái đồng bộ';
-
-  @override
-  String get onboardingNotificationFeatureConflict => 'Cảnh báo xung đột hợp nhất';
-
-  @override
-  String get onboardingNotificationFeatureBug => 'Thông báo báo cáo lỗi';
-
-  @override
-  String get onboardingNotificationDefault => 'Tất cả thông báo đều tắt theo mặc định.';
-
-  @override
-  String get onboardingFileAccessDescription => 'Cần quyền truy cập tệp để:';
-
-  @override
-  String get onboardingFileAccessFeatureSync => 'Đồng bộ kho lưu trữ của bạn';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => 'Đọc và ghi tệp';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => 'Truy cập thư mục bạn đã chọn';
-
-  @override
-  String get onboardingPremiumFeatures => 'Tính năng Premium';
-
-  @override
-  String get onboardingWelcomeTitle => 'Đồng bộ tệp thật nhẹ nhàng';
-
-  @override
-  String get onboardingWelcomeDescWorks => 'Vận hành\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => 'âm thầm trong nền,\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => 'công việc của bạn\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => 'luôn là trọng tâm';
-
-  @override
-  String get onboardingChooseYourFocus => 'Chọn trọng tâm của bạn';
-
-  @override
-  String get onboardingChangeLaterInSettings => 'Bạn có thể thay đổi lại sau trong phần cài đặt';
-
-  @override
-  String get onboardingBrowseEditTitle => 'Duyệt & Chỉnh sửa';
-
-  @override
-  String get onboardingBrowseEditSubtitle => 'Công cụ tích hợp sẵn cho các tệp của bạn';
-
-  @override
-  String get onboardingAlmostThereTitle => 'Sắp xong rồi!';
-
-  @override
-  String get onboardingAlmostThereSubtitle => 'Các bước tiếp theo:';
-
-  @override
-  String get onboardingStepAuthenticate => 'Xác thực với nhà cung cấp Git của bạn';
-
-  @override
-  String get onboardingStepClone => 'Sao chép một kho lưu trữ về thiết bị';
-
-  @override
-  String get onboardingStepSyncSettings => 'Cấu hình cài đặt đồng bộ của bạn';
-
-  @override
-  String get onboardingStepWiki => 'Xem tài liệu Wiki nếu bạn cần trợ giúp';
-
-  @override
-  String get onboardingStepAllSet => 'Thế là bạn đã sẵn sàng sử dụng!';
-
-  @override
-  String get onboardingAuthTitle => 'Xác thực';
-
-  @override
-  String get onboardingAuthSubtitle => 'Xác thực với nhà cung cấp Git bạn muốn dùng';
-
-  @override
-  String get onboardingLaunchWiki => 'Mở tài liệu Wiki';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => 'Bạn biết đến GitSync qua đâu?';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => 'Giúp chúng tôi hiểu người dùng tìm đến ứng dụng từ nguồn nào (có thể chọn nhiều mục)';
-
-  @override
-  String get sourceReddit => 'Reddit';
-
-  @override
-  String get sourceYoutube => 'YouTube';
-
-  @override
-  String get sourceDiscord => 'Discord';
-
-  @override
-  String get sourceMedium => 'Medium';
-
-  @override
-  String get sourceGoogle => 'Tìm kiếm Google';
-
-  @override
-  String get sourceGithubFdroid => 'GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'Play Store / App Store';
-
-  @override
-  String get sourceWordOfMouth => 'Được người quen giới thiệu';
-
-  @override
-  String get sourceAdvertisements => 'Quảng cáo';
-
-  @override
-  String get sourceObsidian => 'Tiện ích Obsidian Git';
-
-  @override
-  String get sourceAiSearch => 'Tìm kiếm bằng AI (ChatGPT, Claude, Grok)';
-
-  @override
-  String get sourceOther => 'Khác';
-
-  @override
-  String get sourceOtherHint => 'Cho chúng tôi biết từ đâu';
 
   @override
   String get currentBranch => 'Nhánh hiện tại';
@@ -952,9 +594,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get syncSettings => 'Cài đặt đồng bộ';
 
   @override
-  String get enableApplicationObserver => 'Cài đặt đồng bộ theo ứng dụng';
-
-  @override
   String get appSyncDescription => 'Tự động đồng bộ khi ứng dụng bạn chọn được mở hoặc đóng';
 
   @override
@@ -984,9 +623,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => 'Đã chọn (%s)';
-
-  @override
-  String get saveApplication => 'Lưu';
 
   @override
   String get syncOnAppClosed => 'Đồng bộ khi đóng ứng dụng';
@@ -1056,9 +692,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get enhancedScheduledSync => 'Đồng bộ theo lịch nâng cao';
-
-  @override
-  String get quickSyncSettings => 'Cài đặt đồng bộ nhanh';
 
   @override
   String get quickSyncDescription => 'Đồng bộ bằng ô cài đặt nhanh, lối tắt hoặc tiện ích có thể tùy chỉnh';
@@ -1964,9 +1597,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get guides => 'Hướng dẫn';
 
   @override
-  String get documentation => 'Hướng dẫn & Wiki';
-
-  @override
   String get viewDocumentation => 'Xem Hướng dẫn & Wiki';
 
   @override
@@ -2656,9 +2286,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get saveAsset => 'Lưu tệp đính kèm';
-
-  @override
-  String get useOffline => 'Dùng ngoại tuyến';
 
   @override
   String get troubleshooting => 'Khắc phục sự cố';
