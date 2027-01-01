@@ -504,7 +504,12 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
               )
             : imageExtensions.any((item) => previewPath.toLowerCase().endsWith(item))
             ? Center(child: Padding(padding: EdgeInsets.all(spaceSM), child: Image.file(File(previewPath), fit: BoxFit.contain)))
-            : Editor(path: previewPath, type: EditorType.DEFAULT, readOnly: true, margin: EdgeInsets.all(spaceSM)),
+            : Editor(
+                key: ValueKey(previewPath),
+                path: previewPath,
+                type: EditorType.DEFAULT,
+                margin: EdgeInsets.all(spaceSM),
+              ),
       );
     },
   );
