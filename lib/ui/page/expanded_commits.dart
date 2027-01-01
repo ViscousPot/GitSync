@@ -12,6 +12,7 @@ import 'package:GitSync/ui/component/item_commit.dart';
 import 'package:GitSync/ui/component/item_merge_conflict.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/provider_builder.dart';
+import 'package:GitSync/ui/component/ui_page.dart';
 
 class ExpandedCommits extends ConsumerStatefulWidget {
   const ExpandedCommits({
@@ -99,42 +100,30 @@ class _ExpandedCommitsState extends ConsumerState<ExpandedCommits> {
       },
       child: ValueListenableBuilder<bool>(
         valueListenable: _selectMode,
-        builder: (context, selecting, _) => Scaffold(
-          backgroundColor: context.colours.primaryDark,
-          appBar: AppBar(
-            backgroundColor: context.colours.primaryDark,
-            surfaceTintColor: Colors.transparent,
-            leading: IconButton(
-              onPressed: () {
-                if (_selectMode.value) {
-                  _exitSelectMode();
-                } else {
-                  Navigator.of(context).pop(_scrollController.hasClients ? _scrollController.offset : null);
-                }
-              },
-              icon: FaIcon(FontAwesomeIcons.arrowLeft, color: context.colours.primaryLight, size: textLG),
-            ),
-            title: Text(
-              context.t.commitsTitle,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textXL),
-            ),
-            centerTitle: false,
-            actions: [
-              if (!selecting)
-                Padding(
-                  padding: EdgeInsets.only(right: spaceXS),
-                  child: IconButton(
-                    onPressed: () {
-                      _selectMode.value = true;
-                      _selectedShas.value = {};
-                    },
-                    tooltip: context.t.selectCommits,
-                    icon: FaIcon(FontAwesomeIcons.squareCheck, size: textMD, color: context.colours.secondaryLight),
-                  ),
+        builder: (context, selecting, _) => UiPage(
+          title: context.t.commitsTitle,
+          onBack: () {
+            if (_selectMode.value) {
+              _exitSelectMode();
+            } else {
+              Navigator.of(context).pop(_scrollController.hasClients ? _scrollController.offset : null);
+            }
+          },
+          actions: [
+            if (!selecting)
+              Padding(
+                padding: EdgeInsets.only(right: spaceXS),
+                child: IconButton(
+                  onPressed: () {
+                    _selectMode.value = true;
+                    _selectedShas.value = {};
+                  },
+                  tooltip: context.t.selectCommits,
+                  icon: FaIcon(FontAwesomeIcons.squareCheck, size: textMD, color: context.colours.secondaryLight),
                 ),
-            ],
-          ),
-          body: SafeArea(
+              ),
+          ],
+          child: SafeArea(
             top: false,
             child: SingleChildScrollView(
               padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: spaceMD),
