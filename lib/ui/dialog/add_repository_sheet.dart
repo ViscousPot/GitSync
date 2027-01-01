@@ -45,10 +45,11 @@ class AddRepoSelection {
 
 enum _AddRepoTab { repos, url, local }
 
-Future<bool?> showAddRepositorySheet(BuildContext context, {bool setup = false, String? replacing}) => showUiSheet<bool>(
-  context,
-  builder: (_) => AddRepositorySheet(setup: setup, replacing: replacing),
-);
+Future<bool?> showAddRepositorySheet(BuildContext context, {bool setup = false, String? replacing, bool preferLocal = false}) =>
+    showUiSheet<bool>(
+      context,
+      builder: (_) => AddRepositorySheet(setup: setup, replacing: replacing, preferLocal: preferLocal),
+    );
 
 Future<bool?> showAddRepositoryOptionsSheet(BuildContext context, {required AddRepoSelection repo, bool setup = false, String? replacing}) =>
     showUiSheet<bool>(
@@ -104,10 +105,11 @@ String _nestedPath(String base, String name) {
 }
 
 class AddRepositorySheet extends ConsumerStatefulWidget {
-  const AddRepositorySheet({super.key, this.setup = false, this.replacing});
+  const AddRepositorySheet({super.key, this.setup = false, this.replacing, this.preferLocal = false});
 
   final bool setup;
   final String? replacing;
+  final bool preferLocal;
 
   @override
   ConsumerState<AddRepositorySheet> createState() => _AddRepositorySheetState();
@@ -155,7 +157,9 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     setState(() {
       _profile = profile;
       _authLoaded = true;
-      _tab = profile?.provider.isOAuthProvider == true ? _AddRepoTab.repos : _AddRepoTab.url;
+      _tab = widget.preferLocal
+          ? _AddRepoTab.local
+          : (profile?.provider.isOAuthProvider == true ? _AddRepoTab.repos : _AddRepoTab.url);
     });
     if (_canBrowse) await _searchRepos('');
   }
@@ -191,7 +195,9 @@ class _AddRepositorySheetState extends ConsumerState<AddRepositorySheet> {
     if (!mounted) return;
     setState(() {
       _profile = profile;
-      if (profile.provider.isOAuthProvider) {
+      if (widget.preferLocal) {
+        _tab = _AddRepoTab.local;
+      } else if (profile.provider.isOAuthProvider) {
         if (_tab == _AddRepoTab.url && _urlController.text.isEmpty) _tab = _AddRepoTab.repos;
       } else {
         _tab = _AddRepoTab.url;

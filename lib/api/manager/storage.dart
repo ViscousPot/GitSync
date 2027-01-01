@@ -61,6 +61,8 @@ enum StorageKey<T> {
   setman_syncOnAppOpened<bool>(name: "syncOnAppOpened", defaultValue: false),
   setman_syncOnAppClosed<bool>(name: "syncOnAppClosed", defaultValue: false),
   setman_appSyncDebounceSeconds<int>(name: "appSyncDebounceSeconds", defaultValue: 60),
+  setman_setupAuthSkipped<bool>(name: "setupAuthSkipped", defaultValue: false),
+  setman_setupSyncSkipped<bool>(name: "setupSyncSkipped", defaultValue: false),
   setman_lastSyncMethod<String>(name: "lastSyncMethod", defaultValue: ""),
   setman_lastSyncTime<int?>(name: "lastSyncTime", defaultValue: null),
   setman_gitCommitSigningKey<String?>(name: "gitCommitSigningKey", defaultValue: null),

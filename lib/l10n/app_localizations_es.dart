@@ -1023,6 +1023,72 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appSyncDebounceDescription => 'Switching apps quickly won\'t trigger repeated syncs. GitSync syncs at most once every %s.';
 
   @override
+  String get setupFinishTitle => 'Finish setup';
+
+  @override
+  String get setupRequiredCount => '%s required';
+
+  @override
+  String get setupOptionalCount => '%s optional';
+
+  @override
+  String get setupHide => 'Hide';
+
+  @override
+  String get setupSignIn => 'Sign in';
+
+  @override
+  String get setupAutoSync => 'Auto sync';
+
+  @override
+  String get setupRequired => 'Required';
+
+  @override
+  String get setupOptional => 'Optional';
+
+  @override
+  String get setupNotNow => 'Not now';
+
+  @override
+  String get setupUsingOffline => 'Using offline';
+
+  @override
+  String get setupManualSyncOnly => 'Manual sync only';
+
+  @override
+  String get setupSetUp => 'Set up';
+
+  @override
+  String get setupNotSignedIn => 'Not signed in';
+
+  @override
+  String get setupAuthCaption => 'Needed to clone private repos, push to a remote, and use issues and PRs.';
+
+  @override
+  String get setupLocalOnly => 'None · local only';
+
+  @override
+  String get setupAddRemote => 'Add remote';
+
+  @override
+  String get setupRepoCaptionSignedIn => 'Clone from your account or a URL, or pick any folder. GitSync can create a repo there.';
+
+  @override
+  String get setupRepoCaptionOffline => 'Clone a public repo by URL, or pick any folder. GitSync can create a repo there.';
+
+  @override
+  String get setupLocalRepo => 'Local repo';
+
+  @override
+  String get setupAppSyncSubtitle => 'Sync when apps open or close';
+
+  @override
+  String get setupScheduledSyncSubtitle => 'Sync in the background on a timer';
+
+  @override
+  String get setupSyncCaption => 'Without auto sync you can still sync any time with the Sync button or Quick Sync.';
+
+  @override
   String get permissionRequired => 'Permission required';
 
   @override

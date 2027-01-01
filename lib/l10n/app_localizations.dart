@@ -2128,6 +2128,138 @@ abstract class AppLocalizations {
   /// **'Switching apps quickly won\'t trigger repeated syncs. GitSync syncs at most once every %s.'**
   String get appSyncDebounceDescription;
 
+  /// No description provided for @setupFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get setupFinishTitle;
+
+  /// No description provided for @setupRequiredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s required'**
+  String get setupRequiredCount;
+
+  /// No description provided for @setupOptionalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s optional'**
+  String get setupOptionalCount;
+
+  /// No description provided for @setupHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get setupHide;
+
+  /// No description provided for @setupSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get setupSignIn;
+
+  /// No description provided for @setupAutoSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto sync'**
+  String get setupAutoSync;
+
+  /// No description provided for @setupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get setupRequired;
+
+  /// No description provided for @setupOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get setupOptional;
+
+  /// No description provided for @setupNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get setupNotNow;
+
+  /// No description provided for @setupUsingOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Using offline'**
+  String get setupUsingOffline;
+
+  /// No description provided for @setupManualSyncOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual sync only'**
+  String get setupManualSyncOnly;
+
+  /// No description provided for @setupSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get setupSetUp;
+
+  /// No description provided for @setupNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get setupNotSignedIn;
+
+  /// No description provided for @setupAuthCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to clone private repos, push to a remote, and use issues and PRs.'**
+  String get setupAuthCaption;
+
+  /// No description provided for @setupLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'None · local only'**
+  String get setupLocalOnly;
+
+  /// No description provided for @setupAddRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add remote'**
+  String get setupAddRemote;
+
+  /// No description provided for @setupRepoCaptionSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone from your account or a URL, or pick any folder. GitSync can create a repo there.'**
+  String get setupRepoCaptionSignedIn;
+
+  /// No description provided for @setupRepoCaptionOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clone a public repo by URL, or pick any folder. GitSync can create a repo there.'**
+  String get setupRepoCaptionOffline;
+
+  /// No description provided for @setupLocalRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Local repo'**
+  String get setupLocalRepo;
+
+  /// No description provided for @setupAppSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync when apps open or close'**
+  String get setupAppSyncSubtitle;
+
+  /// No description provided for @setupScheduledSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync in the background on a timer'**
+  String get setupScheduledSyncSubtitle;
+
+  /// No description provided for @setupSyncCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Without auto sync you can still sync any time with the Sync button or Quick Sync.'**
+  String get setupSyncCaption;
+
   /// No description provided for @permissionRequired.
   ///
   /// In en, this message translates to:

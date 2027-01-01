@@ -7,7 +7,7 @@ import 'package:GitSync/api/manager/settings_manager.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
-import 'package:GitSync/ui/component/home_connection_card.dart';
+import 'package:GitSync/ui/component/home_setup_section.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
 import 'package:GitSync/ui/component/ui_sidebar.dart';
@@ -3213,7 +3213,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                               ),
                                             ),
                                           ),
-                                        SizedBox(height: spaceLG),
+                                        SizedBox(height: spaceSM),
 
                                         ProviderBuilder<bool>(
                                             provider: isAuthenticatedProvider,
@@ -3232,7 +3232,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                         ShowcaseFeatureRow(icon: FontAwesomeIcons.link, text: context.t.showcaseRepoFeatureRemote),
                                                       ],
                                                     ),
-                                                    child: HomeConnectionCard(
+                                                    child: HomeSetupSection(
                                                       onEdit: () => _openSettingsMain(),
                                                       onReload: reloadAll,
                                                       onAuthChanged: _onAuthChanged,
