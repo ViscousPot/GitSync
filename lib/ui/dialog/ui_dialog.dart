@@ -112,12 +112,13 @@ Widget uiDialogActionButton(
   FaIconData? icon,
   Color? colour,
   Color? textColour,
+  bool enabled = true,
   bool loading = false,
   VoidCallback? onPressed,
 }) {
   final foreground = textColour ?? context.colours.primaryLight;
   return TextButton.icon(
-    onPressed: loading ? null : (onPressed ?? () => Navigator.of(context).maybePop()),
+    onPressed: (!enabled || loading) ? null : (onPressed ?? () => Navigator.of(context).maybePop()),
     style: ButtonStyle(
       alignment: Alignment.center,
       backgroundColor: WidgetStatePropertyAll(colour ?? Colors.transparent),

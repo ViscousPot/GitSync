@@ -1,78 +1,59 @@
-import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
 
 Future<void> showDialog(BuildContext context, String originalName, bool fileDir, Function(String text) callback) {
-  final textController = TextEditingController();
-  textController.text = originalName;
+  final textController = TextEditingController(text: originalName)
+    ..selection = TextSelection(baseOffset: 0, extentOffset: originalName.length);
   return mat.showDialog(
     context: context,
-    builder: (BuildContext context) => BaseAlertDialog(
-      backgroundColor: context.colours.secondaryDark,
-      title: SizedBox(
-        width: MediaQuery.of(context).size.width,
-        child: Text(
-          sprintf(context.t.renameFileDir, [fileDir ? context.t.folder : context.t.file]),
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-        ),
-      ),
-      content: SingleChildScrollView(
-        child: ListBody(
-          children: [
-            SizedBox(height: spaceMD),
-            TextField(
-              contextMenuBuilder: globalContextMenuBuilder,
-              controller: textController,
-              maxLines: 1,
-              style: TextStyle(
-                color: context.colours.primaryLight,
-                fontWeight: FontWeight.bold,
-                decoration: TextDecoration.none,
-                decorationThickness: 0,
-                fontSize: textMD,
-              ),
-              decoration: InputDecoration(
-                fillColor: context.colours.tertiaryDark,
-                filled: true,
-                border: const OutlineInputBorder(borderRadius: BorderRadius.all(cornerRadiusSM), borderSide: BorderSide.none),
-                isCollapsed: true,
-                label: Text(
-                  context.t.fileName.toUpperCase(),
-                  style: TextStyle(color: context.colours.secondaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+    builder: (BuildContext context) => StatefulBuilder(
+      builder: (context, setState) {
+        final value = textController.text.trim();
+        final canSave = value.isNotEmpty && value != originalName;
+        return UiAlertDialog(
+          title: SizedBox(
+            width: uiDialogWidth(context),
+            child: Text(
+              sprintf(context.t.renameFileDir, [fileDir ? context.t.folder : context.t.file]),
+              style: uiDialogTitleStyle(context),
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                uiDialogTextField(
+                  context,
+                  controller: textController,
+                  label: fileDir ? context.t.dirName : context.t.fileName,
+                  autofocus: true,
+                  onChanged: (_) => setState(() {}),
                 ),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-                contentPadding: const EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM),
-                isDense: true,
-              ),
+              ],
+            ),
+          ),
+          actions: [
+            uiDialogActionButton(context, context.t.cancel),
+            uiDialogActionButton(
+              context,
+              context.t.rename,
+              icon: FontAwesomeIcons.penToSquare,
+              colour: canSave ? context.colours.tertiaryInfo : context.colours.tertiaryDark,
+              textColour: canSave ? context.colours.primaryDark : context.colours.tertiaryLight,
+              onPressed: () {
+                if (!canSave) return;
+                Navigator.of(context).pop();
+                callback(value);
+              },
             ),
           ],
-        ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          child: Text(
-            context.t.cancel.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
-          ),
-          onPressed: () {
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-          },
-        ),
-        TextButton(
-          child: Text(
-            context.t.rename.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryPositive, fontSize: textMD),
-          ),
-          onPressed: () async {
-            callback(textController.text);
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-          },
-        ),
-      ],
+        );
+      },
     ),
   );
 }

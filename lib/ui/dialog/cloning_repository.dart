@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
+import '../../../ui/dialog/ui_dialog.dart';
 import 'package:GitSync/global.dart';
 
 Future<void> showDialog(BuildContext context, String repoUrl, String dir, Function(String?) callback, {int? depth, bool bare = false}) async {
@@ -42,7 +42,7 @@ Future<void> showDialog(BuildContext context, String repoUrl, String dir, Functi
     barrierDismissible: false,
     builder: (BuildContext context) => PopScope(
       canPop: false,
-      child: BaseAlertDialog(
+      child: UiAlertDialog(
         title: SizedBox(
           width: MediaQuery.of(context).size.width,
           child: Text(
@@ -82,7 +82,7 @@ Future<void> showDialog(BuildContext context, String repoUrl, String dir, Functi
             );
           },
         ),
-        actions: null,
+        actions: const [],
       ),
     ),
   );

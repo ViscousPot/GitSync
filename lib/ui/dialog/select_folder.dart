@@ -3,7 +3,7 @@ import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
+import '../../../ui/dialog/ui_dialog.dart';
 import 'package:GitSync/global.dart';
 
 Future<void> showDialog(BuildContext context, Function(bool directClone) callback) {
@@ -11,7 +11,7 @@ Future<void> showDialog(BuildContext context, Function(bool directClone) callbac
 
   return mat.showDialog(
     context: context,
-    builder: (BuildContext context) => BaseAlertDialog(
+    builder: (BuildContext context) => UiAlertDialog(
       title: SizedBox(
         width: MediaQuery.of(context).size.width,
         child: Text(

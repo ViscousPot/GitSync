@@ -2,14 +2,14 @@ import 'package:GitSync/api/helper.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
 import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
+import '../../../ui/dialog/ui_dialog.dart';
 import 'package:GitSync/global.dart';
 
 Future<void> showDialog(BuildContext context, String currentName, Function(String text) callback) {
   final textController = TextEditingController(text: currentName);
   return mat.showDialog(
     context: context,
-    builder: (BuildContext context) => BaseAlertDialog(
+    builder: (BuildContext context) => UiAlertDialog(
       title: SizedBox(
         width: MediaQuery.of(context).size.width,
         child: Text(

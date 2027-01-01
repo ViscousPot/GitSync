@@ -1,56 +1,53 @@
+import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 Future<void> showDialog(BuildContext context, Future<void> Function() callback) {
+  bool loading = false;
+
   return mat.showDialog(
     context: context,
-    builder: (BuildContext context) => BaseAlertDialog(
-      title: SizedBox(
-        width: MediaQuery.of(context).size.width,
-        child: Text(
-          context.t.disableSslPromptTitle,
-          style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+    builder: (BuildContext context) => StatefulBuilder(
+      builder: (context, setState) => UiAlertDialog(
+        title: SizedBox(
+          width: uiDialogWidth(context),
+          child: Text(context.t.disableSslPromptTitle, style: uiDialogTitleStyle(context)),
         ),
-      ),
-      content: SingleChildScrollView(
-        child: ListBody(
-          children: [
-            Text(
-              context.t.disableSslPromptMsg,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-            ),
-            SizedBox(height: spaceMD),
-            Text(
-              context.t.proceedAnyway,
-              style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
-            ),
-          ],
-        ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          child: Text(
-            context.t.cancel.toUpperCase(),
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(context.t.disableSslPromptMsg, style: uiDialogBodyStyle(context)),
+              SizedBox(height: spaceMD),
+              Text(
+                context.t.proceedAnyway,
+                style: TextStyle(color: context.colours.tertiaryWarning, fontWeight: FontWeight.bold, fontSize: textSM),
+              ),
+            ],
           ),
-          onPressed: () {
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-          },
         ),
-        TextButton(
-          child: Text(
-            context.t.disableSsl.toUpperCase(),
-            style: TextStyle(color: context.colours.tertiaryPositive, fontSize: textMD),
+        actions: [
+          uiDialogActionButton(context, context.t.cancel),
+          uiDialogActionButton(
+            context,
+            context.t.disableSsl,
+            icon: FontAwesomeIcons.unlock,
+            colour: context.colours.secondaryNegative,
+            textColour: context.colours.primaryLight,
+            loading: loading,
+            onPressed: () async {
+              setState(() => loading = true);
+              await callback();
+              if (!context.mounted) return;
+              Navigator.of(context).pop();
+            },
           ),
-          onPressed: () async {
-            await callback();
-            Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-          },
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
