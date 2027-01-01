@@ -1,13 +1,58 @@
+import 'package:GitSync/api/manager/storage.dart';
 import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/global.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class UiModeToggle extends StatelessWidget {
-  const UiModeToggle({super.key, required this.clientModeEnabled, required this.onChanged});
+class UiModeToggle extends StatefulWidget {
+  const UiModeToggle({super.key, required this.clientModeEnabled, required this.onChanged}) : global = false;
+  const UiModeToggle.global({super.key}) : global = true, clientModeEnabled = false, onChanged = null;
 
   final bool clientModeEnabled;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
+  final bool global;
+
+  @override
+  State<UiModeToggle> createState() => _UiModeToggleState();
+}
+
+class _UiModeToggleState extends State<UiModeToggle> {
+  Future<bool>? _globalModeFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.global) {
+      _globalModeFuture = repoManager.getBool(StorageKey.repoman_defaultClientModeEnabled);
+    }
+  }
+
+  Future<void> _setGlobalMode(bool value) async {
+    await repoManager.setBool(StorageKey.repoman_defaultClientModeEnabled, value);
+    if (!mounted) return;
+    setState(() {
+      _globalModeFuture = Future.value(value);
+    });
+  }
+
+  Widget _defaultLabel(BuildContext context, {required bool selected}) => Center(
+    child: Container(
+      padding: EdgeInsets.symmetric(vertical: 1, horizontal: spaceXXS),
+      decoration: BoxDecoration(
+        color: selected ? context.colours.tertiaryDark : context.colours.tertiaryInfo,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+      ),
+      child: Text(
+        context.t.defaultTo.toUpperCase(),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: selected ? context.colours.primaryLight : context.colours.primaryDark,
+          fontSize: textSM,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ),
+  );
 
   Widget _portraitSegment(
     BuildContext context, {
@@ -17,6 +62,7 @@ class UiModeToggle extends StatelessWidget {
     required bool selected,
     required VoidCallback onPressed,
     required BorderRadius borderRadius,
+    required bool showDefaultLabel,
     bool iconAtEnd = false,
   }) => TextButton.icon(
     onPressed: onPressed,
@@ -40,6 +86,7 @@ class UiModeToggle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          if (showDefaultLabel) ...[_defaultLabel(context, selected: selected), SizedBox(height: spaceXS)],
           Text(
             title,
             textAlign: TextAlign.center,
@@ -72,6 +119,7 @@ class UiModeToggle extends StatelessWidget {
     required bool selected,
     required VoidCallback onPressed,
     required BorderRadius borderRadius,
+    required bool showDefaultLabel,
     bool iconAtEnd = false,
   }) {
     final content = Column(
@@ -79,6 +127,7 @@ class UiModeToggle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        if (showDefaultLabel) ...[_defaultLabel(context, selected: selected), SizedBox(height: spaceXS)],
         Text(
           title,
           textAlign: TextAlign.center,
@@ -125,8 +174,7 @@ class UiModeToggle extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildToggle(BuildContext context, bool clientModeEnabled, ValueChanged<bool> onChanged, bool showDefaultLabel) {
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     Widget segment({required bool client, required VoidCallback onPressed, required BorderRadius borderRadius, required bool iconAtEnd}) {
       final title = client ? context.t.clientMode : context.t.syncMode;
@@ -142,6 +190,7 @@ class UiModeToggle extends StatelessWidget {
               selected: selected,
               onPressed: onPressed,
               borderRadius: borderRadius,
+              showDefaultLabel: showDefaultLabel,
               iconAtEnd: iconAtEnd,
             )
           : _portraitSegment(
@@ -152,6 +201,7 @@ class UiModeToggle extends StatelessWidget {
               selected: selected,
               onPressed: onPressed,
               borderRadius: borderRadius,
+              showDefaultLabel: showDefaultLabel,
               iconAtEnd: iconAtEnd,
             );
     }
@@ -179,5 +229,16 @@ class UiModeToggle extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.global) {
+      return FutureBuilder<bool>(
+        future: _globalModeFuture,
+        builder: (context, snapshot) => _buildToggle(context, snapshot.data ?? false, _setGlobalMode, true),
+      );
+    }
+    return _buildToggle(context, widget.clientModeEnabled, widget.onChanged!, false);
   }
 }

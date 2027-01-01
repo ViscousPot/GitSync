@@ -7,7 +7,7 @@ import 'package:GitSync/api/accessibility_service_helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/ui/component/sync_client_mode_toggle.dart';
+import 'package:GitSync/ui/component/ui_mode_toggle.dart';
 import 'package:GitSync/ui/component/ui_page.dart';
 import 'package:GitSync/ui/component/ui_pill.dart';
 import 'package:GitSync/ui/component/ui_settings.dart';
@@ -580,7 +580,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
               ],
             ),
             UiSectionLabel(context.t.repositoryDefaults),
-            SyncClientModeToggle(global: true),
+            const UiModeToggle.global(),
             SizedBox(height: spaceSM),
             UiSettingsRow(
               icon: FontAwesomeIcons.solidMessage,
