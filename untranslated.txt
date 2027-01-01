@@ -897,8 +897,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "de": [
@@ -1797,8 +1796,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "es": [
@@ -2699,8 +2697,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "fr": [
@@ -3601,8 +3598,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "ja": [
@@ -4500,8 +4496,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "pt": [
@@ -5402,8 +5397,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "ru": [
@@ -6304,8 +6298,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "vi": [
@@ -7174,8 +7167,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "zh": [
@@ -8076,8 +8068,7 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ],
 
   "zh_Hant": [
@@ -8978,7 +8969,6 @@
     "onboardingAuthGiteaOAuth",
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
-    "onboardingAuthSshKey",
-    "onboardingReadyRepoTarget"
+    "onboardingAuthSshKey"
   ]
 }

@@ -4377,9 +4377,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingAuthSshKey => 'SSH key';
-
-  @override
-  String get onboardingReadyRepoTarget => '%s → %s';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

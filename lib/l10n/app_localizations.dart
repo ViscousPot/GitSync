@@ -8787,12 +8787,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SSH key'**
   String get onboardingAuthSshKey;
-
-  /// No description provided for @onboardingReadyRepoTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'%s → %s'**
-  String get onboardingReadyRepoTarget;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

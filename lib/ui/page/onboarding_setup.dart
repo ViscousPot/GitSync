@@ -2470,7 +2470,10 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
     );
   }
 
-  Widget _recapRow(BuildContext context, FaIconData icon, String text) => Padding(
+  TextStyle _recapTextStyle(BuildContext context) =>
+      TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w600);
+
+  Widget _recapRowContent(BuildContext context, FaIconData icon, Widget content) => Padding(
     padding: EdgeInsets.symmetric(vertical: spaceXS),
     child: Row(
       children: [
@@ -2479,15 +2482,13 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
           child: FaIcon(icon, size: textMD, color: context.colours.tertiaryInfo),
         ),
         SizedBox(width: spaceXS),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.w600),
-          ),
-        ),
+        Expanded(child: content),
       ],
     ),
   );
+
+  Widget _recapRow(BuildContext context, FaIconData icon, String text) =>
+      _recapRowContent(context, icon, Text(text, style: _recapTextStyle(context)));
 
   Widget _foundUsOption(BuildContext context, String id, FaIconData icon) {
     final selected = _foundUs == id;
@@ -2529,7 +2530,41 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
     final name = _fromFolder ? _repoName : _repoName;
     final recapRows = Column(
       children: [
-        _recapRow(context, FontAwesomeIcons.solidFolderOpen, _host == _OnboardingHost.device ? sprintf(context.t.onboardingRepoOnPhoneShort, [name]) : sprintf(context.t.onboardingReadyRepoTarget, [name, _hostLabel])),
+        _host == _OnboardingHost.device
+            ? _recapRow(context, FontAwesomeIcons.solidFolderOpen, sprintf(context.t.onboardingRepoOnPhoneShort, [name]))
+            : _recapRowContent(
+                context,
+                FontAwesomeIcons.solidFolderOpen,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _recapTextStyle(context),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: spaceXS),
+                      child: FaIcon(
+                        FontAwesomeIcons.arrowRight,
+                        size: textSM,
+                        color: context.colours.tertiaryInfo,
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        _hostLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _recapTextStyle(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
         _recapRow(context, FontAwesomeIcons.arrowsRotate, _syncSummary),
         _recapRow(context, FontAwesomeIcons.solidBell, _notifications ? context.t.onboardingAlertsOnlyWhenSomethingNeedsYou : context.t.onboardingAlertsOff),
         if (_clientMode) _recapRow(context, FontAwesomeIcons.codeCompare, context.t.onboardingClientModeManualCommitAndPush),

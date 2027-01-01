@@ -1601,6 +1601,5 @@
     "onboardingAuthGiteaOAuth": "Gitea OAuth",
     "onboardingAuthCodebergOAuth": "Codeberg OAuth",
     "onboardingAuthHttps": "HTTPS",
-    "onboardingAuthSshKey": "SSH key",
-    "onboardingReadyRepoTarget": "%s → %s"
+    "onboardingAuthSshKey": "SSH key"
 }

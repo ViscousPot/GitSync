@@ -4392,7 +4392,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingAuthSshKey => 'SSH key';
-
-  @override
-  String get onboardingReadyRepoTarget => '%s → %s';
 }
