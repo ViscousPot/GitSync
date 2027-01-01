@@ -4075,4 +4075,91 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uiGuideAppSettingsBody => 'Find UI Guide in App Settings to replay this tour.';
+
+  @override
+  String get firstSyncDoneCountdown => 'DONE · %ss';
+
+  @override
+  String get firstSyncNoFilesChanged => 'No files changed';
+
+  @override
+  String get firstSyncUpToDate => 'Everything was already up to date.';
+
+  @override
+  String get firstSyncFileChanged => '%s file changed';
+
+  @override
+  String get firstSyncFilesChanged => '%s files changed';
+
+  @override
+  String get firstSyncMoreFile => '+ %s more file';
+
+  @override
+  String get firstSyncMoreFiles => '+ %s more files';
+
+  @override
+  String get firstSyncComplete => 'FIRST SYNC COMPLETE';
+
+  @override
+  String get firstSyncSyncedJustNow => 'Synced just now';
+
+  @override
+  String get firstSyncFailed => 'FIRST SYNC FAILED';
+
+  @override
+  String get firstSyncCouldntSync => 'Couldn\'t sync';
+
+  @override
+  String get firstSyncFailedBody => 'The first sync didn\'t finish. Your files are safe on this phone. Check the error sheet, then try again.';
+
+  @override
+  String get firstSyncTryAgain => 'Try again';
+
+  @override
+  String get firstSyncSkipForNow => 'Skip for now';
+
+  @override
+  String get firstSyncNextScheduled => 'Next scheduled sync';
+
+  @override
+  String get firstSyncScheduledFastForward => 'Scheduled sync is on. Fast-forwarding your first sync.';
+
+  @override
+  String get firstSyncLabel => 'FIRST SYNC';
+
+  @override
+  String get firstSyncRunningScheduled => 'Running your first scheduled sync';
+
+  @override
+  String get firstSyncSyncingFirst => 'Syncing your first change';
+
+  @override
+  String get firstSyncScheduledRunning => 'Scheduled sync is on. Running your first sync now.';
+
+  @override
+  String get firstSyncSendingFile => 'Sending Daily/2026-12-25.md to %s…';
+
+  @override
+  String get firstSyncSeeItWork => 'See it work';
+
+  @override
+  String get firstSyncFinishWithSync => 'Finish with Sync';
+
+  @override
+  String get firstSyncOpenAppPrompt => 'Open %s and change anything. Then come back here.';
+
+  @override
+  String get firstSyncTapSyncPrompt => 'Tap %s below your commits to run your first sync.';
+
+  @override
+  String get firstSyncWaitingApp => 'Waiting for a change in %s…';
+
+  @override
+  String get firstSyncWaitingTap => 'Waiting for you to tap %s';
+
+  @override
+  String get firstSyncOpenApp => 'Open %s';
+
+  @override
+  String get firstSyncJoinApps => '%s or %s';
 }

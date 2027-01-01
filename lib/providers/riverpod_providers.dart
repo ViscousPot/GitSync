@@ -882,6 +882,30 @@ final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, i
   );
 });
 
+class FirstSyncConfig {
+  const FirstSyncConfig({required this.mode, required this.apps, required this.scheduleUnit, required this.scheduleRate});
+
+  final String mode;
+  final List<String> apps;
+  final String scheduleUnit;
+  final int scheduleRate;
+
+  String get signature => '$mode|${apps.join(',')}|$scheduleUnit|$scheduleRate';
+}
+
+final firstSyncConfigProvider = FutureProvider.autoDispose<FirstSyncConfig?>((ref) async {
+  final step = await repoManager.getInt(StorageKey.repoman_onboardingStep);
+  if (step == 5) return null;
+  final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
+  final manager = await SettingsManager.scoped(index);
+  final mode = await manager.getString(StorageKey.setman_firstSyncMode);
+  if (mode == 'none' || mode.isEmpty) return null;
+  final apps = await manager.getStringList(StorageKey.setman_firstSyncApps);
+  final unit = await manager.getString(StorageKey.setman_firstSyncScheduleUnit);
+  final rate = await manager.getInt(StorageKey.setman_firstSyncScheduleRate);
+  return FirstSyncConfig(mode: mode, apps: apps, scheduleUnit: unit, scheduleRate: rate);
+});
+
 class FeatureCountsNotifier extends AsyncNotifier<Map<ShowcaseFeature, int?>> {
   void bump(ShowcaseFeature feature, int delta) {
     final current = state.valueOrNull;

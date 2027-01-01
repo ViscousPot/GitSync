@@ -8,6 +8,7 @@ import 'package:GitSync/api/notification_settings.dart';
 import 'package:GitSync/api/manager/storage_migrations.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
 import 'package:GitSync/ui/component/custom_showcase.dart';
+import 'package:GitSync/ui/component/first_sync_card.dart';
 import 'package:GitSync/ui/component/home_setup_section.dart';
 import 'package:GitSync/ui/dialog/repo_auth_flow.dart';
 import 'package:GitSync/ui/component/ui_nav_bar.dart';
@@ -1361,6 +1362,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     ref.invalidate(gitDirPathProvider);
     ref.invalidate(remoteNameProvider);
     ref.invalidate(sidebarRepoProvider);
+    ref.invalidate(firstSyncConfigProvider);
     if (hasGitDirPath) ref.read(submodulePathsProvider.notifier).refresh();
     if (token != _reloadToken) return;
     if (mounted) setState(() {});
@@ -2424,6 +2426,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: <Widget>[
+                                        FirstSyncCard(tickKey: _syncProgressKey),
                                         CustomShowcase(
                                             globalKey: _tourCommitsKey,
                                             cornerRadius: cornerRadiusMD,

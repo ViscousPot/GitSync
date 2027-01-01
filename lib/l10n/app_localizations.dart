@@ -8163,6 +8163,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find UI Guide in App Settings to replay this tour.'**
   String get uiGuideAppSettingsBody;
+
+  /// No description provided for @firstSyncDoneCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'DONE · %ss'**
+  String get firstSyncDoneCountdown;
+
+  /// No description provided for @firstSyncNoFilesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'No files changed'**
+  String get firstSyncNoFilesChanged;
+
+  /// No description provided for @firstSyncUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything was already up to date.'**
+  String get firstSyncUpToDate;
+
+  /// No description provided for @firstSyncFileChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'%s file changed'**
+  String get firstSyncFileChanged;
+
+  /// No description provided for @firstSyncFilesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'%s files changed'**
+  String get firstSyncFilesChanged;
+
+  /// No description provided for @firstSyncMoreFile.
+  ///
+  /// In en, this message translates to:
+  /// **'+ %s more file'**
+  String get firstSyncMoreFile;
+
+  /// No description provided for @firstSyncMoreFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'+ %s more files'**
+  String get firstSyncMoreFiles;
+
+  /// No description provided for @firstSyncComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST SYNC COMPLETE'**
+  String get firstSyncComplete;
+
+  /// No description provided for @firstSyncSyncedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced just now'**
+  String get firstSyncSyncedJustNow;
+
+  /// No description provided for @firstSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST SYNC FAILED'**
+  String get firstSyncFailed;
+
+  /// No description provided for @firstSyncCouldntSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync'**
+  String get firstSyncCouldntSync;
+
+  /// No description provided for @firstSyncFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The first sync didn\'t finish. Your files are safe on this phone. Check the error sheet, then try again.'**
+  String get firstSyncFailedBody;
+
+  /// No description provided for @firstSyncTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get firstSyncTryAgain;
+
+  /// No description provided for @firstSyncSkipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get firstSyncSkipForNow;
+
+  /// No description provided for @firstSyncNextScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Next scheduled sync'**
+  String get firstSyncNextScheduled;
+
+  /// No description provided for @firstSyncScheduledFastForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled sync is on. Fast-forwarding your first sync.'**
+  String get firstSyncScheduledFastForward;
+
+  /// No description provided for @firstSyncLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST SYNC'**
+  String get firstSyncLabel;
+
+  /// No description provided for @firstSyncRunningScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Running your first scheduled sync'**
+  String get firstSyncRunningScheduled;
+
+  /// No description provided for @firstSyncSyncingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your first change'**
+  String get firstSyncSyncingFirst;
+
+  /// No description provided for @firstSyncScheduledRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled sync is on. Running your first sync now.'**
+  String get firstSyncScheduledRunning;
+
+  /// No description provided for @firstSyncSendingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending Daily/2026-12-25.md to %s…'**
+  String get firstSyncSendingFile;
+
+  /// No description provided for @firstSyncSeeItWork.
+  ///
+  /// In en, this message translates to:
+  /// **'See it work'**
+  String get firstSyncSeeItWork;
+
+  /// No description provided for @firstSyncFinishWithSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with Sync'**
+  String get firstSyncFinishWithSync;
+
+  /// No description provided for @firstSyncOpenAppPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open %s and change anything. Then come back here.'**
+  String get firstSyncOpenAppPrompt;
+
+  /// No description provided for @firstSyncTapSyncPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap %s below your commits to run your first sync.'**
+  String get firstSyncTapSyncPrompt;
+
+  /// No description provided for @firstSyncWaitingApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a change in %s…'**
+  String get firstSyncWaitingApp;
+
+  /// No description provided for @firstSyncWaitingTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to tap %s'**
+  String get firstSyncWaitingTap;
+
+  /// No description provided for @firstSyncOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open %s'**
+  String get firstSyncOpenApp;
+
+  /// No description provided for @firstSyncJoinApps.
+  ///
+  /// In en, this message translates to:
+  /// **'%s or %s'**
+  String get firstSyncJoinApps;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
