@@ -898,8 +898,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -1800,8 +1798,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -2704,8 +2700,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -3608,8 +3602,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -4509,8 +4501,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -5413,8 +5403,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -6317,8 +6305,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -7189,8 +7175,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -8093,8 +8077,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ],
 
@@ -8997,8 +8979,6 @@
     "onboardingAuthCodebergOAuth",
     "onboardingAuthHttps",
     "onboardingAuthSshKey",
-    "onboardingMergeConflictPreviewTitle",
-    "onboardingMergeConflictPreviewBody",
     "onboardingReadyRepoTarget"
   ]
 }

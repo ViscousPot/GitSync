@@ -2353,7 +2353,7 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
           height: spaceLG,
           decoration: BoxDecoration(color: context.colours.tertiaryDark, shape: BoxShape.circle),
           child: Center(
-            child: FaIcon(FontAwesomeIcons.codeMerge, size: textSM, color: context.colours.tertiaryWarning),
+            child: FaIcon(FontAwesomeIcons.codeMerge, size: textSM, color: context.colours.tertiaryNegative),
           ),
         ),
         SizedBox(width: spaceSM),
@@ -2375,11 +2375,11 @@ class _OnboardingSetupState extends ConsumerState<OnboardingSetup> with SingleTi
               ),
               SizedBox(height: spaceXXXXS),
               Text(
-                sprintf(context.t.onboardingMergeConflictPreviewTitle, [_repoName]),
+                mergeConflictNotificationTitle,
                 style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
               ),
               Text(
-                context.t.onboardingMergeConflictPreviewBody,
+                mergeConflictNotificationBody,
                 style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
               ),
             ],

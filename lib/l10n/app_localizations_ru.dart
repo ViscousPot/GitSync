@@ -4397,11 +4397,5 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingAuthSshKey => 'SSH key';
 
   @override
-  String get onboardingMergeConflictPreviewTitle => 'Merge conflict in %s';
-
-  @override
-  String get onboardingMergeConflictPreviewBody => 'Daily/2026-12-25.md changed on two devices. Tap to choose what to keep.';
-
-  @override
   String get onboardingReadyRepoTarget => '%s → %s';
 }

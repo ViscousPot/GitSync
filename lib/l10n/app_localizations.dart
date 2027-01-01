@@ -8788,18 +8788,6 @@ abstract class AppLocalizations {
   /// **'SSH key'**
   String get onboardingAuthSshKey;
 
-  /// No description provided for @onboardingMergeConflictPreviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge conflict in %s'**
-  String get onboardingMergeConflictPreviewTitle;
-
-  /// No description provided for @onboardingMergeConflictPreviewBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily/2026-12-25.md changed on two devices. Tap to choose what to keep.'**
-  String get onboardingMergeConflictPreviewBody;
-
   /// No description provided for @onboardingReadyRepoTarget.
   ///
   /// In en, this message translates to:

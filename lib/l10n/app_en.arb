@@ -1602,7 +1602,5 @@
     "onboardingAuthCodebergOAuth": "Codeberg OAuth",
     "onboardingAuthHttps": "HTTPS",
     "onboardingAuthSshKey": "SSH key",
-    "onboardingMergeConflictPreviewTitle": "Merge conflict in %s",
-    "onboardingMergeConflictPreviewBody": "Daily/2026-12-25.md changed on two devices. Tap to choose what to keep.",
     "onboardingReadyRepoTarget": "%s → %s"
 }
