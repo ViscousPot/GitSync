@@ -10,6 +10,7 @@ import 'package:GitSync/constant/values.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
 import 'package:GitSync/ui/component/button_setting.dart';
+import 'package:GitSync/ui/component/ui_page.dart';
 import 'package:GitSync/ui/component/code_line_number_render_object.dart';
 import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
 import 'package:flutter/foundation.dart';
@@ -222,88 +223,66 @@ class _CodeEditor extends State<CodeEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.colours.primaryDark,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: context.colours.primaryDark,
-          systemNavigationBarColor: context.colours.primaryDark,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        leading: getBackButton(context, () => (Navigator.of(context).canPop() ? Navigator.pop(context) : null)),
-        title: SizedBox(
-          width: double.infinity,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return UiPage(
+      title: p.basename(widget.paths[index]),
+      onBack: () => Navigator.of(context).canPop() ? Navigator.pop(context) : null,
+      actions: [
+        if (widget.paths.length > 1)
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Text(
-                  p.basename(widget.paths[index]),
-                  style: TextStyle(fontSize: textLG, color: context.colours.primaryLight, fontWeight: FontWeight.bold),
+              IconButton(
+                onPressed: prevEnabled
+                    ? () async {
+                        if (widget.paths.isEmpty) return;
+
+                        index = (index - 1).clamp(0, widget.paths.length - 1);
+                        prevEnabled = index > 0;
+                        nextEnabled = index < widget.paths.length - 1;
+                        key = GlobalKey();
+                        if (mounted) setState(() {});
+                      }
+                    : null,
+                icon: FaIcon(FontAwesomeIcons.caretLeft),
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
                 ),
+                color: context.colours.primaryLight,
+                disabledColor: context.colours.tertiaryLight,
+                iconSize: textSM,
               ),
-              if (widget.paths.length > 1)
-                Row(
-                  children: [
-                    SizedBox(width: spaceXS),
-                    IconButton(
-                      onPressed: prevEnabled
-                          ? () async {
-                              if (widget.paths.isEmpty) return;
+              SizedBox(width: spaceXS),
+              IconButton(
+                onPressed: nextEnabled
+                    ? () async {
+                        if (widget.paths.isEmpty) return;
 
-                              index = (index - 1).clamp(0, widget.paths.length - 1);
-                              prevEnabled = index > 0;
-                              nextEnabled = index < widget.paths.length - 1;
-                              key = GlobalKey();
-                              if (mounted) setState(() {});
-                            }
-                          : null,
-                      icon: FaIcon(FontAwesomeIcons.caretLeft),
-                      style: ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
-                      ),
-                      color: context.colours.primaryLight,
-                      disabledColor: context.colours.tertiaryLight,
-                      iconSize: textSM,
-                    ),
-                    SizedBox(width: spaceXS),
-                    IconButton(
-                      onPressed: nextEnabled
-                          ? () async {
-                              if (widget.paths.isEmpty) return;
-
-                              index = (index + 1).clamp(0, widget.paths.length - 1);
-                              prevEnabled = index > 0;
-                              nextEnabled = index < widget.paths.length - 1;
-                              key = GlobalKey();
-                              if (mounted) setState(() {});
-                            }
-                          : null,
-                      icon: FaIcon(FontAwesomeIcons.caretRight),
-                      style: ButtonStyle(
-                        backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
-                        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
-                      ),
-                      color: context.colours.primaryLight,
-                      disabledColor: context.colours.tertiaryLight,
-                      iconSize: textSM,
-                    ),
-                  ],
+                        index = (index + 1).clamp(0, widget.paths.length - 1);
+                        prevEnabled = index > 0;
+                        nextEnabled = index < widget.paths.length - 1;
+                        key = GlobalKey();
+                        if (mounted) setState(() {});
+                      }
+                    : null,
+                icon: FaIcon(FontAwesomeIcons.caretRight),
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(context.colours.tertiaryDark),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM), side: BorderSide.none)),
                 ),
+                color: context.colours.primaryLight,
+                disabledColor: context.colours.tertiaryLight,
+                iconSize: textSM,
+              ),
             ],
           ),
-        ),
-      ),
-      body: Column(
+        SizedBox(width: spaceXS),
+      ],
+      child: Column(
         children: [
           if (widget.deviceInfoEntries != null)
             Container(
