@@ -1,8 +1,10 @@
+import 'package:GitSync/constant/dimens.dart';
+import 'package:GitSync/global.dart';
+import 'package:GitSync/ui/dialog/base_alert_dialog.dart';
+import 'package:GitSync/ui/dialog/ui_dialog.dart';
 import 'package:flutter/material.dart' as mat;
 import 'package:flutter/material.dart';
-import '../../../constant/dimens.dart';
-import '../../../ui/dialog/base_alert_dialog.dart';
-import 'package:GitSync/global.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 Future<void> showDialog(BuildContext context, String branchName, Future<void> Function() callback) {
   bool loading = false;
@@ -12,18 +14,18 @@ Future<void> showDialog(BuildContext context, String branchName, Future<void> Fu
     builder: (BuildContext context) => StatefulBuilder(
       builder: (context, setState) => BaseAlertDialog(
         title: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Text(
-            context.t.confirmBranchCheckoutTitle,
-            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
-          ),
+          width: uiDialogWidth(context),
+          child: Text(context.t.confirmBranchCheckoutTitle, style: uiDialogTitleStyle(context)),
         ),
-        content: SingleChildScrollView(
-          child: ListBody(
+        content: SizedBox(
+          width: uiDialogWidth(context),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               RichText(
                 text: TextSpan(
-                  style: TextStyle(color: context.colours.primaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
+                  style: uiDialogBodyStyle(context),
                   children: [
                     TextSpan(text: context.t.confirmBranchCheckoutMsgPart1),
                     TextSpan(
@@ -42,37 +44,38 @@ Future<void> showDialog(BuildContext context, String branchName, Future<void> Fu
             ],
           ),
         ),
-        actions: <Widget>[
-          TextButton(
-            child: Text(
-              context.t.cancel.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryLight, fontSize: textMD, fontWeight: FontWeight.bold),
-            ),
-            onPressed: () {
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-            },
-          ),
+        actions: [
+          uiDialogActionButton(context, context.t.cancel),
           TextButton.icon(
-            label: Text(
-              context.t.checkout.toUpperCase(),
-              style: TextStyle(color: context.colours.primaryPositive, fontSize: textMD, fontWeight: FontWeight.bold),
+            onPressed: loading
+                ? null
+                : () async {
+                    setState(() => loading = true);
+                    await callback();
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop();
+                  },
+            style: ButtonStyle(
+              alignment: Alignment.center,
+              backgroundColor: WidgetStatePropertyAll(loading ? context.colours.tertiaryDark : context.colours.primaryPositive),
+              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
+              shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
             ),
-            iconAlignment: IconAlignment.end,
             icon: loading
                 ? SizedBox(
-                    height: spaceMD,
-                    width: spaceMD,
-                    child: CircularProgressIndicator(color: context.colours.primaryPositive),
+                    height: textSM,
+                    width: textSM,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: context.colours.primaryDark),
                   )
-                : SizedBox.shrink(),
-            onPressed: () async {
-              loading = true;
-              setState(() {});
-              await callback();
-              loading = false;
-              setState(() {});
-              Navigator.of(context).canPop() ? Navigator.pop(context) : null;
-            },
+                : FaIcon(FontAwesomeIcons.check, size: textSM, color: context.colours.primaryDark),
+            label: Text(
+              context.t.checkout.toUpperCase(),
+              style: TextStyle(
+                color: loading ? context.colours.tertiaryLight : context.colours.primaryDark,
+                fontSize: textSM,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
