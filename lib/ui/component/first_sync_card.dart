@@ -32,7 +32,6 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
   _FirstSyncStage _firstSyncStage = _FirstSyncStage.none;
   FirstSyncConfig? _config;
   String? _activeSignature;
-  String? _scheduledSignature;
   Timer? _firstSyncTimer;
   Timer? _firstSyncDismissTimer;
   Timer? _firstSyncWatchTimer;
@@ -53,6 +52,10 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed && _firstSyncStage == _FirstSyncStage.waitingScheduled) _startFirstSync();
       });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncFirstSyncConfig(ref.read(firstSyncConfigProvider).valueOrNull);
+    });
   }
 
   @override
@@ -207,22 +210,26 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
     });
   }
 
+  void _syncFirstSyncConfig(FirstSyncConfig? config) {
+    if (config == null) {
+      if (_activeSignature != null && _firstSyncStage != _FirstSyncStage.none) _resetState();
+    } else if (config.signature != _activeSignature) {
+      _applyConfig(config);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final config = ref.watch(firstSyncConfigProvider).valueOrNull;
-    if (config != null && config.signature != _activeSignature && config.signature != _scheduledSignature) {
-      _scheduledSignature = config.signature;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _scheduledSignature = null;
-        if (!mounted) return;
-        if (ref.read(firstSyncConfigProvider).valueOrNull?.signature == config.signature) _applyConfig(config);
-      });
-    } else if (config == null && _activeSignature != null && _firstSyncStage != _FirstSyncStage.none) {
+    ref.listen<AsyncValue<FirstSyncConfig?>>(firstSyncConfigProvider, (previous, next) {
+      final signature = next.valueOrNull?.signature;
+      if (previous?.valueOrNull?.signature == signature) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        if (ref.read(firstSyncConfigProvider).valueOrNull == null) _resetState();
+        final current = ref.read(firstSyncConfigProvider).valueOrNull;
+        if (current?.signature != signature) return;
+        _syncFirstSyncConfig(current);
       });
-    }
+    });
     ref.listen<AsyncValue<int?>>(lastSyncTimeProvider, (previous, next) {
       final value = next.valueOrNull;
       if (value != null && value != _baselineLastSync && _firstSyncStage != _FirstSyncStage.none && _firstSyncStage != _FirstSyncStage.synced) {
