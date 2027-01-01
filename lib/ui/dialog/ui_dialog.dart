@@ -176,28 +176,7 @@ Widget uiDialogWideActionButton(
   String label, {
   FaIconData? icon,
   VoidCallback? onPressed,
-}) {
-  final style = ButtonStyle(
-    alignment: Alignment.center,
-    backgroundColor: WidgetStatePropertyAll(context.colours.primaryPositive),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-  );
-  final child = Text(
-    label.toUpperCase(),
-    style: TextStyle(color: context.colours.primaryDark, fontSize: textSM, fontWeight: FontWeight.bold),
-  );
-  if (icon == null) return SizedBox(width: double.infinity, child: TextButton(onPressed: onPressed, style: style, child: child));
-  return SizedBox(
-    width: double.infinity,
-    child: TextButton.icon(
-      onPressed: onPressed,
-      style: style,
-      icon: FaIcon(icon, size: textMD, color: context.colours.primaryDark),
-      label: child,
-    ),
-  );
-}
+}) => uiWideActionButton(context, label, icon: icon, onPressed: onPressed);
 
 class UiAlertDialog extends StatelessWidget {
   const UiAlertDialog({super.key, required this.title, required this.content, this.actions = const [], this.backgroundColor});
