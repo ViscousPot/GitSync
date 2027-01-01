@@ -1041,17 +1041,15 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   Future<void> _navigateToExpandedCommits({double initialScrollOffset = 0}) async {
     final provider = ref.read(gitProviderProvider).valueOrNull ?? GitProvider.GITHUB;
     if (!mounted) return;
-    Navigator.of(context)
-        .push(
-          createExpandedCommitsRoute(
-            gitProvider: provider,
-            remoteWebUrl: ref.read(remoteUrlLinkProvider).valueOrNull?.$2,
-            isClientMode: ref.read(clientModeEnabledProvider).valueOrNull ?? false,
-            onReloadAll: () async => await reloadAll(),
-            initialScrollOffset: initialScrollOffset,
-          ),
-        )
-        .then((popResult) {
+    _pushWithSidebar<dynamic>(
+      createExpandedCommitsRoute(
+        gitProvider: provider,
+        remoteWebUrl: ref.read(remoteUrlLinkProvider).valueOrNull?.$2,
+        isClientMode: ref.read(clientModeEnabledProvider).valueOrNull ?? false,
+        onReloadAll: () async => await reloadAll(),
+        initialScrollOffset: initialScrollOffset,
+      ),
+    ).then((popResult) {
           if (popResult != null) {
             double scrollOffset = double.parse("$popResult");
             recentCommitsController = AnchorScrollController(
@@ -1356,6 +1354,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
   @override
   void initState() {
+    workspaceRoutePusher = _pushWithSidebar;
     _startSidebarQueueTimer();
     final aiEnabled = ref.read(aiFeaturesEnabledProvider).valueOrNull ?? true;
     final homeIndex = aiEnabled ? 1 : 0;
@@ -2046,6 +2045,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     _sidebarQueueTimer?.cancel();
 
     switchToAiTab = null;
+    workspaceRoutePusher = null;
     autoRefreshTimer?.cancel();
     networkSubscription?.cancel();
     _tabIndex.dispose();

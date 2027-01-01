@@ -214,7 +214,8 @@ class _IgnoreFilesSettingsSheetState extends State<_IgnoreFilesSettingsSheet> {
   void _save() => Navigator.of(context).pop((_gitIgnoreController.text, _excludeController.text));
 
   Future<void> _openEditor(String title, TextEditingController controller) async {
-    await Navigator.of(context).push(
+    await pushWorkspaceRoute(
+      context,
       MaterialPageRoute<void>(
         builder: (_) => _IgnoreFileEditorPage(title: title, controller: controller),
       ),

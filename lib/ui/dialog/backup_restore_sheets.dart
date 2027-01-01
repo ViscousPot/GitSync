@@ -509,7 +509,7 @@ class _RestoreSheetState extends ConsumerState<RestoreSheet> {
                     label: t.premiumDialogTitle,
                     primary: true,
                     onPressed: () async {
-                      await Navigator.of(context).push(createUnlockPremiumRoute(context, {}));
+                      await pushWorkspaceRoute(context, createUnlockPremiumRoute(context, {}));
                       if (mounted) setState(() {});
                     },
                   )

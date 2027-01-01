@@ -118,7 +118,7 @@ class _ActionsListState extends ConsumerState<ActionsList> {
       widget.onSelect!(run);
       return;
     }
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createActionRunDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,

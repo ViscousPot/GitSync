@@ -147,7 +147,7 @@ class _IssuesListState extends ConsumerState<IssuesList> {
       widget.onSelect!(issue);
       return;
     }
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createIssueDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -164,7 +164,7 @@ class _IssuesListState extends ConsumerState<IssuesList> {
   }
 
   Future<void> _openCreateIssue() async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createCreateIssuePageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,

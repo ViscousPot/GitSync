@@ -96,7 +96,7 @@ class _ReleaseDetailPageState extends ConsumerState<ReleaseDetailPage> {
   }
 
   Future<void> _edit() async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createCreateReleasePageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,

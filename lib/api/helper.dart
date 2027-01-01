@@ -62,6 +62,16 @@ Future<void> initAsync(Future<void> Function() fn) async {
   await Future.delayed(Duration.zero, fn);
 }
 
+typedef WorkspaceRoutePusher = Future<T?> Function<T>(Route<T> route);
+
+WorkspaceRoutePusher? workspaceRoutePusher;
+
+Future<T?> pushWorkspaceRoute<T>(BuildContext context, Route<T> route) {
+  final pusher = workspaceRoutePusher;
+  if (pusher != null) return pusher(route);
+  return Navigator.of(context, rootNavigator: true).push<T>(route);
+}
+
 Future<bool> requestStoragePerm([bool request = true]) async {
   Future<void> gitManagerInit() async => await GitManager.initializeLibgit2();
 
@@ -154,7 +164,8 @@ Future<void> openLogViewer(BuildContext context, {List<(String, String)>? device
     }
   }
 
-  await Navigator.of(context).push(
+  await pushWorkspaceRoute(
+    context,
     createLogsPageRoute(
       logFiles
           .map((logFile) => logFile.path)
@@ -563,7 +574,7 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
   if (submodulePaths.isNotEmpty) {
     await SubmodulesFoundDialog.showDialog(context, () async {
       if (premiumManager.hasPremiumNotifier.value != true) {
-        final result = await Navigator.of(context).push(createUnlockPremiumRoute(context, {}));
+        final result = await pushWorkspaceRoute(context, createUnlockPremiumRoute(context, {}));
         if (result == true) {
           await addSubmodules();
         }
@@ -711,19 +722,20 @@ Future<http.Response> httpDelete(Uri url, {Map<String, String>? headers, Object?
     );
 
 const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".wbmp"];
-bool viewOrEditFile(BuildContext context, String path, [check = false]) {
+bool viewOrEditFile(BuildContext context, String path, [check = false, embedded = false]) {
+  Future<void> pushRoute(Route route) => embedded ? Navigator.of(context).push(route) : pushWorkspaceRoute(context, route);
   try {
     if (check) return true;
     File(path).readAsStringSync();
     initAsync(() async {
-      await Navigator.of(context).push(createCodeEditorRoute([path]));
+      await pushRoute(createCodeEditorRoute([path]));
     });
   } catch (e) {
     print(e);
     if (imageExtensions.any((item) => path.endsWith(item))) {
       if (check) return true;
       initAsync(() async {
-        await Navigator.of(context).push(createImageViewerRoute(path: path));
+        await pushRoute(createImageViewerRoute(path: path));
       });
     } else {
       if (check) return false;

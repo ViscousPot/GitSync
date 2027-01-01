@@ -105,7 +105,7 @@ class _ReleasesListState extends ConsumerState<ReleasesList> {
       widget.onSelect!(release);
       return;
     }
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createReleaseDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -121,7 +121,7 @@ class _ReleasesListState extends ConsumerState<ReleasesList> {
   }
 
   Future<void> _openCreateRelease() async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createCreateReleasePageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,

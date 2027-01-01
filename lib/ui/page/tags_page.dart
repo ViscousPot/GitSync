@@ -98,7 +98,7 @@ class _TagsListState extends ConsumerState<TagsList> {
   }
 
   Future<void> _openCreateTag() async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createCreateTagPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -123,7 +123,7 @@ class _TagsListState extends ConsumerState<TagsList> {
       return;
     }
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
-      final result = await Navigator.of(context, rootNavigator: true).push(
+      final result = await pushWorkspaceRoute(context, 
         createTagDetailPageRoute(
           gitProvider: widget.gitProvider,
           remoteWebUrl: widget.remoteWebUrl,
@@ -341,7 +341,7 @@ class _TagActions {
         );
         return none;
       case 'create_release':
-        final result = await Navigator.of(context, rootNavigator: true).push(
+        final result = await pushWorkspaceRoute(context, 
           createCreateReleasePageRoute(
             gitProvider: gitProvider,
             remoteWebUrl: remoteWebUrl,

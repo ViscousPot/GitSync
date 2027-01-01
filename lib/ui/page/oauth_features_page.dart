@@ -52,7 +52,7 @@ class HomeOAuthFeatureStrip extends ConsumerWidget {
           if (!context.mounted || credentials.$2.isEmpty) return;
           final scoped = await uiSettingsManager.getBool(StorageKey.setman_githubScopedOauth);
           if (!context.mounted) return;
-          await Navigator.of(context, rootNavigator: true).push(
+          await pushWorkspaceRoute(context, 
             createOAuthFeaturesPageRoute(
               initialFeature: feature,
               gitProvider: provider,
@@ -126,7 +126,7 @@ class _OAuthFeaturesPageState extends ConsumerState<OAuthFeaturesPage> with Sing
       return;
     }
     if (!mounted) return;
-    final result = await Navigator.of(context, rootNavigator: true).push(routeBuilder());
+    final result = await pushWorkspaceRoute(context, routeBuilder());
     if (!mounted) return;
     setState(() {
       _selectedItem = null;
@@ -468,7 +468,7 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
   }
 
   Future<void> _openCreatePr() async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createCreatePrPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,
@@ -492,7 +492,7 @@ class _PullRequestsListState extends ConsumerState<PullRequestsList> {
       widget.onSelect!(pr);
       return;
     }
-    final result = await Navigator.of(context, rootNavigator: true).push(
+    final result = await pushWorkspaceRoute(context, 
       createPrDetailPageRoute(
         gitProvider: widget.gitProvider,
         remoteWebUrl: widget.remoteWebUrl,

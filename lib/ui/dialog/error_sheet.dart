@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:GitSync/api/helper.dart';
 import 'package:GitSync/api/logger.dart';
 import 'package:GitSync/api/manager/git_manager.dart';
 import 'package:GitSync/api/manager/storage.dart';
@@ -343,8 +344,13 @@ class _ErrorSheetState extends ConsumerState<ErrorSheet> {
       case _ErrorActionKind.settings:
         final navigator = Navigator.of(context, rootNavigator: true);
         final route = createSettingsMainRoute(context, {});
+        final pusher = workspaceRoutePusher;
         _close();
-        await navigator.push(route);
+        if (pusher != null) {
+          await pusher(route);
+        } else {
+          await navigator.push(route);
+        }
     }
   }
 

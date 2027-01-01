@@ -346,7 +346,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                 if (selectedDirectory == null) return;
 
                 await useDirectory(selectedDirectory, (_) async {}, (path) async {
-                  await Navigator.of(context).push(createFileExplorerRoute(ref.read(recentCommitsProvider).valueOrNull ?? [], path));
+                  await pushWorkspaceRoute(context, createFileExplorerRoute(ref.read(recentCommitsProvider).valueOrNull ?? [], path));
                 });
               },
             ),
@@ -630,7 +630,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                     if (hasPremium == true) {
                       await launchUrl(Uri.parse(contributeLink));
                     } else {
-                      final result = await Navigator.of(context).push(createUnlockPremiumRoute(context, {}));
+                      final result = await pushWorkspaceRoute(context, createUnlockPremiumRoute(context, {}));
                       if (result == true && mounted) setState(() {});
                     }
                   },

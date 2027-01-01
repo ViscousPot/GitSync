@@ -132,7 +132,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
                           previewFilePathNotifier.value = path;
                         } else {
                           if (widget.embedded && _tryOpenInline(path)) return;
-                          viewOrEditFile(context, path);
+                          viewOrEditFile(context, path, false, widget.embedded);
                         }
                       },
                       onLongPress: () {
@@ -245,7 +245,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         });
       },
     ),
-    if (viewOrEditFile(context, selectedPathsNotifier.value[0], true))
+    if (viewOrEditFile(context, selectedPathsNotifier.value[0], true, widget.embedded))
       _FileAction(
         context.t.openFile,
         context.t.openFileDescription,
@@ -256,7 +256,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
           selectedPathsNotifier.value = [];
           initAsync(() async {
             if (widget.embedded && _tryOpenInline(path)) return;
-            viewOrEditFile(context, path);
+            viewOrEditFile(context, path, false, widget.embedded);
           });
           loadingMoreNotifier.value = false;
         },
