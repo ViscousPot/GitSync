@@ -1,35 +1,24 @@
 import 'dart:io';
 
 import 'package:GitSync/api/helper.dart';
+import 'package:GitSync/api/manager/auth/github_manager.dart';
+import 'package:GitSync/api/manager/premium_manager.dart';
+import 'package:GitSync/api/manager/storage.dart';
+import 'package:GitSync/constant/dimens.dart';
 import 'package:GitSync/constant/strings.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:GitSync/global.dart';
 import 'package:GitSync/providers/riverpod_providers.dart';
+import 'package:GitSync/ui/component/button_setting.dart';
+import 'package:GitSync/ui/component/ui_pill.dart';
+import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../constant/dimens.dart';
-import 'package:GitSync/api/manager/auth/github_manager.dart';
-import 'package:GitSync/api/manager/storage.dart';
-import 'package:GitSync/ui/dialog/info_dialog.dart' as InfoDialog;
-import 'package:GitSync/ui/component/button_setting.dart';
-import 'package:GitSync/api/manager/premium_manager.dart';
 
-const double _featureCardHeight =
-    spaceXXXS * 2 +
-    spaceSM * 2 +
-    textXS * 1.5 +
-    spaceMD +
-    spaceLG +
-    spaceXXXS * 4 +
-    textSM * 1.5 +
-    spaceMD +
-    textXL * 1.5 +
-    spaceSM +
-    textSM * 1.5 +
-    5 * (spaceXXXS * 2 + textMD * 1.5);
+const double _premiumFeatureCardHeight = 336;
+const double _premiumCardMaxWidth = 336;
 
 class UnlockPremium extends ConsumerStatefulWidget {
   const UnlockPremium({super.key, this.onboarding = false});
@@ -39,10 +28,11 @@ class UnlockPremium extends ConsumerStatefulWidget {
 }
 
 class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
-  final pageController = PageController();
-  int currentPage = 0;
+  PageController _pageController = PageController();
+  bool _isLandscape = false;
+  int _currentPage = 0;
   bool _restoringPurchase = false;
-  final price = "\$20.00";
+  static const _price = "\$20.00";
 
   @override
   void initState() {
@@ -58,23 +48,36 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
     });
   }
 
-  Widget _featureRow(FaIconData icon, String text) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    if (isLandscape != _isLandscape) {
+      _isLandscape = isLandscape;
+      _currentPage = 0;
+      final previous = _pageController;
+      _pageController = PageController();
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Widget _featureRow(String text) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: spaceXXXS),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          FaIcon(icon, color: context.colours.premiumAccent, size: textMD),
-          SizedBox(width: spaceSM),
-          Flexible(
+          FaIcon(FontAwesomeIcons.solidCircleCheck, color: context.colours.premiumAccent, size: textSM),
+          SizedBox(width: spaceXS),
+          Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                color: context.colours.primaryLight,
-                fontSize: textSM,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'AtkinsonHyperlegible',
-              ),
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.w600, height: 1.3),
             ),
           ),
         ],
@@ -82,143 +85,139 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
     );
   }
 
-  Widget _featureCard({
-    required List<Widget> badgeIcons,
+  Widget _featureCard(
+    BuildContext context, {
+    required FaIconData icon,
     required String badgeLabel,
     required String title,
     required String subtitle,
-    required List<Widget> featureRows,
+    required List<String> features,
     String? tag,
-    bool showStoreBanner = false,
+    bool storeOnly = false,
   }) {
-    final double dimOpacity = showStoreBanner ? 0.4 : 1.0;
-
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: spaceXS),
       decoration: BoxDecoration(
         color: context.colours.premiumSurface,
         borderRadius: BorderRadius.all(cornerRadiusMD),
-        border: Border.all(color: context.colours.premiumBorder, width: spaceXXXS),
+        border: Border.all(color: context.colours.premiumBorder, width: 1),
       ),
-      clipBehavior: Clip.hardEdge,
-      child: Column(
-        children: [
-          if (showStoreBanner) ...[
-            SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.all(spaceMD),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: context.colours.premiumBg,
+                    borderRadius: BorderRadius.all(cornerRadiusSM),
+                    border: Border.all(color: context.colours.premiumBorder, width: 1),
+                  ),
+                  child: Center(
+                    child: FaIcon(icon, size: textLG, color: context.colours.premiumAccent),
+                  ),
+                ),
+                SizedBox(width: spaceSM),
+                Expanded(
+                  child: Text(
+                    badgeLabel.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: context.colours.premiumAccent, fontSize: textXS, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                if (storeOnly) UiPill(context.t.premiumStoreOnly, color: context.colours.premiumBorder, textColor: context.colours.premiumAccent),
+                if (tag != null) ...[
+                  SizedBox(width: spaceXXXS),
+                  UiPill(tag, color: context.colours.premiumAccent, textColor: context.colours.premiumBg),
+                ],
+              ],
+            ),
+            SizedBox(height: spaceSM),
+            Text(
+              title,
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: spaceXXXS),
+            Text(
+              subtitle,
+              style: TextStyle(color: context.colours.premiumTextSecondary, fontSize: textXS, height: 1.4),
+            ),
+            SizedBox(height: spaceSM),
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+                decoration: BoxDecoration(color: context.colours.premiumBg, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [for (final feature in features) _featureRow(feature)],
+                  ),
+                ),
+              ),
+            ),
+            if (storeOnly) ...[
+              SizedBox(height: spaceSM),
+              TextButton(
                 onPressed: () => launchUrl(Uri.parse("https://play.google.com/store/apps/details?id=com.viscouspot.gitsync")),
                 style: ButtonStyle(
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  minimumSize: WidgetStatePropertyAll(Size.zero),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceMD, vertical: spaceSM)),
-                  visualDensity: VisualDensity.compact,
-                  shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
-                  backgroundColor: WidgetStatePropertyAll(context.colours.premiumBorder),
+                  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM))),
                 ),
-
-                icon: FaIcon(FontAwesomeIcons.store, color: context.colours.premiumAccent, size: textXS),
-                label: Text(
-                  "Exclusive Features: Store Version Only!",
-                  style: TextStyle(
-                    color: context.colours.premiumAccent,
-                    fontSize: textXS,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'AtkinsonHyperlegible',
-                  ),
-                  textAlign: TextAlign.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FaIcon(FontAwesomeIcons.store, color: context.colours.premiumAccent, size: textSM),
+                    SizedBox(width: spaceXS),
+                    Flexible(
+                      child: Text(
+                        context.t.premiumAvailableOnPlayStore,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: context.colours.premiumAccent, fontSize: textXS, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    SizedBox(width: spaceXXXS),
+                    FaIcon(FontAwesomeIcons.chevronRight, color: context.colours.premiumAccent, size: textSM),
+                  ],
                 ),
               ),
-            ),
-            SizedBox(height: spaceMD),
+            ],
           ],
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(left: spaceLG, right: spaceLG, bottom: spaceLG, top: showStoreBanner ? 0 : spaceLG),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Opacity(
-                    opacity: dimOpacity,
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: spaceXXXS, vertical: spaceXXXS),
-                          decoration: BoxDecoration(
-                            color: context.colours.premiumBg,
-                            borderRadius: BorderRadius.all(cornerRadiusMax),
-                            border: Border.all(color: context.colours.premiumBorder, width: spaceXXXS),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXS),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ...badgeIcons.expand((icon) => [icon, SizedBox(width: spaceXXS)]),
-                                    SizedBox(width: spaceXS),
-                                    Text(
-                                      badgeLabel.toUpperCase(),
-                                      style: TextStyle(color: context.colours.premiumAccent, fontSize: textXS, fontWeight: FontWeight.w900),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (tag != null) ...[
-                                SizedBox(width: spaceXXS),
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: spaceXS, vertical: spaceXXXS),
-                                  decoration: BoxDecoration(color: context.colours.premiumAccent, borderRadius: BorderRadius.all(cornerRadiusMax)),
-                                  child: Text(
-                                    tag.toUpperCase(),
-                                    style: TextStyle(color: context.colours.premiumBg, fontSize: textXS, fontWeight: FontWeight.w900),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: spaceMD),
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: context.colours.primaryLight,
-                            fontSize: textXL,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'AtkinsonHyperlegible',
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: spaceSM),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            color: context.colours.premiumTextSecondary,
-                            fontSize: textSM,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'AtkinsonHyperlegible',
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Flexible(
-                    child: Opacity(
-                      opacity: dimOpacity,
-                      child: SingleChildScrollView(child: Column(children: featureRows)),
-                    ),
-                  ),
-                  SizedBox.shrink(),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _outlinedPremiumButton(BuildContext context, {required String label, required VoidCallback? onPressed, double? height}) => SizedBox(
+    height: height,
+    width: double.infinity,
+    child: TextButton(
+      style: ButtonStyle(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
+        backgroundColor: WidgetStatePropertyAll(context.colours.premiumSurface),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(cornerRadiusMD),
+            side: BorderSide(width: spaceXXXS, color: context.colours.premiumBorder, strokeAlign: BorderSide.strokeAlignCenter),
+          ),
+        ),
+      ),
+      onPressed: onPressed,
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(color: context.colours.premiumTextSecondary, fontWeight: FontWeight.bold, fontSize: textMD),
+      ),
+    ),
+  );
 
   Future<void> _verifyGhSponsor() async {
     final t = context.t;
@@ -267,430 +266,400 @@ class _UnlockPremiumState extends ConsumerState<UnlockPremium> {
     }
   }
 
+  Future<void> _restorePurchase() async {
+    if (_restoringPurchase) return;
+    setState(() => _restoringPurchase = true);
+    try {
+      await _verifyGhSponsor();
+    } finally {
+      if (mounted) setState(() => _restoringPurchase = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isIOS = Platform.isIOS;
     final cards = <Widget>[
       _featureCard(
-        badgeIcons: [
-          FaIcon(FontAwesomeIcons.solidSquarePlus, color: context.colours.premiumAccent, size: textSM),
-          FaIcon(FontAwesomeIcons.solidSquareMinus, color: context.colours.tertiaryNegative, size: textSM),
-          FaIcon(FontAwesomeIcons.squarePen, color: context.colours.tertiaryInfo, size: textSM),
+        context,
+        icon: FontAwesomeIcons.wandMagicSparkles,
+        badgeLabel: context.t.premiumAiBadge,
+        tag: context.t.newLabel,
+        title: context.t.premiumAiTitle,
+        subtitle: context.t.premiumAiSubtitle,
+        features: [
+          context.t.premiumAiCreditsFeature,
+          context.t.premiumAiPoweredFeature,
+          context.t.premiumAiHostedFeature,
+          context.t.premiumAiKeepFeature,
         ],
+      ),
+      _featureCard(
+        context,
+        icon: FontAwesomeIcons.layerGroup,
         badgeLabel: context.t.addMore,
         title: context.t.premiumMultiRepoTitle,
         subtitle: context.t.premiumMultiRepoSubtitle,
-        featureRows: [
-          _featureRow(FontAwesomeIcons.solidCircleCheck, context.t.premiumUnlimitedContainers),
-          _featureRow(FontAwesomeIcons.key, context.t.premiumIndependentAuth),
-          _featureRow(FontAwesomeIcons.folderTree, context.t.premiumAutoAddSubmodules),
+        features: [
+          context.t.premiumUnlimitedContainers,
+          context.t.premiumIndependentAuth,
+          context.t.premiumAutoAddSubmodules,
         ],
       ),
-
-      if (Platform.isIOS)
+      if (isIOS)
         _featureCard(
-          showStoreBanner: true,
-          badgeIcons: [
-            FaIcon(FontAwesomeIcons.solidBell, color: context.colours.tertiaryInfo, size: textSM),
-            FaIcon(FontAwesomeIcons.server, color: context.colours.tertiaryInfo, size: textSM),
-          ],
+          context,
+          icon: FontAwesomeIcons.arrowsRotate,
           badgeLabel: "ESS",
-          tag: "ios-only",
+          tag: context.t.premiumIosOnlyTag,
           title: context.t.enhancedScheduledSync,
           subtitle: context.t.premiumEnhancedSyncSubtitle,
-          featureRows: [
-            _featureRow(FontAwesomeIcons.arrowsRotate, context.t.premiumSyncPerMinute),
-            _featureRow(FontAwesomeIcons.server, context.t.premiumServerTriggered),
-            _featureRow(FontAwesomeIcons.batteryFull, context.t.premiumWorksAppClosed),
-            _featureRow(FontAwesomeIcons.solidClock, context.t.premiumReliableDelivery),
+          features: [
+            context.t.premiumSyncPerMinute,
+            context.t.premiumServerTriggered,
+            context.t.premiumWorksAppClosed,
+            context.t.premiumReliableDelivery,
           ],
         ),
-
       _featureCard(
-        showStoreBanner: true,
-        badgeIcons: [
-          FaIcon(FontAwesomeIcons.fileArrowUp, color: context.colours.tertiaryWarning, size: textSM),
-          FaIcon(FontAwesomeIcons.fileArrowDown, color: context.colours.tertiaryInfo, size: textSM),
-        ],
-        badgeLabel: "LARGE FILES",
+        context,
+        icon: FontAwesomeIcons.fileArrowUp,
+        badgeLabel: context.t.premiumLargeFilesBadge,
         title: context.t.premiumGitLfsTitle,
         subtitle: context.t.premiumGitLfsSubtitle,
-        featureRows: [
-          _featureRow(FontAwesomeIcons.solidCircleCheck, context.t.premiumFullLfsSupport),
-          _featureRow(FontAwesomeIcons.fileCirclePlus, context.t.premiumTrackLargeFiles),
-
-          _featureRow(FontAwesomeIcons.download, context.t.premiumAutoLfsPullPush),
+        features: [
+          context.t.premiumFullLfsSupport,
+          context.t.premiumTrackLargeFiles,
+          context.t.premiumAutoLfsPullPush,
         ],
       ),
-
       _featureCard(
-        showStoreBanner: true,
-        badgeIcons: [FaIcon(FontAwesomeIcons.filter, color: context.colours.premiumAccent, size: textSM)],
-        badgeLabel: "FILTERS",
+        context,
+        icon: FontAwesomeIcons.filter,
+        badgeLabel: context.t.premiumFiltersBadge,
+        storeOnly: true,
         title: context.t.premiumGitFiltersTitle,
         subtitle: context.t.premiumGitFiltersSubtitle,
-        featureRows: [
-          _featureRow(FontAwesomeIcons.solidCircleCheck, context.t.premiumGitLfsFilter),
-          _featureRow(FontAwesomeIcons.lock, context.t.premiumGitCryptFilter),
-          _featureRow(FontAwesomeIcons.wandMagicSparkles, context.t.premiumMoreFiltersSoon),
+        features: [
+          context.t.premiumGitLfsFilter,
+          context.t.premiumGitCryptFilter,
+          context.t.premiumMoreFiltersSoon,
         ],
       ),
-
-      // _featureCard(
-      //   showStoreBanner: true,
-      //   badgeIcons: [
-      //     FaIcon(FontAwesomeIcons.codeCommit, color: context.colours.premiumAccent, size: textSM),
-      //   ],
-      //   badgeLabel: "HOOKS",
-      //   title: t.premiumGitHooksTitle,
-      //   subtitle: t.premiumGitHooksSubtitle,
-      //   featureRows: [
-      //     _featureRow(FontAwesomeIcons.magnifyingGlass, t.premiumHookTrailingWhitespace),
-      //     _featureRow(FontAwesomeIcons.solidFileLines, t.premiumHookEndOfFileFixer),
-      //     _featureRow(FontAwesomeIcons.code, t.premiumHookCheckYamlJson),
-      //     _featureRow(FontAwesomeIcons.textSlash, t.premiumHookMixedLineEnding),
-      //     _featureRow(FontAwesomeIcons.fileShield, t.premiumHookDetectPrivateKey),
-      //   ],
-      // ),
     ];
+
+    final List<List<Widget>> pages;
+    if (_isLandscape) {
+      pages = [for (var index = 0; index < cards.length; index += 2) cards.sublist(index, index + 2 > cards.length ? cards.length : index + 2)];
+    } else {
+      pages = [
+        for (final card in cards) [card],
+      ];
+    }
+    final horizontalPadding = _isLandscape ? spaceMD : spaceLG;
 
     return Scaffold(
       backgroundColor: context.colours.premiumBg,
-      body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(
-          statusBarColor: context.colours.premiumBg,
-          systemNavigationBarColor: context.colours.premiumBg,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  left: spaceXL,
-                  right: Platform.isIOS ? spaceXL - spaceSM : spaceXL,
-                  top: Platform.isIOS ? spaceXL - spaceSM : spaceXL,
-                  bottom: 0,
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(top: Platform.isIOS ? spaceSM : 0, right: Platform.isIOS ? spaceSM : 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: spaceXL,
-                            height: spaceXL,
-                            decoration: BoxDecoration(
-                              border: BoxBorder.all(
-                                width: spaceXXXS,
-                                color: context.colours.premiumAccent,
-                                strokeAlign: BorderSide.strokeAlignOutside,
-                              ),
-                              shape: BoxShape.circle,
-                              image: DecorationImage(
-                                fit: BoxFit.fill,
-                                image: AssetImage('assets/app_icon.png'),
-                                colorFilter: ColorFilter.mode(context.colours.primaryLight, BlendMode.srcATop),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: spaceLG),
-                          Row(
-                            children: [
-                              FaIcon(FontAwesomeIcons.solidGem, color: context.colours.premiumAccent, size: textLG * 2),
-                              SizedBox(width: spaceSM),
-                              Text(
-                                "Premium",
-                                style: TextStyle(color: context.colours.primaryLight, fontSize: textLG * 2, fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (Platform.isIOS)
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          style: ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                          constraints: BoxConstraints(),
-                          onPressed: () async {
-                            Navigator.of(context).pop();
-                          },
-                          icon: FaIcon(FontAwesomeIcons.solidCircleXmark, color: context.colours.premiumAccent, size: spaceSM * 2),
-                        ),
-                      ),
-                  ],
-                ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(
+                left: _isLandscape ? spaceMD : spaceXL,
+                top: _isLandscape ? spaceSM : spaceLG,
+                right: _isLandscape ? spaceMD : spaceXL,
               ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                        child: Column(
+              child: widget.onboarding
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           children: [
-                            SizedBox(height: spaceXS),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: spaceLG, vertical: spaceMD),
-                              child: SizedBox(
-                                height: _featureCardHeight,
-                                child: PageView(
-                                  controller: pageController,
-                                  onPageChanged: (index) {
-                                    setState(() {
-                                      currentPage = index;
-                                    });
-                                  },
-                                  children: cards,
-                                ),
+                            FaIcon(FontAwesomeIcons.solidGem, color: context.colours.premiumAccent, size: textLG),
+                            SizedBox(width: spaceSM),
+                            Expanded(
+                              child: Text(
+                                context.t.premiumOnboardingTitle,
+                                style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
                               ),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: spaceLG),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(cards.length, (index) {
-                                  final isActive = currentPage == index;
-                                  return AnimatedContainer(
-                                    duration: animFast,
-                                    margin: EdgeInsets.symmetric(horizontal: spaceXXXS),
-                                    width: spaceXS,
-                                    height: spaceXS,
-                                    decoration: BoxDecoration(
-                                      color: isActive ? context.colours.premiumAccent : context.colours.premiumAccent.withValues(alpha: 0.3),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: spaceMD, left: spaceLG, right: spaceLG),
-                              child: Column(
+                          ],
+                        ),
+                        SizedBox(height: spaceXS),
+                        Text(
+                          context.t.premiumOnboardingSubtitle,
+                          style: TextStyle(color: context.colours.premiumTextSecondary, fontSize: textSM, fontWeight: FontWeight.w600, height: 1.35),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        FaIcon(FontAwesomeIcons.solidGem, color: context.colours.premiumAccent, size: textLG),
+                        SizedBox(width: spaceSM),
+                        Expanded(
+                          child: Text(
+                            context.t.premiumTitle,
+                            style: TextStyle(color: context.colours.primaryLight, fontSize: textXL, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, scrollConstraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: scrollConstraints.maxHeight),
+                      child: Column(
+                        children: [
+                          SizedBox(height: _isLandscape ? 0 : spaceXS),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: _isLandscape ? spaceSM : spaceMD),
+                            child: SizedBox(
+                              height: _premiumFeatureCardHeight,
+                              child: PageView(
+                                controller: _pageController,
+                                onPageChanged: (index) {
+                                  setState(() => _currentPage = index);
+                                },
                                 children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      FaIcon(FontAwesomeIcons.solidHeart, color: context.colours.premiumAccent, size: textXS),
-                                      SizedBox(width: spaceXS),
-                                      Text(
-                                        context.t.premiumIndieDevTitle.toUpperCase(),
-                                        style: TextStyle(color: context.colours.premiumAccent, fontSize: textXS, fontWeight: FontWeight.w900),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: spaceXS),
-                                  Text(
-                                    context.t.premiumIndieDevSubtitle,
-                                    style: TextStyle(
-                                      color: context.colours.premiumTextSecondary,
-                                      fontSize: textXS,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'AtkinsonHyperlegible',
+                                  for (final pageCards in pages)
+                                    LayoutBuilder(
+                                      builder: (context, pageConstraints) {
+                                        if (pageCards.length == 1) {
+                                          final width = pageConstraints.maxWidth.clamp(0.0, _premiumCardMaxWidth).toDouble();
+                                          return Center(
+                                            child: SizedBox(width: width, height: pageConstraints.maxHeight, child: pageCards.first),
+                                          );
+                                        }
+                                        final gap = spaceMD;
+                                        final width = ((pageConstraints.maxWidth - gap) / 2).clamp(0.0, _premiumCardMaxWidth).toDouble();
+                                        return Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          children: [
+                                            SizedBox(width: width, child: pageCards[0]),
+                                            SizedBox(width: gap),
+                                            SizedBox(width: width, child: pageCards[1]),
+                                          ],
+                                        );
+                                      },
                                     ),
-                                    textAlign: TextAlign.center,
-                                  ),
                                 ],
                               ),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: spaceSM, left: spaceMD, right: spaceMD),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  TextButton(
-                                    style: ButtonStyle(
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                      backgroundColor: WidgetStatePropertyAll(context.colours.premiumAccent),
-                                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
-                                    ),
-                                    child: Text(
-                                      sprintf("purchase now — %s", [price]).toUpperCase(),
-                                      style: TextStyle(color: context.colours.premiumBg, fontWeight: FontWeight.bold, fontSize: textMD),
-                                    ),
-                                    onPressed: () async {
-                                      await launchUrl(Uri.parse(contributeLink));
-                                      if (context.mounted) {
-                                        await _verifyGhSponsor();
-                                      }
-                                    },
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: _isLandscape ? spaceMD : spaceLG),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: List.generate(pages.length, (index) {
+                                final isActive = _currentPage == index;
+                                return AnimatedContainer(
+                                  duration: animFast,
+                                  margin: EdgeInsets.symmetric(horizontal: spaceXXXS),
+                                  width: isActive ? spaceMD : spaceXS,
+                                  height: spaceXS,
+                                  decoration: BoxDecoration(
+                                    color: isActive ? context.colours.premiumAccent : context.colours.premiumAccent.withValues(alpha: 0.3),
+                                    borderRadius: BorderRadius.all(cornerRadiusMax),
                                   ),
-                                  SizedBox(height: spaceMD),
-                                  Stack(
+                                );
+                              }),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: spaceMD, left: spaceLG, right: spaceLG),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    FaIcon(FontAwesomeIcons.solidHeart, color: context.colours.premiumAccent, size: textSM),
+                                    SizedBox(width: spaceXS),
+                                    Text(
+                                      context.t.premiumIndieDevTitle.toUpperCase(),
+                                      style: TextStyle(color: context.colours.premiumAccent, fontSize: textXS, fontWeight: FontWeight.w900),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: spaceXS),
+                                Text(
+                                  context.t.premiumIndieDevSubtitle,
+                                  style: TextStyle(color: context.colours.premiumTextSecondary, fontSize: textXS, fontWeight: FontWeight.bold),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: spaceSM, left: spaceMD, right: spaceMD),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextButton(
+                                  style: ButtonStyle(
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
+                                    backgroundColor: WidgetStatePropertyAll(context.colours.premiumAccent),
+                                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
+                                  ),
+                                  child: Text(
+                                    sprintf(context.t.premiumPurchaseNow, [_price]).toUpperCase(),
+                                    style: TextStyle(color: context.colours.premiumBg, fontWeight: FontWeight.bold, fontSize: textMD),
+                                  ),
+                                  onPressed: () async {
+                                    await launchUrl(Uri.parse(contributeLink));
+                                    if (context.mounted) {
+                                      await _verifyGhSponsor();
+                                    }
+                                  },
+                                ),
+                                SizedBox(height: spaceMD),
+                                SizedBox(
+                                  height: 44,
+                                  child: Stack(
+                                    fit: StackFit.expand,
                                     children: [
-                                      SizedBox(
-                                        width: double.infinity,
+                                      TextButton(
+                                        style: ButtonStyle(
+                                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
+                                          backgroundColor: WidgetStatePropertyAll(context.colours.premiumSurface),
+                                          shape: WidgetStatePropertyAll(
+                                            RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.all(cornerRadiusMD),
+                                              side: BorderSide(
+                                                width: spaceXXXS,
+                                                color: context.colours.premiumBorder,
+                                                strokeAlign: BorderSide.strokeAlignCenter,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        child: _restoringPurchase
+                                            ? SizedBox(
+                                                height: textMD,
+                                                width: textMD,
+                                                child: CircularProgressIndicator(color: context.colours.premiumTextSecondary, strokeWidth: spaceXXXS),
+                                              )
+                                            : Text(
+                                                context.t.restorePurchase.toUpperCase(),
+                                                style: TextStyle(
+                                                  color: context.colours.premiumTextSecondary,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: textMD,
+                                                ),
+                                              ),
+                                        onPressed: _restoringPurchase ? null : _restorePurchase,
+                                      ),
+                                      Positioned(
+                                        right: 0,
+                                        top: 0,
+                                        bottom: 0,
                                         child: TextButton(
                                           style: ButtonStyle(
                                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                            backgroundColor: WidgetStatePropertyAll(context.colours.premiumSurface),
+                                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM)),
+                                            minimumSize: WidgetStatePropertyAll(Size.zero),
+                                            backgroundColor: WidgetStatePropertyAll(context.colours.premiumAccent),
                                             shape: WidgetStatePropertyAll(
                                               RoundedRectangleBorder(
                                                 borderRadius: BorderRadius.all(cornerRadiusMD),
                                                 side: BorderSide(
                                                   width: spaceXXXS,
-                                                  color: context.colours.premiumBorder,
+                                                  color: context.colours.premiumAccent,
                                                   strokeAlign: BorderSide.strokeAlignCenter,
                                                 ),
                                               ),
                                             ),
                                           ),
-                                          child: _restoringPurchase
-                                              ? SizedBox(
-                                                  height: textMD,
-                                                  width: textMD,
-                                                  child: CircularProgressIndicator(
-                                                    color: context.colours.premiumTextSecondary,
-                                                    strokeWidth: spaceXXXS,
+                                          onPressed: _restoringPurchase ? null : _verifyGhSponsor,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                crossAxisAlignment: CrossAxisAlignment.end,
+                                                children: [
+                                                  Text(
+                                                    'GITHUB',
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      color: context.colours.premiumBg,
+                                                      fontWeight: FontWeight.w900,
+                                                      fontSize: textXS,
+                                                      height: 1,
+                                                    ),
                                                   ),
-                                                )
-                                              : Text(
-                                                  context.t.restorePurchase.toUpperCase(),
-                                                  style: TextStyle(
-                                                    color: context.colours.premiumTextSecondary,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: textMD,
+                                                  SizedBox(height: spaceXXXXS),
+                                                  Text(
+                                                    'SPONSORS',
+                                                    maxLines: 1,
+                                                    style: TextStyle(
+                                                      color: context.colours.premiumBg,
+                                                      fontWeight: FontWeight.w900,
+                                                      fontSize: textXS,
+                                                      height: 1,
+                                                    ),
                                                   ),
-                                                ),
-                                          onPressed: _restoringPurchase
-                                              ? null
-                                              : () async {
-                                                  setState(() => _restoringPurchase = true);
-                                                  try {
-                                                    await _verifyGhSponsor();
-                                                  } finally {
-                                                    if (mounted) setState(() => _restoringPurchase = false);
-                                                  }
-                                                },
-                                        ),
-                                      ),
-                                      // Positioned(
-                                      //   right: 0,
-                                      //   top: 0,
-                                      //   bottom: 0,
-                                      //   child: IconButton(
-                                      //     padding: EdgeInsets.zero,
-                                      //     style: ButtonStyle(
-                                      //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      //       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceSM)),
-                                      //       backgroundColor: WidgetStatePropertyAll(context.colours.premiumAccent),
-                                      //       shape: WidgetStatePropertyAll(
-                                      //         RoundedRectangleBorder(
-                                      //           borderRadius: BorderRadius.all(cornerRadiusMD),
-                                      //           side: BorderSide(width: spaceXXXS, color: context.colours.premiumAccent, strokeAlign: BorderSide.strokeAlignCenter),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //     constraints: BoxConstraints(),
-                                      //     onPressed: () async {
-                                      //       await _verifyGhSponsor();
-                                      //     },
-                                      //     icon: Row(
-                                      //       crossAxisAlignment: CrossAxisAlignment.center,
-                                      //       children: [
-                                      //         Column(
-                                      //           mainAxisAlignment: MainAxisAlignment.center,
-                                      //           crossAxisAlignment: CrossAxisAlignment.end,
-                                      //           children: [
-                                      //             Text(
-                                      //               "github".toUpperCase(),
-                                      //               maxLines: 1,
-                                      //               textAlign: TextAlign.center,
-                                      //               style: TextStyle(color: context.colours.premiumBg, fontWeight: FontWeight.w900, fontSize: textXS, height: 1),
-                                      //             ),
-                                      //             SizedBox(height: spaceXXXXS),
-                                      //             Text(
-                                      //               "sponsors".toUpperCase(),
-                                      //               maxLines: 1,
-                                      //               textAlign: TextAlign.center,
-                                      //               style: TextStyle(color: context.colours.premiumBg, fontWeight: FontWeight.w900, fontSize: textXS, height: 1),
-                                      //             ),
-                                      //           ],
-                                      //         ),
-                                      //         SizedBox(width: spaceXS),
-                                      //         FaIcon(FontAwesomeIcons.github, color: context.colours.premiumBg),
-                                      //       ],
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                    ],
-                                  ),
-                                  // SizedBox(height: spaceMD),
-                                  // TextButton(
-                                  //   style: ButtonStyle(
-                                  //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  //     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                  //     backgroundColor: WidgetStatePropertyAll(context.colours.premiumSurface),
-                                  //     shape: WidgetStatePropertyAll(
-                                  //       RoundedRectangleBorder(
-                                  //         borderRadius: BorderRadius.all(cornerRadiusMD),
-                                  //         side: BorderSide(width: spaceXXXS, color: context.colours.premiumBorder, strokeAlign: BorderSide.strokeAlignCenter),
-                                  //       ),
-                                  //     ),
-                                  //   ),
-                                  //   child: Text(
-                                  //     "enterprise".toUpperCase(),
-                                  //     style: TextStyle(color: context.colours.premiumTextSecondary, fontWeight: FontWeight.bold, fontSize: textMD),
-                                  //   ),
-                                  //   onPressed: () async {},
-                                  // ),
-                                  if (widget.onboarding) ...[
-                                    SizedBox(height: spaceMD),
-                                    TextButton(
-                                      style: ButtonStyle(
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
-                                        backgroundColor: WidgetStatePropertyAll(Colors.transparent),
-                                        shape: WidgetStatePropertyAll(
-                                          RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.all(cornerRadiusMD),
-                                            side: BorderSide(
-                                              width: spaceXXXS,
-                                              color: context.colours.premiumBorder,
-                                              strokeAlign: BorderSide.strokeAlignCenter,
-                                            ),
+                                                ],
+                                              ),
+                                              SizedBox(width: spaceXS),
+                                              FaIcon(FontAwesomeIcons.github, color: context.colours.premiumBg),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                      child: Text(
-                                        context.t.skip.toUpperCase(),
-                                        style: TextStyle(color: context.colours.premiumTextSecondary, fontWeight: FontWeight.bold, fontSize: textMD),
-                                      ),
-                                      onPressed: () => Navigator.pop(context),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: spaceSM),
+                                _outlinedPremiumButton(
+                                  context,
+                                  label: context.t.premiumEnterprise,
+                                  height: 44,
+                                  onPressed: () => launchUrl(Uri.parse(premiumDocsLink)),
+                                ),
+                                if (widget.onboarding) ...[
                                   SizedBox(height: spaceSM),
-                                  Text(
-                                    "Purchased via GitHub Sponsors · may take up to 1 day to activate\nRestore Purchase · sign in with GitHub to verify sponsor status\nEnterprise · volume licensing and custom billing for teams",
-                                    style: TextStyle(
-                                      color: context.colours.premiumTextSecondary,
-                                      fontSize: textXXS,
-                                      fontFamily: 'AtkinsonHyperlegible',
+                                  _outlinedPremiumButton(context, label: context.t.skip, height: 44, onPressed: () => Navigator.of(context).maybePop()),
+                                ] else ...[
+                                  SizedBox(height: spaceXS),
+                                  TextButton(
+                                    style: ButtonStyle(
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: spaceXS)),
+                                      backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+                                      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusMD))),
                                     ),
-                                    textAlign: TextAlign.center,
+                                    child: Text(
+                                      context.t.premiumNotNow.toUpperCase(),
+                                      style: TextStyle(color: context.colours.premiumTextSecondary, fontWeight: FontWeight.bold, fontSize: textMD),
+                                    ),
+                                    onPressed: () => Navigator.of(context).maybePop(),
                                   ),
                                 ],
-                              ),
+                                SizedBox(height: spaceSM),
+                                Text(
+                                  context.t.premiumFootnote,
+                                  style: TextStyle(color: context.colours.premiumTextSecondary, fontSize: textXXS),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -706,7 +675,7 @@ Route<bool?> createUnlockPremiumRoute(BuildContext context, Object? args) {
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       const begin = Offset(0.0, 1.0);
       const end = Offset.zero;
-      const curve = Curves.ease;
+      final curve = Curves.ease;
       var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
       return SlideTransition(position: animation.drive(tween), child: child);
     },

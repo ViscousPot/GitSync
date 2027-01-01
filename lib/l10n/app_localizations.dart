@@ -334,11 +334,125 @@ abstract class AppLocalizations {
   /// **'Unlock Premium'**
   String get premiumDialogTitle;
 
+  /// No description provided for @premiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premiumTitle;
+
+  /// No description provided for @premiumOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one repo?'**
+  String get premiumOnboardingTitle;
+
+  /// No description provided for @premiumOnboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is a one-time upgrade for multiple repositories, filters and LFS. Skip if one repo is all you need.'**
+  String get premiumOnboardingSubtitle;
+
   /// No description provided for @restorePurchase.
   ///
   /// In en, this message translates to:
   /// **'Restore Purchase'**
   String get restorePurchase;
+
+  /// No description provided for @premiumPurchaseNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase now · %s'**
+  String get premiumPurchaseNow;
+
+  /// No description provided for @premiumEnterprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise'**
+  String get premiumEnterprise;
+
+  /// No description provided for @premiumNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get premiumNotNow;
+
+  /// No description provided for @premiumFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased via GitHub Sponsors · may take up to 1 day to activate\nRestore Purchase · sign in with GitHub to verify sponsor status\nEnterprise · volume licensing and custom billing for teams'**
+  String get premiumFootnote;
+
+  /// No description provided for @premiumAiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Credits'**
+  String get premiumAiBadge;
+
+  /// No description provided for @premiumAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Credits Included'**
+  String get premiumAiTitle;
+
+  /// No description provided for @premiumAiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-time bonus, automatically credited with Premium.'**
+  String get premiumAiSubtitle;
+
+  /// No description provided for @premiumAiCreditsFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'37,000 AI credits (~105 chats), on the house'**
+  String get premiumAiCreditsFeature;
+
+  /// No description provided for @premiumAiPoweredFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by Claude, no API key needed'**
+  String get premiumAiPoweredFeature;
+
+  /// No description provided for @premiumAiHostedFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by GitSync, ready to use in-app'**
+  String get premiumAiHostedFeature;
+
+  /// No description provided for @premiumAiKeepFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what you don\'t spend'**
+  String get premiumAiKeepFeature;
+
+  /// No description provided for @premiumIosOnlyTag.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS only'**
+  String get premiumIosOnlyTag;
+
+  /// No description provided for @premiumLargeFilesBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large files'**
+  String get premiumLargeFilesBadge;
+
+  /// No description provided for @premiumFiltersBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get premiumFiltersBadge;
+
+  /// No description provided for @premiumStoreOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Store only'**
+  String get premiumStoreOnly;
+
+  /// No description provided for @premiumAvailableOnPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on the Play Store'**
+  String get premiumAvailableOnPlayStore;
 
   /// No description provided for @premiumMultiRepoTitle.
   ///

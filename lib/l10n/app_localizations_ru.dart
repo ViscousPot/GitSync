@@ -120,7 +120,66 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumDialogTitle => 'Разблокировать Премиум';
 
   @override
+  String get premiumTitle => 'Premium';
+
+  @override
+  String get premiumOnboardingTitle => 'More than one repo?';
+
+  @override
+  String get premiumOnboardingSubtitle =>
+      'Premium is a one-time upgrade for multiple repositories, filters and LFS. Skip if one repo is all you need.';
+
+  @override
   String get restorePurchase => 'Восстановить покупку';
+
+  @override
+  String get premiumPurchaseNow => 'Purchase now · %s';
+
+  @override
+  String get premiumEnterprise => 'Enterprise';
+
+  @override
+  String get premiumNotNow => 'Not now';
+
+  @override
+  String get premiumFootnote =>
+      'Purchased via GitHub Sponsors · may take up to 1 day to activate\nRestore Purchase · sign in with GitHub to verify sponsor status\nEnterprise · volume licensing and custom billing for teams';
+
+  @override
+  String get premiumAiBadge => 'AI Credits';
+
+  @override
+  String get premiumAiTitle => 'AI Credits Included';
+
+  @override
+  String get premiumAiSubtitle => 'A one-time bonus, automatically credited with Premium.';
+
+  @override
+  String get premiumAiCreditsFeature => '37,000 AI credits (~105 chats), on the house';
+
+  @override
+  String get premiumAiPoweredFeature => 'Powered by Claude, no API key needed';
+
+  @override
+  String get premiumAiHostedFeature => 'Hosted by GitSync, ready to use in-app';
+
+  @override
+  String get premiumAiKeepFeature => 'Keep what you don\'t spend';
+
+  @override
+  String get premiumIosOnlyTag => 'iOS only';
+
+  @override
+  String get premiumLargeFilesBadge => 'Large files';
+
+  @override
+  String get premiumFiltersBadge => 'Filters';
+
+  @override
+  String get premiumStoreOnly => 'Store only';
+
+  @override
+  String get premiumAvailableOnPlayStore => 'Available on the Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'Управление несколькими репозиториями';
