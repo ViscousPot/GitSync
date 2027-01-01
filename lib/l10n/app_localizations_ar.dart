@@ -2479,10 +2479,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createBranchBasedOn => 'بناءً على';
 
   @override
+  String get createBranchBasedOnMsg => 'Create a new branch based on \"%s\".';
+
+  @override
+  String get createBranchHint => 'feature/new-branch';
+
+  @override
+  String get branchNameExists => 'A branch named \"%s\" already exists.';
+
+  @override
   String get renameBranch => 'إعادة تسمية الفرع';
 
   @override
+  String get renameBranchDescription => 'Choose a new name for \"%s\".';
+
+  @override
+  String get renameBranchHint => 'feature/name';
+
+  @override
   String get deleteBranch => 'حذف الفرع؟';
+
+  @override
+  String get deleteBranchConfirm => 'Delete branch \"%s\"?';
+
+  @override
+  String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
 
   @override
   String get confirmDeleteBranchMsg => 'هل أنت متأكد من حذف الفرع \"%s\"؟';

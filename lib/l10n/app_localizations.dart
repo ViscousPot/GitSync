@@ -5032,17 +5032,59 @@ abstract class AppLocalizations {
   /// **'Based on'**
   String get createBranchBasedOn;
 
+  /// No description provided for @createBranchBasedOnMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new branch based on \"%s\".'**
+  String get createBranchBasedOnMsg;
+
+  /// No description provided for @createBranchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'feature/new-branch'**
+  String get createBranchHint;
+
+  /// No description provided for @branchNameExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A branch named \"%s\" already exists.'**
+  String get branchNameExists;
+
   /// No description provided for @renameBranch.
   ///
   /// In en, this message translates to:
   /// **'Rename Branch'**
   String get renameBranch;
 
+  /// No description provided for @renameBranchDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new name for \"%s\".'**
+  String get renameBranchDescription;
+
+  /// No description provided for @renameBranchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'feature/name'**
+  String get renameBranchHint;
+
   /// No description provided for @deleteBranch.
   ///
   /// In en, this message translates to:
   /// **'Delete Branch?'**
   String get deleteBranch;
+
+  /// No description provided for @deleteBranchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete branch \"%s\"?'**
+  String get deleteBranchConfirm;
+
+  /// No description provided for @deleteBranchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the branch from this repository. This cannot be undone.'**
+  String get deleteBranchNote;
 
   /// No description provided for @confirmDeleteBranchMsg.
   ///

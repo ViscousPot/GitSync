@@ -2491,10 +2491,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createBranchBasedOn => 'Dựa trên';
 
   @override
+  String get createBranchBasedOnMsg => 'Create a new branch based on \"%s\".';
+
+  @override
+  String get createBranchHint => 'feature/new-branch';
+
+  @override
+  String get branchNameExists => 'A branch named \"%s\" already exists.';
+
+  @override
   String get renameBranch => 'Đổi tên nhánh';
 
   @override
+  String get renameBranchDescription => 'Choose a new name for \"%s\".';
+
+  @override
+  String get renameBranchHint => 'feature/name';
+
+  @override
   String get deleteBranch => 'Xóa nhánh?';
+
+  @override
+  String get deleteBranchConfirm => 'Delete branch \"%s\"?';
+
+  @override
+  String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
 
   @override
   String get confirmDeleteBranchMsg => 'Bạn có chắc muốn xóa nhánh \"%s\" không?';
