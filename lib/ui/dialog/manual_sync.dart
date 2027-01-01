@@ -50,7 +50,7 @@ Widget diffLineHorizontalScroll({required bool enabled, required Iterable<String
   );
 }
 
-Future<bool> showDialog(BuildContext context, {bool? hasRemotes}) async {
+Future<bool> showDialog(BuildContext context, {bool? hasRemotes, Future<bool?> Function(Route<bool> route)? pushRoute}) async {
   final clientModeEnabled = await uiSettingsManager.getClientModeEnabled();
   final syncMessage = await uiSettingsManager.getSyncMessage();
   final editorLineWrap = await repoManager.getBool(StorageKey.repoman_editorLineWrap);
@@ -58,24 +58,25 @@ Future<bool> showDialog(BuildContext context, {bool? hasRemotes}) async {
       hasRemotes ??
       (await runGitOperation<List<String>>(LogType.ListRemotes, (event) => (event?["result"] as List?)?.map<String>((r) => "$r").toList() ?? <String>[])).isNotEmpty == true;
   if (!context.mounted) return false;
-  final result = await Navigator.of(context, rootNavigator: true).push<bool>(
-    PageRouteBuilder<bool>(
-      settings: const RouteSettings(name: "manual_sync"),
-      transitionDuration: animMedium,
-      reverseTransitionDuration: animMedium,
-      pageBuilder: (_, _, _) => ManualSyncPage(
-        clientModeEnabled: clientModeEnabled,
-        syncMessage: syncMessage,
-        editorLineWrap: editorLineWrap,
-        hasRemotes: resolvedHasRemotes,
-      ),
-      transitionsBuilder: (_, animation, _, child) => SlideTransition(
-        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.ease)),
-        child: child,
-      ),
+  final route = PageRouteBuilder<bool>(
+    settings: const RouteSettings(name: "manual_sync"),
+    transitionDuration: animMedium,
+    reverseTransitionDuration: animMedium,
+    pageBuilder: (_, _, _) => ManualSyncPage(
+      clientModeEnabled: clientModeEnabled,
+      syncMessage: syncMessage,
+      editorLineWrap: editorLineWrap,
+      hasRemotes: resolvedHasRemotes,
+    ),
+    transitionsBuilder: (_, animation, _, child) => SlideTransition(
+      position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.ease)),
+      child: child,
     ),
   );
-  return result ?? false;
+  final Future<bool?> result = pushRoute != null
+      ? pushRoute(route)
+      : Navigator.of(context, rootNavigator: true).push<bool>(route);
+  return (await result) ?? false;
 }
 
 class ManualSyncPage extends ConsumerStatefulWidget {

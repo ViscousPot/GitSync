@@ -12,7 +12,7 @@ import '../ui/dialog/manual_sync.dart' as ManualSyncDialog;
 class AccessibilityServiceHelper {
   static const MethodChannel _channel = MethodChannel('accessibility_service_helper');
 
-  static init(BuildContext context, void Function(void Function() fn) setState) {
+  static init(BuildContext context, void Function(void Function() fn) setState, {Future<void> Function()? onManualSync}) {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onIntentAction') {
         final Map<dynamic, dynamic> args = call.arguments;
@@ -27,7 +27,11 @@ class AccessibilityServiceHelper {
               await repoManager.setInt(StorageKey.repoman_repoIndex, repoIndex);
               await uiSettingsManager.reinit();
               setState(() {});
-              await ManualSyncDialog.showDialog(context);
+              if (onManualSync != null) {
+                await onManualSync();
+              } else {
+                await ManualSyncDialog.showDialog(context);
+              }
             }
             break;
           case GitsyncService.FORCE_SYNC:

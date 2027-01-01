@@ -955,6 +955,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     reloadAll();
   }
 
+  Future<bool> _openManualSync({bool? hasRemotes}) => ManualSyncDialog.showDialog(
+    context,
+    hasRemotes: hasRemotes,
+    pushRoute: (route) => _pushWithSidebar<bool>(route),
+  );
+
   late final _restorableOnboardingSetup = RestorableRouteFuture<String?>(
     onPresent: (navigator, arguments) {
       return navigator.restorablePush(createOnboardingSetupRoute, arguments: arguments);
@@ -1413,7 +1419,13 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     final homeIndex = aiEnabled ? 1 : 0;
     _tabIndex = ValueNotifier(homeIndex);
     _pageController = PageController(initialPage: homeIndex);
-    AccessibilityServiceHelper.init(context, (fn) => mounted ? setState(fn) : null);
+    AccessibilityServiceHelper.init(
+      context,
+      (fn) => mounted ? setState(fn) : null,
+      onManualSync: () async {
+        await _openManualSync();
+      },
+    );
     WidgetsBinding.instance.addObserver(this);
 
     // TODO: Make sure this is commented for release
@@ -1479,7 +1491,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         await repoManager.setInt(StorageKey.repoman_repoIndex, repoIndex);
         await uiSettingsManager.reinit();
         await reloadAll();
-        await ManualSyncDialog.showDialog(context, hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
+        await _openManualSync(hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
       }
     });
 
@@ -1497,7 +1509,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         await repoManager.setInt(StorageKey.repoman_repoIndex, repoIndex);
         await uiSettingsManager.reinit();
         await reloadAll();
-        await ManualSyncDialog.showDialog(context, hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
+        await _openManualSync(hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
       }
     });
 
@@ -1515,7 +1527,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         await repoManager.setInt(StorageKey.repoman_repoIndex, shortcutSyncIndex);
         await uiSettingsManager.reinit();
         await reloadAll();
-        await ManualSyncDialog.showDialog(context, hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
+        await _openManualSync(hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
         return;
       }
     });
@@ -1594,7 +1606,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     await uiSettingsManager.reinit();
     await reloadAll();
     final remotes = await GitManager.listRemotes(widgetManualSyncIndex, 3);
-    await ManualSyncDialog.showDialog(context, hasRemotes: remotes.isNotEmpty);
+    await _openManualSync(hasRemotes: remotes.isNotEmpty);
   }
 
   Future<void> updateRecommendedAction({int? override}) async {
@@ -1780,7 +1792,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         context.t.manualSync: (
           FontAwesomeIcons.barsStaggered,
           () async {
-            await ManualSyncDialog.showDialog(context, hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
+            await _openManualSync(hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
             await syncOptionCompletionCallback();
           },
         ),
@@ -1850,7 +1862,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
         context.t.stageAndCommit: (
           FontAwesomeIcons.barsStaggered,
           () async {
-            final committed = await ManualSyncDialog.showDialog(context, hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
+            final committed = await _openManualSync(hasRemotes: (ref.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty);
             if (committed && ref.read(recommendedActionProvider).valueOrNull == 2) {
               await updateRecommendedAction(override: 3);
             }
