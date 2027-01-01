@@ -19,9 +19,9 @@ class NotificationSettings {
     syncBlocked: true,
     mergeConflict: true,
     bugReport: true,
-    networkRetry: true,
-    networkManual: true,
-    networkRetryComplete: true,
+    networkRetry: false,
+    networkManual: false,
+    networkRetryComplete: false,
   );
 
   static const disabled = NotificationSettings(
