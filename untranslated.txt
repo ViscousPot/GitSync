@@ -2,6 +2,7 @@
   "ar": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -626,6 +627,7 @@
   "de": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -1248,6 +1250,7 @@
   "es": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -1872,6 +1875,7 @@
   "fr": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -2496,6 +2500,7 @@
   "ja": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -3117,6 +3122,7 @@
   "pt": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -3741,6 +3747,7 @@
   "ru": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -4363,6 +4370,7 @@
   ],
 
   "vi": [
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -4954,6 +4962,7 @@
   "zh": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",
@@ -5578,6 +5587,7 @@
   "zh_Hant": [
     "premiumIndieDevTitle",
     "premiumIndieDevSubtitle",
+    "conflictingFiles",
     "notificationsTitle",
     "notificationsSubtitle",
     "notificationsRowSubtitle",

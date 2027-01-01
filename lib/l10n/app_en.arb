@@ -136,6 +136,7 @@
     "discardChangesTitle": "Discard Changes?",
     "discardChangesMsg": "Are you sure you want to discard all changes to \"%s\"?",
     "mergeConflictItemMessage": "There is a merge conflict! Tap to resolve",
+    "conflictingFiles": "Conflicting files",
     "mergeConflict": "Merge Conflict",
     "mergeDialogMessage": "Use the editor to resolve the merge conflicts",
     "commitMessage": "Commit Message",

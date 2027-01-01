@@ -354,6 +354,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mergeConflictItemMessage => 'Il y a un conflit de fusion ! Appuyez pour résoudre';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'Conflit de fusion';
 
   @override

@@ -351,6 +351,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mergeConflictItemMessage => '存在合并冲突！点击解决';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => '合并冲突';
 
   @override

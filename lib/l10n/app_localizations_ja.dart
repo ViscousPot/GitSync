@@ -351,6 +351,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mergeConflictItemMessage => 'マージコンフリクトが発生しています！タップして解決してください';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'マージコンフリクト';
 
   @override

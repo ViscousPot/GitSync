@@ -353,6 +353,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mergeConflictItemMessage => 'Есть конфликт слияния! Нажмите для разрешения';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'Конфликт слияния';
 
   @override

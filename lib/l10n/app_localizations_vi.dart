@@ -352,6 +352,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mergeConflictItemMessage => 'Có xung đột hợp nhất! Chạm để giải quyết';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'Xung đột hợp nhất';
 
   @override

@@ -796,6 +796,12 @@ abstract class AppLocalizations {
   /// **'There is a merge conflict! Tap to resolve'**
   String get mergeConflictItemMessage;
 
+  /// No description provided for @conflictingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting files'**
+  String get conflictingFiles;
+
   /// No description provided for @mergeConflict.
   ///
   /// In en, this message translates to:

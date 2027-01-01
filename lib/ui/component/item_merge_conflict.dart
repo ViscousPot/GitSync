@@ -7,11 +7,12 @@ import '../dialog/merge_conflict.dart' as MergeConflictDialog;
 import 'package:GitSync/global.dart';
 
 class ItemMergeConflict extends StatefulWidget {
-  const ItemMergeConflict(this.conflictingPaths, this.conflictCallback, this.clientModeEnabled, {super.key});
+  const ItemMergeConflict(this.conflictingPaths, this.conflictCallback, this.clientModeEnabled, {super.key, this.onOpenConflict});
 
   final Function() conflictCallback;
   final List<(String, GitManagerRs.ConflictType)> conflictingPaths;
   final bool clientModeEnabled;
+  final Future<void> Function(BuildContext context, List<(String, GitManagerRs.ConflictType)> conflictingPaths)? onOpenConflict;
 
   @override
   State<ItemMergeConflict> createState() => _ItemMergeConflict();
@@ -40,7 +41,12 @@ class _ItemMergeConflict extends State<ItemMergeConflict> {
             width: double.infinity,
             child: TextButton(
               onPressed: () {
-                MergeConflictDialog.showDialog(context, widget.conflictingPaths).then((_) => widget.conflictCallback()).then((_) => setState(() {}));
+                final open = widget.onOpenConflict;
+                (open != null
+                        ? open(context, widget.conflictingPaths)
+                        : MergeConflictDialog.showDialog(context, widget.conflictingPaths))
+                    .then((_) => widget.conflictCallback())
+                    .then((_) => setState(() {}));
               },
               style: ButtonStyle(
                 alignment: Alignment.centerLeft,

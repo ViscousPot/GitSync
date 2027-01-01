@@ -351,6 +351,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mergeConflictItemMessage => 'يوجد تعارض! انقر للحل';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'تعارض دمج';
 
   @override

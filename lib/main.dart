@@ -961,6 +961,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     pushRoute: (route) => _pushWithSidebar<bool>(route),
   );
 
+  Future<void> _openMergeConflict(List<(String, GitManagerRs.ConflictType)> conflictingPaths) => MergeConflictDialog.showDialog(
+    context,
+    conflictingPaths,
+    pushRoute: (route) => _pushWithSidebar<void>(route),
+  );
+
   late final _restorableOnboardingSetup = RestorableRouteFuture<String?>(
     onPresent: (navigator, arguments) {
       return navigator.restorablePush(createOnboardingSetupRoute, arguments: arguments);
@@ -2586,6 +2592,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                                                             conflictingValue,
                                                                                                             () => reloadAll(),
                                                                                                             clientModeEnabledValue ?? false,
+                                                                                                            onOpenConflict: (_, paths) => _openMergeConflict(paths),
                                                                                                           ),
                                                                                                         );
                                                                                                       }
@@ -2960,7 +2967,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                                                   if (demo) {
                                                                                                     demoConflicting = true;
                                                                                                     await reloadAll();
-                                                                                                    MergeConflictDialog.showDialog(context, [
+                                                                                                    _openMergeConflict([
                                                                                                       ("Readme.md", GitManagerRs.ConflictType.text),
                                                                                                     ]).then((_) async {
                                                                                                       demoConflicting = false;
