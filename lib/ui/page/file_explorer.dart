@@ -464,7 +464,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
   }
 
   Widget _buildLandscapeFiles(BuildContext context) => Padding(
-    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, top: spaceMD, bottom: MediaQuery.paddingOf(context).bottom + spaceMD),
+    padding: EdgeInsets.only(left: spaceMD, right: spaceMD, bottom: MediaQuery.paddingOf(context).bottom + spaceMD),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final sidebarWidth = (constraints.maxWidth * 0.38).clamp(220.0, 300.0);
