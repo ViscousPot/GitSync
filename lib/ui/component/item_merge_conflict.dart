@@ -34,7 +34,7 @@ class _ItemMergeConflict extends State<ItemMergeConflict> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: spaceSM),
+      padding: MediaQuery.orientationOf(context) == Orientation.portrait ? EdgeInsets.only(top: spaceSM) : EdgeInsets.zero,
       child: Stack(
         children: [
           Container(

@@ -1123,7 +1123,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     final t = context.t;
     var state = UiSidebarSyncState.synced;
     var detail = '';
-    if (syncing) {
+    if (data.hasConflict) {
+      state = UiSidebarSyncState.conflict;
+      detail = t.mergeConflict;
+    } else if (syncing) {
       state = UiSidebarSyncState.syncing;
     } else if (data.recommendedAction == 0 || data.recommendedAction == 1) {
       state = UiSidebarSyncState.behind;

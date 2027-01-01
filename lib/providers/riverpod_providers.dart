@@ -813,6 +813,7 @@ class SidebarRepoData {
     required this.lastSyncTimeMs,
     required this.unpushedCount,
     required this.unpulledCount,
+    required this.hasConflict,
   });
 
   final String name;
@@ -821,6 +822,7 @@ class SidebarRepoData {
   final int? lastSyncTimeMs;
   final int unpushedCount;
   final int unpulledCount;
+  final bool hasConflict;
 }
 
 final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, index) async {
@@ -832,6 +834,7 @@ final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, i
     final recommendedAction = await ref.watch(recommendedActionProvider.future);
     final lastSyncTimeMs = await ref.watch(lastSyncTimeProvider.future);
     final commits = await ref.watch(recentCommitsProvider.future);
+    final conflicts = await ref.watch(conflictingFilesProvider.future);
     var unpushedCount = 0;
     var unpulledCount = 0;
     for (final commit in commits) {
@@ -845,6 +848,7 @@ final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, i
       lastSyncTimeMs: lastSyncTimeMs,
       unpushedCount: unpushedCount,
       unpulledCount: unpulledCount,
+      hasConflict: conflicts.isNotEmpty,
     );
   }
 
@@ -854,6 +858,7 @@ final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, i
     manager.getIntNullable(StorageKey.setman_recommendedAction),
     manager.getIntNullable(StorageKey.setman_lastSyncTime),
     manager.getStringList(StorageKey.setman_recentCommits),
+    manager.getStringList(StorageKey.setman_conflicting),
   ]);
   var unpushedCount = 0;
   var unpulledCount = 0;
@@ -873,6 +878,7 @@ final sidebarRepoProvider = FutureProvider.family<SidebarRepoData?, int>((ref, i
     lastSyncTimeMs: values[2] as int?,
     unpushedCount: unpushedCount,
     unpulledCount: unpulledCount,
+    hasConflict: (values[4] as List<String>).isNotEmpty,
   );
 });
 
