@@ -670,13 +670,24 @@ class _HomeSetupSectionState extends ConsumerState<HomeSetupSection> with Widget
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<int>>(repoIndexProvider, (_, __) => _load());
     ref.listen<AsyncValue<bool>>(isAuthenticatedProvider, (_, __) => _load());
-    if (!_loaded) return const SizedBox.shrink();
-
-    final gitDirPath = ref.watch(gitDirPathProvider).valueOrNull;
-    final remoteUrlLink = ref.watch(remoteUrlLinkProvider).valueOrNull;
-    final remoteName = ref.watch(remoteNameProvider).valueOrNull ?? '';
-    final remotes = ref.watch(listRemotesProvider).valueOrNull ?? const <String>[];
-    final authenticated = ref.watch(isAuthenticatedProvider).valueOrNull ?? false;
+    final gitDirPathAsync = ref.watch(gitDirPathProvider);
+    final remoteUrlAsync = ref.watch(remoteUrlLinkProvider);
+    final remoteNameAsync = ref.watch(remoteNameProvider);
+    final remotesAsync = ref.watch(listRemotesProvider);
+    final authAsync = ref.watch(isAuthenticatedProvider);
+    if (!_loaded ||
+        (!gitDirPathAsync.hasValue && gitDirPathAsync.isLoading) ||
+        (!remoteUrlAsync.hasValue && remoteUrlAsync.isLoading) ||
+        (!remoteNameAsync.hasValue && remoteNameAsync.isLoading) ||
+        (!remotesAsync.hasValue && remotesAsync.isLoading) ||
+        (!authAsync.hasValue && authAsync.isLoading)) {
+      return const HomeRepositoryCardSkeleton();
+    }
+    final gitDirPath = gitDirPathAsync.valueOrNull;
+    final remoteUrlLink = remoteUrlAsync.valueOrNull;
+    final remoteName = remoteNameAsync.valueOrNull ?? '';
+    final remotes = remotesAsync.valueOrNull ?? const <String>[];
+    final authenticated = authAsync.valueOrNull ?? false;
     final dirPath = gitDirPath?.$2;
     final hasRepo = dirPath != null;
     final hasRemote = remotes.isNotEmpty || (remoteUrlLink?.$1 ?? '').isNotEmpty;

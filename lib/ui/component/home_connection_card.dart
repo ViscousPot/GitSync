@@ -20,6 +20,113 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sprintf/sprintf.dart';
 
+class HomeRepositoryCardSkeleton extends StatefulWidget {
+  const HomeRepositoryCardSkeleton({super.key});
+
+  @override
+  State<HomeRepositoryCardSkeleton> createState() => _HomeRepositoryCardSkeletonState();
+}
+
+class _HomeRepositoryCardSkeletonState extends State<HomeRepositoryCardSkeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: animSlow)..repeat(reverse: true);
+  late final Animation<double> _opacity = Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bone = context.colours.tertiaryDark;
+    Widget box({double? width, required double height, BorderRadius? radius}) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: bone, borderRadius: radius ?? BorderRadius.all(cornerRadiusSM)),
+    );
+    Widget well({required double labelWidth, double? valueWidth, bool showTrailing = false, double? height}) => Container(
+      height: height ?? 54,
+      padding: EdgeInsets.symmetric(horizontal: spaceSM, vertical: spaceXS),
+      decoration: BoxDecoration(color: context.colours.primaryDark.withAlpha(150), borderRadius: BorderRadius.all(cornerRadiusSM)),
+      child: Row(
+        children: [
+          box(width: textMD, height: textMD),
+          SizedBox(width: spaceSM),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                box(width: labelWidth, height: textXXS, radius: BorderRadius.all(cornerRadiusMax)),
+                SizedBox(height: spaceXXS),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: valueWidth == null ? 1 : valueWidth,
+                    child: box(height: textSM),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (showTrailing) ...[SizedBox(width: spaceXS), box(width: textSM, height: textSM)],
+        ],
+      ),
+    );
+    return FadeTransition(
+      opacity: _opacity,
+      child: Material(
+        color: context.colours.secondaryDark,
+        borderRadius: BorderRadius.all(cornerRadiusMD),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: EdgeInsets.only(left: spaceXS, right: spaceXS, bottom: spaceXS),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(left: spaceXXXS, right: spaceXXXS, top: spaceXS, bottom: spaceXS),
+                child: Row(
+                  children: [
+                    box(width: 94, height: textXXS, radius: BorderRadius.all(cornerRadiusMax)),
+                    Spacer(),
+                    box(width: 32, height: textXXS, radius: BorderRadius.all(cornerRadiusMax)),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(child: well(labelWidth: 78, showTrailing: true)),
+                  SizedBox(width: spaceXXS),
+                  Container(
+                    width: 88,
+                    height: 54,
+                    padding: EdgeInsets.symmetric(horizontal: spaceSM),
+                    decoration: BoxDecoration(color: context.colours.tertiaryDark, borderRadius: BorderRadius.all(cornerRadiusSM)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        box(width: textLG, height: textLG, radius: BorderRadius.all(cornerRadiusMax)),
+                        SizedBox(width: spaceXS),
+                        box(width: 34, height: textXS, radius: BorderRadius.all(cornerRadiusMax)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: spaceXXS),
+              well(labelWidth: 64, valueWidth: 0.55),
+              SizedBox(height: spaceXXS),
+              well(labelWidth: 74, valueWidth: 0.32),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class HomeConnectionCard extends ConsumerStatefulWidget {
   const HomeConnectionCard({
     super.key,
@@ -213,11 +320,22 @@ class _HomeConnectionCardState extends ConsumerState<HomeConnectionCard> with Wi
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<int>>(repoIndexProvider, (_, __) => _loadSyncInfo());
-    final gitDirPath = ref.watch(gitDirPathProvider).valueOrNull;
-    final remoteUrlLink = ref.watch(remoteUrlLinkProvider).valueOrNull;
-    final remoteName = ref.watch(remoteNameProvider).valueOrNull ?? '';
+    final gitDirPathAsync = ref.watch(gitDirPathProvider);
+    final remoteUrlAsync = ref.watch(remoteUrlLinkProvider);
+    final remoteNameAsync = ref.watch(remoteNameProvider);
+    final authAsync = ref.watch(isAuthenticatedProvider);
+    if (!_syncLoaded ||
+        (!gitDirPathAsync.hasValue && gitDirPathAsync.isLoading) ||
+        (!remoteUrlAsync.hasValue && remoteUrlAsync.isLoading) ||
+        (!remoteNameAsync.hasValue && remoteNameAsync.isLoading) ||
+        (!authAsync.hasValue && authAsync.isLoading)) {
+      return const HomeRepositoryCardSkeleton();
+    }
+    final gitDirPath = gitDirPathAsync.valueOrNull;
+    final remoteUrlLink = remoteUrlAsync.valueOrNull;
+    final remoteName = remoteNameAsync.valueOrNull ?? '';
     final provider = ref.watch(gitProviderProvider).valueOrNull;
-    final authenticated = ref.watch(isAuthenticatedProvider).valueOrNull ?? false;
+    final authenticated = authAsync.valueOrNull ?? false;
     final scopedOauth = ref.watch(githubScopedOauthProvider).valueOrNull ?? false;
     final dirPath = gitDirPath?.$2;
     final hasDir = dirPath != null;
