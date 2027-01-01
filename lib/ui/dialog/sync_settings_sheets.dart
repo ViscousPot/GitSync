@@ -1303,16 +1303,17 @@ class NotificationsSheet extends StatefulWidget {
 class _NotificationsSheetState extends State<NotificationsSheet> {
   late NotificationSettings _settings = widget.settings;
 
-  NotificationSettings _apply(StorageKey<bool> key, bool value) => NotificationSettings(
-    syncActivity: key == StorageKey.setman_notifySyncActivity ? value : _settings.syncActivity,
-    syncComplete: key == StorageKey.setman_notifySyncComplete ? value : _settings.syncComplete,
-    syncBlocked: key == StorageKey.setman_notifySyncBlocked ? value : _settings.syncBlocked,
-    mergeConflict: key == StorageKey.setman_notifyMergeConflict ? value : _settings.mergeConflict,
-    bugReport: key == StorageKey.setman_notifyBugReport ? value : _settings.bugReport,
-    networkRetry: key == StorageKey.setman_notifyNetworkRetry ? value : _settings.networkRetry,
-    networkManual: key == StorageKey.setman_notifyNetworkManual ? value : _settings.networkManual,
-    networkRetryComplete: key == StorageKey.setman_notifyNetworkRetryComplete ? value : _settings.networkRetryComplete,
-  );
+  NotificationSettings _apply(StorageKey<bool> key, bool value) => switch (key) {
+    StorageKey.setman_notifySyncActivity => _settings.copyWith(syncActivity: value),
+    StorageKey.setman_notifySyncComplete => _settings.copyWith(syncComplete: value),
+    StorageKey.setman_notifySyncBlocked => _settings.copyWith(syncBlocked: value),
+    StorageKey.setman_notifyMergeConflict => _settings.copyWith(mergeConflict: value),
+    StorageKey.setman_notifyBugReport => _settings.copyWith(bugReport: value),
+    StorageKey.setman_notifyNetworkRetry => _settings.copyWith(networkRetry: value),
+    StorageKey.setman_notifyNetworkManual => _settings.copyWith(networkManual: value),
+    StorageKey.setman_notifyNetworkRetryComplete => _settings.copyWith(networkRetryComplete: value),
+    _ => _settings,
+  };
 
   Future<void> _persist(StorageKey<bool> key, bool value) async {
     setState(() => _settings = _apply(key, value));
