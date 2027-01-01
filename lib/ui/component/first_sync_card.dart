@@ -92,7 +92,7 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
     }
   }
 
-  void _resetState() {
+  void _clearFirstSyncState() {
     _cancelTimers();
     _firstSyncScheduleController.stop();
     _activeSignature = null;
@@ -102,8 +102,10 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
     setState(() {
       _firstSyncDismissCountdown = 10;
       _firstSyncStage = _FirstSyncStage.none;
-      });
+    });
   }
+
+  void _resetState() => _clearFirstSyncState();
 
   void _enterFirstSyncSynced() {
     _firstSyncDismissTimer?.cancel();
@@ -180,16 +182,7 @@ class _FirstSyncCardState extends ConsumerState<FirstSyncCard> with SingleTicker
   }
 
   Future<void> _dismissFirstSync() async {
-    _cancelTimers();
-    _firstSyncScheduleController.stop();
-    _activeSignature = null;
-    _config = null;
-    _baselineLastSync = null;
-    if (!mounted) return;
-    setState(() {
-      _firstSyncDismissCountdown = 10;
-      _firstSyncStage = _FirstSyncStage.none;
-      });
+    _clearFirstSyncState();
     try {
       final index = await repoManager.getInt(StorageKey.repoman_repoIndex);
       final manager = await SettingsManager.scoped(index);
