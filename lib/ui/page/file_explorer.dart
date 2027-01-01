@@ -42,6 +42,15 @@ class _SafeFileManagerController extends FileManagerController {
   }
 }
 
+class _FileAction {
+  const _FileAction(this.title, this.description, this.icon, this.onPressed);
+
+  final String title;
+  final String description;
+  final FaIconData icon;
+  final void Function(List<String> selectedPaths) onPressed;
+}
+
 class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver {
   final FileManagerController controller = _SafeFileManagerController();
   final ValueNotifier<List<String>> selectedPathsNotifier = ValueNotifier([]);
@@ -69,7 +78,7 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
     emptyFolder: Center(
       child: Text(
         context.t.filesNotFound.toUpperCase(),
-        style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textLG),
+        style: TextStyle(color: context.colours.secondaryLight, fontWeight: FontWeight.bold, fontSize: textSM),
       ),
     ),
     builder: (context, snapshot) {
@@ -206,9 +215,11 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
       );
     },
   );
-  List<((String, String), Function(List<String>))> get singleSelectOptions => [
-    (
-      (context.t.rename, context.t.renameDescription),
+  List<_FileAction> get singleSelectOptions => [
+    _FileAction(
+      context.t.rename,
+      context.t.renameDescription,
+      FontAwesomeIcons.pen,
       (List<String> _) async {
         final oldPath = selectedPathsNotifier.value[0];
         final entity = FileSystemEntity.typeSync(oldPath);
@@ -235,8 +246,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
       },
     ),
     if (viewOrEditFile(context, selectedPathsNotifier.value[0], true))
-      (
-        (context.t.openFile, context.t.openFileDescription),
+      _FileAction(
+        context.t.openFile,
+        context.t.openFileDescription,
+        FontAwesomeIcons.solidFile,
         (List<String> selectedPaths) async {
           loadingMoreNotifier.value = true;
           final path = selectedPathsNotifier.value[0];
@@ -249,8 +262,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         },
       ),
     if (Platform.isIOS && FileSystemEntity.typeSync(selectedPathsNotifier.value[0]) == FileSystemEntityType.file)
-      (
-        (context.t.openInTextastic, context.t.openInTextasticDescription),
+      _FileAction(
+        context.t.openInTextastic,
+        context.t.openInTextasticDescription,
+        FontAwesomeIcons.arrowUpRightFromSquare,
         (List<String> selectedPaths) async {
           final filePath = selectedPathsNotifier.value[0];
           final encodedFullPath = Uri.encodeComponent(filePath);
@@ -278,8 +293,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
           }
         },
       ),
-    (
-      (context.t.viewGitLog, context.t.viewGitLogDescription),
+    _FileAction(
+      context.t.viewGitLog,
+      context.t.viewGitLogDescription,
+      FontAwesomeIcons.clockRotateLeft,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         final path = selectedPathsNotifier.value[0];
@@ -296,29 +313,35 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
     ),
   ];
 
-  ((String, String), Function(List<String>)) get selectAllOption {
+  _FileAction get selectAllOption {
     final allSelected =
         selectedPathsNotifier.value.length >= entityPathsNotifier.value.length &&
         entityPathsNotifier.value.isNotEmpty &&
         entityPathsNotifier.value.every((p) => selectedPathsNotifier.value.contains(p));
     return allSelected
-        ? (
-            (context.t.deselectAll, context.t.deselectAllDescription),
+        ? _FileAction(
+            context.t.deselectAll,
+            context.t.deselectAllDescription,
+            FontAwesomeIcons.squareCheck,
             (List<String> _) {
               selectedPathsNotifier.value = [];
             },
           )
-        : (
-            (context.t.selectAll, context.t.selectAllDescription),
+        : _FileAction(
+            context.t.selectAll,
+            context.t.selectAllDescription,
+            FontAwesomeIcons.squareCheck,
             (List<String> _) {
               selectedPathsNotifier.value = List.from(entityPathsNotifier.value);
             },
           );
   }
 
-  List<((String, String), void Function(List<String>))> get ignoreAndUntrackOptions => [
-    (
-      (context.t.ignoreUntrack, context.t.ignoreUntrackDescription),
+  List<_FileAction> get ignoreAndUntrackOptions => [
+    _FileAction(
+      context.t.ignoreUntrack,
+      context.t.ignoreUntrackDescription,
+      FontAwesomeIcons.ban,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         addToIgnore(selectedPaths, gitIgnorePath);
@@ -327,8 +350,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         selectedPathsNotifier.value = [];
       },
     ),
-    (
-      (context.t.excludeUntrack, context.t.excludeUntrackDescription),
+    _FileAction(
+      context.t.excludeUntrack,
+      context.t.excludeUntrackDescription,
+      FontAwesomeIcons.ban,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         addToIgnore(selectedPaths, gitInfoExcludePath);
@@ -337,8 +362,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         selectedPathsNotifier.value = [];
       },
     ),
-    (
-      (context.t.ignoreOnly, context.t.ignoreOnlyDescription),
+    _FileAction(
+      context.t.ignoreOnly,
+      context.t.ignoreOnlyDescription,
+      FontAwesomeIcons.eyeSlash,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         addToIgnore(selectedPaths, gitIgnorePath);
@@ -346,8 +373,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         selectedPathsNotifier.value = [];
       },
     ),
-    (
-      (context.t.excludeOnly, context.t.excludeOnlyDescription),
+    _FileAction(
+      context.t.excludeOnly,
+      context.t.excludeOnlyDescription,
+      FontAwesomeIcons.eyeSlash,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         addToIgnore(selectedPaths, gitInfoExcludePath);
@@ -355,8 +384,10 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
         selectedPathsNotifier.value = [];
       },
     ),
-    (
-      (context.t.untrack, context.t.untrackDescription),
+    _FileAction(
+      context.t.untrack,
+      context.t.untrackDescription,
+      FontAwesomeIcons.solidFile,
       (List<String> selectedPaths) async {
         loadingMoreNotifier.value = true;
         await runGitOperation(LogType.UntrackAll, (event) => event, {"filePaths": selectedPaths});
@@ -365,6 +396,92 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
       },
     ),
   ];
+
+  Widget _fileMenuOption(BuildContext context, _FileAction action) => Row(
+    children: [
+      SizedBox(
+        width: textLG,
+        child: FaIcon(action.icon, size: textLG, color: context.colours.primaryLight),
+      ),
+      SizedBox(width: spaceSM),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              action.title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.colours.primaryLight, fontSize: textSM, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: spaceXXXXS),
+            Text(
+              action.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.colours.secondaryLight, fontSize: textXS),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Future<void> _showMoreOptionsMenu(BuildContext context, List<String> selectedPaths) async {
+    if (selectedPaths.isEmpty) return;
+    final renderBox = moreOptionsDropdownKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        renderBox.localToGlobal(Offset(0, renderBox.size.height), ancestor: overlay),
+        renderBox.localToGlobal(renderBox.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final actions = [
+      selectAllOption,
+      if (selectedPaths.length == 1) ...singleSelectOptions,
+    ];
+    final ignoreActions = ignoreAndUntrackOptions;
+    final relativePaths = selectedPaths.map((path) => path.replaceFirst("${widget.path}/", "")).toList();
+    final selected = await showMenu<int>(
+      context: context,
+      position: position,
+      color: context.colours.secondaryDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(cornerRadiusSM)),
+      constraints: BoxConstraints(minWidth: 260, maxWidth: 300),
+      items: [
+        for (var i = 0; i < actions.length; i++)
+          PopupMenuItem<int>(
+            value: i,
+            height: 56,
+            child: _fileMenuOption(context, actions[i]),
+          ),
+        PopupMenuDivider(height: spaceSM),
+        PopupMenuItem<int>(
+          enabled: false,
+          height: 28,
+          padding: EdgeInsets.symmetric(horizontal: spaceMD),
+          child: Text(
+            context.t.ignoreAndUntrack.toUpperCase(),
+            style: TextStyle(color: context.colours.tertiaryInfo, fontSize: textSM, fontWeight: FontWeight.bold),
+          ),
+        ),
+        for (var i = 0; i < ignoreActions.length; i++)
+          PopupMenuItem<int>(
+            value: actions.length + i,
+            height: 56,
+            child: _fileMenuOption(context, ignoreActions[i]),
+          ),
+      ],
+    );
+    if (selected == null || !mounted) return;
+    allActions(actions, ignoreActions)[selected].onPressed(relativePaths);
+  }
+
+  List<_FileAction> allActions(List<_FileAction> actions, List<_FileAction> ignoreActions) => [...actions, ...ignoreActions];
 
   void addToIgnore(List<String> selectedPaths, [String path = gitIgnorePath]) {
     final ignoreFullPath = '${widget.path}/$path';
@@ -646,145 +763,19 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
                                   mainAxisSize: MainAxisSize.min,
                                   children: selectedPaths.isNotEmpty
                                       ? [
-                                          Stack(
-                                            children: [
-                                              IconButton(
-                                                onPressed: () async {
-                                                  GestureDetector? detector;
-
-                                                  void searchForGestureDetector(BuildContext? element) {
-                                                    element?.visitChildElements((element) {
-                                                      if (element.widget is GestureDetector) {
-                                                        detector = element.widget as GestureDetector;
-                                                        return;
-                                                      } else {
-                                                        searchForGestureDetector(element);
-                                                      }
-
-                                                      return;
-                                                    });
-                                                  }
-
-                                                  searchForGestureDetector(moreOptionsDropdownKey.currentContext);
-
-                                                  if (detector?.onTap != null) detector?.onTap!();
-                                                },
-                                                style: ButtonStyle(
-                                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  padding: WidgetStatePropertyAll(EdgeInsets.all(spaceXXS)),
-                                                ),
-                                                icon: loadingMore
-                                                    ? SizedBox.square(
-                                                        dimension: textLG,
-                                                        child: CircularProgressIndicator(color: context.colours.primaryLight),
-                                                      )
-                                                    : FaIcon(FontAwesomeIcons.ellipsisVertical, color: context.colours.primaryLight, size: textLG),
-                                              ),
-                                              Positioned(
-                                                top: spaceLG * 1.5,
-                                                child: DropdownButton(
-                                                  key: moreOptionsDropdownKey,
-                                                  borderRadius: BorderRadius.all(cornerRadiusSM),
-                                                  selectedItemBuilder: (context) => List.generate(1, (_) => SizedBox.shrink()),
-                                                  icon: SizedBox.shrink(),
-                                                  underline: const SizedBox.shrink(),
-                                                  menuWidth: MediaQuery.of(context).size.width / 1.5,
-                                                  dropdownColor: context.colours.secondaryDark,
-                                                  padding: EdgeInsets.zero,
-                                                  alignment: Alignment.bottomCenter,
-                                                  onChanged: (value) {},
-                                                  items:
-                                                      [
-                                                        selectAllOption,
-                                                        if (selectedPaths.length == 1) ...singleSelectOptions,
-                                                        "ignoreAndUntrack",
-                                                        ...ignoreAndUntrackOptions,
-                                                      ].map((option) {
-                                                        if (option is String) {
-                                                          switch (option) {
-                                                            case "ignoreAndUntrack":
-                                                              return DropdownMenuItem(
-                                                                value: null,
-                                                                onTap: () {},
-                                                                enabled: false,
-                                                                child: Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                                  children: [
-                                                                    // Text("", style: TextStyle(fontSize: textSM)),
-                                                                    Container(
-                                                                      margin: EdgeInsets.symmetric(horizontal: spaceMD),
-                                                                      color: context.colours.tertiaryDark,
-                                                                      height: 2,
-                                                                      width: double.infinity,
-                                                                    ),
-                                                                    SizedBox(height: spaceXXXS),
-                                                                    Text(
-                                                                      context.t.ignoreAndUntrack.toUpperCase(),
-                                                                      style: TextStyle(
-                                                                        color: context.colours.tertiaryInfo,
-                                                                        fontSize: textSM,
-                                                                        fontWeight: FontWeight.bold,
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              );
-                                                          }
-                                                        }
-                                                        if (option is ((String, String), dynamic Function(List<String>))) {
-                                                          return DropdownMenuItem(
-                                                            onTap: () {
-                                                              Future.delayed(Duration.zero, () {
-                                                                option.$2(
-                                                                  selectedPaths.map((path) => path.replaceFirst("${widget.path}/", "")).toList(),
-                                                                );
-                                                              });
-                                                            },
-                                                            value: option.$1.$1,
-                                                            child: Padding(
-                                                              padding: EdgeInsets.symmetric(vertical: spaceXXS),
-                                                              child: Column(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Flexible(
-                                                                    child: Text(
-                                                                      option.$1.$1.toUpperCase(),
-                                                                      maxLines: 1,
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                      style: TextStyle(
-                                                                        fontSize: textSM,
-                                                                        color: context.colours.primaryLight,
-                                                                        fontWeight: FontWeight.bold,
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  SizedBox(height: spaceXS),
-                                                                  Flexible(
-                                                                    child: Text(
-                                                                      option.$1.$2,
-                                                                      maxLines: 1,
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                      style: TextStyle(
-                                                                        fontSize: textXS,
-                                                                        color: context.colours.secondaryLight,
-                                                                        fontWeight: FontWeight.bold,
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          );
-                                                        }
-
-                                                        return DropdownMenuItem(child: SizedBox.shrink());
-                                                      }).toList(),
-                                                ),
-                                              ),
-                                            ],
+                                          IconButton(
+                                            key: moreOptionsDropdownKey,
+                                            onPressed: loadingMore ? null : () => _showMoreOptionsMenu(context, selectedPaths),
+                                            style: ButtonStyle(
+                                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              padding: WidgetStatePropertyAll(EdgeInsets.all(spaceXXS)),
+                                            ),
+                                            icon: loadingMore
+                                                ? SizedBox.square(
+                                                    dimension: textLG,
+                                                    child: CircularProgressIndicator(color: context.colours.primaryLight),
+                                                  )
+                                                : FaIcon(FontAwesomeIcons.ellipsisVertical, color: context.colours.primaryLight, size: textLG),
                                           ),
                                           SizedBox(width: spaceXXS),
                                           IconButton(
@@ -1012,17 +1003,16 @@ class FileExplorerState extends State<FileExplorer> with WidgetsBindingObserver 
 
     if (widget.embedded) return scaffold;
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
         if (selectedPathsNotifier.value.isNotEmpty) {
           selectedPathsNotifier.value = [];
-          return false;
-        }
-        if (_isAtRoot()) {
-          return true;
+        } else if (_isAtRoot()) {
+          Navigator.of(context).pop();
         } else {
           controller.goToParentDirectory();
-          return false;
         }
       },
       child: scaffold,
