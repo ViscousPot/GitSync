@@ -356,12 +356,12 @@ String buildAccessRefreshToken(String accessToken, DateTime? expirationDate, Str
     ? accessToken
     : "$accessToken$conflictSeparator${expirationDate == null ? "" : "${expirationDate.millisecondsSinceEpoch}$conflictSeparator"}$refreshToken";
 
-Future<bool> validateOrInitGitDir(BuildContext context, String dir) async {
+Future<bool> validateOrInitGitDir(BuildContext context, String dir, {SettingsManager? manager}) async {
   final isGit = await useDirectory(dir, (_) async {}, (path) async {
     return GitManager.isGitDir(path);
   });
 
-  final oAuthInfo = await _getOAuthInfo();
+  final oAuthInfo = await _getOAuthInfo(manager);
   final dirName = dir.split('/').last.split('\\').last;
 
   // Resolve the actual git dir path for direct addRemote calls
@@ -400,18 +400,19 @@ Future<bool> validateOrInitGitDir(BuildContext context, String dir) async {
   if (success != true) return false;
 
   if (result.createRemote && result.repoName != null) {
-    await _performRemoteRepoCreation(context, result.repoName!, result.isPrivate, result.initMainBranch, oAuthInfo!, resolvedPath);
+    await _performRemoteRepoCreation(context, result.repoName!, result.isPrivate, result.initMainBranch, oAuthInfo!, resolvedPath, manager);
   }
 
   return true;
 }
 
-Future<(GitProvider, String, String, bool)?> _getOAuthInfo() async {
-  final provider = await uiSettingsManager.getGitProvider();
+Future<(GitProvider, String, String, bool)?> _getOAuthInfo([SettingsManager? manager]) async {
+  final settingsManager = manager ?? uiSettingsManager;
+  final provider = await settingsManager.getGitProvider();
   if (!provider.isOAuthProvider) return null;
-  final credentials = await uiSettingsManager.getGitHttpAuthCredentials();
+  final credentials = await settingsManager.getGitHttpAuthCredentials();
   if (credentials.$2.isEmpty) return null;
-  final githubAppOauth = await uiSettingsManager.getBool(StorageKey.setman_githubScopedOauth);
+  final githubAppOauth = await settingsManager.getBool(StorageKey.setman_githubScopedOauth);
   return (provider, credentials.$1, credentials.$2, githubAppOauth);
 }
 
@@ -435,9 +436,11 @@ Future<void> _performRemoteRepoCreation(
   bool isPrivate,
   bool initMainBranch,
   (GitProvider, String, String, bool) oAuthInfo,
-  String? dirPath,
-) async {
+  String? dirPath, [
+  SettingsManager? settingsOverride,
+]) async {
   final t = context.t;
+  final settingsManager = settingsOverride ?? uiSettingsManager;
   Fluttertoast.showToast(msg: t.creatingRemoteRepo);
 
   final manager = GitProviderManager.getGitProviderManager(oAuthInfo.$1, oAuthInfo.$4);
@@ -453,8 +456,8 @@ Future<void> _performRemoteRepoCreation(
 
   if (initMainBranch && dirPath != null) {
     try {
-      final authorName = await uiSettingsManager.getAuthorName();
-      final authorEmail = await uiSettingsManager.getAuthorEmail();
+      final authorName = await settingsManager.getAuthorName();
+      final authorEmail = await settingsManager.getAuthorEmail();
       final author = (authorName.isNotEmpty ? authorName : oAuthInfo.$2, authorEmail.isNotEmpty ? authorEmail : oAuthInfo.$2);
       await GitManager.initialCommit(dirPath, author, "Initial commit");
       await GitManager.initialPush(dirPath, "origin", oAuthInfo.$1.name, (oAuthInfo.$2, oAuthInfo.$3));
@@ -487,13 +490,20 @@ Future<void> offerCreateRemoteForExistingRepo(BuildContext context, String dir) 
   }
 }
 
-Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, WidgetRef ref) async {
-  await uiSettingsManager.setGitDirPath(dir);
-  ref.invalidate(gitDirPathProvider);
+Future<List<String>> setGitDirPathGetSubmodules(
+  BuildContext context,
+  String dir,
+  WidgetRef ref, {
+  SettingsManager? manager,
+  bool handleSubmodules = true,
+}) async {
+  final settingsManager = manager ?? uiSettingsManager;
+  await settingsManager.setGitDirPath(dir);
+  if (manager == null) ref.invalidate(gitDirPathProvider);
 
-  final dirPath = (await uiSettingsManager.getGitDirPath())?.$1;
+  final dirPath = (await settingsManager.getGitDirPath())?.$1;
   if (dirPath != null) {
-    await useDirectory(dirPath, (bookmarkPath) async => await uiSettingsManager.setGitDirPath(bookmarkPath, true), (dirPath) async {
+    await useDirectory(dirPath, (bookmarkPath) async => await settingsManager.setGitDirPath(bookmarkPath, true), (dirPath) async {
       if (await Directory('$dirPath/$obsidianPath').exists() && await Directory('$dirPath/$obsidianGitPath').exists()) {
         await ObsidianGitFoundDialog.showDialog(context, () async {
           launchUrl(Uri.parse(concurrentRepositoryAccessLink));
@@ -508,6 +518,12 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
     {"dir": dir},
   );
 
+  if (handleSubmodules) await handleSubmoduleContainers(context, submodulePaths, ref);
+  return submodulePaths;
+}
+
+Future<void> handleSubmoduleContainers(BuildContext context, List<String> submodulePaths, WidgetRef ref) async {
+  if (submodulePaths.isEmpty) return;
   Future<void> addSubmodules() async {
     List<String> repomanReponames = List.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
     String currentContainerName = await repoManager.getRepoName(await repoManager.getInt(StorageKey.repoman_repoIndex));
@@ -571,18 +587,16 @@ Future<void> setGitDirPathGetSubmodules(BuildContext context, String dir, Widget
     await uiSettingsManager.reinit();
   }
 
-  if (submodulePaths.isNotEmpty) {
-    await SubmodulesFoundDialog.showDialog(context, () async {
-      if (premiumManager.hasPremiumNotifier.value != true) {
-        final result = await pushWorkspaceRoute(context, createUnlockPremiumRoute(context, {}));
-        if (result == true) {
-          await addSubmodules();
-        }
-        return;
+  await SubmodulesFoundDialog.showDialog(context, () async {
+    if (premiumManager.hasPremiumNotifier.value != true) {
+      final result = await pushWorkspaceRoute(context, createUnlockPremiumRoute(context, {}));
+      if (result == true) {
+        await addSubmodules();
       }
-      await addSubmodules();
-    });
-  }
+      return;
+    }
+    await addSubmodules();
+  });
 }
 
 Future<T?> useDirectory<T>(

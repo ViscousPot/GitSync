@@ -334,6 +334,7 @@ void onServiceStart(ServiceInstance service) async {
       depth: event["depth"] as int?,
       bare: event["bare"] as bool? ?? false,
       branch: event["branch"] as String?,
+      repoName: event["repoName"] as String?,
     );
 
     return {"result": result};

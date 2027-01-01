@@ -103,7 +103,7 @@ class SettingsManager extends Storage {
     final bookmarkPath = await getString(StorageKey.setman_gitDirPath);
     if (bookmarkPath.isEmpty) return null;
 
-    return await useDirectory(bookmarkPath, (bookmarkPath) async => await uiSettingsManager.setGitDirPath(bookmarkPath, true), (path) async {
+    return await useDirectory(bookmarkPath, (bookmarkPath) async => await setGitDirPath(bookmarkPath, true), (path) async {
       if (!await requestStoragePerm(false) || (!await Directory('$path/$gitPath').exists() && !await File('$path/$gitPath').exists())) {
         await setString(StorageKey.setman_gitDirPath, "");
         return null;

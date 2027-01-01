@@ -402,10 +402,12 @@ class GitManager {
     int? depth,
     bool bare = false,
     String? branch,
+    String? repoName,
   }) async {
     if (await isLocked() != null) return operationInProgressError;
 
     final repoIndex = await repoManager.getInt(StorageKey.repoman_repoIndex);
+    final setman = repoName == null ? uiSettingsManager : SettingsManager.forRepoName(repoName);
 
     final result = await _runWithLock(GitManagerRs.stringRunWithLock, dirPath: repoPath, expectGitDir: false, await repoIndex, LogType.Clone, (
       dirPath,
@@ -414,9 +416,9 @@ class GitManager {
         await GitManagerRs.cloneRepository(
           url: repoUrl,
           pathString: dirPath,
-          provider: await _gitProvider(),
-          credentials: await _getCredentials(),
-          author: await _author(),
+          provider: await _gitProvider(setman),
+          credentials: await _getCredentials(setman),
+          author: await _author(setman),
           depth: depth,
           bare: bare,
           branch: branch,

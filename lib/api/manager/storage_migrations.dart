@@ -89,6 +89,17 @@ Future<void> _renameRepoNamespaces(List<(String, String)> renames) async {
   }
 }
 
+Future<void> renameRepoNamespace(String oldName, String newName) => _renameRepoNamespaces([(oldName, newName)]);
+
+Future<void> clearRepoNamespace(String repoName) async {
+  final storage = SettingsManager().storage;
+  final prefix = "${SettingsManager.keyPrefix}---$repoName::";
+  final allKeys = await storage.readAll();
+  for (final key in allKeys.keys.where((key) => key.startsWith(prefix))) {
+    await storage.delete(key: key);
+  }
+}
+
 Future<String?> syncRepoName({int? repoIndex, String? preferredName}) async {
   final index = repoIndex ?? await repoManager.getInt(StorageKey.repoman_repoIndex);
   final names = List<String>.from(await repoManager.getStringList(StorageKey.repoman_repoNames));
