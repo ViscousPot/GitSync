@@ -1601,5 +1601,9 @@
     "onboardingAuthGiteaOAuth": "Gitea OAuth",
     "onboardingAuthCodebergOAuth": "Codeberg OAuth",
     "onboardingAuthHttps": "HTTPS",
-    "onboardingAuthSshKey": "SSH key"
+    "onboardingAuthSshKey": "SSH key",
+
+    "uncommittedFilesTitle": "Uncommitted files",
+    "uncommittedFilesCount": "%s files",
+    "openManualSync": "Open manual sync"
 }

@@ -528,6 +528,43 @@ class GitManager {
     return result;
   }
 
+  static Future<(int?, List<(String, int)>)> getRecommendedActionWithUncommittedFiles({int priority = 1, int? repoIndex}) async {
+    final resolvedIndex = await _resolveRepoIndex(repoIndex);
+    final setman = await _resolveSettingsManager(repoIndex);
+    final result = await _runWithLock(
+      priority: priority,
+      GitManagerRs.recommendedActionWithFilesRunWithLock,
+      resolvedIndex,
+      LogType.RecommendedAction,
+      (dirPath) async {
+        try {
+          return await GitManagerRs.getRecommendedActionWithUncommittedFiles(
+            pathString: dirPath,
+            remoteName: await _remote(setman),
+            provider: await _gitProvider(setman),
+            credentials: await _getCredentials(setman),
+            log: _logWrapper,
+          );
+        } catch (e, stackTrace) {
+          final msg = e is AnyhowException ? e.message : e.toString();
+          if (isNetworkStallError(msg) || isDnsErrorOnKnownHost(msg) || isNetworkUnavailableError(msg)) rethrow;
+          Logger.logError(LogType.RecommendedAction, e, stackTrace, causeError: false);
+          return null;
+        }
+      },
+    );
+    final action = result?.$1;
+    final files = result?.$2 ?? const <(String, int)>[];
+    if (result != null && action != null) {
+      await setman.setIntNullable(StorageKey.setman_recommendedAction, action);
+      await setman.setStringList(
+        StorageKey.setman_uncommittedFilePaths,
+        files.map((item) => "${item.$1}$conflictSeparator${item.$2}").toList(),
+      );
+    }
+    return (action, files);
+  }
+
   static Future<void> commitChanges(String? syncMessage, {int? repoIndex}) async {
     final setman = await _resolveSettingsManager(repoIndex);
     return await _runWithLock(

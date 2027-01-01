@@ -2,7 +2,7 @@ use flutter_rust_bridge::DartFnFuture;
 use git2::{
     BranchType, CertificateCheckStatus, Cred, DiffOptions, ErrorCode, FetchOptions, PushOptions,
     RemoteCallbacks, Repository, RepositoryState, ResetType, Signature, Status, StatusOptions,
-    SubmoduleUpdateOptions, Tree,
+    StatusShow, SubmoduleUpdateOptions, Tree,
 };
 use osshkeys::{KeyPair, KeyType};
 use ssh_key::{HashAlg, LineEnding, PrivateKey, PublicKey, SshSig};
@@ -243,6 +243,19 @@ pub async fn int_run_with_lock(
     fn_name: &str,
     function: impl Fn() -> DartFnFuture<Option<i32>> + Send + Sync + 'static,
 ) -> Result<Option<i32>, git2::Error> {
+    run_with_lock(queue_dir, index, priority, fn_name, function).await
+}
+
+pub async fn recommended_action_with_files_run_with_lock(
+    queue_dir: &str,
+    index: i32,
+    priority: i32,
+    fn_name: &str,
+    function: impl Fn() -> DartFnFuture<Option<(Option<i32>, Vec<(String, i32)>)>>
+        + Send
+        + Sync
+        + 'static,
+) -> Result<Option<(Option<i32>, Vec<(String, i32)>)>, git2::Error> {
     run_with_lock(queue_dir, index, priority, fn_name, function).await
 }
 
@@ -3257,23 +3270,38 @@ pub async fn unstage_file_paths(
     Ok(())
 }
 
-pub async fn get_recommended_action(
-    path_string: &String,
+fn recommended_action_priv(
+    repo: &Repository,
     remote_name: &String,
     provider: &String,
     credentials: &(String, String),
-    log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
-) -> Result<Option<i32>, git2::Error> {
-    let log_callback = Arc::new(log);
-    let repo = swl!(git2::Repository::open(path_string))?;
+    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
+    collect_uncommitted: bool,
+) -> Result<(Option<i32>, Vec<(String, i32)>), git2::Error> {
+    let collect_early_files = |show: StatusShow| -> Vec<(String, i32)> {
+        if !collect_uncommitted {
+            return Vec::new();
+        }
+        match local_status_entries_priv(repo, true, true, show) {
+            Ok(entries) => uncommitted_file_paths_from_entries(&entries),
+            Err(e) => {
+                _log(
+                    Arc::clone(log_callback),
+                    LogType::RecommendedAction,
+                    format!("Could not read status: {}", e.message()),
+                );
+                Vec::new()
+            }
+        }
+    };
 
     if repo.head().is_err() {
         _log(
-            Arc::clone(&log_callback),
+            Arc::clone(log_callback),
             LogType::RecommendedAction,
             "Unborn branch — no commits, no sync action applicable".to_string(),
         );
-        return Ok(Some(-1));
+        return Ok((Some(-1), collect_early_files(StatusShow::Workdir)));
     }
 
     let callbacks = get_default_callbacks(Some(&provider), Some(&credentials));
@@ -3299,45 +3327,62 @@ pub async fn get_recommended_action(
             }
         } else {
             _log(
-                Arc::clone(&log_callback),
+                Arc::clone(log_callback),
                 LogType::RecommendedAction,
                 format!(
                     "Recommending action 0: No local tracking reference found. Expected ref: {}",
                     tracking_ref_name
                 ),
             );
-            return Ok(Some(0));
+            return Ok((Some(0), collect_early_files(StatusShow::Workdir)));
         }
 
         if !found {
             _log(
-                Arc::clone(&log_callback),
+                Arc::clone(log_callback),
                 LogType::RecommendedAction,
                 format!("Recommending action 0: Remote reference differs from local tracking reference. Ref: {}", tracking_ref_name)
             );
-            return Ok(Some(0));
+            return Ok((Some(0), collect_early_files(StatusShow::Workdir)));
         }
         remote.disconnect().unwrap();
     }
 
-    match has_local_changes_priv(&repo, &log_callback) {
-        None => {
+    _log(
+        Arc::clone(log_callback),
+        LogType::RecommendedAction,
+        "Checking for local changes".to_string(),
+    );
+
+    let entries = match local_status_entries_priv(
+        repo,
+        true,
+        collect_uncommitted,
+        StatusShow::IndexAndWorkdir,
+    ) {
+        Ok(entries) => entries,
+        Err(e) => {
             _log(
-                Arc::clone(&log_callback),
+                Arc::clone(log_callback),
                 LogType::RecommendedAction,
-                "Recommending no action: local changes could not be determined".to_string(),
+                format!("Could not read status: {}", e.message()),
             );
-            return Ok(None);
+            return Ok((None, Vec::new()));
         }
-        Some(true) => {
-            _log(
-                Arc::clone(&log_callback),
-                LogType::RecommendedAction,
-                "Recommending action 2: Staged or uncommitted files exist".to_string(),
-            );
-            return Ok(Some(2));
-        }
-        Some(false) => {}
+    };
+    let files = if collect_uncommitted {
+        uncommitted_file_paths_from_entries(&entries)
+    } else {
+        Vec::new()
+    };
+
+    if local_status_has_changes(&entries) {
+        _log(
+            Arc::clone(log_callback),
+            LogType::RecommendedAction,
+            "Recommending action 2: Staged or uncommitted files exist".to_string(),
+        );
+        return Ok((Some(2), files));
     }
 
     if let Ok(head) = repo.head() {
@@ -3352,32 +3397,71 @@ pub async fn get_recommended_action(
                             swl!(repo.graph_ahead_behind(local_commit.id(), remote_commit.id()))?;
                         if ahead > 0 {
                             _log(
-                                Arc::clone(&log_callback),
+                                Arc::clone(log_callback),
                                 LogType::RecommendedAction,
                                 format!("Recommending action 3: Local branch is ahead of remote by {} commits", ahead)
                             );
-                            return Ok(Some(3));
+                            return Ok((Some(3), files));
                         } else if behind > 0 {
                             _log(
-                                Arc::clone(&log_callback),
+                                Arc::clone(log_callback),
                                 LogType::RecommendedAction,
                                 format!("Recommending action 1: Local branch is behind remote by {} commits", behind)
                             );
-                            return Ok(Some(1));
+                            return Ok((Some(1), files));
                         }
                         _log(
-                            Arc::clone(&log_callback),
+                            Arc::clone(log_callback),
                             LogType::RecommendedAction,
                             "Recommending action 3: Unhandled commit difference".to_string(),
                         );
-                        return Ok(Some(3));
+                        return Ok((Some(3), files));
                     }
                 }
             }
         }
     }
 
-    Ok(Some(-1))
+    Ok((Some(-1), files))
+}
+
+pub async fn get_recommended_action(
+    path_string: &String,
+    remote_name: &String,
+    provider: &String,
+    credentials: &(String, String),
+    log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
+) -> Result<Option<i32>, git2::Error> {
+    let log_callback = Arc::new(log);
+    let repo = swl!(git2::Repository::open(path_string))?;
+    let (action, _) = recommended_action_priv(
+        &repo,
+        remote_name,
+        provider,
+        credentials,
+        &log_callback,
+        false,
+    )?;
+    Ok(action)
+}
+
+pub async fn get_recommended_action_with_uncommitted_files(
+    path_string: &String,
+    remote_name: &String,
+    provider: &String,
+    credentials: &(String, String),
+    log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
+) -> Result<(Option<i32>, Vec<(String, i32)>), git2::Error> {
+    let log_callback = Arc::new(log);
+    let repo = swl!(git2::Repository::open(path_string))?;
+    recommended_action_priv(
+        &repo,
+        remote_name,
+        provider,
+        credentials,
+        &log_callback,
+        true,
+    )
 }
 
 pub async fn commit_changes(
@@ -4313,61 +4397,6 @@ pub async fn get_staged_file_paths(
     get_staged_file_paths_priv(&repo, &log_callback)
 }
 
-fn get_staged_file_paths_priv(
-    repo: &Repository,
-    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
-) -> Result<Vec<(String, i32)>, git2::Error> {
-    _log(
-        Arc::clone(&log_callback),
-        LogType::StagedFiles,
-        "Getting staged files".to_string(),
-    );
-
-    let mut opts = StatusOptions::new();
-    opts.include_untracked(false);
-    opts.include_ignored(false);
-    opts.update_index(true);
-    opts.show(git2::StatusShow::Index);
-    let statuses = swl!(repo.statuses(Some(&mut opts)))?;
-
-    let mut file_paths = Vec::new();
-
-    for entry in statuses.iter() {
-        let path = entry.path().unwrap_or_default();
-        let status = entry.status();
-
-        if path.ends_with('/') && repo.find_submodule(&path[..path.len() - 1]).is_ok() {
-            continue;
-        }
-
-        if let Ok(mut submodule) = repo.find_submodule(path) {
-            submodule.reload(true).ok();
-            let head_oid = submodule.head_id();
-            let index_oid = submodule.index_id();
-
-            if head_oid != index_oid {
-                file_paths.push((path.to_string(), 1));
-            }
-            continue;
-        }
-
-        match status {
-            Status::INDEX_MODIFIED => {
-                file_paths.push((path.to_string(), 1));
-            }
-            Status::INDEX_DELETED => {
-                file_paths.push((path.to_string(), 2));
-            }
-            Status::INDEX_NEW => {
-                file_paths.push((path.to_string(), 3));
-            }
-            _ => {}
-        }
-    }
-
-    Ok(file_paths)
-}
-
 pub async fn get_uncommitted_file_paths(
     path_string: &str,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
@@ -4390,119 +4419,149 @@ pub async fn get_uncommitted_file_paths(
     get_uncommitted_file_paths_priv(&repo, true, &log_callback)
 }
 
+struct LocalStatusEntry {
+    path: String,
+    status: Status,
+    is_submodule: bool,
+    submodule_index_changed: bool,
+    submodule_workdir_changed: bool,
+}
+
+fn local_status_entries_priv(
+    repo: &Repository,
+    include_untracked: bool,
+    recurse_untracked_dirs: bool,
+    show: StatusShow,
+) -> Result<Vec<LocalStatusEntry>, git2::Error> {
+    let mut opts = StatusOptions::new();
+    opts.include_untracked(include_untracked);
+    opts.recurse_untracked_dirs(recurse_untracked_dirs);
+    opts.include_ignored(false);
+    opts.update_index(true);
+    opts.show(show);
+    let statuses = swl!(repo.statuses(Some(&mut opts)))?;
+
+    let mut entries = Vec::new();
+    for entry in statuses.iter() {
+        let path = entry.path().unwrap_or_default().to_string();
+        if path.ends_with('/') && repo.find_submodule(&path[..path.len() - 1]).is_ok() {
+            continue;
+        }
+
+        if let Ok(mut submodule) = repo.find_submodule(&path) {
+            submodule.reload(true).ok();
+            let head_oid = submodule.head_id();
+            let index_oid = submodule.index_id();
+            let workdir_oid = submodule.workdir_id();
+            entries.push(LocalStatusEntry {
+                path,
+                status: entry.status(),
+                is_submodule: true,
+                submodule_index_changed: head_oid != index_oid,
+                submodule_workdir_changed: head_oid != index_oid || head_oid != workdir_oid,
+            });
+            continue;
+        }
+
+        entries.push(LocalStatusEntry {
+            path,
+            status: entry.status(),
+            is_submodule: false,
+            submodule_index_changed: false,
+            submodule_workdir_changed: false,
+        });
+    }
+    Ok(entries)
+}
+
+fn staged_file_paths_from_entries(entries: &[LocalStatusEntry]) -> Vec<(String, i32)> {
+    let mut file_paths = Vec::new();
+    for entry in entries {
+        if entry.is_submodule {
+            if entry.submodule_index_changed {
+                file_paths.push((entry.path.clone(), 1));
+            }
+            continue;
+        }
+        let status = entry.status;
+        if status.intersects(Status::INDEX_MODIFIED) {
+            file_paths.push((entry.path.clone(), 1));
+        } else if status.intersects(Status::INDEX_DELETED) {
+            file_paths.push((entry.path.clone(), 2));
+        } else if status.intersects(Status::INDEX_NEW) {
+            file_paths.push((entry.path.clone(), 3));
+        }
+    }
+    file_paths
+}
+
+fn uncommitted_file_paths_from_entries(entries: &[LocalStatusEntry]) -> Vec<(String, i32)> {
+    let mut file_paths = Vec::new();
+    for entry in entries {
+        if entry.is_submodule {
+            if entry.submodule_workdir_changed {
+                file_paths.push((entry.path.clone(), 1));
+            }
+            continue;
+        }
+        let status = entry.status;
+        if status.intersects(Status::WT_MODIFIED) {
+            file_paths.push((entry.path.clone(), 1));
+        } else if status.intersects(Status::WT_DELETED) {
+            file_paths.push((entry.path.clone(), 2));
+        } else if status.intersects(Status::WT_NEW) {
+            file_paths.push((entry.path.clone(), 3));
+        }
+    }
+    file_paths
+}
+
+fn local_status_has_changes(entries: &[LocalStatusEntry]) -> bool {
+    let relevant_flags = Status::INDEX_NEW
+        | Status::INDEX_MODIFIED
+        | Status::INDEX_DELETED
+        | Status::WT_NEW
+        | Status::WT_MODIFIED
+        | Status::WT_DELETED;
+    entries.iter().any(|entry| {
+        if entry.is_submodule {
+            entry.submodule_workdir_changed
+        } else {
+            entry.status.intersects(relevant_flags)
+        }
+    })
+}
+
+fn get_staged_file_paths_priv(
+    repo: &Repository,
+    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
+) -> Result<Vec<(String, i32)>, git2::Error> {
+    _log(
+        Arc::clone(&log_callback),
+        LogType::StagedFiles,
+        "Getting staged files".to_string(),
+    );
+    let entries = local_status_entries_priv(repo, false, false, StatusShow::Index)?;
+    Ok(staged_file_paths_from_entries(&entries))
+}
+
 fn get_uncommitted_file_paths_priv(
     repo: &Repository,
     include_untracked: bool,
     log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
 ) -> Result<Vec<(String, i32)>, git2::Error> {
-    let mut opts = StatusOptions::new();
-    opts.include_untracked(include_untracked);
-    opts.recurse_untracked_dirs(include_untracked);
-    opts.include_ignored(false);
-    opts.update_index(true);
-    opts.show(git2::StatusShow::Workdir);
-    let statuses = swl!(repo.statuses(Some(&mut opts)))?;
-
-    let mut file_paths = Vec::new();
-
     _log(
         Arc::clone(&log_callback),
         LogType::UncommittedFiles,
         "Getting uncommitted file paths".to_string(),
     );
-
-    for entry in statuses.iter() {
-        let path = entry.path().unwrap_or_default();
-        let status = entry.status();
-
-        if path.ends_with('/') && repo.find_submodule(&path[..path.len() - 1]).is_ok() {
-            continue;
-        }
-
-        if let Ok(mut submodule) = repo.find_submodule(path) {
-            submodule.reload(true).ok();
-            let head_oid = submodule.head_id();
-            let index_oid = submodule.index_id();
-            let workdir_oid = submodule.workdir_id();
-
-            if head_oid != index_oid || head_oid != workdir_oid {
-                file_paths.push((path.to_string(), 1)); // Submodule ref changed
-            }
-            continue;
-        }
-
-        match status {
-            Status::WT_MODIFIED => {
-                file_paths.push((path.to_string(), 1)); // Change
-            }
-            Status::WT_DELETED => {
-                file_paths.push((path.to_string(), 2)); // Deletion
-            }
-            Status::WT_NEW => {
-                file_paths.push((path.to_string(), 3)); // Addition
-            }
-            _ => {}
-        }
-    }
-
-    Ok(file_paths)
-}
-
-fn has_local_changes_priv(
-    repo: &Repository,
-    log_callback: &Arc<impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static>,
-) -> Option<bool> {
-    _log(
-        Arc::clone(&log_callback),
-        LogType::RecommendedAction,
-        "Checking for local changes".to_string(),
-    );
-
-    let mut opts = StatusOptions::new();
-    opts.include_untracked(true);
-    opts.include_ignored(false);
-    opts.update_index(true);
-    let statuses = match repo.statuses(Some(&mut opts)) {
-        Ok(s) => s,
-        Err(e) => {
-            _log(
-                Arc::clone(&log_callback),
-                LogType::RecommendedAction,
-                format!("Could not read status: {}", e.message()),
-            );
-            return None;
-        }
-    };
-
-    let index_flags = Status::INDEX_NEW | Status::INDEX_MODIFIED | Status::INDEX_DELETED;
-    let wt_flags = Status::WT_NEW | Status::WT_MODIFIED | Status::WT_DELETED;
-    let relevant_flags = index_flags | wt_flags;
-
-    for entry in statuses.iter() {
-        let path = entry.path().unwrap_or_default();
-
-        if path.ends_with('/') && repo.find_submodule(&path[..path.len() - 1]).is_ok() {
-            continue;
-        }
-
-        if let Ok(mut submodule) = repo.find_submodule(path) {
-            submodule.reload(true).ok();
-            let head_oid = submodule.head_id();
-            let index_oid = submodule.index_id();
-            let workdir_oid = submodule.workdir_id();
-
-            if head_oid != index_oid || head_oid != workdir_oid {
-                return Some(true);
-            }
-            continue;
-        }
-
-        if entry.status().intersects(relevant_flags) {
-            return Some(true);
-        }
-    }
-
-    Some(false)
+    let entries = local_status_entries_priv(
+        repo,
+        include_untracked,
+        include_untracked,
+        StatusShow::Workdir,
+    )?;
+    Ok(uncommitted_file_paths_from_entries(&entries))
 }
 
 pub async fn abort_merge(
@@ -5579,4 +5638,3 @@ pub async fn squash_commits(
 
     Ok(())
 }
-

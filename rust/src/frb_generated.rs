@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -172358052;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1776196320;
 
 // Section: executor
 
@@ -1625,6 +1625,56 @@ fn wire__crate__api__git_manager__get_recommended_action_impl(
         },
     )
 }
+fn wire__crate__api__git_manager__get_recommended_action_with_uncommitted_files_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_recommended_action_with_uncommitted_files",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path_string = <String>::sse_decode(&mut deserializer);
+            let api_remote_name = <String>::sse_decode(&mut deserializer);
+            let api_provider = <String>::sse_decode(&mut deserializer);
+            let api_credentials = <(String, String)>::sse_decode(&mut deserializer);
+            let api_log = decode_DartFn_Inputs_log_type_String_Output_unit_AnyhowException(
+                <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
+            );
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::git_manager::get_recommended_action_with_uncommitted_files(
+                                &api_path_string,
+                                &api_remote_name,
+                                &api_provider,
+                                &api_credentials,
+                                api_log,
+                            )
+                            .await?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__git_manager__get_staged_file_paths_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2144,6 +2194,25 @@ fn wire__crate__api__git_manager__push_changes_impl(
             }
         },
     )
+}
+fn wire__crate__api__git_manager__recommended_action_with_files_run_with_lock_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec,_,_,_>(flutter_rust_bridge::for_generated::TaskInfo{ debug_name: "recommended_action_with_files_run_with_lock", port: Some(port_), mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal }, move || { 
+            let message = unsafe { flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(ptr_, rust_vec_len_, data_len_) };
+            let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_queue_dir = <String>::sse_decode(&mut deserializer);
+let api_index = <i32>::sse_decode(&mut deserializer);
+let api_priority = <i32>::sse_decode(&mut deserializer);
+let api_fn_name = <String>::sse_decode(&mut deserializer);
+let api_function = decode_DartFn_Inputs__Output_opt_box_autoadd_record_opt_box_autoadd_i_32_list_record_string_i_32_AnyhowException(<flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer));deserializer.end(); move |context| async move {
+                    transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>((move || async move {
+                         let output_ok = crate::api::git_manager::recommended_action_with_files_run_with_lock(&api_queue_dir, api_index, api_priority, &api_fn_name, api_function).await?;   Ok(output_ok)
+                    })().await)
+                } })
 }
 fn wire__crate__api__git_manager__recreate_deleted_index_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
@@ -3399,6 +3468,39 @@ fn decode_DartFn_Inputs__Output_opt_box_autoadd_i_32_AnyhowException(
         flutter_rust_bridge::for_generated::convert_into_dart_fn_future(body(dart_opaque.clone()))
     }
 }
+fn decode_DartFn_Inputs__Output_opt_box_autoadd_record_opt_box_autoadd_i_32_list_record_string_i_32_AnyhowException(
+    dart_opaque: flutter_rust_bridge::DartOpaque,
+) -> impl Fn() -> flutter_rust_bridge::DartFnFuture<Option<(Option<i32>, Vec<(String, i32)>)>> {
+    use flutter_rust_bridge::IntoDart;
+
+    async fn body(
+        dart_opaque: flutter_rust_bridge::DartOpaque,
+    ) -> Option<(Option<i32>, Vec<(String, i32)>)> {
+        let args = vec![];
+        let message = FLUTTER_RUST_BRIDGE_HANDLER
+            .dart_fn_invoke(dart_opaque, args)
+            .await;
+
+        let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+        let action = deserializer.cursor.read_u8().unwrap();
+        let ans = match action {
+            0 => std::result::Result::Ok(<Option<(Option<i32>, Vec<(String, i32)>)>>::sse_decode(
+                &mut deserializer,
+            )),
+            1 => std::result::Result::Err(
+                <flutter_rust_bridge::for_generated::anyhow::Error>::sse_decode(&mut deserializer),
+            ),
+            _ => unreachable!(),
+        };
+        deserializer.end();
+        let ans = ans.expect("Dart throws exception but Rust side assume it is not failable");
+        ans
+    }
+
+    move || {
+        flutter_rust_bridge::for_generated::convert_into_dart_fn_future(body(dart_opaque.clone()))
+    }
+}
 fn decode_DartFn_Inputs__Output_opt_box_autoadd_record_string_string_AnyhowException(
     dart_opaque: flutter_rust_bridge::DartOpaque,
 ) -> impl Fn() -> flutter_rust_bridge::DartFnFuture<Option<(String, String)>> {
@@ -4061,6 +4163,19 @@ impl SseDecode for Option<i32> {
     }
 }
 
+impl SseDecode for Option<(Option<i32>, Vec<(String, i32)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<(Option<i32>, Vec<(String, i32)>)>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<(String, String)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4125,6 +4240,15 @@ impl SseDecode for (i32, i32) {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_field0 = <i32>::sse_decode(deserializer);
         let mut var_field1 = <i32>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
+impl SseDecode for (Option<i32>, Vec<(String, i32)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <Option<i32>>::sse_decode(deserializer);
+        let mut var_field1 = <Vec<(String, i32)>>::sse_decode(deserializer);
         return (var_field0, var_field1);
     }
 }
@@ -4347,131 +4471,143 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__git_manager__get_staged_file_paths_impl(
+        36 => wire__crate__api__git_manager__get_recommended_action_with_uncommitted_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__git_manager__get_submodule_paths_impl(
+        37 => wire__crate__api__git_manager__get_staged_file_paths_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__git_manager__get_uncommitted_file_paths_impl(
+        38 => wire__crate__api__git_manager__get_submodule_paths_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__git_manager__get_workdir_file_diff_impl(
+        39 => wire__crate__api__git_manager__get_uncommitted_file_paths_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__git_manager__init_impl(port, ptr, rust_vec_len, data_len),
-        41 => {
+        40 => wire__crate__api__git_manager__get_workdir_file_diff_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        41 => wire__crate__api__git_manager__init_impl(port, ptr, rust_vec_len, data_len),
+        42 => {
             wire__crate__api__git_manager__init_repository_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => {
+        43 => {
             wire__crate__api__git_manager__int_run_with_lock_impl(port, ptr, rust_vec_len, data_len)
         }
-        43 => wire__crate__api__git_manager__is_locked_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__git_manager__list_remotes_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__git_manager__prune_corrupted_loose_objects_impl(
+        44 => wire__crate__api__git_manager__is_locked_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__git_manager__list_remotes_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__git_manager__prune_corrupted_loose_objects_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__git_manager__pull_changes_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__git_manager__push_changes_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__git_manager__recreate_deleted_index_impl(
+        47 => wire__crate__api__git_manager__pull_changes_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__git_manager__push_changes_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__git_manager__recommended_action_with_files_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__git_manager__rename_branch_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__git_manager__rename_remote_impl(port, ptr, rust_vec_len, data_len),
-        51 => {
+        50 => wire__crate__api__git_manager__recreate_deleted_index_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        51 => wire__crate__api__git_manager__rename_branch_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__git_manager__rename_remote_impl(port, ptr, rust_vec_len, data_len),
+        53 => {
             wire__crate__api__git_manager__reset_to_commit_impl(port, ptr, rust_vec_len, data_len)
         }
-        52 => wire__crate__api__git_manager__revert_commit_impl(port, ptr, rust_vec_len, data_len),
-        53 => {
+        54 => wire__crate__api__git_manager__revert_commit_impl(port, ptr, rust_vec_len, data_len),
+        55 => {
             wire__crate__api__git_manager__set_disable_ssl_impl(port, ptr, rust_vec_len, data_len)
         }
-        54 => wire__crate__api__git_manager__set_head_to_branch_impl(
+        56 => wire__crate__api__git_manager__set_head_to_branch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__git_manager__set_libgit2_mmap_enabled_impl(
+        57 => wire__crate__api__git_manager__set_libgit2_mmap_enabled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__git_manager__set_remote_url_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__git_manager__squash_commits_impl(port, ptr, rust_vec_len, data_len),
-        58 => {
+        58 => wire__crate__api__git_manager__set_remote_url_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__git_manager__squash_commits_impl(port, ptr, rust_vec_len, data_len),
+        60 => {
             wire__crate__api__git_manager__stage_file_lines_impl(port, ptr, rust_vec_len, data_len)
         }
-        59 => {
+        61 => {
             wire__crate__api__git_manager__stage_file_paths_impl(port, ptr, rust_vec_len, data_len)
         }
-        60 => wire__crate__api__git_manager__string_conflicttype_list_run_with_lock_impl(
+        62 => wire__crate__api__git_manager__string_conflicttype_list_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__git_manager__string_int_list_run_with_lock_impl(
+        63 => wire__crate__api__git_manager__string_int_list_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__git_manager__string_list_run_with_lock_impl(
+        64 => wire__crate__api__git_manager__string_list_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => wire__crate__api__git_manager__string_pair_run_with_lock_impl(
+        65 => wire__crate__api__git_manager__string_pair_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        64 => wire__crate__api__git_manager__string_run_with_lock_impl(
+        66 => wire__crate__api__git_manager__string_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__git_manager__undo_commit_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__git_manager__unstage_file_paths_impl(
+        67 => wire__crate__api__git_manager__undo_commit_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__git_manager__unstage_file_paths_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__git_manager__untrack_all_impl(port, ptr, rust_vec_len, data_len),
-        68 => {
+        69 => wire__crate__api__git_manager__untrack_all_impl(port, ptr, rust_vec_len, data_len),
+        70 => {
             wire__crate__api__git_manager__update_submodules_impl(port, ptr, rust_vec_len, data_len)
         }
-        69 => wire__crate__api__git_manager__upload_and_overwrite_impl(
+        71 => wire__crate__api__git_manager__upload_and_overwrite_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => wire__crate__api__git_manager__upload_changes_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__git_manager__void_run_with_lock_impl(
+        72 => wire__crate__api__git_manager__upload_changes_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__git_manager__void_run_with_lock_impl(
             port,
             ptr,
             rust_vec_len,
@@ -5078,6 +5214,16 @@ impl SseEncode for Option<i32> {
     }
 }
 
+impl SseEncode for Option<(Option<i32>, Vec<(String, i32)>)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <(Option<i32>, Vec<(String, i32)>)>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<(String, String)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5133,6 +5279,14 @@ impl SseEncode for (i32, i32) {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.0, serializer);
         <i32>::sse_encode(self.1, serializer);
+    }
+}
+
+impl SseEncode for (Option<i32>, Vec<(String, i32)>) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<i32>>::sse_encode(self.0, serializer);
+        <Vec<(String, i32)>>::sse_encode(self.1, serializer);
     }
 }
 

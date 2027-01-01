@@ -75,9 +75,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get android => 'سیستم‌عامل Android';
 
   @override
-  String get syncStarting => 'در حال بررسی تغییرات…';
-
-  @override
   String get syncStartPull => 'در حال همگام‌سازی تغییرات…';
 
   @override
@@ -102,9 +99,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get thisActionCannotBeUndone => 'این عملیات قابل بازگشت نیست.';
 
   @override
-  String get cloneProgressLabel => 'پیشرفت کلون';
-
-  @override
   String get forcePushProgressLabel => 'پیشرفت پوش اجباری';
 
   @override
@@ -117,31 +111,75 @@ class AppLocalizationsFa extends AppLocalizations {
   String get repositorySettingsLabel => 'تنظیمات مخزن';
 
   @override
-  String get addBranchLabel => 'افزودن شاخه';
-
-  @override
-  String get deselectDirLabel => 'لغو انتخاب پوشه';
-
-  @override
   String get selectDirLabel => 'انتخاب پوشه';
-
-  @override
-  String get syncMessagesLabel => 'غیرفعال/فعال کردن پیام‌های همگام‌سازی';
 
   @override
   String get backLabel => 'بازگشت';
 
   @override
-  String get authDropdownLabel => 'منوی کشویی احراز هویت';
+  String get premiumDialogTitle => 'ارتقا به نسخه Premium';
 
   @override
-  String get premiumDialogTitle => 'ارتقا به نسخه Premium';
+  String get premiumTitle => 'Premium';
+
+  @override
+  String get premiumOnboardingTitle => 'More than one repo?';
+
+  @override
+  String get premiumOnboardingSubtitle =>
+      'Premium is a one-time upgrade for multiple repositories, filters and LFS. Skip if one repo is all you need.';
 
   @override
   String get restorePurchase => 'بازیابی خرید';
 
   @override
-  String get premiumStoreOnlyBanner => 'فقط نسخه فروشگاه — دریافت از App Store یا Play Store';
+  String get premiumPurchaseNow => 'Purchase now · %s';
+
+  @override
+  String get premiumEnterprise => 'Enterprise';
+
+  @override
+  String get premiumNotNow => 'Not now';
+
+  @override
+  String get premiumFootnote =>
+      'Purchased via GitHub Sponsors · may take up to 1 day to activate\nRestore Purchase · sign in with GitHub to verify sponsor status\nEnterprise · volume licensing and custom billing for teams';
+
+  @override
+  String get premiumAiBadge => 'AI Credits';
+
+  @override
+  String get premiumAiTitle => 'AI Credits Included';
+
+  @override
+  String get premiumAiSubtitle => 'A one-time bonus, automatically credited with Premium.';
+
+  @override
+  String get premiumAiCreditsFeature => '37,000 AI credits (~105 chats), on the house';
+
+  @override
+  String get premiumAiPoweredFeature => 'Powered by Claude, no API key needed';
+
+  @override
+  String get premiumAiHostedFeature => 'Hosted by GitSync, ready to use in-app';
+
+  @override
+  String get premiumAiKeepFeature => 'Keep what you don\'t spend';
+
+  @override
+  String get premiumIosOnlyTag => 'iOS only';
+
+  @override
+  String get premiumLargeFilesBadge => 'Large files';
+
+  @override
+  String get premiumFiltersBadge => 'Filters';
+
+  @override
+  String get premiumStoreOnly => 'Store only';
+
+  @override
+  String get premiumAvailableOnPlayStore => 'Available on the Play Store';
 
   @override
   String get premiumMultiRepoTitle => 'مدیریت چند مخزن';
@@ -202,27 +240,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get premiumMoreFiltersSoon => 'فیلترهای بیشتر به‌زودی';
-
-  @override
-  String get premiumGitHooksTitle => 'هوک‌های Git';
-
-  @override
-  String get premiumGitHooksSubtitle => 'اجرای خودکار هوک‌های pre-commit\nپیش از هر همگام‌سازی.';
-
-  @override
-  String get premiumHookTrailingWhitespace => 'هوک trailing-whitespace';
-
-  @override
-  String get premiumHookEndOfFileFixer => 'هوک end-of-file-fixer';
-
-  @override
-  String get premiumHookCheckYamlJson => 'هوک check-yaml / check-json';
-
-  @override
-  String get premiumHookMixedLineEnding => 'هوک mixed-line-ending';
-
-  @override
-  String get premiumHookDetectPrivateKey => 'هوک detect-private-key';
 
   @override
   String get premiumIndieDevTitle => 'ساخته‌شده توسط یک توسعه‌دهنده';
@@ -352,6 +369,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mergeConflictItemMessage => 'تعارض ادغام وجود دارد! برای حل ضربه بزنید';
 
   @override
+  String get conflictingFiles => 'Conflicting files';
+
+  @override
   String get mergeConflict => 'تعارض ادغام';
 
   @override
@@ -426,35 +446,100 @@ class AppLocalizationsFa extends AppLocalizations {
   String get iosClearDataAction => 'پاک کردن همه داده‌ها';
 
   @override
-  String get legacyAppUserDialogTitle => 'به نسخه جدید خوش آمدید!';
+  String get notificationsTitle => 'Notifications';
 
   @override
-  String get legacyAppUserDialogMessagePart1 => 'ما برنامه را از نو بازنویسی کرده‌ایم تا عملکرد بهتر و قابلیت توسعه بیشتری داشته باشد.';
+  String get notificationsSubtitle => 'Choose which system notifications GitSync can send';
 
   @override
-  String get legacyAppUserDialogMessagePart2 =>
-      'متأسفانه انتقال تنظیمات قبلی امکان‌پذیر نیست، بنابراین لازم است مراحل را دوباره تنظیم کنید.\n\nهمه قابلیت‌های محبوب شما همچنان در دسترس هستند. پشتیبانی از چند مخزن اکنون بخشی از یک ارتقای کوچک و یک‌باره است که به پشتیبانی از ادامه توسعه برنامه کمک می‌کند.';
+  String get notificationsRowSubtitle => 'System alerts for sync, conflicts, errors and retries';
 
   @override
-  String get legacyAppUserDialogMessagePart3 => 'از اینکه با ما همراهید سپاسگزاریم :)';
+  String get notificationsOnCount => '%s on';
 
   @override
-  String get setUp => 'راه‌اندازی';
+  String get notificationsSyncStatus => 'Sync status';
 
   @override
-  String get welcomeSetupPrompt => 'آیا مایلید برای شروع، مراحل راه‌اندازی سریع را طی کنید؟';
+  String get notificationsNetworkRetries => 'Network retries';
 
   @override
-  String get welcomePositive => 'شروع کنیم';
+  String get notificationsActivityTitle => 'Activity & progress';
 
   @override
-  String get welcomeNegative => 'آشنایی دارم';
+  String get notificationsActivitySubtitle => 'Sync scheduled, in progress, detecting changes, syncing, resolving merge';
 
   @override
-  String get notificationDialogTitle => 'فعال‌سازی اعلان‌ها';
+  String get notificationsCompletionTitle => 'Completion';
 
   @override
-  String get allFilesAccessDialogTitle => 'فعال‌سازی «دسترسی به همه فایل‌ها»';
+  String get notificationsCompletionSubtitle => 'Repository synced, sync not required';
+
+  @override
+  String get notificationsRetryWarningsTitle => 'Retry warnings';
+
+  @override
+  String get notificationsRetryWarningsSubtitle => 'Poor network or unavailable, will retry';
+
+  @override
+  String get notificationsManualRetryTitle => 'Manual retry errors';
+
+  @override
+  String get notificationsManualRetrySubtitle => 'Poor network or unavailable, please try again';
+
+  @override
+  String get notificationsRetryCompletedTitle => 'Retry completed';
+
+  @override
+  String get notificationsRetryCompletedSubtitle => 'Queued operation completed';
+
+  @override
+  String get notificationsEssential => 'Essential';
+
+  @override
+  String get notificationsEssentialSubtitle => 'Important alerts. Turning these off requires confirmation';
+
+  @override
+  String get notificationsEssentialDisclaimer => 'Essential notifications are strongly recommended, but you can still turn them off.';
+
+  @override
+  String get notificationsSyncBlockedTitle => 'Sync blocked';
+
+  @override
+  String get notificationsSyncBlockedSubtitle => 'Sync can\'t start because of credentials, repo, or conflict';
+
+  @override
+  String get notificationsMergeConflictTitle => 'Conflict alert';
+
+  @override
+  String get notificationsMergeConflictSubtitle => 'Tap to fix notification when a background pull or push hits a merge conflict';
+
+  @override
+  String get notificationsBugReportTitle => 'Bug report notification';
+
+  @override
+  String get notificationsBugReportSubtitle => 'Alert for unexpected errors with a shortcut to send a bug report';
+
+  @override
+  String get notificationsDisableSyncBlockedTitle => 'Turn off sync blocked alerts?';
+
+  @override
+  String get notificationsDisableSyncBlockedMessage => 'You may miss alerts when sync can\'t start.';
+
+  @override
+  String get notificationsDisableMergeConflictTitle => 'Turn off merge conflict alerts?';
+
+  @override
+  String get notificationsDisableMergeConflictMessage => 'You may miss the tap to fix alert when a background sync hits a merge conflict.';
+
+  @override
+  String get notificationsDisableBugReportTitle => 'Turn off bug report notifications?';
+
+  @override
+  String get notificationsDisableBugReportMessage => 'You may miss alerts for unexpected errors and prompts to send a bug report.';
+
+  @override
+  String get notificationsTurnOff => 'Turn off';
 
   @override
   String get authorDetailsPromptTitle => 'مشخصات نویسنده الزامی است';
@@ -464,352 +549,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'نام نویسنده یا ایمیل شما وارد نشده است. لطفاً پیش از همگام‌سازی، آن‌ها را در تنظیمات مخزن به‌روزرسانی کنید.';
 
   @override
-  String get authorDetailsShowcasePrompt => 'مشخصات نویسنده خود را وارد کنید';
-
-  @override
   String get goToSettings => 'رفتن به تنظیمات';
-
-  @override
-  String get onboardingSyncSettingsTitle => 'تنظیمات همگام‌سازی';
-
-  @override
-  String get onboardingSyncSettingsSubtitle => 'نحوه همگام نگه‌داشتن مخازن خود را انتخاب کنید.';
-
-  @override
-  String get onboardingAppSyncFeatureOpen => 'شروع همگام‌سازی هنگام باز شدن برنامه';
-
-  @override
-  String get onboardingAppSyncFeatureClose => 'شروع همگام‌سازی هنگام بسته شدن برنامه';
-
-  @override
-  String get onboardingAppSyncFeatureSelect => 'انتخاب برنامه‌های مورد نظر برای پایش';
-
-  @override
-  String get onboardingScheduledSyncFeatureFreq => 'تنظیم بازه دلخواه برای همگام‌سازی';
-
-  @override
-  String get onboardingScheduledSyncFeatureCustom => 'انتخاب فواصل زمانی سفارشی در Android';
-
-  @override
-  String get onboardingScheduledSyncFeatureBg => 'کارکرد در پس‌زمینه';
-
-  @override
-  String get onboardingQuickSyncFeatureTile => 'همگام‌سازی از طریق کاشی تنظیمات سریع';
-
-  @override
-  String get onboardingQuickSyncFeatureShortcut => 'همگام‌سازی از طریق میان‌برهای برنامه';
-
-  @override
-  String get onboardingQuickSyncFeatureWidget => 'همگام‌سازی از طریق ویجت صفحه اصلی';
-
-  @override
-  String get onboardingOtherSyncFeatureAndroid => 'اینتنت‌های Android';
-
-  @override
-  String get onboardingOtherSyncFeatureIos => 'اینتنت‌های iOS';
-
-  @override
-  String get onboardingOtherSyncDescription => 'بررسی روش‌های دیگر همگام‌سازی برای پلتفرم شما';
-
-  @override
-  String get onboardingTapToConfigure => 'برای پیکربندی ضربه بزنید';
-
-  @override
-  String get showcaseGlobalSettingsTitle => 'تنظیمات سراسری';
-
-  @override
-  String get showcaseGlobalSettingsSubtitle => 'ترجیحات و ابزارهای کلی برنامه.';
-
-  @override
-  String get showcaseGlobalSettingsFeatureTheme => 'تنظیم تم، زبان و گزینه‌های نمایش';
-
-  @override
-  String get showcaseGlobalSettingsFeatureBackup => 'پشتیبان‌گیری یا بازیابی پیکربندی';
-
-  @override
-  String get showcaseGlobalSettingsFeatureSetup => 'راه‌اندازی مجدد راهنمای اولیه یا تور رابط کاربری';
-
-  @override
-  String get showcaseSyncProgressTitle => 'وضعیت همگام‌سازی';
-
-  @override
-  String get showcaseSyncProgressSubtitle => 'مشاهده رویدادها در یک نگاه.';
-
-  @override
-  String get showcaseSyncProgressFeatureWatch => 'مشاهده عملیات همگام‌سازی فعال به صورت هم‌زمان';
-
-  @override
-  String get showcaseSyncProgressFeatureConfirm => 'تأیید پایان موفقیت‌آمیز همگام‌سازی';
-
-  @override
-  String get showcaseSyncProgressFeatureErrors => 'برای مشاهده خطاها یا باز کردن گزارش‌ها ضربه بزنید';
-
-  @override
-  String get showcaseAddMoreTitle => 'کانتینرهای شما';
-
-  @override
-  String get showcaseAddMoreSubtitle => 'مدیریت چند مخزن در یک مکان.';
-
-  @override
-  String get showcaseAddMoreFeatureSwitch => 'جابه‌جایی فوری بین کانتینرهای مخزن';
-
-  @override
-  String get showcaseAddMoreFeatureManage => 'تغییر نام یا حذف کانتینرها در صورت نیاز';
-
-  @override
-  String get showcaseAddMoreFeaturePremium => 'افزودن کانتینرهای بیشتر با نسخه Premium';
-
-  @override
-  String get showcaseControlTitle => 'کنترل‌های همگام‌سازی';
-
-  @override
-  String get showcaseControlSubtitle => 'ابزارهای کاربردی همگام‌سازی و کامیت.';
-
-  @override
-  String get showcaseControlFeatureSync => 'شروع همگام‌سازی دستی با یک ضربه';
-
-  @override
-  String get showcaseControlFeatureHistory => 'مشاهده تاریخچه کامیت‌های اخیر';
-
-  @override
-  String get showcaseControlFeatureConflicts => 'حل تعارض‌های ادغام در صورت بروز';
-
-  @override
-  String get showcaseControlFeatureMore => 'دسترسی به پوش اجباری، پول اجباری و موارد دیگر';
-
-  @override
-  String get showcaseAutoSyncTitle => 'همگام‌سازی خودکار';
-
-  @override
-  String get showcaseAutoSyncSubtitle => 'مخازن خود را به صورت خودکار همگام نگه دارید.';
-
-  @override
-  String get showcaseAutoSyncFeatureApp => 'همگام‌سازی هنگام باز شدن یا بسته شدن برنامه‌های انتخابی';
-
-  @override
-  String get showcaseAutoSyncFeatureSchedule => 'زمان‌بندی همگام‌سازی دوره‌ای در پس‌زمینه';
-
-  @override
-  String get showcaseAutoSyncFeatureQuick => 'همگام‌سازی از طریق کاشی‌های سریع، میان‌برها یا ویجت‌ها';
-
-  @override
-  String get showcaseAutoSyncFeaturePremium => 'دسترسی به دفعات بیشتر همگام‌سازی با نسخه Premium';
-
-  @override
-  String get showcaseSetupGuideTitle => 'راه‌اندازی و راهنما';
-
-  @override
-  String get showcaseSetupGuideSubtitle => 'مرور دوباره راهنما در هر زمان.';
-
-  @override
-  String get showcaseSetupGuideFeatureSetup => 'اجرای دوباره مراحل راه‌اندازی از ابتدا';
-
-  @override
-  String get showcaseSetupGuideFeatureTour => 'مشاهده تور سریع امکانات رابط کاربری';
-
-  @override
-  String get showcaseRepoTitle => 'مخزن شما';
-
-  @override
-  String get showcaseRepoSubtitle => 'مرکز فرماندهی شما برای مدیریت این مخزن.';
-
-  @override
-  String get showcaseRepoFeatureAuth => 'احراز هویت با ارائه‌دهنده Git خود';
-
-  @override
-  String get showcaseRepoFeatureDir => 'تغییر یا انتخاب پوشه محلی خود';
-
-  @override
-  String get showcaseRepoFeatureBrowse => 'مرور و ویرایش مستقیم فایل‌ها';
-
-  @override
-  String get showcaseRepoFeatureRemote => 'مشاهده یا تغییر URL ریموت';
-
-  @override
-  String get onboardingClientMode => 'حالت کلاینت';
-
-  @override
-  String get onboardingClientModeDescription => 'تمام آنچه از یک کلاینت Git انتظار دارید';
-
-  @override
-  String get onboardingClientFeatureBranch => 'مدیریت شاخه‌ها';
-
-  @override
-  String get onboardingClientFeatureCommit => 'کامیت و پوش (ارسال) دستی';
-
-  @override
-  String get onboardingClientFeatureDiff => 'نمایشگر تفاوت‌ها (Diff)';
-
-  @override
-  String get onboardingSyncMode => 'حالت همگام‌سازی';
-
-  @override
-  String get onboardingSyncModeDescription => 'همگام‌سازی خودکار فایل‌ها در پس‌زمینه';
-
-  @override
-  String get onboardingSyncFeatureAutoCommit => 'کامیت و پوش (ارسال) خودکار';
-
-  @override
-  String get onboardingSyncFeatureBackground => 'عملکرد در پس‌زمینه';
-
-  @override
-  String get onboardingSyncFeatureConflict => 'حل آسان تعارض‌ها';
-
-  @override
-  String get onboardingFileExplorer => 'مرورگر فایل';
-
-  @override
-  String get onboardingBrowseFeatureHidden => 'مشاهده فایل‌های پنهان';
-
-  @override
-  String get onboardingBrowseFeatureLog => 'مشاهده گزارش Git';
-
-  @override
-  String get onboardingBrowseFeatureIgnore => 'لغو ردگیری و نادیده‌گرفتن فایل‌ها';
-
-  @override
-  String get onboardingCodeEditor => 'ویرایشگر کد';
-
-  @override
-  String get onboardingEditFeatureSyntax => 'برجسته‌سازی نحو';
-
-  @override
-  String get onboardingEditFeatureAutosave => 'ذخیره خودکار';
-
-  @override
-  String get onboardingEditFeatureExperimental => 'قابلیت آزمایشی';
-
-  @override
-  String get onboardingNotificationDescription => 'اعلان‌ها شما را در جریان موارد زیر قرار می‌دهند:';
-
-  @override
-  String get onboardingNotificationFeatureSync => 'به‌روزرسانی‌های وضعیت همگام‌سازی';
-
-  @override
-  String get onboardingNotificationFeatureConflict => 'هشدارهای تعارض ادغام';
-
-  @override
-  String get onboardingNotificationFeatureBug => 'اعلان‌های گزارش خطا';
-
-  @override
-  String get onboardingNotificationDefault => 'همه اعلان‌ها به‌طور پیش‌فرض خاموش هستند.';
-
-  @override
-  String get onboardingFileAccessDescription => 'دسترسی به فایل‌ها برای موارد زیر لازم است:';
-
-  @override
-  String get onboardingFileAccessFeatureSync => 'همگام‌سازی مخزن شما';
-
-  @override
-  String get onboardingFileAccessFeatureReadWrite => 'خواندن و نوشتن فایل‌ها';
-
-  @override
-  String get onboardingFileAccessFeatureDirectory => 'دسترسی به پوشه انتخابی شما';
-
-  @override
-  String get onboardingPremiumFeatures => 'قابلیت‌های ویژه';
-
-  @override
-  String get onboardingWelcomeTitle => 'همگام‌سازی آسان فایل‌ها';
-
-  @override
-  String get onboardingWelcomeDescWorks => 'فعالیت\n';
-
-  @override
-  String get onboardingWelcomeDescBackground => 'در پس‌زمینه،\n';
-
-  @override
-  String get onboardingWelcomeDescYourWork => 'کار شما\n';
-
-  @override
-  String get onboardingWelcomeDescFocus => 'همیشه در کانون توجه';
-
-  @override
-  String get onboardingChooseYourFocus => 'تمرکز خود را انتخاب کنید';
-
-  @override
-  String get onboardingChangeLaterInSettings => 'می‌توانید بعداً این مورد را در تنظیمات تغییر دهید';
-
-  @override
-  String get onboardingBrowseEditTitle => 'مرور و ویرایش';
-
-  @override
-  String get onboardingBrowseEditSubtitle => 'ابزارهای داخلی برای فایل‌های شما';
-
-  @override
-  String get onboardingAlmostThereTitle => 'تقریباً تمام است!';
-
-  @override
-  String get onboardingAlmostThereSubtitle => 'مراحل بعدی:';
-
-  @override
-  String get onboardingStepAuthenticate => 'احراز هویت با ارائه‌دهنده Git شما';
-
-  @override
-  String get onboardingStepClone => 'کلون کردن یک مخزن در دستگاه شما';
-
-  @override
-  String get onboardingStepSyncSettings => 'پیکربندی تنظیمات همگام‌سازی شما';
-
-  @override
-  String get onboardingStepWiki => 'در صورت نیاز به راهنمایی، ویکی را بررسی کنید';
-
-  @override
-  String get onboardingStepAllSet => 'سپس همه چیز آماده خواهد بود!';
-
-  @override
-  String get onboardingAuthTitle => 'احراز هویت';
-
-  @override
-  String get onboardingAuthSubtitle => 'احراز هویت با ارائه‌دهنده Git دلخواه شما';
-
-  @override
-  String get onboardingLaunchWiki => 'باز کردن ویکی';
-
-  @override
-  String get onboardingHowYouFoundUsTitle => 'چگونه با GitSync آشنا شدید؟';
-
-  @override
-  String get onboardingHowYouFoundUsSubtitle => 'به ما کمک کنید بدانیم کاربران از کجا با ما آشنا شده‌اند (همه موارد مرتبط را انتخاب کنید)';
-
-  @override
-  String get sourceReddit => 'پلتفرم Reddit';
-
-  @override
-  String get sourceYoutube => 'پلتفرم YouTube';
-
-  @override
-  String get sourceDiscord => 'پلتفرم Discord';
-
-  @override
-  String get sourceMedium => 'پلتفرم Medium';
-
-  @override
-  String get sourceGoogle => 'جستجوی Google';
-
-  @override
-  String get sourceGithubFdroid => 'پلتفرم GitHub / F-Droid';
-
-  @override
-  String get sourceStore => 'فروشگاه Play Store / App Store';
-
-  @override
-  String get sourceWordOfMouth => 'معرفی دهان‌به‌دهان';
-
-  @override
-  String get sourceAdvertisements => 'تبلیغات';
-
-  @override
-  String get sourceObsidian => 'افزونه Obsidian Git';
-
-  @override
-  String get sourceAiSearch => 'جستجوی هوش مصنوعی (ChatGPT, Claude, Grok)';
-
-  @override
-  String get sourceOther => 'سایر';
-
-  @override
-  String get sourceOtherHint => 'بنویسید از کجا';
 
   @override
   String get currentBranch => 'شاخه فعلی';
@@ -839,12 +579,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get deletions => '%s --';
 
   @override
-  String get modifyRemoteUrl => 'ویرایش URL ریموت';
-
-  @override
-  String get modify => 'ویرایش';
-
-  @override
   String get remoteUrl => 'آدرس URL ریموت';
 
   @override
@@ -857,13 +591,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get auth => 'احراز هویت';
 
   @override
-  String get openFileExplorer => 'مرور و ویرایش';
-
-  @override
   String get syncSettings => 'تنظیمات همگام‌سازی';
-
-  @override
-  String get enableApplicationObserver => 'تنظیمات همگام‌سازی برنامه';
 
   @override
   String get appSyncDescription => 'همگام‌سازی خودکار هنگام باز یا بسته شدن برنامه انتخابی شما';
@@ -895,9 +623,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get multipleApplicationSelected => 'انتخاب‌شده (%s)';
-
-  @override
-  String get saveApplication => 'ذخیره';
 
   @override
   String get syncOnAppClosed => 'همگام‌سازی هنگام بسته‌شدن برنامه(ها)';
@@ -969,9 +694,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enhancedScheduledSync => 'همگام‌سازی زمان‌بندی‌شده پیشرفته';
 
   @override
-  String get quickSyncSettings => 'تنظیمات همگام‌سازی سریع';
-
-  @override
   String get quickSyncDescription => 'همگام‌سازی با استفاده از کاشی‌های سریع، میانبرها یا ویجت‌های سفارشی‌سازی‌پذیر';
 
   @override
@@ -996,6 +718,154 @@ class AppLocalizationsFa extends AppLocalizations {
   String get useForWidgetManualSync => 'استفاده برای ویجت همگام‌سازی دستی';
 
   @override
+  String get syncSection => 'Sync';
+
+  @override
+  String get appSync => 'App sync';
+
+  @override
+  String get appSyncSummaryOpen => 'On app open';
+
+  @override
+  String get appSyncSummaryClose => 'On app close';
+
+  @override
+  String get appSyncSummaryOpenClose => 'On app open and close';
+
+  @override
+  String get appSyncDebounceSection => 'Debounce';
+
+  @override
+  String get appSyncDebounceLabel => 'At most one sync per';
+
+  @override
+  String get appSyncDebounceDescriptionOff => 'Syncs every time an app opens or closes.';
+
+  @override
+  String get appSyncDebounceDescription => 'Switching apps quickly won\'t trigger repeated syncs. GitSync syncs at most once every %s.';
+
+  @override
+  String get setupFinishTitle => 'Finish setup';
+
+  @override
+  String get setupRequiredCount => '%s required';
+
+  @override
+  String get setupOptionalCount => '%s optional';
+
+  @override
+  String get setupHide => 'Hide';
+
+  @override
+  String get setupSignIn => 'Sign in';
+
+  @override
+  String get setupAutoSync => 'Auto sync';
+
+  @override
+  String get setupRequired => 'Required';
+
+  @override
+  String get setupOptional => 'Optional';
+
+  @override
+  String get setupNotNow => 'Not now';
+
+  @override
+  String get setupUsingOffline => 'Using offline';
+
+  @override
+  String get setupManualSyncOnly => 'Manual sync only';
+
+  @override
+  String get setupSetUp => 'Set up';
+
+  @override
+  String get setupNotSignedIn => 'Not signed in';
+
+  @override
+  String get setupAuthCaption => 'Needed to clone private repos, push to a remote, and use issues and PRs.';
+
+  @override
+  String get setupLocalOnly => 'None · local only';
+
+  @override
+  String get setupAddRemote => 'Add remote';
+
+  @override
+  String get setupRepoCaptionSignedIn => 'Clone from your account or a URL, or pick any folder. GitSync can create a repo there.';
+
+  @override
+  String get setupRepoCaptionOffline => 'Clone a public repo by URL, or pick any folder. GitSync can create a repo there.';
+
+  @override
+  String get setupLocalRepo => 'Local repo';
+
+  @override
+  String get setupAppSyncSubtitle => 'Sync when apps open or close';
+
+  @override
+  String get setupScheduledSyncSubtitle => 'Sync in the background on a timer';
+
+  @override
+  String get setupSyncCaption => 'Without auto sync you can still sync any time with the Sync button or Quick Sync.';
+
+  @override
+  String get permissionRequired => 'Permission required';
+
+  @override
+  String get accessibilityService => 'Accessibility service';
+
+  @override
+  String get accessibilityServiceRequired => 'Accessibility service required';
+
+  @override
+  String get accessibilityServiceDescription =>
+      'GitSync uses Android\'s Accessibility Service to detect when your selected apps are opened or closed.';
+
+  @override
+  String get enableAccessibilityService => 'Enable accessibility service';
+
+  @override
+  String get appsLabel => 'Apps';
+
+  @override
+  String get noApplicationsFound => 'No applications found';
+
+  @override
+  String get quickSync => 'Quick sync';
+
+  @override
+  String get quickSyncOnCount => '%s on';
+
+  @override
+  String get otherSyncSettingsSubtitle => 'Explore additional sync methods for your platform';
+
+  @override
+  String get syncMinute => 'minute';
+
+  @override
+  String get syncMinutes => 'minutes';
+
+  @override
+  String get syncHour => 'hour';
+
+  @override
+  String get syncHours => 'hours';
+
+  @override
+  String get syncDay => 'day';
+
+  @override
+  String get syncDays => 'days';
+
+  @override
+  String get syncWeek => 'week';
+
+  @override
+  String get syncWeeks => 'weeks';
+
+  @override
   String get remoteAuthMismatchTitle => 'احراز هویت با این ریموت کار نمی‌کند';
 
   @override
@@ -1017,22 +887,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get oauthNoAffiliation => 'احراز هویت از طریق اشخاص ثالث؛\nهیچ‌گونه وابستگی یا تأییدی ضمنی وجود ندارد.';
 
   @override
-  String get replacesExistingAuth => 'جایگزین احراز هویت\nموجود کانتینر می‌شود';
-
-  @override
   String get oauth => 'احراز هویت OAuth';
 
   @override
-  String get copyFromContainer => 'کپی از کانتینر';
-
-  @override
   String get or => 'یا';
-
-  @override
-  String get enterPAT => 'ورود توکن دسترسی شخصی';
-
-  @override
-  String get usePAT => 'استفاده از PAT';
 
   @override
   String get oauthAllRepos => 'احراز هویت OAuth (همه مخازن)';
@@ -1083,9 +941,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get confirmKeySaved => 'تأیید ذخیره کلید عمومی';
 
   @override
-  String get copiedText => 'متن کپی شد!';
-
-  @override
   String get confirmPrivKeyCopy => 'تأیید کپی کلید خصوصی';
 
   @override
@@ -1094,9 +949,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get understood => 'متوجه شدم';
-
-  @override
-  String get importPrivateKey => 'وارد کردن کلید خصوصی';
 
   @override
   String get importPrivateKeyMsg => 'برای استفاده از حساب موجود، کلید خصوصی خود را در زیر جای‌گذاری کنید.';
@@ -1109,52 +961,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importKey => 'وارد کردن';
 
   @override
-  String get cloneRepo => 'کلون مخزن ریموت';
-
-  @override
   String get clone => 'کلون';
 
   @override
-  String get chooseHowToClone => 'نحوه کلون کردن مخزن را انتخاب کنید:';
-
-  @override
-  String get directCloningMsg => 'کلون مستقیم: مخزن را درون پوشه انتخابی کلون می‌کند';
-
-  @override
-  String get nestedCloningMsg => 'کلون تودرتو: یک پوشه جدید به نام مخزن درون پوشه انتخابی ایجاد می‌کند';
-
-  @override
-  String get directClone => 'کلون مستقیم';
-
-  @override
-  String get nestedClone => 'کلون تودرتو';
-
-  @override
   String get gitRepoUrlHint => 'https://git.abc/xyz.git';
-
-  @override
-  String get invalidRepositoryUrlTitle => 'نشانی URL مخزن نامعتبر است!';
-
-  @override
-  String get invalidRepositoryUrlMessage => 'نشانی URL مخزن نامعتبر است!';
-
-  @override
-  String get cloneAnyway => 'کلون کردن در هر صورت';
-
-  @override
-  String get iHaveALocalRepository => 'یک مخزن محلی دارم';
-
-  @override
-  String get cloningRepository => 'در حال کلون کردن مخزن…';
-
-  @override
-  String get cloneMessagePart1 => 'از این صفحه خارج نشوید';
-
-  @override
-  String get cloneMessagePart2 => 'بسته به حجم مخزن شما ممکن است مدتی طول بکشد\n';
-
-  @override
-  String get selectCloneDirectory => 'پوشه‌ای را برای کلون کردن انتخاب کنید';
 
   @override
   String get confirmCloneOverwriteTitle => 'پوشه خالی نیست';
@@ -1176,28 +986,269 @@ class AppLocalizationsFa extends AppLocalizations {
       'جستجوی مخزن تنها ۱۰۰ مخزن اول بازگردانده‌شده توسط API را بررسی می‌کند، بنابراین ممکن است گاهی مخزن مورد نظر شما را شامل نشود. \n\nاگر مخزن مورد نظر شما در نتایج جستجو نشان داده نشد، لطفاً آن را مستقیماً با استفاده از URL ریموت HTTPS یا SSH کلون کنید.';
 
   @override
-  String get advancedOptions => 'گزینه‌های پیشرفته';
-
-  @override
-  String get shallowClone => 'کلون کم‌عمق (Depth)';
-
-  @override
   String get bareClone => 'کلون Bare';
 
   @override
-  String get cloneDepthPlaceholder => 'کامل';
+  String get addRepositorySheetTitle => 'Add repository';
+
+  @override
+  String get setUpRepositorySheetTitle => 'Set up repository';
+
+  @override
+  String get addRepositorySheetSubtitle => 'Adds a new repository to the sidebar, named after the repo. Your other repositories aren\'t changed.';
+
+  @override
+  String get changeRepositorySheetTitle => 'Change repository';
+
+  @override
+  String get changeRepositorySheetSubtitle =>
+      'Points %s at a different repo or folder. Auth and sync settings stay the same, and nothing on disk is deleted.';
+
+  @override
+  String get setUpRepositorySheetSubtitle => 'Clone a repo or pick a folder on this device. You can change it later in repository settings.';
+
+  @override
+  String get repoSheetNoAuth => 'None · public repos and local folders only';
+
+  @override
+  String get repoSheetUrlTab => 'URL';
+
+  @override
+  String get repoSheetLocalTab => 'Local';
+
+  @override
+  String get repoSheetSearchRepos => 'Search your repos…';
+
+  @override
+  String get repoSheetRepositoriesCount => '%s repositories';
+
+  @override
+  String get repoSheetSignInToBrowseTitle => 'Sign in to browse your repos';
+
+  @override
+  String get repoSheetSignInToBrowseBody =>
+      'Sign in with GitHub, GitLab, Gitea or Codeberg to pick from a list, or copy auth from another repository. You can still clone public repos by URL.';
+
+  @override
+  String get repoSheetUseUrl => 'Use URL';
+
+  @override
+  String get repoSheetSignIn => 'Sign in';
+
+  @override
+  String get repoSheetUrlEmptyHint => 'HTTPS or SSH. Paste from your git host.';
+
+  @override
+  String get repoSheetUrlInvalid => 'That doesn\'t look like a git URL';
+
+  @override
+  String get repoSheetUrlKind => '%s URL';
+
+  @override
+  String get repoSheetUrlSshMismatch => 'SSH URL, but this repo is set up for OAuth. Use the HTTPS URL, or switch auth to SSH.';
+
+  @override
+  String get repoSheetContinue => 'Continue';
+
+  @override
+  String get repoSheetLocalSetupTitle => 'Start with a folder on this phone';
+
+  @override
+  String get repoSheetLocalOpenTitle => 'Open a folder on this device';
+
+  @override
+  String get repoSheetLocalSetupBodySignedIn => 'Pick your vault or notes folder. We\'ll create a private repo for it and set up sync.';
+
+  @override
+  String get repoSheetLocalSetupBody => 'Pick your vault or notes folder. GitSync will keep your history here, and you can add a server later.';
+
+  @override
+  String get repoSheetLocalOpenBody =>
+      'Pick a folder that\'s already a git repo. If it isn\'t one yet, GitSync can set it up and you can add a remote later.';
+
+  @override
+  String get repoSheetChooseFolder => 'Choose folder';
+
+  @override
+  String get repoSheetLocation => 'Location';
+
+  @override
+  String get repoSheetLocalFolder => 'Local folder';
+
+  @override
+  String get repoSheetCreateFolder => 'Create \"%s\" folder';
+
+  @override
+  String get repoSheetCreateFolderSubtitle => 'Clone into a new folder inside the one you picked';
+
+  @override
+  String get repoSheetDirectFolderWarning => 'Contents of the selected folder will be replaced by the repository.';
+
+  @override
+  String get repoSheetHistory => 'History';
+
+  @override
+  String get repoSheetFullHistory => 'Full history';
+
+  @override
+  String get repoSheetRecentOnly => 'Recent only';
+
+  @override
+  String get repoSheetLatestCommitOnly => 'Latest commit only';
+
+  @override
+  String get repoSheetLastCommits => 'Last %s commits';
+
+  @override
+  String get repoSheetShallowHelper => 'Faster and smaller. Older commits won\'t be in the history view, but syncing works as normal.';
+
+  @override
+  String get repoSheetFullHistoryHelper => 'Downloads every commit. Needed to browse the full history offline.';
+
+  @override
+  String get repoSheetBareCloneSubtitle => 'Git data only, no working files. You won\'t be able to edit files.';
+
+  @override
+  String get repoSheetBranch => 'Branch';
+
+  @override
+  String get repoSheetCheckOut => 'Check out';
+
+  @override
+  String get repoSheetGitRepoFound => 'Git repository found';
+
+  @override
+  String get repoSheetLocalNotGit =>
+      'This folder isn\'t a git repository yet. GitSync will set it up here and create a private repo if you\'re signed in.';
+
+  @override
+  String get repoSheetUseThisFolder => 'Use this folder';
+
+  @override
+  String get repoSheetSetUpRepoHere => 'Set up repo here';
+
+  @override
+  String get repoSheetAddButton => 'Add repository';
+
+  @override
+  String get repoSheetSetUpAndAdd => 'Set up & add';
+
+  @override
+  String get repoSheetNoReposFound => 'No repositories found';
+
+  @override
+  String get repoSheetCloning => 'Cloning…';
+
+  @override
+  String get repoSheetKeepOpen => 'Keep GitSync open until the clone finishes.';
+
+  @override
+  String get repoSheetReplaceRepo => '%s will switch to this repo.';
+
+  @override
+  String get repoSheetReplaceRepoRename => '%s will switch to this repo and show as %s in the sidebar.';
+
+  @override
+  String get repoSheetReplaceFolder => '%s will switch to this folder.';
+
+  @override
+  String get repoSheetReplaceFolderRename => '%s will switch to this folder and show as %s in the sidebar.';
+
+  @override
+  String get cloneStageReceivingObjects => 'Receiving objects';
+
+  @override
+  String get cloneStageResolvingDeltas => 'Resolving deltas';
+
+  @override
+  String get cloneStageCheckingOutFiles => 'Checking out files';
+
+  @override
+  String get repoSheetCloneAndSwitch => 'Clone & switch';
+
+  @override
+  String get repoSheetSwitchToThisFolder => 'Switch to this folder';
+
+  @override
+  String get repoSheetSetUpAndSwitch => 'Set up & switch';
+
+  @override
+  String get sidebarRepositoriesTitle => 'Repositories';
+
+  @override
+  String get sidebarRepositoryCount => '%s repositories';
+
+  @override
+  String get sidebarSingleRepositoryCount => '1 of 1 repository';
+
+  @override
+  String get sidebarPremium => 'Premium';
+
+  @override
+  String get sidebarFree => 'Free';
+
+  @override
+  String get sidebarCloneOrOpenFolder => 'Clone or open a folder';
+
+  @override
+  String get sidebarUnlockMultipleRepos => 'Unlock multiple repositories with Premium';
+
+  @override
+  String get sidebarGetPremium => 'Get Premium';
+
+  @override
+  String get sidebarPremiumFeatures => 'Multiple repos · Filters · LFS';
+
+  @override
+  String get sidebarAppSettings => 'App settings';
+
+  @override
+  String get sidebarHelpDocs => 'Help & docs';
+
+  @override
+  String get sidebarToPull => 'To pull';
+
+  @override
+  String get sidebarToPullCount => '%s to pull';
+
+  @override
+  String get sidebarToPush => 'To push';
+
+  @override
+  String get sidebarToPushCount => '%s to push';
+
+  @override
+  String get sidebarUncommitted => 'Uncommitted';
+
+  @override
+  String get repoNotSynced => 'Not synced';
+
+  @override
+  String get newRepository => 'New repository';
+
+  @override
+  String get choosingWhatToAdd => 'Choosing what to add';
+
+  @override
+  String get dangerZone => 'منطقه خطر';
+
+  @override
+  String get removeFromGitSync => 'Remove from GitSync';
+
+  @override
+  String get removeFromGitSyncSubtitle => 'Keeps files on disk unless you choose otherwise';
 
   @override
   String get repositorySettings => 'تنظیمات مخزن';
 
   @override
+  String get repositoryCard => 'Repository';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
   String get settings => 'تنظیمات';
-
-  @override
-  String get signedCommitsLabel => 'کامیت‌های امضاشده';
-
-  @override
-  String get signedCommitsDescription => 'امضای کامیت‌ها برای تأیید هویت شما';
 
   @override
   String get importCommitKey => 'وارد کردن کلید';
@@ -1215,16 +1266,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get defaultSyncMessageLabel => 'پیام همگام‌سازی پیش‌فرض';
 
   @override
-  String get syncMessageDescription => 'از %s برای تاریخ و زمان استفاده کنید';
-
-  @override
   String get syncMessageTimeFormatLabel => 'قالب زمان پیام همگام‌سازی';
 
   @override
   String get defaultSyncMessageTimeFormatLabel => 'قالب پیش‌فرض زمان پیام همگام‌سازی';
-
-  @override
-  String get syncMessageTimeFormatDescription => 'از نحو استاندارد قالب‌بندی تاریخ و زمان استفاده می‌کند';
 
   @override
   String get remoteLabel => 'ریموت پیش‌فرض';
@@ -1239,9 +1284,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get defaultAuthorNameLabel => 'نام پیش‌فرض نویسنده';
 
   @override
-  String get authorNameDescription => 'برای شناسایی شما در تاریخچه کامیت‌ها استفاده می‌شود';
-
-  @override
   String get authorName => 'JohnSmith12';
 
   @override
@@ -1251,16 +1293,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get defaultAuthorEmailLabel => 'ایمیل پیش‌فرض نویسنده';
 
   @override
-  String get authorEmailDescription => 'برای انتساب، به کامیت‌های شما پیوست می‌شود';
-
-  @override
   String get authorEmail => 'john12@smith.com';
 
   @override
   String get postFooterLabel => 'پاورقی پست';
-
-  @override
-  String get postFooterDescription => 'به انتهای ایشوها، نظرها و درخواست‌های پولی که ایجاد می‌کنید اضافه می‌شود';
 
   @override
   String get postFooterDialogInfo =>
@@ -1270,16 +1306,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get gitIgnore => '.gitignore';
 
   @override
-  String get gitIgnoreDescription => 'فهرست فایل‌ها یا پوشه‌ها برای نادیده گرفتن در همه دستگاه‌ها';
-
-  @override
   String get gitIgnoreHint => '.trash/\n./…';
 
   @override
   String get gitInfoExclude => '.git/info/exclude';
-
-  @override
-  String get gitInfoExcludeDescription => 'فهرست فایل‌ها یا پوشه‌ها برای نادیده گرفتن در این دستگاه';
 
   @override
   String get gitInfoExcludeHint => '.trash/\n./…';
@@ -1298,12 +1328,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'نشانی کلون‌شده با «http» شروع می‌شود (امن نیست). غیرفعال کردن SSL با URL مطابقت خواهد داشت اما امنیت را کاهش می‌دهد.';
 
   @override
-  String get optimisedSync => 'همگام‌سازی بهینه‌شده';
-
-  @override
-  String get optimisedSyncDescription => 'کاهش هوشمندانه کل عملیات همگام‌سازی';
-
-  @override
   String get proceedAnyway => 'در هر صورت ادامه می‌دهید؟';
 
   @override
@@ -1311,9 +1335,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get untrackAll => 'لغو ردیابی همه';
-
-  @override
-  String get globalSettings => 'تنظیمات سراسری';
 
   @override
   String get darkMode => 'حالت\nتاریک';
@@ -1379,9 +1400,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get encryptedRestore => 'بازیابی رمزگذاری‌شده';
 
   @override
-  String get backup => 'پشتیبان‌گیری';
-
-  @override
   String get restore => 'بازیابی';
 
   @override
@@ -1389,9 +1407,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get backupFileTemplate => 'backup_%s.gsbak';
-
-  @override
-  String get enterPassword => 'رمز عبور %s را وارد کنید';
 
   @override
   String get invalidPassword => 'رمز عبور نامعتبر';
@@ -1581,9 +1596,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get guides => 'راهنماها';
 
   @override
-  String get documentation => 'راهنماها و ویکی';
-
-  @override
   String get viewDocumentation => 'مشاهده راهنماها و ویکی';
 
   @override
@@ -1677,9 +1689,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get miscellaneous => 'متفرقه';
 
   @override
-  String get dangerZone => 'منطقه خطر';
-
-  @override
   String get file => 'فایل';
 
   @override
@@ -1714,9 +1723,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get renameFileDir => 'تغییر نام %s';
-
-  @override
-  String get fileTooLarge => 'فایل بزرگ‌تر از %s خط است';
 
   @override
   String get readOnly => 'فقط‌خواندنی';
@@ -1871,22 +1877,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get diffSignatureNotVerified => 'تأیید نشده';
 
   @override
-  String get defaultContainerName => 'نام مستعار';
-
-  @override
-  String get renameRepository => 'تغییر نام کانتینر';
-
-  @override
-  String get renameRepositoryMsg => 'نام مستعار جدیدی برای کانتینر مخزن وارد کنید';
-
-  @override
   String get addMore => 'افزودن موارد بیشتر';
-
-  @override
-  String get addRepository => 'افزودن کانتینر';
-
-  @override
-  String get addRepositoryMsg => 'یک نام مستعار یکتا به کانتینر مخزن جدید خود اختصاص دهید. این به شما کمک می‌کند بعداً آن را شناسایی کنید.';
 
   @override
   String get confirmRepositoryDelete => 'تأیید حذف کانتینر';
@@ -1924,9 +1915,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get remoteName => 'نام ریموت';
-
-  @override
-  String get confirmDeleteRemote => 'آیا مطمئن هستید که می‌خواهید ریموت «%s» را حذف کنید؟';
 
   @override
   String get orEnterManually => 'یا ورود دستی';
@@ -1989,13 +1977,31 @@ class AppLocalizationsFa extends AppLocalizations {
   String get createBranchBasedOn => 'بر اساس';
 
   @override
+  String get createBranchBasedOnMsg => 'Create a new branch based on \"%s\".';
+
+  @override
+  String get createBranchHint => 'feature/new-branch';
+
+  @override
+  String get branchNameExists => 'A branch named \"%s\" already exists.';
+
+  @override
   String get renameBranch => 'تغییر نام شاخه';
+
+  @override
+  String get renameBranchDescription => 'Choose a new name for \"%s\".';
+
+  @override
+  String get renameBranchHint => 'feature/name';
 
   @override
   String get deleteBranch => 'حذف شاخه؟';
 
   @override
-  String get confirmDeleteBranchMsg => 'آیا مطمئن هستید که می‌خواهید شاخهٔ «%s» را حذف کنید؟';
+  String get deleteBranchConfirm => 'Delete branch \"%s\"?';
+
+  @override
+  String get deleteBranchNote => 'This removes the branch from this repository. This cannot be undone.';
 
   @override
   String get menuAmendCommit => 'اصلاح کامیت';
@@ -2188,9 +2194,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get selectedCount => '%s مورد انتخاب شد';
 
   @override
-  String get squashRequiresConsecutive => 'اسکواش نیازمند کامیت‌های متوالی از آخرین کامیت است';
-
-  @override
   String get issues => 'ایشیوها';
 
   @override
@@ -2200,13 +2203,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get issueFilterClosed => 'بسته';
 
   @override
-  String get issueFilterAll => 'همه';
-
-  @override
   String get issuesNotFound => 'هیچ ایشیویی یافت نشد…';
-
-  @override
-  String get filterAuthor => 'نویسنده';
 
   @override
   String get filterLabels => 'برچسب‌ها';
@@ -2215,37 +2212,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get filterAssignee => 'مسئول';
 
   @override
-  String get filterMilestone => 'مایل‌استون';
-
-  @override
-  String get filterProject => 'پروژه';
-
-  @override
   String get filterNone => 'هیچ‌کدام';
-
-  @override
-  String get filterMilestonesEmpty => 'هیچ مایل‌استونی یافت نشد';
-
-  @override
-  String get filterProjectsEmpty => 'هیچ پروژه‌ای یافت نشد';
-
-  @override
-  String get sortNewest => 'جدیدترین';
-
-  @override
-  String get sortOldest => 'قدیمی‌ترین';
-
-  @override
-  String get sortMostCommented => 'دارای بیشترین نظر';
-
-  @override
-  String get sortRecentlyUpdated => 'اخیراً به‌روزرسانی‌شده';
-
-  @override
-  String get filterSidebar => 'فیلترها';
-
-  @override
-  String get filterReviewer => 'بازبین';
 
   @override
   String get pullRequests => 'درخواست‌های پول';
@@ -2293,9 +2260,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get actionFilterFailed => 'ناموفق';
 
   @override
-  String get fetchFailed => 'بارگذاری نشد…';
-
-  @override
   String get retry => 'تلاش دوباره';
 
   @override
@@ -2319,16 +2283,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get saveArchive => 'ذخیرهٔ آرشیو';
-
-  @override
   String get saveAsset => 'ذخیرهٔ فایل پیوست';
-
-  @override
-  String get useOffline => 'استفاده به‌صورت آفلاین';
-
-  @override
-  String get attemptAutoFix => 'تلاش برای رفع خودکار؟';
 
   @override
   String get troubleshooting => 'عیب‌یابی';
@@ -2364,10 +2319,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get networkRetryComplete => 'عملیات در صف انجام شد';
 
   @override
-  String get failedToResolveAddressMessage =>
-      'امکان برقراری ارتباط با سرور وجود ندارد. اتصال اینترنت خود را بررسی کنید یا از صحت URL مخزن مطمئن شوید.';
-
-  @override
   String get pullFailed => 'پول ناموفق بود! لطفاً تغییرات کامیت‌نشده را بررسی کرده و دوباره تلاش کنید.';
 
   @override
@@ -2377,24 +2328,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get errorOccurredTitle => 'خطایی رخ داد!';
 
   @override
-  String get errorOccurredMessagePart1 => 'اگر این مورد مشکلی ایجاد کرده است، لطفاً با استفاده از دکمهٔ زیر سریعاً یک گزارش باگ ثبت کنید.';
-
-  @override
-  String get errorOccurredMessagePart2 =>
-      'در غیر این صورت، می‌توانید با فشردن طولانی متن را در کلیپ‌بورد کپی کنید یا این پیام را ببندید و ادامه دهید.';
-
-  @override
   String get cloneFailed => 'کلون مخزن ناموفق بود!';
 
   @override
   String get mergingExceptionMessage => 'در حال ادغام';
-
-  @override
-  String get fieldCannotBeEmpty => 'این فیلد نمی‌تواند خالی باشد';
-
-  @override
-  String get androidLimitedFilepathCharacters =>
-      'این مشکل به دلیل محدودیت‌های نام‌گذاری فایل در Android است. لطفاً نام فایل‌های مربوطه را در دستگاه دیگری تغییر داده و دوباره همگام‌سازی کنید.\n\nنویسه‌های پشتیبانی‌نشده: \" * / : < > ? \\ |';
 
   @override
   String get emptyNameOrEmail =>
@@ -2528,10 +2465,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get errorAuthorMissingMessage => 'کامیت‌ها به نام و ایمیل نویسنده نیاز دارند و این موارد برای این مخزن تنظیم نشده‌اند.';
 
   @override
-  String get errorLegacyVersionMessage =>
-      'این مشکلی شناخته‌شده در برخی دستگاه‌هاست. آخرین نسخهٔ قدیمی برنامه این مشکل را ندارد، اما برخی قابلیت‌ها در آن نیست.';
-
-  @override
   String get errorMmapMessage =>
       'این مشکلی شناخته‌شده در برخی دستگاه‌های دارای حافظهٔ اشتراکی است. تغییر وضعیت فایل‌های نگاشت‌شده در حافظه ممکن است آن را برطرف کند.';
 
@@ -2541,12 +2474,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get errorToggleMmapDescription =>
       'فایل‌های نگاشت‌شده در حافظه را برای libgit2 روشن یا خاموش می‌کند. پس از تغییر، عملیات را دوباره امتحان کنید.';
-
-  @override
-  String get errorGetLegacyLabel => 'دریافت نسخهٔ قدیمی';
-
-  @override
-  String get errorGetLegacyDescription => 'صفحهٔ انتشار نسخهٔ ⁦v1.708⁩ را باز می‌کند.';
 
   @override
   String get errorNetworkResolveMessage => 'دسترسی به سرور ممکن نشد. اتصال اینترنت و نشانی URL مخزن را بررسی کنید.';
@@ -2705,9 +2632,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get remoteSetupLaterMsg => 'با این کار یک مخزن محلی ایجاد می‌شود.\nبرای فعال‌سازی همگام‌سازی، احراز هویت کرده و یک ریموت اضافه کنید.';
 
   @override
-  String get localOnlyNoRemote => 'فقط محلی — برای همگام‌سازی یک ریموت اضافه کنید';
-
-  @override
   String get noRemoteConfigured => 'هیچ ریموتی پیکربندی نشده است';
 
   @override
@@ -2761,22 +2685,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'مخازنی را که GitSync می‌تواند به آن‌ها دسترسی داشته باشد انتخاب کنید.\n\nپس از اتمام، مرورگر را ببندید تا به برنامه بازگردید.';
 
   @override
-  String get issueDescription => 'توضیحات';
-
-  @override
   String get issueNoDescription => 'توضیحاتی ارائه نشده است';
-
-  @override
-  String get issueComments => 'نظرات';
-
-  @override
-  String get issueNoComments => 'هنوز نظری ثبت نشده است';
-
-  @override
-  String get issueAddComment => 'افزودن نظر…';
-
-  @override
-  String get issueSubmitComment => 'ثبت';
 
   @override
   String get issueCloseIssue => 'بستن ایشیو';
@@ -2786,9 +2695,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get issueAddReaction => 'افزودن واکنش';
-
-  @override
-  String get issueWriteDisabled => 'شما دسترسی نوشتن ندارید';
 
   @override
   String get issueStateUpdated => 'وضعیت ایشیو به‌روزرسانی شد';
@@ -2848,9 +2754,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get createIssueSelectTemplate => 'انتخاب یک الگو';
 
   @override
-  String get createIssueRequired => 'الزامی';
-
-  @override
   String get createPr => 'ایجاد درخواست پول';
 
   @override
@@ -2887,13 +2790,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get createPrSelectBranch => 'انتخاب شاخه';
 
   @override
-  String get prDescription => 'توضیحات';
-
-  @override
   String get prNoDescription => 'توضیحاتی ارائه نشده است';
-
-  @override
-  String get prActivity => 'فعالیت‌ها';
 
   @override
   String get prNoActivity => 'هنوز فعالیتی ثبت نشده است';
@@ -2911,33 +2808,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get prChecksNotFound => 'هیچ بررسی‌ای یافت نشد';
 
   @override
-  String get prAllChecksPassed => 'همهٔ بررسی‌ها موفق بودند';
-
-  @override
-  String prChecksFailed(Object count) {
-    return '$count بررسی ناموفق بود';
-  }
-
-  @override
-  String get prChecksPending => 'بررسی‌ها در انتظار';
-
-  @override
-  String get prFilesChanged => 'فایل‌های تغییر‌یافته';
-
-  @override
   String get prFilesChangedNotFound => 'هیچ فایل تغییر‌یافته‌ای یافت نشد';
-
-  @override
-  String get prConversation => 'گفتگو';
 
   @override
   String get prApproved => 'تأییدشده';
 
   @override
   String get prChangesRequested => 'درخواست تغییرات';
-
-  @override
-  String get prCommented => 'نظر داده شد';
 
   @override
   String get prNotFound => 'درخواست پول یافت نشد';
@@ -2972,19 +2849,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get branchManagement => 'مدیریت شاخه‌ها';
 
   @override
-  String get providerTools => 'ابزارهای ارائه‌دهنده';
-
-  @override
   String get tabChat => 'چت';
 
   @override
   String get tabFiles => 'فایل‌ها';
-
-  @override
-  String get chatComingSoon => 'ویژگی‌های چت به‌زودی ارائه می‌شوند';
-
-  @override
-  String get chatComingSoonSubtitle => 'تعامل با فایل‌های خود با استفاده از Claude Code';
 
   @override
   String get noRepoSetup => 'ابتدا یک مخزن راه‌اندازی کنید';
@@ -3347,9 +3215,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get older => 'قدیمی‌تر';
 
   @override
-  String get logFilterShow => 'نمایش';
-
-  @override
   String get logLevelErrors => 'خطاها';
 
   @override
@@ -3363,9 +3228,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get logLevelDebug => 'اشکال‌زدایی';
-
-  @override
-  String get jumpToError => 'رفتن به خطا';
 
   @override
   String get noLogEntries => 'گزارشی ثبت نشده است';
@@ -3753,4 +3615,796 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get actionRerunFailedLabel => 'اجرای مجدد ناموفق‌ها';
+
+  @override
+  String get uiGuideStepProgress => '%s / %s';
+
+  @override
+  String get uiGuideSkipTour => 'Skip tour';
+
+  @override
+  String get uiGuideTopBarTag => 'TOP BAR';
+
+  @override
+  String get uiGuideTopBarTitle => 'Top bar and sidebar';
+
+  @override
+  String get uiGuideTopBarBody => 'Ring shows sync progress, errors and logs. Repo pill opens the sidebar with repos, App Settings and Help.';
+
+  @override
+  String get uiGuideHistoryTag => 'HISTORY';
+
+  @override
+  String get uiGuideHistoryTitle => 'Recent commits';
+
+  @override
+  String get uiGuideHistoryPointChanges => 'Tap for changes. Hold for actions. Conflicts appear inline.';
+
+  @override
+  String get uiGuideHistoryPointViews => 'Icons open the graph view, expanded view and commit selection.';
+
+  @override
+  String get uiGuideBranchesTag => 'BRANCHES';
+
+  @override
+  String get uiGuideBranchesTitle => 'Branches and worktrees';
+
+  @override
+  String get uiGuideBranchesPointSwitch => 'Tap a branch to switch, create, rename or delete.';
+
+  @override
+  String get uiGuideBranchesPointStashes => 'Stashes and worktrees sit beside it.';
+
+  @override
+  String get uiGuideSyncTag => 'SYNC';
+
+  @override
+  String get uiGuideSyncTitle => 'Sync controls';
+
+  @override
+  String get uiGuideSyncBody => 'Sync now or use the menu. Gear opens repository settings, including sync options. Bell sets alerts.';
+
+  @override
+  String get uiGuideRepoTag => 'REPOSITORY';
+
+  @override
+  String get uiGuideRepoTitle => 'Repository card';
+
+  @override
+  String get uiGuideRepoBody => 'Tap to edit auth, directory, remotes and sync. Filters, submodules and hooks sit above.';
+
+  @override
+  String get uiGuideRemoteTag => 'REMOTE FEATURES';
+
+  @override
+  String get uiGuideRemoteTitle => 'Remote features';
+
+  @override
+  String get uiGuideRemoteBody => 'Issues, PRs, releases and more when signed in.';
+
+  @override
+  String get uiGuideNavigationTag => 'NAVIGATION';
+
+  @override
+  String get uiGuideNavigationWithAiTitle => 'Chat, Home and Files';
+
+  @override
+  String get uiGuideNavigationTitle => 'Home and Files';
+
+  @override
+  String get uiGuideNavigationWithAiBody => 'Chat, Home, browse and edit files.';
+
+  @override
+  String get uiGuideNavigationBody => 'Switch between Home and Files to browse and edit your repository.';
+
+  @override
+  String get uiGuideAppSettingsTag => 'APP SETTINGS';
+
+  @override
+  String get uiGuideAppSettingsTitle => 'Replay this guide anytime';
+
+  @override
+  String get uiGuideAppSettingsBody => 'Find UI Guide in App Settings to replay this tour.';
+
+  @override
+  String get firstSyncDoneCountdown => 'DONE · %ss';
+
+  @override
+  String get firstSyncNoFilesChanged => 'No files changed';
+
+  @override
+  String get firstSyncUpToDate => 'Everything was already up to date.';
+
+  @override
+  String get firstSyncFileChanged => '%s file changed';
+
+  @override
+  String get firstSyncFilesChanged => '%s files changed';
+
+  @override
+  String get firstSyncMoreFile => '+ %s more file';
+
+  @override
+  String get firstSyncMoreFiles => '+ %s more files';
+
+  @override
+  String get firstSyncComplete => 'FIRST SYNC COMPLETE';
+
+  @override
+  String get firstSyncSyncedJustNow => 'Synced just now';
+
+  @override
+  String get firstSyncFailed => 'FIRST SYNC FAILED';
+
+  @override
+  String get firstSyncCouldntSync => 'Couldn\'t sync';
+
+  @override
+  String get firstSyncFailedBody => 'The first sync didn\'t finish. Your files are safe on this phone. Check the error sheet, then try again.';
+
+  @override
+  String get firstSyncTryAgain => 'Try again';
+
+  @override
+  String get firstSyncSkipForNow => 'Skip for now';
+
+  @override
+  String get firstSyncNextScheduled => 'Next scheduled sync';
+
+  @override
+  String get firstSyncScheduledFastForward => 'Scheduled sync is on. Fast-forwarding your first sync.';
+
+  @override
+  String get firstSyncLabel => 'FIRST SYNC';
+
+  @override
+  String get firstSyncRunningScheduled => 'Running your first scheduled sync';
+
+  @override
+  String get firstSyncSyncingFirst => 'Syncing your first change';
+
+  @override
+  String get firstSyncScheduledRunning => 'Scheduled sync is on. Running your first sync now.';
+
+  @override
+  String get firstSyncSendingFile => 'Sending Daily/2026-12-25.md to %s…';
+
+  @override
+  String get firstSyncSeeItWork => 'See it work';
+
+  @override
+  String get firstSyncFinishWithSync => 'Finish with Sync';
+
+  @override
+  String get firstSyncOpenAppPrompt => 'Open %s and change anything. Then come back here.';
+
+  @override
+  String get firstSyncTapSyncPrompt => 'Tap %s below your commits to run your first sync.';
+
+  @override
+  String get firstSyncWaitingApp => 'Waiting for a change in %s…';
+
+  @override
+  String get firstSyncWaitingTap => 'Waiting for you to tap %s';
+
+  @override
+  String get firstSyncOpenApp => 'Open %s';
+
+  @override
+  String get firstSyncJoinApps => '%s or %s';
+
+  @override
+  String get onboardingSourceReddit => 'Reddit';
+
+  @override
+  String get onboardingSourceYoutube => 'YouTube';
+
+  @override
+  String get onboardingSourceSearch => 'Search';
+
+  @override
+  String get onboardingSourceAppStore => 'App store';
+
+  @override
+  String get onboardingSourceFriend => 'A friend';
+
+  @override
+  String get onboardingSourceOther => 'Other';
+
+  @override
+  String get onboardingQuickSyncTileSync => 'Sync tile';
+
+  @override
+  String get onboardingQuickSyncManualTile => 'Manual tile';
+
+  @override
+  String get onboardingQuickSyncShortcutSync => 'Sync shortcut';
+
+  @override
+  String get onboardingQuickSyncManualShortcut => 'Manual shortcut';
+
+  @override
+  String get onboardingQuickSyncWidgetSync => 'Sync widget';
+
+  @override
+  String get onboardingQuickSyncManualWidget => 'Manual widget';
+
+  @override
+  String get onboardingHostDeviceOnly => 'this phone only';
+
+  @override
+  String get onboardingNowSuffix => ' · now';
+
+  @override
+  String get onboardingNow => ' · now';
+
+  @override
+  String get onboardingAChangeNeedsYouToPickAVersion => 'A change needs you to pick a version';
+
+  @override
+  String get onboardingAOneMinuteShortcutsAutomation => 'A one-minute Shortcuts automation';
+
+  @override
+  String get onboardingAddQuickSyncShortcuts => 'Add Quick Sync shortcuts?';
+
+  @override
+  String get onboardingAddTheGitSyncSyncActionAndSetIt => 'Add the GitSync \"Sync\" action and set it to Run Immediately';
+
+  @override
+  String get onboardingAlertsOff => 'Alerts off';
+
+  @override
+  String get onboardingAlertsOnlyWhenSomethingNeedsYou => 'Alerts only when something needs you';
+
+  @override
+  String get onboardingAllSet => 'All set';
+
+  @override
+  String get onboardingAllowAccess => 'Allow access';
+
+  @override
+  String get onboardingAllowBackgroundSync => 'Allow background sync';
+
+  @override
+  String get onboardingAllowNotifications => 'Allow notifications';
+
+  @override
+  String get onboardingAndroidCallsThisAllFilesAccessGitSyncOnly =>
+      'Android calls this \"All files access\". GitSync only touches the folders you choose.';
+
+  @override
+  String get onboardingAndroidNeedsAccessibilityTurnedOnForGitSyncTo =>
+      'Android needs Accessibility turned on for GitSync to know when your selected apps open or close.';
+
+  @override
+  String get onboardingAnyGitHostOverHTTPSOrSSH => 'Any Git host, over HTTPS or SSH';
+
+  @override
+  String get onboardingAppSync => 'App sync';
+
+  @override
+  String get onboardingAutoCommitPush => 'Auto commit & push';
+
+  @override
+  String get onboardingBackgroundOperation => 'Background operation';
+
+  @override
+  String get onboardingBranchManagement => 'Branch management';
+
+  @override
+  String get onboardingBringYourAutomationsBack => 'Bring your automations back';
+
+  @override
+  String get onboardingBrowseYourReposPasteAURLOrPick => 'Browse your repos, paste a URL, or pick a folder on this phone';
+
+  @override
+  String get onboardingChange => 'Change';
+
+  @override
+  String get onboardingChooseARepositoryOrFolder => 'Choose a repository or folder';
+
+  @override
+  String get onboardingChooseARepositoryPasteAURLOrStart => 'Choose a repository, paste a URL, or start with a folder on this phone.';
+
+  @override
+  String get onboardingClientModeManualCommitAndPush => 'Client Mode · manual commit and push';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingCreateSwitchAndMergeBranchesFromYourPhone => 'Create, switch and merge branches from your phone.';
+
+  @override
+  String get onboardingDiffViewer => 'Diff viewer';
+
+  @override
+  String get onboardingEMAIL => 'EMAIL';
+
+  @override
+  String get onboardingEasyConflictResolution => 'Easy conflict resolution';
+
+  @override
+  String get onboardingEditsMergeInsteadOfOverwriting => 'Edits merge instead of overwriting';
+
+  @override
+  String get onboardingEveryChangeIsSaved => 'Every change is saved';
+
+  @override
+  String get onboardingEveryDeviceOneHistory => 'Every device, one history.';
+
+  @override
+  String get onboardingEverySoOftenInTheBackground => 'Every so often in the background';
+
+  @override
+  String get onboardingEverythingIsReadyYouCanChangeAnyOf => 'Everything is ready. You can change any of this later in settings.';
+
+  @override
+  String get onboardingFORSOMEONEWHOWANTSITAUTOMATIC => 'FOR SOMEONE WHO WANTS IT AUTOMATIC';
+
+  @override
+  String get onboardingFORSOMEONEWHOWANTSMORECONTROL => 'FOR SOMEONE WHO WANTS MORE CONTROL';
+
+  @override
+  String get onboardingFreePrivateRepositoriesThirdPartySignInNo => 'Free private repositories. Third-party sign in, no affiliation implied.';
+
+  @override
+  String get onboardingFromNowOnEverySyncSavesYourChanges => 'From now on every sync saves your changes, and you can go back to any saved version.';
+
+  @override
+  String get onboardingGitSyncOnlyChecksWhichAppIsOpenIt =>
+      'GitSync only checks which app is open. It never reads your screen, and nothing is collected or shared.';
+
+  @override
+  String get onboardingGitSyncOnlyNotifiesYouWhenSyncNeedsYou =>
+      'GitSync only notifies you when sync needs you: a merge conflict, a stuck sync, or a failed run.';
+
+  @override
+  String get onboardingGitSyncSavesAndUploadsYourChangesForYou => 'GitSync saves and uploads your changes for you.';
+
+  @override
+  String get onboardingHowDidYouFindUs => 'How did you find us?';
+
+  @override
+  String get onboardingHowDoYouWantToWork => 'How do you want to work?';
+
+  @override
+  String get onboardingHowShouldGitSyncKeepUp => 'How should GitSync keep up?';
+
+  @override
+  String get onboardingHowShouldYourChangesBeSigned => 'How should your changes be signed?';
+
+  @override
+  String get onboardingIKnowGit => 'I know Git';
+
+  @override
+  String get onboardingIVeAddedThem => 'I\'ve added them';
+
+  @override
+  String get onboardingIVeSetItUp => 'I\'ve set it up';
+
+  @override
+  String get onboardingInShortcutsTapAutomationThenNewAutomation => 'In Shortcuts, tap Automation, then New Automation';
+
+  @override
+  String get onboardingJustThisDeviceForNow => 'Just this device for now';
+
+  @override
+  String get onboardingKeepYourHistoryOnThisPhoneConnectA => 'Keep your history on this phone. Connect a server any time.';
+
+  @override
+  String get onboardingKnowWhenASyncNeedsYouOrGets => 'Know when a sync needs you or gets stuck';
+
+  @override
+  String get onboardingLetGitSyncNoticeYourApps => 'Let GitSync notice your apps';
+
+  @override
+  String get onboardingLetYourOtherAppsSeeTheseFiles => 'Let your other apps see these files';
+
+  @override
+  String get onboardingLetSSetItUp => 'Let\'s set it up';
+
+  @override
+  String get onboardingManualCommitPush => 'Manual commit & push';
+
+  @override
+  String get onboardingMultiRepoSupportIsNowPartOfA => 'Multi-repo support is now part of a small one-time upgrade that helps fund development.';
+
+  @override
+  String get onboardingMyOwnServer => 'My own server';
+
+  @override
+  String get onboardingNAME => 'NAME';
+
+  @override
+  String get onboardingNoMore => 'No more ';
+
+  @override
+  String get onboardingNoNoiseForNormalSyncs => 'No noise for normal syncs';
+
+  @override
+  String get onboardingNoNoiseForNormalSyncsYouCanChange => 'No noise for normal syncs. You can change alerts later in each repository.';
+
+  @override
+  String get onboardingNotNow => 'Not now';
+
+  @override
+  String get onboardingNotificationsNotGranted => 'Notifications not granted';
+
+  @override
+  String get onboardingONLINESIGNINWITHONETAP => 'ONLINE · SIGN IN WITH ONE TAP';
+
+  @override
+  String get onboardingOTHER => 'OTHER';
+
+  @override
+  String get onboardingOn => 'On';
+
+  @override
+  String get onboardingOneLastThing => 'One last thing';
+
+  @override
+  String get onboardingOneTapHelpsUsReachMorePeopleLike => 'One tap helps us reach more people like you.';
+
+  @override
+  String get onboardingOnlyWhenYouSyncManually => 'Only when you sync manually';
+
+  @override
+  String get onboardingOpenGitSync => 'Open GitSync';
+
+  @override
+  String get onboardingOpenShortcuts => 'Open Shortcuts';
+
+  @override
+  String get onboardingOpensShortcuts => 'Opens Shortcuts';
+
+  @override
+  String get onboardingOptional => 'Optional';
+
+  @override
+  String get onboardingPickAsManyAsYouLikeYouCan => 'Pick as many as you like. You can change these any time.';
+
+  @override
+  String get onboardingPickTheInterfaceThatFitsYouYouCan => 'Pick the interface that fits you. You can change this later in settings.';
+
+  @override
+  String get onboardingPickWhatToKeepWithoutUsingTheTerminal => 'Pick what to keep without using the terminal.';
+
+  @override
+  String get onboardingPickWhatToSync => 'Pick what to sync';
+
+  @override
+  String get onboardingQuickSync => 'Quick sync';
+
+  @override
+  String get onboardingQuickTileWidgetOrShortcut => 'Quick tile, widget or shortcut';
+
+  @override
+  String get onboardingReady => 'Ready';
+
+  @override
+  String get onboardingRecommended => 'Recommended';
+
+  @override
+  String get onboardingReconnectYourAccounts => 'Reconnect your accounts';
+
+  @override
+  String get onboardingRestoreABackup => 'Restore a backup';
+
+  @override
+  String get onboardingRestoreScheduledSync => 'Restore scheduled sync?';
+
+  @override
+  String get onboardingReviewChangesWriteTheMessageAndPushYourself => 'Review changes, write the message and push yourself.';
+
+  @override
+  String get onboardingRunsOnAScheduleOrWhenYourNotes => 'Runs on a schedule or when your notes app closes.';
+
+  @override
+  String get onboardingSETUP => 'SET UP';
+
+  @override
+  String get onboardingSIGNIN => 'SIGN IN';
+
+  @override
+  String get onboardingScheduledSync => 'Scheduled sync';
+
+  @override
+  String get onboardingSeeEveryChangedLineBeforeYouCommit => 'See every changed line before you commit.';
+
+  @override
+  String get onboardingSetUp => 'Set up';
+
+  @override
+  String get onboardingSetUpTheRemainingOptions => 'Set up the remaining options';
+
+  @override
+  String get onboardingShortcut => 'Shortcut';
+
+  @override
+  String get onboardingSignInAgain => 'Sign in again';
+
+  @override
+  String get onboardingSignInToYourServer => 'Sign in to your server';
+
+  @override
+  String get onboardingSignInsStayOnTheDeviceThatMade => 'Sign-ins stay on the device that made the backup. Nothing is uploaded.';
+
+  @override
+  String get onboardingSoObsidianAndYourOtherAppsCanOpen => 'So Obsidian and your other apps can open what GitSync syncs.';
+
+  @override
+  String get onboardingSyncAlerts => 'Sync alerts';
+
+  @override
+  String get onboardingSyncAlertsTurnedOn => 'Sync alerts turned on';
+
+  @override
+  String get onboardingSyncIsStuckAndCanTFixItself => 'Sync is stuck and can\'t fix itself';
+
+  @override
+  String get onboardingSyncRunsQuietlyInTheBackgroundAlertsAre =>
+      'Sync runs quietly in the background. Alerts are how you know it\'s working, and when it needs you.';
+
+  @override
+  String get onboardingSyncsAsYouStartAndFinishWriting => 'Syncs as you start and finish writing';
+
+  @override
+  String get onboardingThanksForStickingWithUs => 'Thanks for sticking with us :)';
+
+  @override
+  String get onboardingThisIsTheNameAndEmailAttachedTo => 'This is the name and email attached to every change you save.';
+
+  @override
+  String get onboardingThisIsWhereYourHistoryIsKeptSo => 'This is where your history is kept so every device can sync to it.';
+
+  @override
+  String get onboardingTile => 'Tile';
+
+  @override
+  String get onboardingTurnOnAlerts => 'Turn on alerts';
+
+  @override
+  String get onboardingTurnOnInSettings => 'Turn on in settings';
+
+  @override
+  String get onboardingTurnOnSyncAlerts => 'Turn on sync alerts?';
+
+  @override
+  String get onboardingWantAHeadsUpWhenSomethingNeedsYou => 'Want a heads-up when something needs you?';
+
+  @override
+  String get onboardingWeRebuiltTheAppFromTheGroundUp =>
+      'We rebuilt the app from the ground up. Your old settings can\'t come across, but setting up again takes about a minute.';
+
+  @override
+  String get onboardingWelcomeToTheNewGitSync => 'Welcome to the new GitSync';
+
+  @override
+  String get onboardingWhenIOpenCloseAnApp => 'When I open & close an app';
+
+  @override
+  String get onboardingWhenITap => 'When I tap';
+
+  @override
+  String get onboardingWhenYourAppsOpenOrClose => 'When your apps open or close';
+
+  @override
+  String get onboardingWhereShouldYourFilesLive => 'Where should your files live?';
+
+  @override
+  String get onboardingWidget => 'Widget';
+
+  @override
+  String get onboardingWidgetControlCenterOrShortcut => 'Widget, Control Center or Shortcut';
+
+  @override
+  String get onboardingWorksOffline => 'Works offline';
+
+  @override
+  String get onboardingYouCanChangeThisLaterInAppSettings => 'You can change this later in App settings.';
+
+  @override
+  String get onboardingYouCanGoBackToAnyOfThose => 'You can go back to any of those saved versions.';
+
+  @override
+  String get onboardingYouReAllSet => 'You\'re all set';
+
+  @override
+  String get onboardingYourBackupRemembersTheseSyncOptionsButDevice =>
+      'Your backup remembers these sync options, but device permissions and home screen shortcuts have to be set up again on this device.';
+
+  @override
+  String get onboardingYourFilesLiveWhereYouChooseNotIn => 'Your files live where you choose, not in our cloud';
+
+  @override
+  String get onboardingAllOffline => 'all offline';
+
+  @override
+  String get onboardingIOSDoesThisThroughAShortcutsAutomationIt => 'iOS does this through a Shortcuts automation. It takes about a minute.';
+
+  @override
+  String get onboardingInTheBackground => 'in the background';
+
+  @override
+  String get onboardingSavedVersion => 'saved version';
+
+  @override
+  String get onboardingSavedVersions => 'saved versions';
+
+  @override
+  String get onboardingWhenYouTap => 'when you tap';
+
+  @override
+  String get onboardingWhenYourAppsOpenOrClose2 => 'when your apps open or close';
+
+  @override
+  String get onboardingAppsOr => '%s or %s';
+
+  @override
+  String get onboardingRepoTargetProvider => '%s · %s';
+
+  @override
+  String get onboardingRepoTargetHost => '%s/%s';
+
+  @override
+  String get onboardingDocumentsPath => 'Documents/%s';
+
+  @override
+  String get onboardingRepoFolderTarget => 'Documents/%s → %s';
+
+  @override
+  String get onboardingRepoDocumentsTarget => '%s → Documents/%s';
+
+  @override
+  String get onboardingSyncWhenAppsOpenClose => 'when your apps open or close';
+
+  @override
+  String get onboardingSyncWhenAppCloses => 'when %s closes';
+
+  @override
+  String get onboardingSyncEveryShort => 'every %s';
+
+  @override
+  String get onboardingSyncWhenManual => 'when you tap';
+
+  @override
+  String get onboardingSyncsSummary => 'Syncs %s';
+
+  @override
+  String get onboardingSignedInAgainOne => 'Signed in again · %s repository reconnected';
+
+  @override
+  String get onboardingSignedInAgainMany => 'Signed in again · %s repositories reconnected';
+
+  @override
+  String get onboardingReconnectedProgress => '%s OF %s RECONNECTED';
+
+  @override
+  String get onboardingUsedBy => 'Used by %s';
+
+  @override
+  String get onboardingSignInMore => 'Sign in to %s more';
+
+  @override
+  String get onboardingLetNoticeApps => 'Let GitSync notice %s';
+
+  @override
+  String get onboardingLetNoticeAppOpens => 'Let GitSync notice when %s opens';
+
+  @override
+  String get onboardingAccessibilityApp => 'Android needs Accessibility turned on for GitSync to know when %s opens or closes.';
+
+  @override
+  String get onboardingYourApp => 'your app';
+
+  @override
+  String get onboardingAppSyncRestored => 'App sync restored for %s';
+
+  @override
+  String get onboardingEveryLower => 'every %s';
+
+  @override
+  String get onboardingRestoreScheduledBody => '%s for %s. Allow GitSync to run it in the background and tell you when it needs attention.';
+
+  @override
+  String get onboardingRestoreScheduledFineprint => 'You can change the schedule any time in %s settings.';
+
+  @override
+  String get onboardingScheduledRestoredToast => 'Scheduled sync restored · %s for %s';
+
+  @override
+  String get onboardingQuickRestoreBody =>
+      'Home screen tiles, widgets and shortcuts don\'t transfer in a backup. Add %s for %s from your home screen.';
+
+  @override
+  String get onboardingQuickRestoreFineprint => 'They stay linked to %s once added.';
+
+  @override
+  String get onboardingQuickRestoredToast => 'Quick sync restored for %s';
+
+  @override
+  String get onboardingRestoreAuthBody =>
+      'Your backup restored %s repositories, but sign-ins stay on the device that made the backup. Sign in again for each account below.';
+
+  @override
+  String get onboardingOpenOrClose => 'open or close';
+
+  @override
+  String get onboardingOpensOrCloses => 'opens or closes';
+
+  @override
+  String get onboardingScheduledTaskSummary => 'Every %s in the background';
+
+  @override
+  String get onboardingRestoreSyncProgress => '%s OF %s SET UP';
+
+  @override
+  String get onboardingRepoOnPhone => '%s is on this phone';
+
+  @override
+  String get onboardingRepoOnPhoneShort => '%s · on this phone';
+
+  @override
+  String get onboardingFilesLabel => 'files';
+
+  @override
+  String get onboardingAppOpensOrCloses => 'When %s opens or closes';
+
+  @override
+  String get onboardingWhenIosAllows => 'When iOS allows · %s';
+
+  @override
+  String get onboardingSyncWhenAppOpensCloses => 'Sync when %s opens or closes';
+
+  @override
+  String get onboardingShortcutsInstruction => 'Choose App, pick %s, tick Is Opened and Is Closed';
+
+  @override
+  String get onboardingProviderOAuth => '%s OAuth';
+
+  @override
+  String get onboardingAuthorNameHint => 'Alex Smith';
+
+  @override
+  String get onboardingAuthorEmailHint => 'alex@example.com';
+
+  @override
+  String get onboardingExampleFileName => 'final-v2-REAL.md';
+
+  @override
+  String get onboardingWhenAppsVerb => 'When %s %s';
+
+  @override
+  String get onboardingAuthProfileSubtitle => '%s · %s';
+
+  @override
+  String get onboardingAuthGithubApp => 'GitHub App';
+
+  @override
+  String get onboardingAuthGithubOAuth => 'GitHub OAuth';
+
+  @override
+  String get onboardingAuthGitlabOAuth => 'GitLab OAuth';
+
+  @override
+  String get onboardingAuthGiteaOAuth => 'Gitea OAuth';
+
+  @override
+  String get onboardingAuthCodebergOAuth => 'Codeberg OAuth';
+
+  @override
+  String get onboardingAuthHttps => 'HTTPS';
+
+  @override
+  String get onboardingAuthSshKey => 'SSH key';
+
+  @override
+  String get uncommittedFilesTitle => 'Uncommitted files';
+
+  @override
+  String get uncommittedFilesCount => '%s files';
+
+  @override
+  String get openManualSync => 'Open manual sync';
 }

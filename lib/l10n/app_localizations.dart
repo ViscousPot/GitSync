@@ -8789,6 +8789,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SSH key'**
   String get onboardingAuthSshKey;
+
+  /// No description provided for @uncommittedFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncommitted files'**
+  String get uncommittedFilesTitle;
+
+  /// No description provided for @uncommittedFilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'%s files'**
+  String get uncommittedFilesCount;
+
+  /// No description provided for @openManualSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Open manual sync'**
+  String get openManualSync;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

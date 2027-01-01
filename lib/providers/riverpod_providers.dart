@@ -625,17 +625,36 @@ class RecentCommitsNotifier extends CachedGitNotifier<List<GitManagerRs.Commit>>
 final recentCommitsProvider = AsyncNotifierProvider<RecentCommitsNotifier, List<GitManagerRs.Commit>>(RecentCommitsNotifier.new);
 
 class RecommendedActionNotifier extends CachedGitNotifier<int?> {
+  bool _includeUncommittedFiles = false;
+
   @override
   Future<int?> readCache(SettingsManager manager) => manager.getIntNullable(StorageKey.setman_recommendedAction);
 
   @override
-  Future<int?> fetchLive() => runGitOperation<int?>(LogType.RecommendedAction, (event) => event?["result"]);
+  Future<int?> fetchLive() async {
+    if (!_includeUncommittedFiles) {
+      return runGitOperation<int?>(LogType.RecommendedAction, (event) => event?["result"]);
+    }
+    final result = await runGitOperation<(int?, List<(String, int)>)>(
+      LogType.RecommendedAction,
+      (event) {
+        final files = ((event?["uncommittedFiles"] as List?) ?? [])
+            .map<(String, int)>((item) => ("${item[0]}", int.tryParse("${item[1]}") ?? 0))
+            .toList();
+        return (event?["result"] as int?, files);
+      },
+      {"includeUncommittedFiles": true},
+    );
+    await ref.read(uncommittedFilesProvider.notifier).set(result.$2);
+    return result.$1;
+  }
 
   @override
   Future<void> writeCache(SettingsManager manager, int? value) => manager.setIntNullable(StorageKey.setman_recommendedAction, value);
 
   @override
-  Future<int?> refresh() async {
+  Future<int?> refresh({bool includeUncommittedFiles = false}) async {
+    _includeUncommittedFiles = includeUncommittedFiles;
     state = const AsyncLoading<int?>().copyWithPrevious(state);
     try {
       return await super.refresh();
@@ -646,6 +665,37 @@ class RecommendedActionNotifier extends CachedGitNotifier<int?> {
 }
 
 final recommendedActionProvider = AsyncNotifierProvider<RecommendedActionNotifier, int?>(RecommendedActionNotifier.new);
+
+class UncommittedFilesNotifier extends SettingNotifier<List<(String, int)>> {
+  @override
+  Future<List<(String, int)>> read(SettingsManager manager) async {
+    final cached = await manager.getStringList(StorageKey.setman_uncommittedFilePaths);
+    final result = <(String, int)>[];
+    for (final item in cached) {
+      final index = item.lastIndexOf(conflictSeparator);
+      if (index < 0) continue;
+      final status = int.tryParse(item.substring(index + conflictSeparator.length));
+      if (status == null) continue;
+      result.add((item.substring(0, index), status));
+    }
+    return result;
+  }
+
+  @override
+  Future<void> write(SettingsManager manager, List<(String, int)> value) => manager.setStringList(
+    StorageKey.setman_uncommittedFilePaths,
+    value.map((item) => "${item.$1}$conflictSeparator${item.$2}").toList(),
+  );
+
+  @override
+  Future<void> set(List<(String, int)> value) async {
+    final manager = await SettingsManager.scoped(await repoManager.getInt(StorageKey.repoman_repoIndex));
+    state = AsyncData(value);
+    await write(manager, value);
+  }
+}
+
+final uncommittedFilesProvider = AsyncNotifierProvider<UncommittedFilesNotifier, List<(String, int)>>(UncommittedFilesNotifier.new);
 
 class NotificationSettingsNotifier extends SettingNotifier<NotificationSettings> {
   @override

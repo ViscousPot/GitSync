@@ -64,6 +64,7 @@ import '../constant/dimens.dart';
 import '../global.dart';
 import 'package:GitSync/api/colour_provider.dart';
 import '../ui/component/commit_select_action_bar.dart';
+import '../ui/component/landscape_commit_overview.dart';
 import '../ui/component/item_commit.dart';
 import '../ui/dialog/add_repository_sheet.dart';
 import 'package:GitSync/ui/dialog/sync_settings_sheets.dart';
@@ -366,6 +367,13 @@ void onServiceStart(ServiceInstance service) async {
   });
 
   _onGitOp(service, LogType.RecommendedAction, (event) async {
+    if (event?["includeUncommittedFiles"] == true) {
+      final result = await GitManager.getRecommendedActionWithUncommittedFiles();
+      return {
+        "result": result.$1,
+        "uncommittedFiles": result.$2.map((item) => [item.$1, "${item.$2}"]).toList(),
+      };
+    }
     final result = await GitManager.getRecommendedAction();
     return {"result": result};
   });
@@ -1097,6 +1105,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   RestorableBool mergeConflictVisible = RestorableBool(true);
 
   int _reloadToken = 0;
+  Orientation? _lastOrientation;
 
   void _exitCommitSelectMode() {
     _commitSelectMode.value = false;
@@ -1379,13 +1388,14 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   }
 
   Future<void> reloadAll() async {
+    if (!mounted) return;
     final token = ++_reloadToken;
     aiChatService.switchToRepo();
     await reloadTheme(context);
-    if (token != _reloadToken) return;
-    if (mounted) setState(() {});
+    if (!mounted || token != _reloadToken) return;
+    setState(() {});
     final hasGitDirPath = (await uiSettingsManager.getString(StorageKey.setman_gitDirPath)).isNotEmpty;
-    if (token != _reloadToken) return;
+    if (!mounted || token != _reloadToken) return;
     if (hasGitDirPath) {
       ref.read(branchNameProvider.notifier).refresh();
       ref.read(remoteUrlLinkProvider.notifier).refresh();
@@ -1393,9 +1403,12 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
       ref.read(branchNamesProvider.notifier).refresh();
       ref.read(conflictingFilesProvider.notifier).refresh();
       await ref.read(recentCommitsProvider.notifier).refresh();
-      await ref.read(recommendedActionProvider.notifier).refresh();
+      if (!mounted || token != _reloadToken) return;
+      await _refreshRecommendedAction();
+      if (!mounted || token != _reloadToken) return;
       await ref.read(recentCommitsProvider.notifier).loadDiffStats();
     }
+    if (!mounted || token != _reloadToken) return;
     ref.invalidate(notificationSettingsProvider);
     ref.invalidate(lastSyncMethodProvider);
     ref.invalidate(lastSyncTimeProvider);
@@ -1603,14 +1616,23 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
     await _openManualSync(hasRemotes: remotes.isNotEmpty);
   }
 
+  Future<void> _refreshRecommendedAction() async {
+    if (!mounted) return;
+    final notifier = ref.read(recommendedActionProvider.notifier);
+    final includeUncommittedFiles = MediaQuery.orientationOf(context) == Orientation.landscape;
+    await notifier.refresh(includeUncommittedFiles: includeUncommittedFiles);
+  }
+
   Future<void> updateRecommendedAction({int? override}) async {
+    if (!mounted) return;
     autoRefreshTimer?.cancel();
     final startTime = DateTime.now();
     if (override != null) {
       ref.read(recommendedActionProvider.notifier).set(override);
     } else {
-      await ref.read(recommendedActionProvider.notifier).refresh();
+      await _refreshRecommendedAction();
     }
+    if (!mounted) return;
     if (ref.read(recommendedActionProvider).valueOrNull == null) return;
     _scheduleNextRecommendedAction(startTime);
   }
@@ -1630,6 +1652,7 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _lastOrientation = MediaQuery.orientationOf(context);
     const QuickActions().setShortcutItems(<ShortcutItem>[
       ShortcutItem(type: GitsyncService.FORCE_SYNC, localizedTitle: context.t.syncNow, icon: "sync_now"),
       ShortcutItem(type: GitsyncService.MANUAL_SYNC, localizedTitle: context.t.manualSync, icon: "manual_sync"),
@@ -2087,6 +2110,23 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
   }
 
   @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final orientation = MediaQuery.orientationOf(context);
+      if (_lastOrientation == null) {
+        _lastOrientation = orientation;
+        return;
+      }
+      if (_lastOrientation == orientation) return;
+      _lastOrientation = orientation;
+      updateRecommendedAction();
+    });
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     if (Platform.isIOS) {
       if (state == AppLifecycleState.resumed) {
@@ -2510,10 +2550,237 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                     );
                                                   }
 
-                                                  return Column(
-                                                    verticalDirection: VerticalDirection.down,
-                                                    children: [
-                                                      Container(
+                                                  Widget commitList({required bool fillHeight}) => Consumer(
+    builder: (context, ref, _) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Hero(
+        tag: hero_commits_list,
+        placeholderBuilder: (context, size, child) =>
+            SizedBox(width: size.width, height: size.height),
+        child: SizedBox(
+          height: fillHeight
+              ? double.infinity
+              : (orientation == Orientation.landscape
+                    ? max(
+                        220.0,
+                        3 *
+                            ((MediaQuery.textScalerOf(context).scale(textMD) +
+                                      MediaQuery.textScalerOf(context).scale(textSM)) *
+                                  1.5 +
+                              spaceSM * 2 +
+                              spaceSM),
+                      )
+                    : 220.0),
+          child: AnimatedBuilder(
+            animation: recentCommitsController,
+            builder: (context, _) => ShaderMask(
+              shaderCallback: (Rect rect) {
+                return LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black,
+                    Colors.transparent,
+                    Colors.transparent,
+                    Colors.transparent,
+                  ],
+                  stops: [0.0, 0.1, 0.9, 1.0],
+                ).createShader(rect);
+              },
+              blendMode: BlendMode.dstOut,
+              child: recentCommits.isEmpty && recentCommitsAsync.isLoading
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        color: context.colours.tertiaryLight,
+                      ),
+                    )
+                  : (recentCommits.isEmpty && conflictingValue.isEmpty
+                        ? Center(
+                            child: Text(
+                              context.t.commitsNotFound.toUpperCase(),
+                              style: TextStyle(
+                                color: context.colours.secondaryLight,
+                                fontWeight: FontWeight.bold,
+                                fontSize: textLG,
+                              ),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              Expanded(
+                                child: Stack(
+                                  children: [
+                                    AnimatedListView(
+                                      controller: recentCommitsController,
+                                      reverse: true,
+                                      items: items,
+                                      isSameItem: (a, b) => a.reference == b.reference,
+                                      removeDuration: Duration.zero,
+                                      removeItemBuilder: (_, _) => SizedBox.shrink(),
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final reference = items[index].reference;
+
+                                        if (reference == mergeConflictReference) {
+                                          return AnchorItemWrapper(
+                                            index: index,
+                                            controller: recentCommitsController,
+                                            child: ItemMergeConflict(
+                                              key: Key(reference),
+                                              conflictingValue,
+                                              () => reloadAll(),
+                                              clientModeEnabledValue ?? false,
+                                              onOpenConflict: (_, paths) => _openMergeConflict(paths),
+                                            ),
+                                          );
+                                        }
+
+                                        return AnchorItemWrapper(
+                                          index: index,
+                                          controller: recentCommitsController,
+                                          child: Consumer(
+                                            builder: (context, ref, _) => ItemCommit(
+                                              key: Key(reference),
+                                              items[index],
+                                              index < items.length - 1
+                                                  ? items[index + 1]
+                                                  : null,
+                                              recentCommits,
+                                              gitProvider: ref
+                                                  .watch(gitProviderProvider)
+                                                  .valueOrNull,
+                                              remoteWebUrl: ref
+                                                  .watch(remoteUrlLinkProvider)
+                                                  .valueOrNull
+                                                  ?.$2,
+                                              onRefresh: () => reloadAll(),
+                                              selectMode: _commitSelectMode,
+                                              selectedShas: _commitSelectedShas,
+                                              onSelectModeRequested: () {
+                                                _commitSelectMode.value = true;
+                                                _commitSelectedShas.value = {
+                                                  items[index].reference,
+                                                };
+                                              },
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    ListenableBuilder(
+                                      listenable: mergeConflictVisible,
+                                      builder: (context, child) => AnimatedPositioned(
+                                        bottom:
+                                            conflictingValue.isEmpty ||
+                                                mergeConflictVisible.value
+                                            ? -spaceXL
+                                            : spaceMD,
+                                        left: 0,
+                                        right: 0,
+                                        width: null,
+                                        duration: animFast,
+                                        child: Center(
+                                          child: AnimatedOpacity(
+                                            duration: animFast,
+                                            opacity:
+                                                conflictingValue.isEmpty ||
+                                                    mergeConflictVisible.value
+                                                ? 0
+                                                : 1,
+                                            child: TextButton(
+                                              onPressed: () async {
+                                                await recentCommitsController.animateTo(
+                                                  0,
+                                                  duration: animFast,
+                                                  curve: Curves.easeInOut,
+                                                );
+                                                mergeConflictVisible.value = true;
+                                              },
+                                              style: ButtonStyle(
+                                                alignment: Alignment.centerLeft,
+                                                backgroundColor: WidgetStatePropertyAll(
+                                                  context.colours.tertiaryNegative,
+                                                ),
+                                                padding: WidgetStatePropertyAll(
+                                                  EdgeInsets.only(
+                                                    top: spaceSM,
+                                                    left: spaceSM,
+                                                    right: spaceSM,
+                                                    bottom: spaceXXXS,
+                                                  ),
+                                                ),
+                                                shape: WidgetStatePropertyAll(
+                                                  RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.all(
+                                                      cornerRadiusSM,
+                                                    ),
+                                                    side: BorderSide.none,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: AnimatedContainer(
+                                                duration: animFast,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.spaceBetween,
+                                                  mainAxisSize: MainAxisSize.max,
+                                                  children: [
+                                                    Text(
+                                                      context.t.mergeConflict
+                                                          .toUpperCase(),
+                                                      style: TextStyle(
+                                                        color:
+                                                            context.colours.primaryDark,
+                                                        fontSize: textMD,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        fontWeight: FontWeight.bold,
+                                                        height: 1,
+                                                      ),
+                                                    ),
+                                                    FaIcon(
+                                                      FontAwesomeIcons.caretDown,
+                                                      color:
+                                                          context.colours.primaryDark,
+                                                      size: textMD,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )),
+            ),
+          ),
+        ),
+      ),
+      ...(recentCommits.isNotEmpty == true && ref.watch(isLoadingCommitsProvider))
+          ? [
+              Positioned(
+                top: orientation == Orientation.portrait ? -(spaceXS / 2) : 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(
+                  value: null,
+                  backgroundColor: context.colours.secondaryDark,
+                  color: context.colours.tertiaryDark,
+                  borderRadius: BorderRadius.all(cornerRadiusMD),
+                ),
+              ),
+            ]
+          : [],
+      ],
+    ),
+  );
+                                                  Widget commitCard({required bool fillHeight}) => Container(
                                                           decoration: BoxDecoration(
                                                             color: context.colours.secondaryDark,
                                                             borderRadius: BorderRadius.all(cornerRadiusMD),
@@ -2601,233 +2868,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                         ),
                                                                 ),
                                                               ),
-                                                              Stack(
-                                                                  clipBehavior: Clip.none,
-                                                                  children: [
-                                                                    Hero(
-                                                                      tag: hero_commits_list,
-                                                                      placeholderBuilder: (context, size, child) =>
-                                                                          SizedBox(width: size.width, height: size.height),
-                                                                      child: SizedBox(
-                                                                        height: orientation == Orientation.landscape
-                                                                            ? max(
-                                                                                220.0,
-                                                                                3 *
-                                                                                    ((MediaQuery.textScalerOf(context).scale(textMD) +
-                                                                                              MediaQuery.textScalerOf(context).scale(textSM)) *
-                                                                                          1.5 +
-                                                                                      spaceSM * 2 +
-                                                                                      spaceSM),
-                                                                              )
-                                                                            : 220.0,
-                                                                        child: AnimatedBuilder(
-                                                                          animation: recentCommitsController,
-                                                                          builder: (context, _) => ShaderMask(
-                                                                            shaderCallback: (Rect rect) {
-                                                                              return LinearGradient(
-                                                                                begin: Alignment.topCenter,
-                                                                                end: Alignment.bottomCenter,
-                                                                                colors: [
-                                                                                  Colors.black,
-                                                                                  Colors.transparent,
-                                                                                  Colors.transparent,
-                                                                                  Colors.transparent,
-                                                                                ],
-                                                                                stops: [0.0, 0.1, 0.9, 1.0],
-                                                                              ).createShader(rect);
-                                                                            },
-                                                                            blendMode: BlendMode.dstOut,
-                                                                            child: recentCommits.isEmpty && recentCommitsAsync.isLoading
-                                                                                ? Center(
-                                                                                    child: CircularProgressIndicator(
-                                                                                      color: context.colours.tertiaryLight,
-                                                                                    ),
-                                                                                  )
-                                                                                : (recentCommits.isEmpty && conflictingValue.isEmpty
-                                                                                      ? Center(
-                                                                                          child: Text(
-                                                                                            context.t.commitsNotFound.toUpperCase(),
-                                                                                            style: TextStyle(
-                                                                                              color: context.colours.secondaryLight,
-                                                                                              fontWeight: FontWeight.bold,
-                                                                                              fontSize: textLG,
-                                                                                            ),
-                                                                                          ),
-                                                                                        )
-                                                                                      : Column(
-                                                                                          children: [
-                                                                                            Expanded(
-                                                                                              child: Stack(
-                                                                                                children: [
-                                                                                                  AnimatedListView(
-                                                                                                    controller: recentCommitsController,
-                                                                                                    reverse: true,
-                                                                                                    items: items,
-                                                                                                    isSameItem: (a, b) => a.reference == b.reference,
-                                                                                                    removeDuration: Duration.zero,
-                                                                                                    removeItemBuilder: (_, _) => SizedBox.shrink(),
-                                                                                                    itemBuilder: (BuildContext context, int index) {
-                                                                                                      final reference = items[index].reference;
-
-                                                                                                      if (reference == mergeConflictReference) {
-                                                                                                        return AnchorItemWrapper(
-                                                                                                          index: index,
-                                                                                                          controller: recentCommitsController,
-                                                                                                          child: ItemMergeConflict(
-                                                                                                            key: Key(reference),
-                                                                                                            conflictingValue,
-                                                                                                            () => reloadAll(),
-                                                                                                            clientModeEnabledValue ?? false,
-                                                                                                            onOpenConflict: (_, paths) => _openMergeConflict(paths),
-                                                                                                          ),
-                                                                                                        );
-                                                                                                      }
-
-                                                                                                      return AnchorItemWrapper(
-                                                                                                        index: index,
-                                                                                                        controller: recentCommitsController,
-                                                                                                        child: Consumer(
-                                                                                                          builder: (context, ref, _) => ItemCommit(
-                                                                                                            key: Key(reference),
-                                                                                                            items[index],
-                                                                                                            index < items.length - 1
-                                                                                                                ? items[index + 1]
-                                                                                                                : null,
-                                                                                                            recentCommits,
-                                                                                                            gitProvider: ref
-                                                                                                                .watch(gitProviderProvider)
-                                                                                                                .valueOrNull,
-                                                                                                            remoteWebUrl: ref
-                                                                                                                .watch(remoteUrlLinkProvider)
-                                                                                                                .valueOrNull
-                                                                                                                ?.$2,
-                                                                                                            onRefresh: () => reloadAll(),
-                                                                                                            selectMode: _commitSelectMode,
-                                                                                                            selectedShas: _commitSelectedShas,
-                                                                                                            onSelectModeRequested: () {
-                                                                                                              _commitSelectMode.value = true;
-                                                                                                              _commitSelectedShas.value = {
-                                                                                                                items[index].reference,
-                                                                                                              };
-                                                                                                            },
-                                                                                                          ),
-                                                                                                        ),
-                                                                                                      );
-                                                                                                    },
-                                                                                                  ),
-                                                                                                  ListenableBuilder(
-                                                                                                    listenable: mergeConflictVisible,
-                                                                                                    builder: (context, child) => AnimatedPositioned(
-                                                                                                      bottom:
-                                                                                                          conflictingValue.isEmpty ||
-                                                                                                              mergeConflictVisible.value
-                                                                                                          ? -spaceXL
-                                                                                                          : spaceMD,
-                                                                                                      left: 0,
-                                                                                                      right: 0,
-                                                                                                      width: null,
-                                                                                                      duration: animFast,
-                                                                                                      child: Center(
-                                                                                                        child: AnimatedOpacity(
-                                                                                                          duration: animFast,
-                                                                                                          opacity:
-                                                                                                              conflictingValue.isEmpty ||
-                                                                                                                  mergeConflictVisible.value
-                                                                                                              ? 0
-                                                                                                              : 1,
-                                                                                                          child: TextButton(
-                                                                                                            onPressed: () async {
-                                                                                                              await recentCommitsController.animateTo(
-                                                                                                                0,
-                                                                                                                duration: animFast,
-                                                                                                                curve: Curves.easeInOut,
-                                                                                                              );
-                                                                                                              mergeConflictVisible.value = true;
-                                                                                                            },
-                                                                                                            style: ButtonStyle(
-                                                                                                              alignment: Alignment.centerLeft,
-                                                                                                              backgroundColor: WidgetStatePropertyAll(
-                                                                                                                context.colours.tertiaryNegative,
-                                                                                                              ),
-                                                                                                              padding: WidgetStatePropertyAll(
-                                                                                                                EdgeInsets.only(
-                                                                                                                  top: spaceSM,
-                                                                                                                  left: spaceSM,
-                                                                                                                  right: spaceSM,
-                                                                                                                  bottom: spaceXXXS,
-                                                                                                                ),
-                                                                                                              ),
-                                                                                                              shape: WidgetStatePropertyAll(
-                                                                                                                RoundedRectangleBorder(
-                                                                                                                  borderRadius: BorderRadius.all(
-                                                                                                                    cornerRadiusSM,
-                                                                                                                  ),
-                                                                                                                  side: BorderSide.none,
-                                                                                                                ),
-                                                                                                              ),
-                                                                                                            ),
-                                                                                                            child: AnimatedContainer(
-                                                                                                              duration: animFast,
-                                                                                                              child: Column(
-                                                                                                                crossAxisAlignment:
-                                                                                                                    CrossAxisAlignment.center,
-                                                                                                                mainAxisAlignment:
-                                                                                                                    MainAxisAlignment.spaceBetween,
-                                                                                                                mainAxisSize: MainAxisSize.max,
-                                                                                                                children: [
-                                                                                                                  Text(
-                                                                                                                    context.t.mergeConflict
-                                                                                                                        .toUpperCase(),
-                                                                                                                    style: TextStyle(
-                                                                                                                      color:
-                                                                                                                          context.colours.primaryDark,
-                                                                                                                      fontSize: textMD,
-                                                                                                                      overflow: TextOverflow.ellipsis,
-                                                                                                                      fontWeight: FontWeight.bold,
-                                                                                                                      height: 1,
-                                                                                                                    ),
-                                                                                                                  ),
-                                                                                                                  FaIcon(
-                                                                                                                    FontAwesomeIcons.caretDown,
-                                                                                                                    color:
-                                                                                                                        context.colours.primaryDark,
-                                                                                                                    size: textMD,
-                                                                                                                  ),
-                                                                                                                ],
-                                                                                                              ),
-                                                                                                            ),
-                                                                                                          ),
-                                                                                                        ),
-                                                                                                      ),
-                                                                                                    ),
-                                                                                                  ),
-                                                                                                ],
-                                                                                              ),
-                                                                                            ),
-                                                                                          ],
-                                                                                        )),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    ...(recentCommits.isNotEmpty == true && ref.watch(isLoadingCommitsProvider))
-                                                                        ? [
-                                                                            Positioned(
-                                                                              top: orientation == Orientation.portrait ? -(spaceXS / 2) : 0,
-                                                                              left: 0,
-                                                                              right: 0,
-                                                                              child: LinearProgressIndicator(
-                                                                                value: null,
-                                                                                backgroundColor: context.colours.secondaryDark,
-                                                                                color: context.colours.tertiaryDark,
-                                                                                borderRadius: BorderRadius.all(cornerRadiusMD),
-                                                                              ),
-                                                                            ),
-                                                                          ]
-                                                                        : [],
-                                                                  ],
-                                                                ),
-                                                              SizedBox(height: spaceXS),
+if (fillHeight)
+                                                              Expanded(child: commitList(fillHeight: true))
+                                                            else
+                                                              commitList(fillHeight: false),                                                              SizedBox(height: spaceXS),
 
                                                               ProviderBuilder<String?>(
                                                                 provider: branchNameProvider,
@@ -2881,7 +2925,27 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
 
                                                             ],
                                                           ),
-                                                        ),
+                                                        );
+                                                  return Column(
+                                                    verticalDirection: VerticalDirection.down,
+                                                    children: [
+if (orientation == Orientation.landscape)
+                                                        Consumer(
+                                                          builder: (context, landscapeRef, _) {
+                                                            final uncommittedFiles =
+                                                                landscapeRef.watch(uncommittedFilesProvider).valueOrNull ?? const <(String, int)>[];
+                                                            return LandscapeCommitOverview(
+                                                              commitCard: commitCard(fillHeight: true),
+                                                              files: uncommittedFiles,
+                                                              manualSyncEnabled: conflictingValue.isEmpty,
+                                                              onOpenManualSync: () => _openManualSync(
+                                                                hasRemotes: (landscapeRef.read(listRemotesProvider).valueOrNull ?? []).isNotEmpty,
+                                                              ),
+                                                            );
+                                                          },
+                                                        )
+                                                      else
+                                                        commitCard(fillHeight: false),
                                                       KeyedSubtree(key: _tourFeaturesKey, child: const HomeOAuthFeatureStrip()),
                                                       SizedBox(height: spaceSM),
                                                       ProviderBuilder<(String, String)?>(
@@ -3347,10 +3411,10 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                       formatDirectory: _directoryLabel,
                                                     )),
 
-                                                  Builder(
-                                                    builder: (context) {
-                                                      final urlSnap = ref.watch(remoteUrlLinkProvider).valueOrNull;
-                                                      final providerSnap = ref.watch(gitProviderProvider).valueOrNull;
+                                                  Consumer(
+                                                    builder: (context, providerRef, _) {
+                                                      final urlSnap = providerRef.watch(remoteUrlLinkProvider).valueOrNull;
+                                                      final providerSnap = providerRef.watch(gitProviderProvider).valueOrNull;
                                                       final mismatch = remoteAuthMismatch(urlSnap?.$1, providerSnap);
                                                       if (mismatch == null) return const SizedBox.shrink();
                                                       final subtitle = mismatch == 'httpsWithSshAuth'

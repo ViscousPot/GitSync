@@ -6,8 +6,8 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `_log`, `append_backtrace`, `check`, `commit`, `configure_network_timeouts`, `create_signed_commit`, `ensure_empty_known_hosts`, `fast_forward`, `fetch_remote_priv`, `get_branch_name_priv`, `get_default_callbacks`, `get_staged_file_paths_priv`, `get_uncommitted_file_paths_priv`, `has_local_changes_priv`, `new`, `oid_hex_len`, `parse_oid`, `pull_changes_priv`, `push_changes_priv`, `read_rebase_branch_ref`, `read_rebase_meta`, `read_rebase_onto`, `run_with_lock`, `set_author`, `sign_rebased_commits`, `update_submodules_priv`, `was_stalled`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `StallDetector`
+// These functions are ignored because they are not marked as `pub`: `_log`, `append_backtrace`, `check`, `commit`, `configure_network_timeouts`, `create_signed_commit`, `ensure_empty_known_hosts`, `fast_forward`, `fetch_remote_priv`, `get_branch_name_priv`, `get_default_callbacks`, `get_staged_file_paths_priv`, `get_uncommitted_file_paths_priv`, `local_status_entries_priv`, `local_status_has_changes`, `new`, `oid_hex_len`, `parse_oid`, `pull_changes_priv`, `push_changes_priv`, `read_rebase_branch_ref`, `read_rebase_meta`, `read_rebase_onto`, `recommended_action_priv`, `run_with_lock`, `set_author`, `sign_rebased_commits`, `staged_file_paths_from_entries`, `uncommitted_file_paths_from_entries`, `update_submodules_priv`, `was_stalled`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LocalStatusEntry`, `StallDetector`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`
 // These functions are ignored (category: IgnoreBecauseNotAllowedOwner): `safe_wline`
 
@@ -108,6 +108,21 @@ Future<int?> intRunWithLock({
   fnName: fnName,
   function: function,
 );
+
+Future<(int?, List<(String, int)>)?> recommendedActionWithFilesRunWithLock({
+  required String queueDir,
+  required int index,
+  required int priority,
+  required String fnName,
+  required FutureOr<(int?, List<(String, int)>)?> Function() function,
+}) => RustLib.instance.api
+    .crateApiGitManagerRecommendedActionWithFilesRunWithLock(
+      queueDir: queueDir,
+      index: index,
+      priority: priority,
+      fnName: fnName,
+      function: function,
+    );
 
 Future<bool?> boolRunWithLock({
   required String queueDir,
@@ -400,6 +415,21 @@ Future<int?> getRecommendedAction({
   credentials: credentials,
   log: log,
 );
+
+Future<(int?, List<(String, int)>)> getRecommendedActionWithUncommittedFiles({
+  required String pathString,
+  required String remoteName,
+  required String provider,
+  required (String, String) credentials,
+  required FutureOr<void> Function(LogType, String) log,
+}) => RustLib.instance.api
+    .crateApiGitManagerGetRecommendedActionWithUncommittedFiles(
+      pathString: pathString,
+      remoteName: remoteName,
+      provider: provider,
+      credentials: credentials,
+      log: log,
+    );
 
 Future<void> commitChanges({
   required String pathString,

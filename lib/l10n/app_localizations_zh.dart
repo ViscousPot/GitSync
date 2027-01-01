@@ -4377,6 +4377,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingAuthSshKey => 'SSH key';
+
+  @override
+  String get uncommittedFilesTitle => 'Uncommitted files';
+
+  @override
+  String get uncommittedFilesCount => '%s files';
+
+  @override
+  String get openManualSync => 'Open manual sync';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
