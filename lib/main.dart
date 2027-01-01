@@ -2609,7 +2609,17 @@ class _MyHomePageState extends ConsumerState<MyHomePage> with WidgetsBindingObse
                                                                       placeholderBuilder: (context, size, child) =>
                                                                           SizedBox(width: size.width, height: size.height),
                                                                       child: SizedBox(
-                                                                        height: 220,
+                                                                        height: orientation == Orientation.landscape
+                                                                            ? max(
+                                                                                220.0,
+                                                                                3 *
+                                                                                    ((MediaQuery.textScalerOf(context).scale(textMD) +
+                                                                                              MediaQuery.textScalerOf(context).scale(textSM)) *
+                                                                                          1.5 +
+                                                                                      spaceSM * 2 +
+                                                                                      spaceSM),
+                                                                              )
+                                                                            : 220.0,
                                                                         child: AnimatedBuilder(
                                                                           animation: recentCommitsController,
                                                                           builder: (context, _) => ShaderMask(
